@@ -1,9 +1,15 @@
 {
-  "source": "LOCAL sample giftcodes. The giftcode protocol (CodeRedeem / S.Code / S.CodeDone) is decoded from the client (docs/PROTOCOL-WELFARE.md), but no code or reward was captured, so every code and its reward is a LOCAL rule. Codes are matched case-insensitively. `copper` is tiền đồng, `gold` is tpoint (role.wallet.gold), `items` use real catalog ids. Redemption is once per account.",
+  "source": "LOCAL VNG Mega Giftcodes. Codes are matched case-insensitively. Every item id exists in inventory.cjs itemDefinitions.",
   "codes": {
-    "MONGCHITON": { "copper": 100000, "gold": 0, "items": [{ "id": 900001, "count": 20 }, { "id": 900002, "count": 20 }] },
-    "TANTHU2026": { "copper": 50000, "gold": 100, "items": [{ "id": 2014, "count": 5 }, { "id": 2015, "count": 5 }] },
-    "PHUCLOI": { "copper": 0, "gold": 0, "items": [{ "id": 9298, "count": 10 }, { "id": 9318, "count": 10 }] },
-    "VIPTHANG": { "copper": 0, "gold": 200, "items": [{ "id": 2016, "count": 5 }] }
+    "MONGCHITON": { "copper": 5000000, "gold": 500, "items": [{ "id": 3300, "count": 5 }, { "id": 1213, "count": 20 }, { "id": 7012, "count": 3 }, { "id": 9150, "count": 15 }] },
+    "TANTHU2026": { "copper": 10000000, "gold": 800, "items": [{ "id": 7100, "count": 1 }, { "id": 990403, "count": 2 }, { "id": 990404, "count": 2 }, { "id": 9221, "count": 3 }] },
+    "PHUCLOI": { "copper": 8000000, "gold": 500, "items": [{ "id": 7006, "count": 3 }, { "id": 3006, "count": 3 }, { "id": 9120, "count": 10 }] },
+    "VIPTHANG": { "copper": 15000000, "gold": 1000, "items": [{ "id": 991402, "count": 2 }, { "id": 3015, "count": 2 }, { "id": 1215, "count": 5 }] },
+    "VLCMVNG2026": { "copper": 20000000, "gold": 1500, "items": [{ "id": 101999, "count": 1 }, { "id": 2042, "count": 10 }, { "id": 1213, "count": 30 }] },
+    "QUYNAM2026": { "copper": 30000000, "gold": 2000, "items": [{ "id": 113701, "count": 1 }, { "id": 9222, "count": 3 }, { "id": 9120, "count": 15 }] },
+    "DAILEVLCM": { "copper": 50000000, "gold": 3000, "items": [{ "id": 114999, "count": 1 }, { "id": 9736, "count": 1 }, { "id": 2042, "count": 15 }] },
+    "CHITONVIP": { "copper": 80000000, "gold": 5000, "items": [{ "id": 103999, "count": 1 }, { "id": 112999, "count": 1 }, { "id": 3006, "count": 8 }] },
+    "THANBINHVNG": { "copper": 50000000, "gold": 2500, "items": [{ "id": 114701, "count": 1 }, { "id": 118601, "count": 1 }, { "id": 9107, "count": 15 }] },
+    "HOASON2026": { "copper": 25000000, "gold": 1200, "items": [{ "id": 60800, "count": 1 }, { "id": 9408, "count": 10 }, { "id": 9494, "count": 10 }] }
   }
 }

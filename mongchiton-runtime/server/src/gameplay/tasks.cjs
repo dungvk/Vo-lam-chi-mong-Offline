@@ -107,7 +107,7 @@ function loadCatalog(layer=require('./volamcm-layer.cjs').read('tasks.json')){
 function midnight(t){const d=new Date(t);d.setHours(0,0,0,0);return d.getTime();}
 // onComplete(ws, definition) runs after a hand-in is recorded: the side quests whose reward is a
 // system rather than an item (508 Ám khí, 509 Cung, 510 Đan điền, all rewards:[]) are paid there.
-module.exports=function({send,save,scenes,reward,onChange,onComplete=()=>{},inventory,definitions,now=Date.now,random=Math.random}){
+module.exports=function({send,save,scenes,reward,onChange,onComplete=()=>{},extraFuncs=()=>[],inventory,definitions,now=Date.now,random=Math.random}){
  const defs=validate(definitions||loadCatalog());
  const byId=new Map(defs.map(d=>[d.id,d]));
  const notice=(ws,text)=>send(ws,112,w=>w.u8(1).str(text));
@@ -179,7 +179,7 @@ module.exports=function({send,save,scenes,reward,onChange,onComplete=()=>{},inve
    if(!rows.length&&['Thuốc','Tạp Hóa','Thợ Rèn','Gấm Vóc','Trang Sức','Luyện Ngựa','Thú Cưỡi'].includes(npc.nickname))return false;
    for(const [d] of rows)info(ws,d);
    // Function rows (Thủ Khố, Cường hóa, Ghép, Đá Quý...): captured menus first, then the local table (data/npc-menus.cjs).
-   const funcs=NPC_MENUS.rows(npc.id);
+   const funcs=[...NPC_MENUS.rows(npc.id),...(extraFuncs(npc.id)||[])];
    send(ws,320,w=>{w.i32(npc.id).i32(npc.icon||0).i32(0).u8(funcs.length);for(const f of funcs)w.i32(f.id).str(f.name).u8(f.kind);w.u8(rows.length);for(const [d,st] of rows)w.i32(d.id).u8(st);w.u8(0).u8(1).u8(0);});return true;
   }
   const npc=id===305?0:b.readInt32BE(),tid=b.readInt32BE(id===305?0:4),d=byId.get(tid);

@@ -57,7 +57,8 @@ test('welfare packets drive điểm danh and giftcode over the wire', { timeout:
     const redeem = new Writer().str('MONGCHITON').i32(0).bytes();
     ws.send(frame(C.CodeRedeem, redeem));
     const code = await until(() => lastId(msgs, S.Code));
-    assert.equal(bodyOf(code).readInt32BE(0), 100000, 'code grants the configured copper');
+    const expectedCopper = require('../data/giftcodes.json').codes.MONGCHITON.copper;
+    assert.equal(bodyOf(code).readInt32BE(0), expectedCopper, 'code grants the configured copper');
     await until(() => msgs.some(m => m.readInt32BE(2) === S.CodeDone));
 
     // Redeeming again refuses (once per account): no new Code packet, a notice (112) instead.

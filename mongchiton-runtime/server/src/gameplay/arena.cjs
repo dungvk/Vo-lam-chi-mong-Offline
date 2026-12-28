@@ -54,9 +54,10 @@ const openAt = t => {const d = new Date(t),m = d.getHours()*60+d.getMinutes();re
 // actor map the cast path hits, `hurt(ws,amount,by)` lands a bot's blow, `revive(ws)` stands a fallen
 // player up in place, `stats(role)` sizes a bot, `appearance` draws it like the character it copies.
 module.exports = ({send,clients,roles,save,writeItem,snapshot=()=>{},resources=()=>{},self=()=>{},sheet=()=>{},
-                   transfer=()=>false,now=()=>Date.now(),options={},bots=null,place=()=>null,world=null,
+                   transfer=()=>false,now=()=>Date.now(),isOpen=null,onParticipate=()=>{},options={},bots=null,place=()=>null,world=null,
                    collision=null,stats=()=>({}),hurt=()=>false,revive=()=>{},appearance=null,
                    isStandIn=()=>false}) => {
+  const checkOpen = t => (typeof isOpen === 'function' ? isOpen(t) : openAt(t));
   const cfg = {...balance,...options};
   const notice = (ws,text,kind=1) => send(ws,112,w=>w.u8(kind).str(text));
   let queue = [], offer = null, match = null, stepped = 0, matched = 0;
@@ -183,7 +184,7 @@ module.exports = ({send,clients,roles,save,writeItem,snapshot=()=>{},resources=(
     if (a.lockedUntil > now()) return `Bạn đã tự ý thoát trận, hãy chờ ${Math.ceil((a.lockedUntil-now())/60000)} phút.`;
     // A dungeon copy (instances.cjs) is no home to come back to after the match.
     if (ws.place) return 'Hãy rời phó bản trước khi báo danh Liên Đấu.';
-    if (!openAt(now())) return 'Chưa tới giờ Liên Đấu: 01:00-02:00, 09:00-12:00, 14:00-17:00 và 22:30-23:30.';
+    if (!checkOpen(now())) return 'Chưa tới giờ Liên Đấu: 01:00-02:00, 09:00-12:00, 14:00-17:00 và 22:30-23:30.';
     return null;
   }
   function why(ws) {
@@ -386,6 +387,7 @@ module.exports = ({send,clients,roles,save,writeItem,snapshot=()=>{},resources=(
     for (const ws of humans(m)) {
       const a = st(ws.role),mine = !m.winner ? DRAW : (m.team.get(ws)===m.winner?WIN:LOSE);
       a.runs++;if (mine === WIN) a.wins++;
+      onParticipate(ws);
       const extra = earn(ws,{sw:mine===WIN?cfg.winPrestige:cfg.consolePrestige});
       const gain = m.gain.get(ws);gain.sw += extra.sw;
       if (online(ws)) {result(m,ws,mine,gain);bag(ws);prestige(ws);}

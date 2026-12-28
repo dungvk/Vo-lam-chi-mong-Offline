@@ -1,0 +1,207 @@
+{
+  "source": "LOCAL. Schedules follow classic Võ Lâm Chí Mộng VNG / captured client strings (arena.json, hslk.json, main.js oC, world.json). Card art ids (activeId) and award badges (1=EXP, 2=Đồng, 3=Chân khí, 4=Danh vọng, 5=Trang bị) match verified res/ui/huodong/*.swf assets in the mirrored client.",
+  "x2Exp": {
+    "name": "Giờ Nhân Đôi Kinh Nghiệm",
+    "multiplier": 2,
+    "preNoticeMinutes": 15,
+    "windows": [
+      { "from": 12, "to": 13 },
+      { "from": 19, "to": 20 }
+    ],
+    "weekendWindows": [
+      { "from": 14, "to": 16 },
+      { "from": 20, "to": 22 }
+    ]
+  },
+  "worldBoss": {
+    "name": "BOSS Thế Giới",
+    "bannerKind": 6,
+    "times": ["08:30", "12:30", "17:30", "23:30"]
+  },
+  "arena": {
+    "name": "Liên Đấu 3vs3",
+    "bannerKind": 2,
+    "hours": [[60, 120], [540, 720], [840, 1020], [1350, 1410]]
+  },
+  "huashan": {
+    "name": "Hoa Sơn Luận Kiếm",
+    "bannerKind": 4,
+    "days": [1, 4],
+    "from": 1260,
+    "to": 1320
+  },
+  "dailyCards": [
+    {
+      "id": 1001,
+      "activeId": 3,
+      "eventKey": "x2Exp",
+      "name": "Giờ Nhân Đôi EXP",
+      "time": "12:00-13:00, 19:00-20:00",
+      "type": "Luyện cấp toàn máy chủ",
+      "cond": "Tất cả nhân vật",
+      "text": "Trong khung giờ vàng hệ thống chuẩn Võ Lâm Chí Mộng, tiêu diệt quái dã ngoại và nhận thưởng Bế Quan đều được nhân đôi Kinh Nghiệm (cộng dồn với Đan X2 EXP).",
+      "awards": [1]
+    },
+    {
+      "id": 1002,
+      "activeId": 5,
+      "eventKey": "worldBoss",
+      "name": "Săn BOSS Thế Giới",
+      "time": "08:30, 12:30, 17:30, 23:30",
+      "type": "Săn BOSS dã ngoại",
+      "cond": "Cấp 20 trở lên",
+      "text": "Đến giờ hệ thống làm mới toàn bộ BOSS Thế Giới trên các bản đồ dã ngoại. Hạ gục BOSS rơi nhiều nguyên liệu quý, trang bị hiếm, bí kíp và được vinh danh toàn máy chủ.",
+      "awards": [5, 2, 3],
+      "btn": { "type": 1, "npcId": 1727, "sceneId": 20002, "x": 71, "y": 71 }
+    },
+    {
+      "id": 1003,
+      "activeId": 1,
+      "counter": "dailyTasks",
+      "name": "Nhiệm Vụ Hằng Ngày",
+      "time": "Cả ngày",
+      "type": "Nhiệm vụ tuần hoàn",
+      "cond": "Cấp 15 trở lên",
+      "text": "Đến gặp Trưởng Lão tại thành Tương Dương để nhận chuỗi nhiệm vụ hằng ngày, thu thập nhiều Kinh Nghiệm, Tiền Đồng và điểm Năng Động.",
+      "awards": [1, 2],
+      "btn": { "type": 1, "npcId": 1724, "sceneId": 20002, "x": 92, "y": 68 }
+    },
+    {
+      "id": 1004,
+      "activeId": 2,
+      "counter": "signToday",
+      "name": "Điểm Danh Phúc Lợi",
+      "time": "Cả ngày",
+      "type": "Phúc lợi mỗi ngày",
+      "cond": "Tất cả nhân vật",
+      "text": "Điểm danh hằng ngày và tích lũy thời gian online để nhận đan dược, nguyên liệu rèn luyện, quà đăng nhập liên tiếp và điểm Năng Động.",
+      "awards": [2, 5],
+      "btn": { "type": 1, "npcId": 1727, "sceneId": 20002, "x": 71, "y": 71 }
+    },
+    {
+      "id": 1005,
+      "activeId": 4,
+      "name": "Bế Quan Tu Luyện",
+      "time": "Cả ngày",
+      "type": "Tu luyện nội công",
+      "cond": "Tất cả nhân vật",
+      "text": "Tự động tích lũy Kinh Nghiệm và Chân Khí theo thời gian thực. Mở biểu tượng Bế Quan trên thanh sự kiện để lĩnh hội thành quả tu luyện.",
+      "awards": [1, 3]
+    },
+    {
+      "id": 1006,
+      "activeId": 17,
+      "name": "Yến Tiệc Tương Dương",
+      "time": "Cả ngày",
+      "type": "Giao lưu cộng đồng",
+      "cond": "Cấp 30 trở lên",
+      "text": "Tổ chức hoặc tham dự tiệc mừng tại Tương Dương để cùng bằng hữu thưởng thức mỹ tửu, nhận hồng bao, Kinh Nghiệm và Chân Khí.",
+      "awards": [1, 3],
+      "btn": { "type": 1, "npcId": 1090, "sceneId": 20002, "x": 108, "y": 19 }
+    },
+    {
+      "id": 1007,
+      "activeId": 2,
+      "name": "Tầm Bảo Sóc Báu",
+      "time": "Cả ngày",
+      "type": "Đào bảo & Thông Vàng",
+      "cond": "Tất cả nhân vật",
+      "text": "Đến gặp Sóc Báu tại Tương Dương (49:72) hoặc nhấp đúp Thông Lam / Lục / Tím trong túi để đào bảo 16 ô, tích lũy độ hảo hữu đổi 5 loại Thông Vàng quý hiếm!",
+      "awards": [5, 3, 2],
+      "btn": { "type": 1, "npcId": 9997, "sceneId": 20002, "x": 49, "y": 72 },
+      "isNew": true
+    },
+    {
+      "id": 1008,
+      "activeId": 17,
+      "name": "Nồi Bánh Chưng & Chúc Phúc",
+      "time": "Cả ngày",
+      "type": "Lễ hội cổ truyền",
+      "cond": "Tất cả nhân vật",
+      "text": "Đến gặp Sứ Giả Hoạt Động tại Tương Dương (71:71) để nấu Bánh Chưng đổi Đại Hồng Bao, Túi Như Ý, Rương Tử Kim và gửi lời Chúc Phúc Năm Mới nhận Lì Xì hằng ngày!",
+      "awards": [2, 5],
+      "btn": { "type": 1, "npcId": 1727, "sceneId": 20002, "x": 71, "y": 71 },
+      "isNew": true
+    }
+  ],
+  "pkCards": [
+    {
+      "id": 3001,
+      "activeId": 18,
+      "eventKey": "arena",
+      "counter": "arenaToday",
+      "name": "Liên Đấu 3vs3",
+      "time": "09:00-12:00, 14:00-17:00, 22:30",
+      "type": "Đấu trường lôi đài",
+      "cond": "Cấp 20 trở lên",
+      "text": "Báo danh chiến trường Liên Đấu 3vs3 (hỗ trợ tự ghép bot khi chơi offline một mình). Nhận nhiều Kinh Nghiệm, Chân Khí và Danh Vọng Luận Kiếm đổi trang bị quý.",
+      "awards": [1, 3, 4],
+      "btn": { "type": 2, "panel": 2, "sceneId": 0, "x": 0, "y": 0 }
+    },
+    {
+      "id": 3002,
+      "activeId": 19,
+      "eventKey": "huashan",
+      "name": "Hoa Sơn Luận Kiếm",
+      "time": "21:00-22:00 Thứ 2, Thứ 5",
+      "type": "Tranh đoạt Thần Kiếm",
+      "cond": "Cấp 60 trở lên",
+      "text": "Gặp Ngự Sứ tại Tương Dương để vào Luận Kiếm Đài tranh đoạt Hiên Viên Thần Kiếm, Thiên Kiếm, Địa Kiếm, Nhân Kiếm. Người giữ Thần Kiếm cuối trận đạt ngôi Thiên Hạ Đệ Nhất!",
+      "awards": [1, 4, 5],
+      "btn": { "type": 1, "npcId": 1680, "sceneId": 20002, "x": 131, "y": 15 },
+      "isNew": true
+    },
+    {
+      "id": 3003,
+      "activeId": 20,
+      "name": "Tỷ Võ Lôi Đài",
+      "time": "Cả ngày",
+      "type": "Tỷ thí 1vs1",
+      "cond": "Cấp 20 trở lên",
+      "text": "Mời hảo hữu hoặc cao thủ giang hồ tỷ võ 1vs1 phân cao thấp, không bị phạt tử vong và không tăng sát khí PK.",
+      "awards": [4],
+      "btn": { "type": 1, "npcId": 1651, "sceneId": 20002, "x": 93, "y": 90 }
+    },
+    {
+      "id": 3004,
+      "activeId": 7,
+      "name": "Chiến Trường Tương Dương",
+      "time": "Cả ngày",
+      "type": "PK tự do dã ngoại",
+      "cond": "Cấp 30 trở lên",
+      "text": "Bản đồ Chiến Trường mở tự do giao tranh giữa các môn phái và bang hội, luyện cấp tốc độ cao kèm săn quái tinh anh.",
+      "awards": [1, 2, 5],
+      "btn": { "type": 1, "npcId": 1680, "sceneId": 20002, "x": 131, "y": 15 }
+    },
+    {
+      "id": 3005,
+      "activeId": 7,
+      "name": "Thích Khách Mật Lệnh",
+      "time": "Cả ngày (3 lượt/ngày)",
+      "type": "Ám sát & Tiền Trang Ngầm",
+      "cond": "Cấp 15 trở lên",
+      "text": "Gặp Lục Tiểu Phụng tại Tương Dương (77:146) nhận Mật Lệnh hóa trang Thích Khách, ám sát mục tiêu hoặc tiêu diệt 10 ác tặc để nhận Đĩnh Bạc đổi bảo vật tại Tiền Trang Ngầm!",
+      "awards": [2, 5],
+      "btn": { "type": 1, "npcId": 1681, "sceneId": 20002, "x": 77, "y": 146 },
+      "isNew": true
+    }
+  ],
+  "dungeonArtById": {
+    "2": 8,
+    "113": 9,
+    "114": 10,
+    "115": 11,
+    "101": 12,
+    "102": 12,
+    "103": 13,
+    "104": 13,
+    "105": 15,
+    "106": 13,
+    "107": 15,
+    "108": 16,
+    "109": 16,
+    "110": 16,
+    "111": 16,
+    "112": 16
+  }
+}

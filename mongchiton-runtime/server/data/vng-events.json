@@ -1,0 +1,153 @@
+{
+  "source": "LOCAL VNG Mega Edition: seasonal, top-up (Nạp Tích Lũy), spend (Tích Tiêu), VIP 1-12, monthly/quarterly/yearly gift events (Nhận Quà) and server top race (Đua Top) catalog for build 7c1bebf98598. Every positive item id in topup/spend/shop/raceRewards is verified against inventory.cjs coreDefinitions.",
+  "offlineBonuses": {
+    "worldBossTopup": 100,
+    "instanceClearTopup": 40,
+    "active100Topup": 60
+  },
+  "months": {
+    "1": { "title": "Tết Dương Lịch & Khai Xuân", "subtitle": "Khai Mở Vận Khí Đầu Năm — Lộc Xuân Đầy Túi", "bonusItem": 1213, "bonusCount": 15 },
+    "2": { "title": "Hội Xuân Nguyên Đán & Tình Nhân", "subtitle": "Đốt Pháo Nấu Bánh Chưng — Uyên Ương Song Hành", "bonusItem": 60800, "bonusCount": 1 },
+    "3": { "title": "Giỗ Tổ Hùng Vương & Tụ Nghĩa", "subtitle": "Uống Nước Nhớ Nguồn — Quần Hùng Hội Tụ", "bonusItem": 9120, "bonusCount": 12 },
+    "4": { "title": "Đại Lễ Non Sông Thống Nhất", "subtitle": "Khải Hoàn Ca Vang Dội — Mừng Lễ Lớn 30/4", "bonusItem": 2042, "bonusCount": 10 },
+    "5": { "title": "Khai Hè Rực Lửa Giang Hồ", "subtitle": "Nhiệt Huyết Mùa Hè — Săn BOSS Đoạt Bảo", "bonusItem": 9408, "bonusCount": 10 },
+    "6": { "title": "Lễ Hội Đoan Ngọ Giữa Năm", "subtitle": "Tết Đoan Ngọ — Rèn Binh Luyện Khí Bứt Phá", "bonusItem": 3006, "bonusCount": 6 },
+    "7": { "title": "Thất Tịch Ngưu Lang Chức Nữ", "subtitle": "Đêm Thất Tịch — Tặng Quà Tri Kỷ Võ Lâm", "bonusItem": 990403, "bonusCount": 3 },
+    "8": { "title": "Thu Phong Kiếm Khách Tranh Hùng", "subtitle": "Gió Thu Nổi Sóng — Tỷ Võ Luận Anh Hùng", "bonusItem": 9494, "bonusCount": 10 },
+    "9": { "title": "Quốc Khánh 2/9 & Rằm Trung Thu", "subtitle": "Trăng Tròn Tương Dương — Rước Đèn Phá Cỗ", "bonusItem": 1215, "bonusCount": 10 },
+    "10": { "title": "Kim Thu Hoa Sơn Luận Kiếm", "subtitle": "Đỉnh Hoa Sơn Mùa Thu — Ai Là Thiên Hạ Đệ Nhất?", "bonusItem": 1307, "bonusCount": 12 },
+    "11": { "title": "Tôn Sư Trọng Đạo Giang Hồ", "subtitle": "Tri Ân Sư Đồ — Truyền Thừa Tuyệt Học Võ Lâm", "bonusItem": 2007, "bonusCount": 20 },
+    "12": { "title": "Giáng Sinh An Lành & Tất Niên", "subtitle": "Lễ Hội Cuối Năm — Tổng Kết Mùa Vàng Võ Lâm", "bonusItem": 9736, "bonusCount": 2 }
+  },
+  "weekdays": {
+    "0": { "name": "Chủ Nhật · Đại Lễ Hoàng Kim Cuối Tuần", "weekend": true, "desc": "X2 EXP Mở Rộng 4 Khung Giờ & Đại Lễ Hoàng Kim Chủ Nhật!", "items": [{ "id": -3, "count": 1500 }, { "id": 3300, "count": 8, "bind": 1 }, { "id": 9150, "count": 20, "bind": 1 }, { "id": 1213, "count": 15, "bind": 1 }] },
+    "1": { "name": "Thứ Hai · Khai Tuần Chân Long Kinh Mạch", "weekend": false, "desc": "Khởi động tuần mới — Tặng Long Châu, Chân Khí & Chiến Khí Hoa Sơn!", "items": [{ "id": -3, "count": 800 }, { "id": 1213, "count": 10, "bind": 1 }, { "id": 1215, "count": 2, "bind": 1 }] },
+    "2": { "name": "Thứ Ba · Ngày Hội Đỉnh Phong Thần Thú", "weekend": false, "desc": "Tăng tốc bồi dưỡng Thần Thú — Mộng Huyễn Đơn, Thông Linh Đơn & Tiến Cấp!", "items": [{ "id": -3, "count": 800 }, { "id": 9120, "count": 8, "bind": 1 }, { "id": 1230, "count": 5, "bind": 1 }, { "id": 1009, "count": 20, "bind": 1 }] },
+    "3": { "name": "Thứ Tư · Thiên Chùy Rèn Thần Binh", "weekend": false, "desc": "Ngày hội cường hóa & tôi luyện thần binh Thiên Chùy Bách Luyện!", "items": [{ "id": -3, "count": 800 }, { "id": 3006, "count": 3, "bind": 1 }, { "id": 9107, "count": 8, "bind": 1 }] },
+    "4": { "name": "Thứ Năm · Đêm Quyết Chiến Đỉnh Hoa Sơn", "weekend": false, "desc": "Tặng Bí Kíp Tuyệt Học & Ấn Lăng Ba tranh đoạt Hiên Viên Kiếm 21:00!", "items": [{ "id": -3, "count": 1000 }, { "id": 2042, "count": 4, "bind": 1 }, { "id": 990403, "count": 1, "bind": 1 }] },
+    "5": { "name": "Thứ Sáu · Ngày Hội Tầm Bảo Sóc Báu & Bát Quái", "weekend": false, "desc": "Tặng Thông Tím & Đá Huyền Hoàng mở hội săn bảo cuối tuần!", "items": [{ "id": -3, "count": 1000 }, { "id": 3300, "count": 6, "bind": 1 }, { "id": 9150, "count": 15, "bind": 1 }] },
+    "6": { "name": "Thứ Bảy · Đại Lễ Chí Tôn Cuối Tuần", "weekend": true, "desc": "X2 EXP Mở Rộng 4 Khung Giờ & Quà Khủng Thứ Bảy!", "items": [{ "id": -3, "count": 1500 }, { "id": 3300, "count": 8, "bind": 1 }, { "id": 3006, "count": 4, "bind": 1 }, { "id": 9120, "count": 10, "bind": 1 }] }
+  },
+  "quarters": {
+    "1": { "code": "Q1", "label": "Quý I", "festival": "Tân Xuân Khai Hội", "subtitle": "Mừng Xuân Mới — Thần Binh Xuất Thế, Thần Thú Quy Tụ", "color": "#ff6600" },
+    "2": { "code": "Q2", "label": "Quý II", "festival": "Hạ Nhiệt Giang Hồ", "subtitle": "Rực Lửa Mùa Hạ — Quần Hùng Đoạt Bảo Tương Dương", "color": "#00e5ff" },
+    "3": { "code": "Q3", "label": "Quý III", "festival": "Trung Thu Đoàn Viên", "subtitle": "Trăng Rằm Tương Dương — Đại Lễ Chí Tôn Ngập Túi", "color": "#ffcc00" },
+    "4": { "code": "Q4", "label": "Quý IV", "festival": "Đông Chí & Đại Lễ Cuối Năm", "subtitle": "Tất Niên Võ Lâm — Tri Ân Đại Gia & Quần Hùng Cả Năm", "color": "#ff33cc" }
+  },
+  "topup": {
+    "daily": {
+      "line": 101,
+      "desc": "Nạp Ngày Chuẩn VNG — Quà Khủng Mỗi Ngày: tích nạp TPoint trong ngày rinh ngay Long Châu, Chùy Tím, Bí Kíp Giáng Long, Truyền Thuyết Thần Long Phù & Trang Bị Chí Tôn! Các ngày trước trong tuần đạt mốc vẫn Nhận Bù thoải mái!",
+      "tiers": [
+        { "need": 50, "items": [{ "id": 1213, "count": 10, "bind": 1 }, { "id": 3300, "count": 3, "bind": 1 }, { "id": 9150, "count": 10, "bind": 1 }] },
+        { "need": 200, "items": [{ "id": 1213, "count": 25, "bind": 1 }, { "id": 3006, "count": 2, "bind": 1 }, { "id": 9120, "count": 8, "bind": 1 }] },
+        { "need": 500, "items": [{ "id": 1215, "count": 5, "bind": 1 }, { "id": 2042, "count": 6, "bind": 1 }, { "id": 990403, "count": 1, "bind": 1 }] },
+        { "need": 1000, "items": [{ "id": 113701, "count": 1, "bind": 1 }, { "id": 9736, "count": 1, "bind": 1 }, { "id": 3006, "count": 5, "bind": 1 }] },
+        { "need": 2000, "items": [{ "id": 114701, "count": 1, "bind": 1 }, { "id": 101999, "count": 1, "bind": 1 }, { "id": 1213, "count": 60, "bind": 1 }] },
+        { "need": 5000, "items": [{ "id": 114999, "count": 1, "bind": 1 }, { "id": 103999, "count": 1, "bind": 1 }, { "id": 2042, "count": 20, "bind": 1 }] }
+      ]
+    },
+    "longTerm": {
+      "line": 102,
+      "desc": "Đại Lễ Tích Nạp Quý Chí Tôn VNG: tích lũy toàn bộ TPoint nạp (hoặc săn BOSS +100 TP / Phó Bản +40 TP) nhận Trọn Bộ Thần Khí Chí Tôn, Hậu Nghệ Thần Cung, Bạch Kim Trường Tiêu & Xá Lợi Thần Long!",
+      "tiers": [
+        { "need": 200, "items": [{ "id": 1213, "count": 20, "bind": 1 }, { "id": 3300, "count": 5, "bind": 1 }, { "id": 9150, "count": 20, "bind": 1 }] },
+        { "need": 800, "items": [{ "id": 113701, "count": 1, "bind": 1 }, { "id": 990403, "count": 2, "bind": 1 }, { "id": 990404, "count": 2, "bind": 1 }] },
+        { "need": 2000, "items": [{ "id": 101999, "count": 1, "bind": 1 }, { "id": 102999, "count": 1, "bind": 1 }, { "id": 9736, "count": 2, "bind": 1 }] },
+        { "need": 5000, "items": [{ "id": 114999, "count": 1, "bind": 1 }, { "id": 103999, "count": 1, "bind": 1 }, { "id": 112999, "count": 1, "bind": 1 }, { "id": 2042, "count": 15, "bind": 1 }] },
+        { "need": 10000, "items": [{ "id": 118701, "count": 1, "bind": 1 }, { "id": 60800, "count": 1, "bind": 1 }, { "id": 108999, "count": 1, "bind": 1 }, { "id": 109999, "count": 1, "bind": 1 }] },
+        { "need": 20000, "items": [{ "id": 121999, "count": 1, "bind": 1 }, { "id": 122999, "count": 1, "bind": 1 }, { "id": 123999, "count": 1, "bind": 1 }, { "id": 124999, "count": 1, "bind": 1 }] },
+        { "need": 35000, "items": [{ "id": 114801, "count": 1, "bind": 1 }, { "id": 57007, "count": 1, "bind": 1 }, { "id": 111999, "count": 1, "bind": 1 }, { "id": 113999, "count": 1, "bind": 1 }] },
+        { "need": 60000, "items": [{ "id": 104999, "count": 1, "bind": 1 }, { "id": 105999, "count": 1, "bind": 1 }, { "id": 106999, "count": 1, "bind": 1 }, { "id": 107999, "count": 1, "bind": 1 }, { "id": 110999, "count": 1, "bind": 1 }] }
+      ]
+    },
+    "streak": {
+      "line": 103,
+      "dailyThreshold": 100,
+      "desc": "Nạp Liên Tục Tháng VNG: mỗi ngày tích nạp từ 100 TPoint (hoặc hạ 1 BOSS Thế Giới) được tính 1 ngày! Đủ mốc rinh Xá Lợi Thần Long, Tuyệt Học & Thần Cung!",
+      "tiers": [
+        { "days": 1, "items": [{ "id": 1213, "count": 15, "bind": 1 }, { "id": 3300, "count": 4, "bind": 1 }] },
+        { "days": 3, "items": [{ "id": 3006, "count": 4, "bind": 1 }, { "id": 9120, "count": 12, "bind": 1 }, { "id": 9150, "count": 25, "bind": 1 }] },
+        { "days": 5, "items": [{ "id": 10001, "count": 2, "bind": 1 }, { "id": 10002, "count": 2, "bind": 1 }, { "id": 2042, "count": 10, "bind": 1 }] },
+        { "days": 7, "items": [{ "id": 113701, "count": 1, "bind": 1 }, { "id": 9736, "count": 2, "bind": 1 }, { "id": 990501, "count": 1, "bind": 1 }] },
+        { "days": 14, "items": [{ "id": 114701, "count": 1, "bind": 1 }, { "id": 10003, "count": 3, "bind": 1 }, { "id": 10004, "count": 3, "bind": 1 }, { "id": 10005, "count": 3, "bind": 1 }] },
+        { "days": 21, "items": [{ "id": 114801, "count": 1, "bind": 1 }, { "id": 114999, "count": 1, "bind": 1 }, { "id": 1213, "count": 200, "bind": 1 }] }
+      ]
+    },
+    "weekly": {
+      "line": 104,
+      "desc": "Nạp Tuần Hoàng Kim (Tuần 1 → Tuần 4): tích nạp mỗi tuần nhận thần trang Chí Tôn, Xá Lợi, Bia Thần Kỳ & Chùy Tím!",
+      "tiers": [
+        { "need": 200, "items": [{ "id": 1213, "count": 15, "bind": 1 }, { "id": 9106, "count": 15, "bind": 1 }] },
+        { "need": 600, "items": [{ "id": 3006, "count": 4, "bind": 1 }, { "id": 9107, "count": 10, "bind": 1 }, { "id": 3300, "count": 6, "bind": 1 }] },
+        { "need": 1500, "items": [{ "id": 112999, "count": 1, "bind": 1 }, { "id": 2042, "count": 12, "bind": 1 }, { "id": 1215, "count": 8, "bind": 1 }] },
+        { "need": 3000, "items": [{ "id": 114999, "count": 1, "bind": 1 }, { "id": 60800, "count": 1, "bind": 1 }, { "id": 9736, "count": 2, "bind": 1 }] },
+        { "need": 6000, "items": [{ "id": 118701, "count": 1, "bind": 1 }, { "id": 101999, "count": 1, "bind": 1 }, { "id": 1213, "count": 120, "bind": 1 }] }
+      ]
+    }
+  },
+  "spend": {
+    "daily": {
+      "id": 201,
+      "tiers": [
+        { "need": 50, "items": [{ "id": 3300, "count": 2, "bind": 1 }, { "id": 9150, "count": 8, "bind": 1 }] },
+        { "need": 200, "items": [{ "id": 1213, "count": 12, "bind": 1 }, { "id": 9106, "count": 10, "bind": 1 }] },
+        { "need": 500, "items": [{ "id": 3006, "count": 3, "bind": 1 }, { "id": 9120, "count": 8, "bind": 1 }] },
+        { "need": 1200, "items": [{ "id": 2042, "count": 8, "bind": 1 }, { "id": 1215, "count": 5, "bind": 1 }, { "id": 9107, "count": 8, "bind": 1 }] },
+        { "need": 3000, "items": [{ "id": 113701, "count": 1, "bind": 1 }, { "id": 9736, "count": 1, "bind": 1 }, { "id": 1213, "count": 50, "bind": 1 }] }
+      ]
+    },
+    "monthly": {
+      "id": 202,
+      "tiers": [
+        { "need": 300, "items": [{ "id": 1213, "count": 15, "bind": 1 }, { "id": 3300, "count": 5, "bind": 1 }] },
+        { "need": 1000, "items": [{ "id": 3006, "count": 4, "bind": 1 }, { "id": 9120, "count": 12, "bind": 1 }, { "id": 9150, "count": 25, "bind": 1 }] },
+        { "need": 2500, "items": [{ "id": 113701, "count": 1, "bind": 1 }, { "id": 2042, "count": 12, "bind": 1 }] },
+        { "need": 5000, "items": [{ "id": 103999, "count": 1, "bind": 1 }, { "id": 9736, "count": 2, "bind": 1 }, { "id": 900031, "count": 10, "bind": 1 }] },
+        { "need": 10000, "items": [{ "id": 114999, "count": 1, "bind": 1 }, { "id": 114701, "count": 1, "bind": 1 }, { "id": 1213, "count": 100, "bind": 1 }] }
+      ]
+    },
+    "quarterly": {
+      "id": 203,
+      "tiers": [
+        { "need": 1000, "items": [{ "id": 1213, "count": 25, "bind": 1 }, { "id": 3006, "count": 3, "bind": 1 }] },
+        { "need": 3500, "items": [{ "id": 10001, "count": 2, "bind": 1 }, { "id": 10002, "count": 2, "bind": 1 }, { "id": 1230, "count": 10, "bind": 1 }] },
+        { "need": 8000, "items": [{ "id": 101999, "count": 1, "bind": 1 }, { "id": 9494, "count": 10, "bind": 1 }, { "id": 9495, "count": 10, "bind": 1 }] },
+        { "need": 16000, "items": [{ "id": 118701, "count": 1, "bind": 1 }, { "id": 60800, "count": 1, "bind": 1 }, { "id": 9393, "count": 12, "bind": 1 }] },
+        { "need": 30000, "items": [{ "id": 114801, "count": 1, "bind": 1 }, { "id": 9736, "count": 3, "bind": 1 }, { "id": 1213, "count": 200, "bind": 1 }] }
+      ]
+    },
+    "yearly": {
+      "id": 204,
+      "tiers": [
+        { "need": 3000, "items": [{ "id": 1213, "count": 40, "bind": 1 }, { "id": 3300, "count": 10, "bind": 1 }] },
+        { "need": 10000, "items": [{ "id": 101999, "count": 1, "bind": 1 }, { "id": 103999, "count": 1, "bind": 1 }, { "id": 9120, "count": 30, "bind": 1 }] },
+        { "need": 25000, "items": [{ "id": 114999, "count": 1, "bind": 1 }, { "id": 2042, "count": 30, "bind": 1 }, { "id": 9408, "count": 30, "bind": 1 }] },
+        { "need": 50000, "items": [{ "id": 121999, "count": 1, "bind": 1 }, { "id": 122999, "count": 1, "bind": 1 }, { "id": 123999, "count": 1, "bind": 1 }, { "id": 124999, "count": 1, "bind": 1 }] },
+        { "need": 100000, "items": [{ "id": 114801, "count": 1, "bind": 1 }, { "id": 118701, "count": 1, "bind": 1 }, { "id": 57007, "count": 2, "bind": 1 }, { "id": 1213, "count": 500, "bind": 1 }] }
+      ]
+    }
+  },
+  "shop": [
+    { "itemId": 101999, "price": 1800, "money": 1, "effect": "【Thần Binh VIP】Chí Tôn Thần Kiếm (+3.000 Tấn Công) — Vũ khí trấn phái Chí Tôn!" },
+    { "itemId": 114999, "price": 2200, "money": 1, "effect": "【Thần Khí VIP】Chí Tôn Thần Khí (+2.500 Công, +10.000 Sinh Lực) — Hào quang rực rỡ!" },
+    { "itemId": 103999, "price": 1500, "money": 1, "effect": "【Bảo Giáp VIP】Chí Tôn Bảo Y (+8.000 Sinh Lực) — Giáp trụ bất hoại Chí Tôn!" },
+    { "itemId": 112999, "price": 1200, "money": 1, "effect": "【Phi Phong VIP】Chí Tôn Phi Phong (+6.000 Sinh Lực) — Áo choàng bá chủ giang hồ!" },
+    { "itemId": 114801, "price": 4500, "money": 1, "effect": "【Đệ Nhất Thần Cung】Hậu Nghệ Thần Cung (+24.546 Công, +128.290 Sinh Lực)!" },
+    { "itemId": 118701, "price": 2800, "money": 1, "effect": "【Đệ Nhất Động Tiêu】Bạch Kim Trường Tiêu (+10.000 Công, +50.000 Sinh Lực)!" },
+    { "itemId": 113701, "price": 980, "money": 1, "effect": "【Truyền Thuyết Bảo Phù】Truyền Thuyết - Thần Long Phù (+3.888 Công, +38.888 Sinh Lực)!" },
+    { "itemId": 60800, "price": 1280, "money": 1, "effect": "【Bảo Bội Thất Tịch】Thất Tịch Đối Bội (+2.500 Công, +53.200 Sinh Lực)!" },
+    { "itemId": 9736, "price": 650, "money": 1, "effect": "【Kinh Mạch Đại Thành】Khí Chân Long Hộ Thể — Kích hoạt hào quang rồng vàng quanh thân!" },
+    { "itemId": 2042, "price": 90, "money": 1, "effect": "【Tuyệt Học】Bí Kíp Giáng Long Thập Bát Chưởng!" },
+    { "itemId": 9408, "price": 90, "money": 1, "effect": "【Tuyệt Học】Dịch Cân Đơn tu luyện Dịch Cân Kinh!" },
+    { "itemId": 3006, "price": 85, "money": 1, "effect": "【Rèn Trang Bị】Chùy tím Thiên Chùy Bách Luyện (+3 sao cường hóa tức thì)!" },
+    { "itemId": 1213, "price": 60, "money": 1, "effect": "【Kinh Mạch】Long Châu đả thông Chân Long kinh mạch!" },
+    { "itemId": 3300, "price": 35, "money": 1, "effect": "【Tầm Bảo】Thông Tím đào kho báu Sóc Báu Tương Dương (49:72)!" },
+    { "itemId": 9150, "price": 15, "money": 1, "effect": "【Bát Quái】Đá Huyền Hoàng mở Túi Như Ý tích Hỗn Độn Chi Khí!" }
+  ],
+  "raceRewards": {
+    "top1": [{ "id": -2, "count": 5000, "bind": 0 }, { "id": 114801, "count": 1, "bind": 1 }, { "id": 114999, "count": 1, "bind": 1 }, { "id": 9736, "count": 3, "bind": 1 }, { "id": 1213, "count": 100, "bind": 1 }],
+    "top3": [{ "id": -2, "count": 2500, "bind": 0 }, { "id": 118701, "count": 1, "bind": 1 }, { "id": 101999, "count": 1, "bind": 1 }, { "id": 1215, "count": 15, "bind": 1 }, { "id": 3006, "count": 8, "bind": 1 }],
+    "top10": [{ "id": -3, "count": 3000, "bind": 1 }, { "id": 113701, "count": 1, "bind": 1 }, { "id": 1213, "count": 40, "bind": 1 }, { "id": 2042, "count": 10, "bind": 1 }, { "id": 3300, "count": 10, "bind": 1 }]
+  }
+}

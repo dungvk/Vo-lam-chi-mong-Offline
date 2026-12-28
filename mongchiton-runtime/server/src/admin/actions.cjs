@@ -780,9 +780,33 @@ function achievement(r, b) {
 function welfare(r, b) {
   const w = (r.welfare ||= { sign: { month: '', mask: 0, claimed: {} },
     online: { day: '', seconds: 0, tiers: {}, loginDate: '', loginTotal: 0, logins: {} }, codes: {} });
+  const d = new Date(), today = `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  const ensureDaily = () => {
+    if (w.daily?.day !== today) {
+      w.daily = { day: today, login: 1, monsters: 0, tasks: 0, instances: 0, pvp: 0, boss: 0, exp: 0, chanKhi: 0,
+        checked: false, chests: {}, bonusScore: 0, boxCount: 0, boxUntil: 0 };
+    }
+    return w.daily;
+  };
   const done = [];
   if (b.resetSign === true) { w.sign = { month: '', mask: 0, claimed: {} }; done.push('đã đặt lại điểm danh'); }
   if (b.resetOnline === true) { w.online = { day: '', seconds: 0, tiers: {}, loginDate: '', loginTotal: 0, logins: {} }; done.push('đã đặt lại quà online'); }
+  if (b.resetActive === true) {
+    const daily = ensureDaily();
+    daily.checked = false; daily.chests = {}; daily.bonusScore = 0;
+    done.push('đã đặt lại báo danh & rương Năng Động hôm nay');
+  }
+  if (b.resetBox === true) {
+    const daily = ensureDaily();
+    daily.boxCount = 0; daily.boxUntil = 0;
+    done.push('đã đặt lại Hộp Quà Online hôm nay');
+  }
+  if (b.addActiveScore !== undefined) {
+    const add = int(b.addActiveScore, 1, 500, 'Điểm Năng Động');
+    const daily = ensureDaily();
+    daily.bonusScore = Math.min(500, (daily.bonusScore || 0) + add);
+    done.push(`đã cộng +${add} điểm Năng Động hôm nay`);
+  }
   if (b.clearCodes === true) { w.codes = {}; done.push('đã xóa toàn bộ giftcode đã nhận'); }
   if (typeof b.clearCode === 'string' && b.clearCode.trim()) {
     const code = b.clearCode.trim().toUpperCase();

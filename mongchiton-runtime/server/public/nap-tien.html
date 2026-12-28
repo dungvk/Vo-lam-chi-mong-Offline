@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cổng Nạp TPoint & Đặc Quyền VIP — Võ Lâm Chí Mộng VNG</title>
+<style>
+  :root {
+    --bg: #0f0b08; --bg2: #1c140e; --card: #231912; --card-hover: #2d2016;
+    --line: #4d3723; --gold: #f5c451; --gold-bright: #ffe28a; --red: #c9371e; --red-bright: #e84c2b;
+    --text: #f7efe2; --muted: #b8a58e; --ok: #46c96b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font: 14px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #3a1f0f 0%, var(--bg) 55%);
+    color: var(--text); min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(90deg, #1b0f08, #381b0c, #1b0f08);
+    border-bottom: 2px solid var(--gold); padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    position: sticky; top: 0; z-index: 10; box-shadow: 0 6px 24px rgba(0,0,0,.6);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-badge {
+    background: linear-gradient(135deg, var(--gold), #c7881a); color: #1b0f08;
+    font-weight: 900; padding: 6px 12px; border-radius: 8px; letter-spacing: .05em;
+  }
+  .brand h1 { margin: 0; font-size: 19px; color: var(--gold-bright); }
+  .brand p { margin: 0; font-size: 12px; color: var(--muted); }
+  .nav-links { display: flex; gap: 10px; }
+  .nav-links a {
+    color: var(--gold-bright); text-decoration: none; border: 1px solid var(--line);
+    background: rgba(255,255,255,.05); padding: 7px 14px; border-radius: 8px; font-weight: 600;
+  }
+  .nav-links a:hover { border-color: var(--gold); background: rgba(245,196,81,.15); }
+
+  .container { max-width: 1220px; margin: 0 auto; padding: 22px 20px 60px; }
+  .selector-bar {
+    background: linear-gradient(180deg, #2a1d13, #1e150e);
+    border: 1px solid var(--gold); border-radius: 14px; padding: 18px 20px;
+    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+    margin-bottom: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  }
+  .role-pick { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; flex: 1; }
+  select, input {
+    background: #140e09; color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 9px 12px; font: inherit;
+  }
+  select:focus, input:focus { outline: 2px solid rgba(245,196,81,.35); border-color: var(--gold); }
+  select { min-width: 280px; font-weight: 600; }
+  .wallet-pills { display: flex; gap: 12px; flex-wrap: wrap; }
+  .pill {
+    background: #140e09; border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 14px; min-width: 135px;
+  }
+  .pill .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+  .pill .v { font-size: 17px; font-weight: 800; color: var(--gold-bright); }
+
+  .section-title {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap;
+    margin: 10px 0 14px; border-left: 4px solid var(--gold); padding-left: 12px;
+  }
+  .section-title h2 { margin: 0; font-size: 18px; color: var(--gold-bright); }
+  .section-title span { font-size: 13px; color: var(--muted); }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .pkg {
+    background: linear-gradient(180deg, var(--card), #18110c);
+    border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px; position: relative;
+    transition: transform .15s, border-color .15s, box-shadow .15s;
+  }
+  .pkg:hover {
+    transform: translateY(-3px); border-color: var(--gold);
+    box-shadow: 0 10px 26px rgba(245,196,81,.16);
+  }
+  .pkg-badge {
+    align-self: flex-start; background: linear-gradient(90deg, var(--red), var(--red-bright));
+    color: #fff; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px;
+    letter-spacing: .04em;
+  }
+  .pkg-badge.claimed { background: #3b3129; color: var(--muted); }
+  .pkg h3 { margin: 0; font-size: 17px; color: var(--gold-bright); }
+  .pkg-tp { font-size: 22px; font-weight: 900; color: #fff; }
+  .pkg-tp small { font-size: 13px; color: var(--ok); font-weight: 700; margin-left: 6px; }
+  .pkg-desc { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 36px; }
+  .pkg-items {
+    list-style: none; margin: 0; padding: 8px 10px; background: rgba(0,0,0,.3);
+    border-radius: 8px; border: 1px solid rgba(255,255,255,.06);
+    display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; flex: 1;
+  }
+  .pkg-items li { display: flex; justify-content: space-between; gap: 8px; }
+  .pkg-items .qty { color: var(--gold); font-weight: 700; white-space: nowrap; }
+  .btn-pay {
+    cursor: pointer; border: none; border-radius: 9px; padding: 10px 14px;
+    font: inherit; font-weight: 800; font-size: 14px;
+    background: linear-gradient(180deg, #f7cf65, #d4961f); color: #1d1006;
+    box-shadow: 0 4px 12px rgba(212,150,31,.35);
+  }
+  .btn-pay:hover { background: linear-gradient(180deg, #ffe184, #e5a528); }
+  .btn-pay:disabled { opacity: .5; cursor: default; }
+
+  .custom-box {
+    margin-top: 26px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 14px; padding: 18px 20px; display: flex; flex-wrap: wrap;
+    gap: 12px; align-items: center;
+  }
+  #toast {
+    position: fixed; right: 20px; bottom: 20px; max-width: 460px;
+    display: flex; flex-direction: column; gap: 10px; z-index: 50;
+  }
+  .toast-msg {
+    padding: 12px 16px; border-radius: 10px; font-weight: 600;
+    box-shadow: 0 8px 26px rgba(0,0,0,.5);
+  }
+  .toast-msg.ok { background: #173822; border: 1px solid var(--ok); color: #bff5cd; }
+  .toast-msg.err { background: #421616; border: 1px solid #e05252; color: #ffd0d0; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="brand-badge">VNG PAY</span>
+    <div>
+      <h1>Cổng Nạp TPoint & Đặc Quyền VIP — Võ Lâm Chí Mộng</h1>
+      <p>Nạp trực tiếp 0đ Offline · Kích hoạt tức thì toàn bộ mốc Nạp Ngày / Tuần / Tháng / Quý / Năm & Gửi quà qua Phi Cáp Truyền Thư</p>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a href="/choi/">Vào Game Ngay</a>
+    <a href="/admin/">Trung Tâm GM Admin</a>
+  </div>
+</header>
+
+<div class="container">
+  <div class="selector-bar">
+    <div class="role-pick">
+      <strong>Chọn nhân vật nhận nạp:</strong>
+      <select id="role-select"></select>
+      <button type="button" class="btn-pay" id="refresh-btn" style="padding:8px 14px">Làm mới</button>
+    </div>
+    <div class="wallet-pills">
+      <div class="pill"><div class="k">TPoint hiện có</div><div class="v" id="w-gold">0</div></div>
+      <div class="pill"><div class="k">TPoint Khóa</div><div class="v" id="w-locked">0</div></div>
+      <div class="pill"><div class="k">Cấp VIP / Tổng Nạp</div><div class="v" id="w-vip">VIP 0</div></div>
+    </div>
+  </div>
+
+  <div class="section-title">
+    <h2>Gói Nạp Khuyến Mãi & Thẻ Đặc Quyền Chuẩn VNG</h2>
+    <span>Vật phẩm tặng kèm gửi thẳng vào Phi Cáp Truyền Thư (phím H trong game) — không lo đầy túi!</span>
+  </div>
+  <div class="grid" id="pkg-grid"></div>
+
+  <div class="custom-box">
+    <strong>Nạp TPoint Tùy Chọn Nhanh:</strong>
+    <input id="custom-tp" type="number" min="50" max="500000" value="5000" style="width:150px">
+    <button type="button" class="btn-pay" id="custom-btn">Nạp Ngay Số TPoint Này</button>
+    <span style="color:var(--muted);font-size:13px">Cộng trực tiếp vào ví TPoint và tính 100% vào tất cả sự kiện Nạp & VIP trong game.</span>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n || 0).toLocaleString('vi-VN');
+let state = { roles: [], packages: [] };
+
+function h(tag, props, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'text') el.textContent = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, String(v));
+  }
+  for (const c of children.flat()) {
+    if (c !== null && c !== undefined && c !== false) el.append(c instanceof Node ? c : String(c));
+  }
+  return el;
+}
+
+function toast(text, ok = true) {
+  const el = h('div', { class: 'toast-msg ' + (ok ? 'ok' : 'err'), text });
+  $('toast').append(el);
+  setTimeout(() => el.remove(), 5500);
+}
+
+function vipOf(total) {
+  const thresholds = [100, 500, 1000, 2000, 5000, 10000, 20000, 35000, 50000, 80000, 120000, 200000];
+  let lv = 0;
+  for (const t of thresholds) if (total >= t) lv++;
+  return lv;
+}
+
+function selectedRole() {
+  const id = Number($('role-select').value);
+  return state.roles.find(r => r.id === id) || state.roles[0] || null;
+}
+
+function renderWallet() {
+  const r = selectedRole();
+  $('w-gold').textContent = r ? fmt(r.gold) : '0';
+  $('w-locked').textContent = r ? fmt(r.locked) : '0';
+  $('w-vip').textContent = r ? `VIP ${vipOf(r.totalTopup)} (${fmt(r.totalTopup)} TP)` : 'VIP 0';
+  renderPackages();
+}
+
+function renderPackages() {
+  const r = selectedRole();
+  const bought = new Set(r?.payBought || []);
+  $('pkg-grid').replaceChildren(...state.packages.map(p => {
+    const isFirst = !bought.has(p.id) && (p.firstMult || 1) > 1;
+    const gainTp = p.tpoint * (isFirst ? p.firstMult : 1);
+    const extras = [];
+    if (p.lockedBonus) extras.push({ name: 'TPoint Khóa tặng thêm', qty: '+' + fmt(p.lockedBonus) });
+    if (p.copperBonus) extras.push({ name: 'Ngân lượng Đồng', qty: '+' + fmt(p.copperBonus) });
+    if (p.mountName) extras.push({ name: 'Thần Thú: ' + p.mountName, qty: 'Vĩnh viễn' });
+    if (p.tenmauDays) extras.push({ name: 'Sắc Danh VIP Cầu Vồng', qty: p.tenmauDays + ' ngày' });
+    for (const it of p.items || []) extras.push({ name: it.name, qty: 'x' + it.count });
+
+    return h('div', { class: 'pkg' },
+      h('span', { class: 'pkg-badge' + (!isFirst && p.firstMult > 1 ? ' claimed' : ''), text: isFirst ? p.badge : (p.firstMult > 1 ? 'ĐÃ NHẬN X' + p.firstMult + ' · NẠP THƯỜNG' : p.badge) }),
+      h('h3', { text: p.name }),
+      h('div', { class: 'pkg-tp' },
+        `${fmt(gainTp)} TPoint`,
+        isFirst ? h('small', { text: `(Gốc ${fmt(p.tpoint)} x${p.firstMult})` }) : null),
+      h('p', { class: 'pkg-desc', text: p.desc }),
+      h('ul', { class: 'pkg-items' }, extras.slice(0, 6).map(e =>
+        h('li', {}, h('span', { text: e.name }), h('span', { class: 'qty', text: e.qty })))),
+      h('button', {
+        type: 'button',
+        class: 'btn-pay',
+        disabled: !r,
+        text: `Nạp Ngay · ${p.vndLabel}`,
+        onclick: () => buyPackage(p.id),
+      }),
+    );
+  }));
+}
+
+async function loadState(keepRoleId) {
+  const res = await fetch('/api/pay/packages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  const data = await res.json();
+  if (!data.ok) throw Error(data.error || 'Không tải được cổng nạp.');
+  state = data;
+  const sel = $('role-select');
+  const prev = keepRoleId || Number(sel.value);
+  sel.replaceChildren(...(data.roles.length
+    ? data.roles.map(r => h('option', {
+        value: String(r.id),
+        text: `${r.online ? '🟢 [Đang Online] ' : '⚪ '}${r.name} (Cấp ${r.level} · ID ${r.id} · TK ${r.account})`,
+      }))
+    : [h('option', { value: '0', text: 'Chưa có nhân vật — hãy tạo nhân vật trước!' })]));
+  if (prev && data.roles.some(r => r.id === prev)) sel.value = String(prev);
+  renderWallet();
+}
+
+async function buyPackage(packageId, customAmount) {
+  const r = selectedRole();
+  if (!r) return toast('Hãy tạo và chọn một nhân vật trước khi nạp!', false);
+  try {
+    const res = await fetch('/api/pay/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ roleId: r.id, packageId, customAmount }),
+    });
+    const data = await res.json();
+    if (!data.ok) throw Error(data.error || 'Nạp thất bại.');
+    toast(data.message, true);
+    await loadState(r.id);
+  } catch (e) {
+    toast(e.message, false);
+  }
+}
+
+$('role-select').addEventListener('change', renderWallet);
+$('refresh-btn').addEventListener('click', () => loadState().then(() => toast('Đã cập nhật trạng thái nhân vật.')).catch(e => toast(e.message, false)));
+$('custom-btn').addEventListener('click', () => buyPackage('custom', Number($('custom-tp').value) || 1000));
+loadState().catch(e => toast(e.message, false));
+</script>
+</body>
+</html>

@@ -229,7 +229,7 @@ test('normal scenes keep one shared copy keyed by scene id',()=>{
  }finally{h.close();}
 });
 
-test('activity BOSS tab lists verified scheduled bosses; card tabs answer an empty page',t=>{
+test('activity BOSS tab lists verified scheduled bosses; card tabs answer populated activity pages',t=>{
  t.mock.timers.enable({apis:['Date'],now:new Date(2026,11,4,9,0,0)});
  const h=harness();
  try{
@@ -241,7 +241,8 @@ test('activity BOSS tab lists verified scheduled bosses; card tabs answer an emp
   const id=p.readInt32BE(o);o+=4;assert.equal(id,1082);assert.equal(str(),'Hoắc Đô');o+=2;
   assert.equal(p.readInt32BE(o),10019);o+=4;assert.equal(str(),'Xích Doan');assert.equal(p.readInt32BE(o),20160);
   h.game.handle(a,951,body(w=>w.u8(1).u16(1)));
-  assert.deepEqual([...h.last(a,971).b],[1,0,1,0,1,0]);
+  const list=h.last(a,971).b;
+  assert.equal(list[0],1);assert.equal(list.readUInt16BE(1),1);assert.ok(list.readUInt16BE(3)>=1);assert.ok(list[5]>0);
  }finally{h.close();}
 });
 

@@ -43,7 +43,12 @@ const dayKey = t => {const d = new Date(t);return d.getFullYear()*10000+(d.getMo
 const cheb = (ax,ay,bx,by) => Math.max(Math.abs(ax-bx),Math.abs(ay-by));   // client `hy`
 
 module.exports = ({send,clients,roles,save,world,transfer=()=>false,guildOf,earn,hurt,maxHp,
-                   grant,now=()=>Date.now(),random=Math.random,options={}}) => {
+                   grant,now=()=>Date.now(),isOpen=null,windowClosesAt=null,onParticipate=()=>{},random=Math.random,options={}}) => {
+  const checkOpen = t => (typeof isOpen === 'function' ? isOpen(t) : openAt(t));
+  const checkClosesAt = t => {
+    const custom = typeof windowClosesAt === 'function' ? windowClosesAt(t) : 0;
+    return custom > t ? custom : closesAt(t);
+  };
   const cfg = {...balance,...options};
   const swords = data.swords, cannons = data.cannons;
   const swordOf = type => swords.find(s=>s.type===type);
@@ -92,13 +97,13 @@ module.exports = ({send,clients,roles,save,world,transfer=()=>false,guildOf,earn
       write:w=>w.u32(s.entityId).u8(3).str(s.name).i32(s.cfgId).i32(s.model).u8(0).u16(1)
         .i16(e.x).i16(e.y).u8(0).i32(1).i32(1).u8(0).u8(0).u16(0)};
     session.ground.set(s.type,e);
-    if (world) world.add(e);
+    if (world?.add) world.add(e);
   }
   function despawn(s) {
     const e = session?.ground.get(s.type);
     if (!e) return;
     session.ground.delete(s.type);
-    if (world) world.remove(e);
+    if (world?.remove) world.remove(e);
   }
   function drop(s,x,y) {
     if (!session) return;
@@ -210,7 +215,7 @@ module.exports = ({send,clients,roles,save,world,transfer=()=>false,guildOf,earn
   // No instancing (docs/ARCHITECTURE.md §8): one battlefield at a time, fought in the shared scene 20197.
   // The cross-server roster collapses to the single local one, so S2620 always offers exactly one line.
   function open() {
-    session = {line:1,until:closesAt(now()),began:now(),inside:new Set(),home:new Map(),
+    session = {line:1,until:checkClosesAt(now()),began:now(),inside:new Set(),home:new Map(),
       joined:new Map(),paid:new Map(),held:new Map(),ground:new Map(),pulls:new Map(),shown:0,fired:new Map()};
     for (const s of swords) spawn(s);
   }
@@ -237,7 +242,7 @@ module.exports = ({send,clients,roles,save,world,transfer=()=>false,guildOf,earn
   // `home` has to be sampled before the transfer, or the way back would be scene 20197 itself.
   function join(ws,home = {scene:ws.role.scene,x:ws.role.x,y:ws.role.y},counted = true) {
     const a = st(ws.role);
-    if (counted) a.runs++;
+    if (counted) { a.runs++; onParticipate(ws); }
     a.line = 1;
     session.inside.add(ws);
     session.home.set(ws,home);
@@ -265,7 +270,7 @@ module.exports = ({send,clients,roles,save,world,transfer=()=>false,guildOf,earn
   // the mount gate is community-sourced and therefore off by default.
   function gate(ws) {
     if (level(ws.role) < MIN_LEVEL) return `Cần đạt cấp ${MIN_LEVEL} mới vào Luận Kiếm Đài liên server.`;
-    if (!openAt(now())) return 'Chưa tới giờ Hoa Sơn Luận Kiếm: 21:00-22:00 thứ Hai và thứ Năm.';
+    if (!checkOpen(now())) return 'Chưa tới giờ Hoa Sơn Luận Kiếm: 21:00-22:00 thứ Hai và thứ Năm.';
     if (cfg.requireMount ?? data.requireMount) {
       const owned = (ws.role.mounts?.list||[]).some(m=>(m.horseId||0) >= (cfg.minMountModel ?? data.minMountModel));
       if (!owned) return 'Cần có thú cưỡi Viêm Báo trở lên mới vào Luận Kiếm Đài.';
@@ -355,9 +360,9 @@ module.exports = ({send,clients,roles,save,world,transfer=()=>false,guildOf,earn
     const t = now();
     if (t-stepped < cfg.stepMs) return;
     stepped = t;
-    if (!session && openAt(t)) open();
+    if (!session && checkOpen(t)) open();
     if (!session) return;
-    if (!openAt(t) || session.until <= t) {close();return;}
+    if (!checkOpen(t) || session.until <= t) {close();return;}
     // Anyone who walked, warped or died out of the scene stops counting.
     for (const ws of [...session.inside])
       if (!online(ws) || !ws.role || ws.role.scene !== SCENE) leave(ws,false);

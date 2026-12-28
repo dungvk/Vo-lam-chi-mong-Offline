@@ -1,0 +1,101 @@
+{
+  "autoRotate": true,
+  "rotateMinutes": 15,
+  "continuousBossEnabled": true,
+  "continuousBossIntervalSec": 180,
+  "maxContinuousBosses": 10,
+  "worldBossAutoRespawnSec": 180,
+  "events": [
+    {
+      "key": "mongol_siege",
+      "name": "Mông Cổ Công Thành · Huyết Chiến Tương Dương",
+      "badge": "CÔNG THÀNH",
+      "expBonus": 0.5,
+      "scenes": [20002],
+      "desc": "Đại quân Mông Cổ và Quốc Sư Kim Luân Pháp Vương bao vây quảng trường Tương Dương! Cấm vệ quân đồng loạt hiệu triệu quần hùng bảo vệ tòa thành!",
+      "banners": [
+        { "scene": 20002, "x": 60, "y": 64, "name": "Đại Kỳ Phòng Thủ Tương Dương", "model": 10056 },
+        { "scene": 20002, "x": 82, "y": 64, "name": "Đại Kỳ Kháng Mông Cổ", "model": 10057 },
+        { "scene": 20002, "x": 60, "y": 86, "name": "Chiến Kỳ Nghĩa Quân", "model": 10058 },
+        { "scene": 20002, "x": 82, "y": 86, "name": "Chiến Kỳ Quần Hùng", "model": 10059 }
+      ],
+      "spawns": [
+        { "scene": 20002, "x": 69, "y": 73, "name": "【Nguyên Soái】Đại Hãn Mông Cổ", "model": 311, "level": 150, "hp": 3500000, "isBoss": true, "topup": 150, "locked": 600, "copper": 8000000, "talk": "San phẳng Tương Dương cho bản Hãn!", "items": [{ "id": 9222, "count": 2 }, { "id": 1213, "count": 20 }, { "id": 3006, "count": 2 }] },
+        { "scene": 20002, "x": 74, "y": 76, "name": "【Quốc Sư】Kim Luân Pháp Vương", "model": 10026, "level": 145, "hp": 2800000, "isBoss": true, "topup": 120, "locked": 500, "copper": 6000000, "talk": "Long Tượng Bát Nhã Công — Ai dám cản ta?!", "items": [{ "id": 9221, "count": 3 }, { "id": 2042, "count": 4 }, { "id": 7012, "count": 2 }] },
+        { "scene": 20002, "x": 64, "y": 70, "name": "Thiết Giáp Lực Sĩ Mông Cổ", "model": 310, "level": 120, "hp": 650000, "count": 4, "spread": 10, "topup": 25, "locked": 120, "copper": 1200000, "items": [{ "id": 3300, "count": 1 }, { "id": 9150, "count": 4 }] },
+        { "scene": 20002, "x": 78, "y": 80, "name": "Thủ Lĩnh Thiết Kỵ Mông Cổ", "model": 10083, "level": 115, "hp": 480000, "count": 5, "spread": 12, "topup": 20, "locked": 100, "copper": 900000, "items": [{ "id": 1213, "count": 5 }] },
+        { "scene": 20002, "x": 68, "y": 84, "name": "Tiên Phong Mông Cổ Tinh Binh", "model": 162, "level": 100, "hp": 240000, "count": 8, "spread": 16, "topup": 10, "locked": 60, "copper": 500000, "items": [{ "id": 9150, "count": 2 }] }
+      ]
+    },
+    {
+      "key": "treasure_rain",
+      "name": "Bảo Vật Thiên Giáng · Mưa Thần Kiếm & Đạo Tặc Hoàng Kim",
+      "badge": "MƯA BẢO VẬT",
+      "expBonus": 0.3,
+      "scenes": [20002, 20009, 20001],
+      "desc": "Thiên tượng dị biến! Hàng loạt Linh Kiếm Kho Báu và Đạo Tặc Hoàng Kim mang theo Rương Tử Kim, TPoint Khóa & Đá Huyền Hoàng xuất hiện khắp Tương Dương, Đào Hoa và Chung Nam Sơn!",
+      "spawns": [
+        { "scene": 20002, "x": 66, "y": 72, "name": "【Thiên Giáng】Hiên Viên Bảo Kiếm", "model": 4778, "level": 100, "hp": 180000, "count": 6, "spread": 20, "isBoss": true, "topup": 40, "locked": 300, "copper": 3000000, "items": [{ "id": 7012, "count": 1 }, { "id": 9150, "count": 6 }, { "id": 3300, "count": 2 }] },
+        { "scene": 20002, "x": 85, "y": 85, "name": "Đạo Tặc Hoàng Kim Tương Dương", "model": 192, "level": 95, "hp": 150000, "count": 6, "spread": 24, "topup": 25, "locked": 200, "copper": 2500000, "talk": "Kho báu này là của ta, đừng hòng cướp!", "items": [{ "id": 9221, "count": 1 }, { "id": 7006, "count": 1 }] },
+        { "scene": 20009, "x": 75, "y": 75, "name": "【Đào Hoa】Linh Kiếm Phúc Lộc", "model": 4777, "level": 90, "hp": 140000, "count": 5, "spread": 22, "topup": 30, "locked": 220, "copper": 2000000, "items": [{ "id": 1213, "count": 8 }, { "id": 3300, "count": 2 }] },
+        { "scene": 20001, "x": 85, "y": 90, "name": "Đạo Tặc Kho Báu Chung Nam", "model": 185, "level": 80, "hp": 100000, "count": 5, "spread": 20, "topup": 20, "locked": 150, "copper": 1500000, "items": [{ "id": 7004, "count": 2 }, { "id": 1213, "count": 5 }] }
+      ]
+    },
+    {
+      "key": "mythic_beasts",
+      "name": "Tứ Linh & Thượng Cổ Niên Thú Đại Náo Giang Hồ",
+      "badge": "THẦN THÚ GIÁNG THẾ",
+      "expBonus": 0.5,
+      "scenes": [20002, 20015, 20012],
+      "desc": "Thượng Cổ Niên Thú Vương cùng Bạch Hổ Thánh Thú và Thần Cơ Hung Thú giáng lâm Tương Dương, Hoa Sơn & Chung Nam Sơn! Hạ thần thú nhận Mộng Huyễn Đơn, Thông Vàng & Rương Kim Cương!",
+      "spawns": [
+        { "scene": 20002, "x": 70, "y": 74, "name": "【Thượng Cổ】Niên Thú Chí Tôn Vương", "model": 10130, "level": 160, "hp": 3800000, "isBoss": true, "topup": 180, "locked": 800, "copper": 10000000, "talk": "Gào!! Kẻ nào dám kinh động giấc ngủ ngàn năm của Niên Thú?!", "items": [{ "id": 3015, "count": 2 }, { "id": 9222, "count": 2 }, { "id": 9120, "count": 12 }] },
+        { "scene": 20015, "x": 75, "y": 75, "name": "【Thánh Thú】Bạch Hổ Đỉnh Hoa Sơn", "model": 188, "level": 150, "hp": 2600000, "isBoss": true, "topup": 130, "locked": 600, "copper": 7000000, "talk": "Phong vân Hoa Sơn quy phục dưới trướng Bạch Hổ!", "items": [{ "id": 9221, "count": 3 }, { "id": 1230, "count": 6 }, { "id": 3006, "count": 2 }] },
+        { "scene": 20012, "x": 80, "y": 80, "name": "【Thần Cơ】Huyền Vũ Cơ Quan Thú", "model": 10023, "level": 140, "hp": 2400000, "isBoss": true, "topup": 120, "locked": 500, "copper": 6000000, "items": [{ "id": 10001, "count": 1 }, { "id": 9106, "count": 15 }, { "id": 1213, "count": 20 }] },
+        { "scene": 20002, "x": 74, "y": 82, "name": "Tiểu Niên Thú Hộ Pháp", "model": 183, "level": 110, "hp": 380000, "count": 6, "spread": 16, "topup": 20, "locked": 120, "copper": 1000000, "items": [{ "id": 9120, "count": 3 }] }
+      ]
+    },
+    {
+      "key": "bonfire_feast",
+      "name": "Đại Yến Tiệc Tương Dương & Nghi Lễ Chí Tôn Giá Lâm",
+      "badge": "YẾN TIỆC X2 + LỘC",
+      "expBonus": 1.0,
+      "scenes": [20002],
+      "bonfire": { "scene": 20002, "x": 70, "y": 73, "radius": 28, "lockedGold": 30, "copper": 150000, "zhenqi": 1500 },
+      "desc": "Quảng trường Tương Dương mở Đại Yến Tiệc Hoàng Gia! Cấm Vệ Quân đồng loạt quỳ gối nghênh đón anh hùng, mọi nhân vật đứng tại Tương Dương tự động nhận Mưa EXP + Chân Khí + TPoint Khóa mỗi 6 giây!",
+      "banners": [
+        { "scene": 20002, "x": 66, "y": 69, "name": "Thần Kiếm Chúc Phúc Đông", "model": 4778 },
+        { "scene": 20002, "x": 75, "y": 69, "name": "Thần Kiếm Chúc Phúc Tây", "model": 4777 },
+        { "scene": 20002, "x": 66, "y": 78, "name": "Long Kỳ Đại Yến Tiệc", "model": 10056 },
+        { "scene": 20002, "x": 75, "y": 78, "name": "Phụng Kỳ Đại Yến Tiệc", "model": 10057 }
+      ],
+      "spawns": [
+        { "scene": 20002, "x": 71, "y": 75, "name": "【Yến Tiệc】Thần Lộc Phát Tài Thú", "model": 309, "level": 100, "hp": 800000, "count": 3, "spread": 10, "isBoss": true, "topup": 60, "locked": 400, "copper": 5000000, "talk": "Chúc chư vị anh hùng Tương Dương tài lộc dồi dào!", "items": [{ "id": 7006, "count": 2 }, { "id": 3300, "count": 3 }] }
+      ]
+    },
+    {
+      "key": "demon_invasion",
+      "name": "Quần Ma Loạn Thế · Thập Đại Ác Nhân Xâm Lăng (X2 EXP Bản Đồ)",
+      "badge": "MA GIÁO XÂM LĂNG",
+      "expBonus": 1.0,
+      "scenes": [20001, 20003, 20005, 20011, 20014, 20015],
+      "desc": "Thập Đại Ác Nhân đồng loạt xuất hiện tại 6 bản đồ luyện công kèm hiệu ứng +100% EXP toàn bản đồ! Quần hùng xuất kích trừ ma vệ đạo!",
+      "spawns": [
+        { "scene": 20014, "x": 75, "y": 75, "name": "【Ma Nữ】Xích Luyện Lý Mạc Sầu", "model": 305, "level": 150, "hp": 2500000, "isBoss": true, "topup": 120, "locked": 500, "copper": 6000000, "talk": "Hỏi thế gian tình là chi mà đòi cản đường bản tọa!", "items": [{ "id": 9221, "count": 3 }, { "id": 2042, "count": 4 }] },
+        { "scene": 20005, "x": 78, "y": 78, "name": "【Cốc Chủ】Tuyệt Tình Công Tôn Chỉ", "model": 10009, "level": 145, "hp": 2300000, "isBoss": true, "topup": 110, "locked": 450, "copper": 5500000, "items": [{ "id": 7012, "count": 3 }, { "id": 9150, "count": 15 }] },
+        { "scene": 20011, "x": 72, "y": 72, "name": "【Tây Vực】Cuồng Ma Ni Ma Tinh", "model": 10010, "level": 145, "hp": 2300000, "isBoss": true, "topup": 110, "locked": 450, "copper": 5500000, "items": [{ "id": 3006, "count": 3 }, { "id": 1213, "count": 20 }] },
+        { "scene": 20015, "x": 70, "y": 75, "name": "【Tà Vương】Hoắc Đô Vương Tử", "model": 10019, "level": 150, "hp": 2600000, "isBoss": true, "topup": 120, "locked": 500, "copper": 6000000, "items": [{ "id": 9222, "count": 2 }, { "id": 9107, "count": 10 }] },
+        { "scene": 20003, "x": 80, "y": 82, "name": "【Quỷ Vương】Huyết Thi Vương", "model": 10036, "level": 135, "hp": 2000000, "isBoss": true, "topup": 100, "locked": 400, "copper": 5000000, "items": [{ "id": 3300, "count": 4 }, { "id": 1213, "count": 15 }] },
+        { "scene": 20001, "x": 85, "y": 88, "name": "【Ác Bá】Tây Vực Doãn Khắc Tây", "model": 10030, "level": 130, "hp": 1800000, "isBoss": true, "topup": 100, "locked": 400, "copper": 4500000, "items": [{ "id": 7006, "count": 2 }, { "id": 9221, "count": 2 }] }
+      ]
+    }
+  ],
+  "continuousBossPool": [
+    { "name": "【BOSS Hoàng Kim】Hỏa Kỳ Lân Vương", "model": 10130, "level": 155, "hp": 2400000, "scenes": [20002, 20015, 20012], "topup": 120, "locked": 500, "copper": 6000000, "items": [{ "id": 9222, "count": 1 }, { "id": 1213, "count": 15 }, { "id": 3300, "count": 3 }] },
+    { "name": "【BOSS Hoàng Kim】Độc Cô Ma Kiếm", "model": 10089, "level": 160, "hp": 2600000, "scenes": [20015, 20014, 20002], "topup": 130, "locked": 550, "copper": 6500000, "items": [{ "id": 2042, "count": 4 }, { "id": 3006, "count": 2 }, { "id": 7012, "count": 2 }] },
+    { "name": "【BOSS Hoàng Kim】Thiên Sơn Bạch Hổ", "model": 188, "level": 145, "hp": 2100000, "scenes": [20002, 20005, 20011], "topup": 100, "locked": 450, "copper": 5000000, "items": [{ "id": 9221, "count": 2 }, { "id": 9120, "count": 8 }, { "id": 9150, "count": 10 }] },
+    { "name": "【BOSS Hoàng Kim】Thiết Phù Đồ Thống Lĩnh", "model": 311, "level": 150, "hp": 2300000, "scenes": [20002, 20003, 20010], "topup": 110, "locked": 480, "copper": 5500000, "items": [{ "id": 7006, "count": 2 }, { "id": 1215, "count": 3 }, { "id": 1213, "count": 15 }] },
+    { "name": "【BOSS Hoàng Kim】Huyền Minh Pháp Vương", "model": 10026, "level": 165, "hp": 2900000, "scenes": [20002, 20015, 20009], "topup": 150, "locked": 650, "copper": 8000000, "items": [{ "id": 3015, "count": 1 }, { "id": 9222, "count": 2 }, { "id": 9107, "count": 8 }] },
+    { "name": "【BOSS Hoàng Kim】Cửu U Minh Vương", "model": 308, "level": 140, "hp": 1950000, "scenes": [20004, 20014, 20012], "topup": 100, "locked": 400, "copper": 4800000, "items": [{ "id": 9221, "count": 2 }, { "id": 10001, "count": 1 }, { "id": 9106, "count": 10 }] }
+  ]
+}

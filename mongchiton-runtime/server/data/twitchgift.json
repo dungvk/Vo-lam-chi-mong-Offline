@@ -1,0 +1,199 @@
+{
+  "source": "LOCAL VNG Squirrel Treasure Hunt (Tầm Bảo Sóc Báu), Gold Pinecones (Thông Vàng), Kongming Lock / Rare Chest Wheels (Túi Phúc, Kho Báu Vô Tận, Rương Tử Kim, Rương Kim Cương), Level Gift Packs (Túi Quà Cấp 5..100), Choice Boxes (Hòm Tự Chọn) & Thiên Chùy Bách Luyện config for build 7c1bebf98598 (C1108..1119 -> S1300..1313).",
+  "friendGain": {
+    "3100": 15,
+    "3200": 35,
+    "3300": 75
+  },
+  "goldThresholds": [
+    { "points": 100, "item": 3011 },
+    { "points": 300, "item": 3012 },
+    { "points": 600, "item": 3013 },
+    { "points": 1000, "item": 3014 },
+    { "points": 1500, "item": 3015 }
+  ],
+  "pools": {
+    "3100": [
+      { "id": 1010, "count": 4, "quality": 2 },
+      { "id": 1009, "count": 4, "quality": 2 },
+      { "id": 1007, "count": 5, "quality": 2 },
+      { "id": 1008, "count": 5, "quality": 2 },
+      { "id": 1003, "count": 6, "quality": 2 },
+      { "id": 1004, "count": 6, "quality": 2 },
+      { "id": 1101, "count": 2, "quality": 2 },
+      { "id": 1102, "count": 2, "quality": 2 },
+      { "id": 2014, "count": 4, "quality": 2 },
+      { "id": 2015, "count": 4, "quality": 2 },
+      { "id": 2016, "count": 4, "quality": 2 },
+      { "id": 1011, "count": 4, "quality": 3 },
+      { "id": 9103, "count": 4, "quality": 3 },
+      { "id": 6101, "count": 2, "quality": 3 },
+      { "id": 1213, "count": 2, "quality": 4, "hot": true },
+      { "id": 9298, "count": 5, "quality": 4, "hot": true }
+    ],
+    "3200": [
+      { "id": 1010, "count": 8, "quality": 3 },
+      { "id": 1009, "count": 8, "quality": 3 },
+      { "id": 1011, "count": 6, "quality": 3 },
+      { "id": 1213, "count": 3, "quality": 3 },
+      { "id": 9102, "count": 2, "quality": 3 },
+      { "id": 9103, "count": 6, "quality": 3 },
+      { "id": 6101, "count": 3, "quality": 3 },
+      { "id": 6102, "count": 3, "quality": 3 },
+      { "id": 6104, "count": 3, "quality": 3 },
+      { "id": 1218, "count": 3, "quality": 3 },
+      { "id": 9298, "count": 6, "quality": 3 },
+      { "id": 9318, "count": 6, "quality": 3 },
+      { "id": 3004, "count": 2, "quality": 4 },
+      { "id": 9120, "count": 3, "quality": 4, "hot": true },
+      { "id": 1215, "count": 2, "quality": 4, "hot": true },
+      { "id": 2042, "count": 2, "quality": 4, "hot": true }
+    ],
+    "3300": [
+      { "id": 1213, "count": 5, "quality": 3 },
+      { "id": 9102, "count": 4, "quality": 3 },
+      { "id": 9115, "count": 4, "quality": 3 },
+      { "id": 9120, "count": 5, "quality": 4 },
+      { "id": 1218, "count": 5, "quality": 3 },
+      { "id": 1224, "count": 4, "quality": 3 },
+      { "id": 1230, "count": 4, "quality": 4 },
+      { "id": 9298, "count": 10, "quality": 3 },
+      { "id": 9318, "count": 10, "quality": 3 },
+      { "id": 3005, "count": 3, "quality": 4 },
+      { "id": 3006, "count": 2, "quality": 4, "hot": true },
+      { "id": 1215, "count": 3, "quality": 4, "hot": true },
+      { "id": 2042, "count": 3, "quality": 4, "hot": true },
+      { "id": 9408, "count": 3, "quality": 4, "hot": true },
+      { "id": 9494, "count": 2, "quality": 4, "hot": true },
+      { "id": 9736, "count": 1, "quality": 4, "hot": true }
+    ],
+    "3011": [
+      { "id": 1101, "count": 5, "quality": 3 },
+      { "id": 1101, "count": 8, "quality": 4, "hot": true },
+      { "id": 1103, "count": 5, "quality": 3 },
+      { "id": 1111, "count": 5, "quality": 3 },
+      { "id": 2003, "count": 5, "quality": 3 },
+      { "id": 2004, "count": 5, "quality": 4, "hot": true },
+      { "id": 2005, "count": 4, "quality": 4, "hot": true },
+      { "id": 1015, "count": 6, "quality": 3 }
+    ],
+    "3012": [
+      { "id": 9102, "count": 4, "quality": 3 },
+      { "id": 9102, "count": 8, "quality": 4, "hot": true },
+      { "id": 1102, "count": 6, "quality": 3 },
+      { "id": 1010, "count": 15, "quality": 3 },
+      { "id": 1213, "count": 6, "quality": 4, "hot": true },
+      { "id": 1215, "count": 3, "quality": 4, "hot": true },
+      { "id": 9115, "count": 5, "quality": 4 },
+      { "id": 9736, "count": 1, "quality": 4, "hot": true }
+    ],
+    "3013": [
+      { "id": 2042, "count": 5, "quality": 4, "hot": true },
+      { "id": 9408, "count": 5, "quality": 4, "hot": true },
+      { "id": 9494, "count": 4, "quality": 4, "hot": true },
+      { "id": 9495, "count": 4, "quality": 4, "hot": true },
+      { "id": 1307, "count": 6, "quality": 4, "hot": true },
+      { "id": 1318, "count": 6, "quality": 4 },
+      { "id": 1317, "count": 4, "quality": 4 },
+      { "id": 57007, "count": 1, "quality": 4, "hot": true }
+    ],
+    "3014": [
+      { "id": 6101, "count": 6, "quality": 3 },
+      { "id": 6102, "count": 6, "quality": 3 },
+      { "id": 6103, "count": 6, "quality": 3 },
+      { "id": 6104, "count": 6, "quality": 3 },
+      { "id": 6105, "count": 6, "quality": 3 },
+      { "id": 6106, "count": 6, "quality": 3 },
+      { "id": 1001, "count": 10, "quality": 4, "hot": true },
+      { "id": 9106, "count": 10, "quality": 4, "hot": true }
+    ],
+    "3015": [
+      { "id": 114801, "count": 1, "quality": 4, "stars": 10, "hot": true },
+      { "id": 118701, "count": 1, "quality": 4, "stars": 10, "hot": true },
+      { "id": 3006, "count": 6, "quality": 4, "hot": true },
+      { "id": 9736, "count": 2, "quality": 4, "hot": true },
+      { "id": 1215, "count": 8, "quality": 4, "hot": true },
+      { "id": 9393, "count": 6, "quality": 4, "hot": true },
+      { "id": 9654, "count": 4, "quality": 4 },
+      { "id": 900031, "count": 8, "quality": 4 }
+    ],
+    "7004": [
+      { "id": 1010, "count": 6, "quality": 2 },
+      { "id": 1009, "count": 6, "quality": 2 },
+      { "id": 1011, "count": 5, "quality": 3 },
+      { "id": 1213, "count": 3, "quality": 3 },
+      { "id": 9102, "count": 2, "quality": 3 },
+      { "id": 9298, "count": 5, "quality": 3 },
+      { "id": 9318, "count": 5, "quality": 3 },
+      { "id": 9120, "count": 3, "quality": 4, "hot": true }
+    ],
+    "9180": [
+      { "id": 1213, "count": 5, "quality": 3 },
+      { "id": 9120, "count": 5, "quality": 4 },
+      { "id": 1215, "count": 3, "quality": 4, "hot": true },
+      { "id": 2042, "count": 3, "quality": 4, "hot": true },
+      { "id": 9408, "count": 3, "quality": 4, "hot": true },
+      { "id": 3005, "count": 3, "quality": 3 },
+      { "id": 9150, "count": 8, "quality": 3 },
+      { "id": 990403, "count": 1, "quality": 4, "hot": true }
+    ],
+    "9221": [
+      { "id": 1213, "count": 6, "quality": 3 },
+      { "id": 1215, "count": 4, "quality": 4, "hot": true },
+      { "id": 9120, "count": 6, "quality": 4 },
+      { "id": 2042, "count": 4, "quality": 4, "hot": true },
+      { "id": 9408, "count": 4, "quality": 4, "hot": true },
+      { "id": 3006, "count": 3, "quality": 4, "hot": true },
+      { "id": 1307, "count": 5, "quality": 4 },
+      { "id": 9393, "count": 3, "quality": 4, "hot": true }
+    ],
+    "9222": [
+      { "id": 1215, "count": 8, "quality": 4, "hot": true },
+      { "id": 9736, "count": 2, "quality": 4, "hot": true },
+      { "id": 9393, "count": 6, "quality": 4, "hot": true },
+      { "id": 2042, "count": 8, "quality": 4, "hot": true },
+      { "id": 9408, "count": 8, "quality": 4, "hot": true },
+      { "id": 9494, "count": 6, "quality": 4, "hot": true },
+      { "id": 3006, "count": 6, "quality": 4, "hot": true },
+      { "id": 57007, "count": 1, "quality": 4, "hot": true }
+    ]
+  },
+  "hammers": {
+    "3003": { "rate": 65, "starAdd": 1, "optBoost": 15 },
+    "3004": { "rate": 75, "starAdd": 1, "optBoost": 20 },
+    "3005": { "rate": 85, "starAdd": 2, "optBoost": 25 },
+    "3006": { "rate": 100, "starAdd": 3, "optBoost": 35 }
+  },
+  "choiceBoxes": {
+    "7822": [
+      { "id": 57001, "count": 1 },
+      { "id": 57002, "count": 1 },
+      { "id": 57003, "count": 1 },
+      { "id": 57007, "count": 1 }
+    ],
+    "7823": [
+      { "id": 1307, "count": 10 },
+      { "id": 1229, "count": 10 },
+      { "id": 1318, "count": 10 },
+      { "id": 1213, "count": 8 }
+    ],
+    "710589": [
+      { "id": 9494, "count": 6 },
+      { "id": 9495, "count": 6 },
+      { "id": 1231, "count": 10 },
+      { "id": 2042, "count": 6 }
+    ],
+    "710590": [
+      { "id": 2042, "count": 8 },
+      { "id": 9408, "count": 8 },
+      { "id": 1317, "count": 6 },
+      { "id": 1215, "count": 5 }
+    ],
+    "710591": [
+      { "id": 9120, "count": 8 },
+      { "id": 9393, "count": 4 },
+      { "id": 3006, "count": 4 },
+      { "id": 9736, "count": 1 }
+    ]
+  }
+}
