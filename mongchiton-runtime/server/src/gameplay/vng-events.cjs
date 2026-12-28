@@ -811,7 +811,7 @@ module.exports = function createVngEvents({
   //    Gồm: Quà Nạp Đầu, Sự Kiện Tháng, Lễ Hội Quý, Tự Chọn Tuyệt Học Quý,
   //         Đại Lễ Kỷ Niệm Năm, Cửa Hàng Ưu Đãi Quý, Giftcode & 4 Bảng Đua TOP!
   // =========================================================================
-  function buildGiftCatalog(r, t = now()) {
+  function buildGiftCatalog(r, t = now(), { includeRaces = true, onlyRaceEventId = 0 } = {}) {
     const s = init(r);
     const mWin = monthWindow(t);
     const qWin = quarterWindow(t, forcedQuarterNum());
@@ -1675,8 +1675,10 @@ module.exports = function createVngEvents({
     ];
 
     // Append 4 Đua TOP Quý events (880001..880004) — automatically populates tab "Đua TOP" in client!
-    for (const rb of RACE_BOARDS) {
-      const list = rankedBoard(rb.board);
+    if (includeRaces) {
+      for (const rb of RACE_BOARDS) {
+        if (onlyRaceEventId && rb.eventId !== onlyRaceEventId) continue;
+        const list = rankedBoard(rb.board);
       const top10 = list.slice(0, 10);
       const mine = list.find(x => x.id === r.id);
       const myRank = mine ? mine.rank : 0;
@@ -1747,15 +1749,17 @@ module.exports = function createVngEvents({
           },
         ],
       });
+      }
     }
 
     return events;
   }
 
-  function claimableGiftEventIds(r, t = now()) {
+  function claimableGiftEventIds(r, t = now(), prebuiltCatalog = null) {
     const s = init(r);
     const ids = [];
-    for (const ev of buildGiftCatalog(r, t)) {
+    const catalog = prebuiltCatalog || buildGiftCatalog(r, t);
+    for (const ev of catalog) {
       const hasClaim = ev.entries.some(e =>
         (e.view === 3 || e.view === 9) && e.claimKey && e.ready && !s.claimed[e.claimKey],
       );
@@ -1764,9 +1768,9 @@ module.exports = function createVngEvents({
     return ids;
   }
 
-  function sendGiftDots(ws, t = now()) {
-    if (!ws?.role) return;
-    const ids = claimableGiftEventIds(ws.role, t);
+  function sendGiftDots(ws, t = now(), prebuiltCatalog = null) {
+    if (!ws?.role || ws.isBot) return;
+    const ids = claimableGiftEventIds(ws.role, t, prebuiltCatalog);
     send(ws, S.GiftDots, w => {
       w.u16(ids.length);
       for (const id of ids) w.i32(id);
@@ -1775,7 +1779,7 @@ module.exports = function createVngEvents({
   }
 
   function sendFeatures(ws, t = now()) {
-    if (!pushFeatures || !ws?.role) return;
+    if (!pushFeatures || !ws?.role || ws.isBot) return;
     const qWin = quarterWindow(t, forcedQuarterNum());
     const leftSec = Math.max(60, Math.ceil((qWin.endMs - t) / 1000));
     send(ws, S.Features, w => {
@@ -1787,7 +1791,7 @@ module.exports = function createVngEvents({
   }
 
   function sendGiftList(ws, tab = 1, t = now()) {
-    if (!ws?.role) return;
+    if (!ws?.role || ws.isBot) return;
     const s = init(ws.role);
     const qWin = quarterWindow(t, forcedQuarterNum());
     const qTheme = quarterTheme(qWin.quarter);
@@ -1802,7 +1806,7 @@ module.exports = function createVngEvents({
       }
       w.u16(0); // npcEvents
     });
-    sendGiftDots(ws, t);
+    sendGiftDots(ws, t, catalog);
   }
 
   function writeAwards(w, awards) {
@@ -1868,7 +1872,10 @@ module.exports = function createVngEvents({
       return;
     }
     const s = init(ws.role);
-    const catalog = buildGiftCatalog(ws.role, t);
+    const opts = eventId >= 880001
+      ? { includeRaces: true, onlyRaceEventId: eventId }
+      : { includeRaces: false };
+    const catalog = buildGiftCatalog(ws.role, t, opts);
     const ev = catalog.find(x => x.id === eventId);
     if (!ev) {
       send(ws, S.GiftInfo, w => w.i32(eventId).u16(0).u8(0));
@@ -1921,7 +1928,10 @@ module.exports = function createVngEvents({
 
   function claimGift(ws, eventId, sub, order) {
     const r = ws.role, s = init(r), t = now();
-    const ev = buildGiftCatalog(r, t).find(x => x.id === eventId);
+    const opts = eventId >= 880001
+      ? { includeRaces: true, onlyRaceEventId: eventId }
+      : { includeRaces: false };
+    const ev = buildGiftCatalog(r, t, opts).find(x => x.id === eventId);
     if (!ev) return;
     const entry = ev.entries.find(e => (e.view === 3 || e.view === 9) && e.order === order);
     if (!entry || !entry.claimKey) return;
@@ -2179,6 +2189,7 @@ module.exports = function createVngEvents({
     runtime.monthMode = mode === 'auto' ? 'auto' : Number(mode);
     const t = now();
     for (const peer of clients) {
+      if (peer.isBot) continue;
       if (peer.ready && peer.readyState === 1 && peer.role) sendGiftDots(peer, t);
     }
     return true;
@@ -2189,6 +2200,7 @@ module.exports = function createVngEvents({
     runtime.seasonMode = mode;
     const t = now();
     for (const peer of clients) {
+      if (peer.isBot) continue;
       if (peer.ready && peer.readyState === 1 && peer.role) {
         sendFeatures(peer, t);
         sendTopupHud(peer, t);
@@ -2211,7 +2223,7 @@ module.exports = function createVngEvents({
   }
 
   function login(ws) {
-    if (!ws?.role) return;
+    if (!ws?.role || ws.isBot) return;
     init(ws.role);
     const t = now();
     sendFeatures(ws, t);

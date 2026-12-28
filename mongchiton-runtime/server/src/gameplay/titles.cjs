@@ -78,7 +78,7 @@ module.exports=({send,roles,clients,save})=>{
     refresh();const s=state(ws.role);
     if(id===577){const title=b.readInt32BE(0);if(!owned(ws.role).some(d=>d.id===title)){send(ws,112,w=>w.u8(1).str('Bạn chưa sở hữu danh hiệu này.'));return true;}s.hidden=s.hidden.filter(id=>id!==title);if(!b[4])s.hidden.push(title);save();}
     if(id===578){s.showAll=b[0]===1;save();}
-    if(id>=576){list(ws);for(const peer of clients)if(peer.role&&peer.ready&&peer.role.scene===ws.role.scene&&(peer.entity?.place??peer.role.scene)===(ws.entity?.place??ws.role.scene))heads(peer);}
+    if(id>=576){list(ws);for(const peer of clients)if(!peer.isBot&&peer.role&&peer.ready&&peer.role.scene===ws.role.scene&&(peer.entity?.place??peer.role.scene)===(ws.entity?.place??ws.role.scene))heads(peer);}
     return true;
   }};
 };

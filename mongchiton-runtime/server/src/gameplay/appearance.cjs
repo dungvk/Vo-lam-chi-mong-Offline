@@ -1,6 +1,12 @@
 // Original client: LOOK_REALM=52, thresholds from chunk-YK442HTZ; EntityLook=116.
 const thresholds=[100,250,450,700,1000,1400,1900];
-function realm(role){const total=Object.values(role.known||{}).reduce((sum,k)=>sum+(Number.isSafeInteger(k.level)&&k.level>0?k.level:0),0);return thresholds.filter(n=>total>=n).length}
+function realm(role){
+  if(role?.isClone===true&&role._cloneRealm!==undefined)return role._cloneRealm;
+  const total=Object.values(role?.known||{}).reduce((sum,k)=>sum+(Number.isSafeInteger(k.level)&&k.level>0?k.level:0),0);
+  const lv=thresholds.filter(n=>total>=n).length;
+  if(role?.isClone===true)Object.defineProperty(role,'_cloneRealm',{value:lv,writable:true,configurable:true,enumerable:false});
+  return lv;
+}
 function entries(role){const look=(role.look||[]).filter(e=>e.kind!==52&&e.kind!==7);const level=realm(role);if(level)look.push({kind:52,avatar:level});
 // Local full-meridian aura uses the existing looping eid2882 effect asset.
 if(role.meridian?.tier===1&&role.meridian?.hoThe&&role.meridian.process?.every((id,i)=>id===(i+1)*100+1)){const i=look.findIndex(e=>e.kind===6);if(i>=0)look.splice(i,1);look.push({kind:6,avatar:2882})}

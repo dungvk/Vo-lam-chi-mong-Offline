@@ -10,6 +10,30 @@ const combatPower = require("./combat-power.cjs");
 // S109 Attack in the client's field order (attacker, target, skill, dmg, flags, hp).
 const { writeAttack, FLAG: HIT } = require("../combat/attack-packet.cjs");
 const byId = new Map(definitions.map((d) => [d.id, d]));
+const starterByParty = new Map(
+  [1, 2, 3, 4].map((p) => [p, definitions.find((d) => d.party === p && d.needLevel === 1 && d.mode === 1)]),
+);
+function hasOwnKey(obj) {
+  if (!obj) return false;
+  for (const _ in obj) return true;
+  return false;
+}
+function setHiddenCache(obj, key, value) {
+  Object.defineProperty(obj, key, {
+    value,
+    writable: true,
+    configurable: true,
+    enumerable: false,
+  });
+  return value;
+}
+function invalidateRoleCache(r) {
+  if (!r || typeof r !== "object") return;
+  delete r._cloneInited;
+  delete r._cloneStats;
+  delete r._clonePower;
+  delete r._cloneRealm;
+}
 // MP cost of the Giáng Long chưởng tiers (88001-88003, gl18.cjs), which have no skill-runtime
 // rule: the original client's tooltip formula, chunk-YK442HTZ `ut` = round(10 + res.depValue *
 // level / 10) (the client uses it when the server's mpCost is 0). The chưởng's level is the thức
@@ -450,6 +474,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     if(ws.entity)for(const peer of world.observers(ws.entity))send(peer,116,w=>{w.u32(ws.role.id);require('./appearance.cjs').write(w,ws.role);});
   }
   function init(r) {
+    if (r.isClone === true && r._cloneInited === true) return;
     tasks.init(r);
     mounts.init(r);
     inventory.init(r);
@@ -467,13 +492,17 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     r.known ||= {};
     r.combat ||= { cooldowns: {}, castUntil: 0 };
     r.combat.buffs ||= {};
-    const starter = definitions.find(
-      (d) => d.party === r.party && d.needLevel === 1 && d.mode === 1,
-    );
+    const starter = starterByParty.get(r.party);
     r.known[50000] ||= { level: 1, slot: 2 };
     if (starter) r.known[starter.id] ||= { level: 1, slot: 1 };
+    if (r.isClone === true) setHiddenCache(r, "_cloneInited", true);
   }
   function stats(r) {
+    const cloneStatic =
+      r.isClone === true &&
+      !hasOwnKey(r.combat?.buffs) &&
+      !hasOwnKey(r.combat?.effects);
+    if (cloneStatic && r._cloneStats) return r._cloneStats;
     init(r);
     const gear = inventory.bonuses(r);
     if(status(r,52005))gear.atk-=gear.weaponAtk||0;
@@ -499,7 +528,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     passive.crit += gear.crit || 0; passive.dodge += gear.dodge || 0; passive.mp += gear.mp || 0; passive.pp += gear.sp || 0;
     const active = (id) => (r.combat.buffs[id]?.until || 0) > Date.now();
     // Trang bị tổ hợp (S1214, equip-sets.cjs): the five set effects raise the final stats by a percentage.
-    return itemBuffRules.modify(r, equipSets.apply(r, {
+    const computed = itemBuffRules.modify(r, equipSets.apply(r, {
       hp: Math.floor(
         (1000 + (r.level - 1) * 40 + gear.hp + r.points[3] * 8 + passive.hp + meridianAdd[4] + systems[4]) *
           (active(58002) ? 1.25 : 1),
@@ -519,11 +548,20 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       crit: Math.floor((r.points[2] + passive.crit + meridianAdd[2] + systems[2])*(status(r,53025)?.8:1)),
       dodge: Math.floor((r.points[2] * 2 + passive.dodge + meridianAdd[3] + systems[3])*(status(r,53023)?.8:1)*(active(58002)?.75:1)),
     }));
+    return cloneStatic ? setHiddenCache(r, "_cloneStats", computed) : computed;
   }
   // Lực chiến (combat power): a single rankable number from the same stats() the server computes,
   // weighted by a LOCAL formula (combat-power.cjs). Used by the ranking "Lực chiến" board so the client
   // shows the player's own power and other players' power (inspect). docs/PROTOCOL-LUC-CHIEN.md.
-  function power(r) { return combatPower.compute(r, stats(r)); }
+  function power(r) {
+    const cloneStatic =
+      r.isClone === true &&
+      !hasOwnKey(r.combat?.buffs) &&
+      !hasOwnKey(r.combat?.effects);
+    if (cloneStatic && r._clonePower !== undefined) return r._clonePower;
+    const p = combatPower.compute(r, stats(r));
+    return cloneStatic ? setHiddenCache(r, "_clonePower", p) : p;
+  }
   function resources(ws) {
     send(ws,212,w=>w.i32(mana(ws)).i32(stats(ws.role).mp));
     send(ws,822,w=>w.i32(jump.pp(ws)).i32(stats(ws.role).pp));
@@ -1055,6 +1093,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     duel,
     guild,
     init,
+    invalidateRoleCache,
     stats,
     sheet,
     self,
