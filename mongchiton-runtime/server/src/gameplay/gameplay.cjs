@@ -89,7 +89,9 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     broadcast(d,111,w=>w.u32(d.id).u32(killer));
     if (d.exp) {
       const ws = [...clients].find(peer => peer.ready && peer.role?.id === killer && peer.role.scene === d.entity.scene);
-      if (ws) {
+      if (ws && ws.isBot) {
+        combo.kill(ws, d.id);
+      } else if (ws) {
         combo.kill(ws,d.id);
         tasks.event(ws,1,d.cfgId||d.id,d.entity.scene);
         mounts.gain(ws,require("../../data/mount-rules.json").killExp);
@@ -938,11 +940,14 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       ws.role.combat.cooldowns[skill] = now + cooldown;
       ws.role.combat.castUntil = now + timing.actionDelay(r);
       ws.role.combat.inCombatUntil=now+10000;
-      send(ws, 212, (w) => w.i32(ws.role.combat.mp).i32(stats(r).mp));
-      info(ws);
-      send(ws, 213, (w) => w.u8(1).i32(skill).u32(cooldown).u32(cooldown));
-      const viewers=new Set([ws]);
-      for(const victim of victims)for(const peer of world.observers(victim.entity))viewers.add(peer);
+      if (!ws.isBot) {
+        send(ws, 212, (w) => w.i32(ws.role.combat.mp).i32(stats(r).mp));
+        info(ws);
+        send(ws, 213, (w) => w.u8(1).i32(skill).u32(cooldown).u32(cooldown));
+      }
+      const viewers=new Set();
+      if (!ws.isBot) viewers.add(ws);
+      for(const victim of victims)for(const peer of world.observers(victim.entity))if(!peer.isBot)viewers.add(peer);
       for(const peer of viewers)send(peer,214,w=>{w.u32(r.id).i32(skill).u8(victims.length);for(const victim of victims)w.u32(victim.id).u16(200)});
       // Giáng Long tổ hợp: the skills in its open slots ride a cast of the learned chưởng.
       const mix=gl18.mix(r,skill),drains=skill===52001||mix.includes(52001);
@@ -987,7 +992,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       if (d.hp === 0) killed(d,r.id);
       }
       anqiProc(ws,d);
-      save();
+      if (!ws.isBot) save();
       return true;
     }
     return false;
@@ -1025,13 +1030,14 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       save();
     }
   }
-  // Lightweight scene-deduplicated tick for hundreds of AI Clone bots (avoids N * 20Hz monsterAI / welfare / task scans).
-  function tickBotScenes() {
+  // Lightweight scene-deduplicated tick ONLY for watched scenes where a real player is present.
+  function tickBotScenes(watchedScenes = null) {
     duel.tick();
     drops.tick();
     const seen = new Set();
     for (const ws of clients) {
       if (!ws.isBot || !ws.ready || !ws.role) continue;
+      if (watchedScenes && !watchedScenes.has(ws.role.scene)) continue;
       jump.settle(ws);
       const pl = where(ws);
       if (seen.has(pl)) continue;

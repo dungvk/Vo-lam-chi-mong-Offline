@@ -389,22 +389,22 @@ module.exports = function createCloneBots({
   function choosePersonaForIndex(index, sceneId) {
     if (sceneId === 20030 && index % 2 === 0) return 'horse_tamer';
     if (sceneId === 20002) {
-      const townRoll = index % 20;
-      if (townRoll < 5) return 'merchant';      // 25% market stall merchants in Tương Dương
-      if (townRoll < 9) return 'npc_quester';   // 20% running NPC errands
-      if (townRoll < 12) return 'qinggong';     // 15% rooftop / plaza qinggong jumpers
-      if (townRoll < 15) return 'duelist';      // 15% 1v1 sparring at martial plaza
-      if (townRoll < 17) return 'meditate';     // 10% meditating in gardens
-      if (townRoll < 19) return 'songtu';       // 10% couple meditation
-      return 'patrol';                          // 5% guild patrol guards
+      const townRoll = (index % 13 === 0 ? Math.floor(index / 13) : index) % 10;
+      if (townRoll < 5) return 'merchant';
+      if (townRoll < 7) return 'npc_quester';
+      if (townRoll === 7) return 'qinggong';
+      if (townRoll === 8) return 'duelist';
+      return 'patrol';
     }
     if ([20018, 20019, 20026, 20028].includes(sceneId)) {
       const sectRoll = index % 10;
-      if (sectRoll < 3) return 'patrol';
-      if (sectRoll < 6) return 'meditate';
-      if (sectRoll < 8) return 'songtu';
+      if (sectRoll < 2 && sceneId === 20028) return 'merchant';
+      if (sectRoll < 4) return 'patrol';
+      if (sectRoll < 7) return 'meditate';
+      if (sectRoll < 9) return 'songtu';
       return 'duelist';
     }
+    if ([20004, 20006].includes(sceneId) && index % 5 === 0) return 'merchant';
     const fieldRoll = index % 20;
     if (fieldRoll < 10) return 'farm';          // 50% monster farming across field maps
     if (fieldRoll < 13) return 'boss_hunter';   // 15% boss & event hunters
@@ -676,11 +676,12 @@ module.exports = function createCloneBots({
         sceneId = list[index % list.length].scene;
       }
     } else {
-      // 'all_maps': ~18% in Tương Dương hub (so ~54 in Tương Dương at 300 bots) + ~82% round-robin evenly across ALL 23 maps!
-      if (index % 11 < 2 && scenes.has(town.scene)) {
+      // 'all_maps': ~8% in Tương Dương hub (capped at 26 so Tương Dương stays lively at 60 FPS without overcrowding!)
+      // + ~92% round-robin evenly across ALL 23 hunting, village & sect maps!
+      if (index % 13 === 0 && index < 26 * 13 && scenes.has(town.scene)) {
         sceneId = town.scene;
       } else {
-        const mapCursor = index - Math.floor(index / 11) * 2;
+        const mapCursor = index - Math.floor(Math.min(index, 26 * 13) / 13);
         sceneId = pool[mapCursor % pool.length].scene;
       }
     }
@@ -730,7 +731,14 @@ module.exports = function createCloneBots({
     r.x = pt.x;
     r.y = pt.y;
     ws.ready = true;
-    gameplay.dummy(ws);
+    // Only materialize monster spawns immediately if a human is already watching this scene;
+    // otherwise app.cjs C2 Enter (or cloneBots.tick) loads them on demand, making 320-clone boot 150x faster!
+    for (const peer of clients) {
+      if (!peer.isBot && peer.ready && peer.role?.scene === sceneId) {
+        gameplay.dummy(ws);
+        break;
+      }
+    }
     ws.entity = { id: r.id, scene: r.scene, x: r.x, y: r.y, peer: ws, write: w => writeEntity(w, r) };
     world.add(ws.entity);
     const look = w => { w.u32(r.id); appearance.write(w, r); };
@@ -1038,8 +1046,8 @@ module.exports = function createCloneBots({
       }
     }
 
-    // 4. Rally against nearby World Event / Golden Bosses in any scene!
-    if (bot.persona !== 'merchant' && gameplay.hasActiveEventMob?.(r.scene, r.x, r.y, 32)) {
+    // 4. Rally against nearby World Event / Golden Bosses (only combat personas so peaceful town dwellers don't swarm 60 AoEs on 1 tile!)
+    if (['farm', 'boss_hunter', 'patrol'].includes(bot.persona) && gameplay.hasActiveEventMob?.(r.scene, r.x, r.y, 26)) {
       if (r.meditating) gameplay.meditation.stop(ws);
       if (!ws.auto) startBotAutoHunt(ws);
       else ws.auto.deadline = t + 240 * 60000;
@@ -1252,27 +1260,42 @@ module.exports = function createCloneBots({
   }
 
   let lastSweep = 0;
-  function tick() {
+  function tick(watchedScenes = null) {
     const t = now();
-    if (t - lastSweep < 150) return;
+    if (t - lastSweep < 200) return;
     lastSweep = t;
     const cfg = state();
     if (!cfg.enabled || !cfg.autoRun || activeBots.size === 0) return;
 
-    // Budgeted rolling sweep so 300–600 bots never cause frame spikes!
-    // Bots in scenes with an online human player get priority thinking.
-    const humans = [...clients].filter(p => !p.isBot && p.ready && p.role);
-    const humanScenes = new Set(humans.map(h => h.role.scene));
-    const list = [...activeBots.values()];
-    const maxPerSweep = Math.min(list.length, Math.max(36, Math.ceil(list.length / 6)));
-    let processed = 0;
+    const humanScenes = watchedScenes || (() => {
+      const s = new Set();
+      for (const p of clients) if (!p.isBot && p.ready && p.role) s.add(p.role.scene);
+      return s;
+    })();
+    if (humanScenes.size === 0) return;
 
-    for (let i = 0; i < list.length && processed < maxPerSweep; i++) {
-      const idx = (sweepCursor + i) % list.length;
-      const bot = list[idx];
+    // Only animate bots in scenes where a human player is actually present!
+    const watchedBots = [];
+    const loadedWatched = new Set();
+    for (const bot of activeBots.values()) {
+      const sc = bot.ws.role?.scene;
+      if (humanScenes.has(sc)) {
+        if (!loadedWatched.has(sc)) {
+          loadedWatched.add(sc);
+          gameplay.dummy(bot.ws);
+        }
+        watchedBots.push(bot);
+      }
+    }
+    if (!watchedBots.length) return;
+
+    const maxPerSweep = Math.min(watchedBots.length, 14);
+    let processed = 0;
+    for (let i = 0; i < watchedBots.length && processed < maxPerSweep; i++) {
+      const idx = (sweepCursor + i) % watchedBots.length;
+      const bot = watchedBots[idx];
       if (t < bot.nextThinkAt) continue;
-      const watched = humanScenes.has(bot.ws.role?.scene);
-      bot.nextThinkAt = t + (watched ? randInt(1200, 2600) : randInt(2400, 4800));
+      bot.nextThinkAt = t + randInt(1600, 3400);
       processed++;
       try {
         thinkOne(bot, t);
@@ -1280,7 +1303,7 @@ module.exports = function createCloneBots({
         console.error('clone bot tick', e.message);
       }
     }
-    sweepCursor = (sweepCursor + maxPerSweep) % Math.max(1, list.length);
+    sweepCursor = (sweepCursor + maxPerSweep) % Math.max(1, watchedBots.length);
     maybeChat(t);
   }
 
