@@ -107,7 +107,7 @@ let db = !process.env.MYSQL_URL && fs.existsSync(store)
   : { roles: [], next: 100001 };
 const { Checkpoint } = require("./persistence/checkpoint.cjs");
 const checkpoint = new Checkpoint(store, () => db, {
-  intervalMs: config.saveIntervalMs,
+  intervalMs: process.env.SAVE_INTERVAL_MS ? config.saveIntervalMs : 5000,
   onError: (error) => { console.error("checkpoint", error.code || "failed"); },
 });
 function save() { checkpoint.dirty(); }
@@ -506,8 +506,10 @@ const server = http.createServer(async (req, res) => {
   }
 });
 const { Writer, frames, validate, isProtocolError } = require("./network/codec.cjs");
+const BOT_ACCEPT_PACKETS = new Set([1135, 405, 437, 886]);
 function send(ws, id, fn = () => {}) {
   if (ws.readyState !== 1) return;
+  if (ws.isBot && !BOT_ACCEPT_PACKETS.has(id)) return;
   if (ws.bufferedAmount > config.maxBufferedBytes) { metrics.backpressure++; ws.close(1013, "Slow consumer"); return; }
   const w = new Writer();
   w.u16(0).i32(id); fn(w);
@@ -523,8 +525,8 @@ function enter(ws) {
 }
 const { World } = require("./world/world.cjs");
 const world = new World({
-  enter: (peer, entity) => { send(peer, 103, w => { w.u16(1); entity.write(w); }); gameplay.effects.snapshot(peer, entity); gameplay.jump.snapshot(peer, entity); },
-  leave: (peer, entity) => send(peer, 104, w => w.u16(1).u32(entity.id)),
+  enter: (peer, entity) => { if (peer.isBot) return; send(peer, 103, w => { w.u16(1); entity.write(w); }); gameplay.effects.snapshot(peer, entity); gameplay.jump.snapshot(peer, entity); },
+  leave: (peer, entity) => { if (peer.isBot) return; send(peer, 104, w => w.u16(1).u32(entity.id)); },
 });
 const collision = new (require("./map/collision.cjs").CollisionMaps)(scenes,path.join(ROOT,"resolved-data/map"),sceneMapLayerDirs);
 // Player walking (C3 Stop, C10061 Walk): the client's own pathing decides the steps and normal walking
@@ -637,17 +639,28 @@ if (config.adminToken && !admin.enabled) console.warn("ADMIN_TOKEN ngắn hơn 1
 if (config.adminLocal && config.adminRemote) console.warn("ADMIN_LOCAL=1 bị bỏ qua khi có ADMIN_REMOTE=1: trang quản trị cần ADMIN_TOKEN");
 let botAutoPhase = 0;
 const autoTimer=setInterval(()=>{
-  botAutoPhase = (botAutoPhase + 1) % 5;
+  botAutoPhase = (botAutoPhase + 1) % 6;
   try{gameplay.systemEvents.tick();}catch(e){console.error('events tick',e.message);}
   try{gameplay.worldEvents.tick();}catch(e){console.error('world events tick',e.message);}
-  try{cloneBots.tick();}catch(e){console.error('clone tick',e.message);}
-  if (botAutoPhase === 0 || botAutoPhase === 2) {
-    try{gameplay.tickBotScenes();}catch(e){console.error('bot scene tick',e.message);}
+
+  // Collect scenes where at least one real human player is currently playing.
+  // Off-screen scenes snooze bot combat/movement completely so login & HTTP asset loading have 0ms lag!
+  const watchedScenes = new Set();
+  for (const ws of clients) {
+    if (!ws.isBot && ws.ready && ws.role) watchedScenes.add(ws.role.scene);
   }
+
+  if (watchedScenes.size > 0) {
+    try{cloneBots.tick(watchedScenes);}catch(e){console.error('clone tick',e.message);}
+    if (botAutoPhase === 0 || botAutoPhase === 3) {
+      try{gameplay.tickBotScenes(watchedScenes);}catch(e){console.error('bot scene tick',e.message);}
+    }
+  }
+
   let botIdx = 0;
   for(const ws of clients){
     if (ws.isBot) {
-      if ((botIdx++ % 5) === botAutoPhase && ws.auto) {
+      if (watchedScenes.has(ws.role?.scene) && (botIdx++ % 6) === botAutoPhase && ws.auto) {
         try{gameplay.auto.tick(ws);}catch(e){ws.auto=null;}
       }
       continue;

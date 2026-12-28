@@ -394,6 +394,20 @@ test('HTTP E2E: VNG Pay (/nap-tien/, /api/pay/*) & GM Studio (/admin-api/world-e
     assert.ok(createRes.role && createRes.role.level === 200, 'vip preset created level 200 role');
     const roleId = createRes.role.id;
 
+    // Verify the autoRegister account can immediately log in via /lapi/login -> /lapi/ticket!
+    const portalLogin = await (await fetch(`${base}/lapi/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ account: 'vnghero', password: 'password123' }),
+    })).json();
+    assert.equal(portalLogin.ok, true, 'autoRegister account logs into portal cleanly');
+    const portalTicket = await (await fetch(`${base}/lapi/ticket`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${portalLogin.session}` },
+      body: JSON.stringify({ server: 1000 }),
+    })).json();
+    assert.equal(portalTicket.ok, true, 'portal issues game login ticket cleanly');
+
     // 3. VNG Pay packages & checkout -> X3 first-time bonus, Legendary Mount, VIP colored name & System Mail!
     const pkgRes = await (await fetch(`${base}/api/pay/packages`, {
       method: 'POST',

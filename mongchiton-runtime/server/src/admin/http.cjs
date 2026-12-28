@@ -258,15 +258,16 @@ module.exports = function createAdmin({
       throw new AdminError('Tài khoản chỉ gồm chữ thường, số và dấu . _ - (tối đa 48 ký tự).');
     }
     const store = accounts?.();
-    const exists = roles().some(v => String(v.account).toLowerCase() === account) || (store && await store.get(account));
-    if (!exists) {
-      if (!b.autoRegister) {
-        throw new AdminError(`Tài khoản ${account} không tồn tại. Hãy đăng ký trước ở trang /dang-ky/.`);
-      }
+    const existingAccount = store ? await store.get(account) : null;
+    const exists = roles().some(v => String(v.account).toLowerCase() === account) || !!existingAccount;
+    if (!exists && !b.autoRegister) {
+      throw new AdminError(`Tài khoản ${account} không tồn tại. Hãy đăng ký trước ở trang /dang-ky/.`);
+    }
+    if (b.autoRegister && !existingAccount?.passwordHash) {
       const rawPw = String(b.password || '12345678');
       if (!validPassword(rawPw)) throw new AdminError(`Mật khẩu cần ${PASSWORD_MIN}–${PASSWORD_MAX} ký tự.`);
-      if (store && typeof store.create === 'function') {
-        await store.create(account, await hashPassword(rawPw));
+      if (store && typeof store.create === 'function' && !existingAccount) {
+        await store.create({ name: account, passwordHash: await hashPassword(rawPw), createdIp: ip });
       } else if (store && typeof store.setPassword === 'function') {
         await store.setPassword(account, await hashPassword(rawPw));
       }

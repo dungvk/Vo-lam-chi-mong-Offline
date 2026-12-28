@@ -55,9 +55,15 @@ module.exports=({send,roles,clients,save})=>{
   function list(ws){const s=state(ws.role);send(ws,586,w=>{w.u8(s.showAll?1:0).u16(definitions.length);for(const d of definitions)w.i32(d.id).u8(winners.get(d.id).has(ws.role.id)?1:0).u8(!s.hidden.includes(d.id)?1:0).i32(0);});}
   function heads(ws){const rows=roles().filter(r=>r.scene===ws.role.scene);send(ws,587,w=>{w.u16(rows.length);for(const r of rows){const ids=visible(r);w.u32(r.id).i32(0).str('').u8(ids.length);for(const id of ids)w.i32(id);}});}
   function sync(){
+    const humanPeers = [];
+    for (const ws of clients) {
+      if (ws.role && ws.ready && !ws.isBot) humanPeers.push(ws);
+    }
+    if (!humanPeers.length) return;
     refresh();
-    for(const ws of clients)if(ws.role&&ws.ready){
-      const fingerprint=JSON.stringify([definitions.map(d=>[...winners.get(d.id)]),state(ws.role),roles().filter(r=>r.scene===ws.role.scene).map(r=>[r.id,visible(r)])]);
+    const winnerSnap = definitions.map(d=>[...winners.get(d.id)]);
+    for(const ws of humanPeers){
+      const fingerprint=JSON.stringify([winnerSnap,state(ws.role),roles().filter(r=>r.scene===ws.role.scene).map(r=>[r.id,visible(r)])]);
       if(snapshots.get(ws)!==fingerprint){snapshots.set(ws,fingerprint);list(ws);heads(ws);}
     }
   }
