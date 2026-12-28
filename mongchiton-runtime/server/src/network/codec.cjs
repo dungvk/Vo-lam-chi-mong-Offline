@@ -74,6 +74,11 @@ const voiceSizes = require('../gameplay/voice.cjs').packets.sizes;
 const welfareSizes = require('../gameplay/welfare.cjs').packets.sizes;
 const achievementSizes = require('../gameplay/achievements.cjs').SIZES;
 const depotSizes = require('../gameplay/depot.cjs').packets.sizes;
+const vngEventsSizes = require('../gameplay/vng-events.cjs').packets.sizes;
+const flashshopSizes = require('../gameplay/flashshop.cjs').packets.sizes;
+const twitchgiftSizes = require('../gameplay/twitchgift.cjs').packets.sizes;
+const tuinhuySizes = require('../gameplay/tuinhuy.cjs').packets.sizes;
+const cishaSizes = require('../gameplay/cisha.cjs').packets.sizes;
 function validate(id, b) {
   const rankSizes = {570:4,571:0,572:4,576:0,577:5,578:1,500:4,502:0,503:4,504:5,505:4,506:1,507:0};
   if (rankSizes[id] !== undefined && b.length !== rankSizes[id]) throw Error("packet length");
@@ -113,8 +118,26 @@ function validate(id, b) {
     ...welfareSizes,                                 // Phúc lợi C 530-543 (CodeCheck 540/CodeRedeem 541 vary)
     ...achievementSizes,                             // Thành tựu C 573 Claim (4) / 575 Compare (4); 574 Search varies
     ...depotSizes,                                   // Thủ Khố C 1480-1487
+    ...vngEventsSizes,                               // Nạp Tích Lũy / Tích Tiêu / Nhận Quà / Đua Top C 1240-1246, 2642, 2645, 2700
+    ...flashshopSizes,                               // Trân Phẩm Giờ Vàng C 2840 / 2841
+    ...twitchgiftSizes,                              // Tầm Bảo Sóc Báu / Rương Báu / Thiên Chùy / Túi Quà Cấp Độ C 1108-1119
+    ...tuinhuySizes,                                 // Túi Như Ý Bát Quái C 1143-1147
+    ...cishaSizes,                                   // Thích Khách Mật Lệnh & Tiền Trang Ngầm C 1944-1950
+    2771: 2,                                         // Thẻ Sắc Danh VIP C 2771
   };
   if (systemSizes[id] !== undefined && b.length !== systemSizes[id]) throw Error("packet length");
+  // Lễ Hội Tết: Nồi Bánh Chưng C 2880 (op 1/3: 5B, op 2: 8B) & Chúc Phúc Năm Mới C 2920 (op 1/2: 5B, op 3: 7B + str).
+  if (id === 2880) {
+    if (!b.length) throw Error("tet cake length");
+    const want = ({ 1: 5, 2: 8, 3: 5 })[b[0]];
+    if (!want || b.length !== want) throw Error("tet cake length");
+  }
+  if (id === 2920) {
+    if (b.length < 5) throw Error("tet wish length");
+    if (b[0] === 1 || b[0] === 2) { if (b.length !== 5) throw Error("tet wish length"); }
+    else if (b[0] === 3) { if (b.length < 7 || 7 + b.readUInt16BE(5) !== b.length || b.readUInt16BE(5) > 240) throw Error("tet wish length"); }
+    else throw Error("tet wish length");
+  }
   // Binh khí bodies depend on the leading op byte, so one size per packet will not do. Unknown ops
   // are left alone on purpose: weapon.cjs answers them with a refusal instead of dropping the socket,
   // and it re-checks every size itself, so the two tables have to stay in agreement.

@@ -18,7 +18,7 @@ const byId = new Map(definitions.map((d) => [d.id, d]));
 const CHUONG = new Set(require("./gl18.cjs").rows.map((v) => v.skill).filter(Boolean));
 const chuongMp = (id, level) =>
   CHUONG.has(id) ? Math.round(10 + ((byId.get(id)?.depValue || 0) * (level || 0)) / 10) : null;
-module.exports = function gameplay({ send, clients, save, world, collision, roles = () => [...clients].map(p=>p.role).filter(Boolean), scenes = new Map(), transfer, landing = () => null, trainingDummy = !scenes.size, createRole = null }) {
+module.exports = function gameplay({ send, clients, save, world, collision, roles = () => [...clients].map(p=>p.role).filter(Boolean), scenes = new Map(), transfer, landing = () => null, trainingDummy = !scenes.size, createRole = null, enableSystemEvents = false, now = () => Date.now() }) {
   const dummies = new Map();
   // Monsters are kept per world place: the scene ID, or a private dungeon copy (instances.cjs).
   const where = ws => ws.place?.scene === ws.role.scene ? ws.place.key : ws.role.scene;
@@ -93,19 +93,25 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
         combo.kill(ws,d.id);
         tasks.event(ws,1,d.cfgId||d.id,d.entity.scene);
         mounts.gain(ws,require("../../data/mount-rules.json").killExp);
-        const gainedExp = d.exp * itemBuffRules.expMultiplier(ws.role);
+        const x2Mult = enableSystemEvents ? systemEvents.expMultiplier() : 1;
+        const mapMult = enableSystemEvents && worldEvents ? worldEvents.expMultiplierForScene(d.entity.scene) : 1;
+        const gainedExp = Math.floor(d.exp * itemBuffRules.expMultiplier(ws.role) * x2Mult * mapMult);
         const levels = reward(ws.role, gainedExp, d.copper);
+        welfare.record(ws, { monsters: 1, exp: gainedExp });
+        cisha?.onKill(ws, { isBoss: false });
         if (levels) { ws.role.combat.hp = stats(ws.role).hp; ws.role.combat.mp = stats(ws.role).mp; state(ws); }
         sheet(ws); self(ws);
-        notice(ws, `Hạ ${d.name}: +${gainedExp} EXP, +${d.copper} đồng.${levels ? ` Đạt cấp ${ws.role.level}, +${levels * 5} điểm tiềm năng!` : ""}`);
+        notice(ws, `Hạ ${d.name}: +${gainedExp} EXP${x2Mult > 1 ? ` (X${x2Mult} sự kiện)` : ''}, +${d.copper} đồng.${levels ? ` Đạt cấp ${ws.role.level}, +${levels * 5} điểm tiềm năng!` : ""}`);
         drops.killed(ws, d);
         save();
       }
     }
     activity.killed(d,killer);
+    if(d.worldEvent&&worldEvents?.killed(d,killer))return;
     if(d.arenaBot){arena.botDown(d,killer);return;}
     if(d.dungeon!==undefined){instances.killed(d);return;}
     const timer=setTimeout(()=>{
+      d.respawnTimer=null;
       // The client removes monster corpses after 3 seconds. S115 only revives
       // an entity still in its cache, so respawn needs a full AOI leave/enter.
       world.remove(d.entity);
@@ -113,6 +119,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       d.x=d.spawnX;d.y=d.spawnY;d.entity.x=d.x;d.entity.y=d.y;
       world.add(d.entity);
     },5000);timer.unref();
+    d.respawnTimer=timer;
   }
   const auto = require("./auto.cjs").createAuto({
     send,
@@ -145,13 +152,14 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     duelOpp:(ws,id)=>duel.isOpp(ws,id),duelMatch:(ws,peer)=>duel.inMatch(ws,peer),onDuelDeath:peer=>duel.onDeath(peer),
     arenaMatch:(ws,peer)=>arena.inArena(ws)&&arena.inArena(peer),
     died:(ws,killer,mode=0)=>{auto.stop(ws);meditation.stop(ws);death.died(ws,killer,mode);
-      const by=[...clients].find(p=>p.ready&&p.role?.id===killer.id);if(by&&!arena.kill(by,ws))huashan.kill(by,ws);},refresh:ws=>{self(ws);resources(ws);sheet(ws);}});
+      const by=[...clients].find(p=>p.ready&&p.role?.id===killer.id);if(by){cisha?.onKill(by,{victimRole:ws.role});if(!arena.kill(by,ws))huashan.kill(by,ws);}},refresh:ws=>{self(ws);resources(ws);sheet(ws);}});
   const meditation = require("./meditation.cjs")({send,world,auto,notice,
     allowed: ws => currentHp(ws.role)>0 && !jump.flying(ws) && !effects.blocked(ws.entity)
       && !require('./mounts.cjs').ridden(ws.role)
       && !((collision?.maps?.get(ws.role.scene)?.cells[ws.role.y*collision.maps.get(ws.role.scene).w+ws.role.x]||0)&8),
   });
   const itemBuffs = itemBuffRules.create({effects,stats,mana,save});
+  let vngEvents, flashshop, twitchgift, tuinhuy, cisha, tetEvents, tenmau, worldEvents;
   const inventory = require("./inventory.cjs")({
     send,
     save,
@@ -159,8 +167,10 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     mana,
     self,
     sheet,
+    onSpend: (ws, cost) => vngEvents?.recordSpend(ws, cost),
+    vipMall: enableSystemEvents ? require("../../data/vip-mall.json") : null,
     // Items that open a panel or grant a weapon, tried before the generic buff rules.
-    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||luckycard.use(ws,item),
+    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item),
     // A bow / Động Tiêu (kind 2, position 19) activated from the bag arrives as C261 equip.
     useWeapon:(ws,item)=>weapon.use(ws,item),
     useBuff: (ws,item,def,desc,count,notice) => require('../movement/jump-appearance.cjs').use(ws,item,count,{notify:notice,save,changed:syncJumpAppearance}) || itemBuffs.use(ws,item,def,desc,count,notice),
@@ -195,7 +205,13 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   });
   // Side quests whose reward is a system: 508 Ám khí, 509 Cung (weapon.cjs), 510 Đan điền (dantian.cjs).
   const tasks = require("./tasks.cjs")({send,save,scenes,reward,inventory,onChange:ws=>{sheet(ws);self(ws);},
-    onComplete:(ws,d)=>{weapon.questDone(ws,d.id);dantian.questDone(ws,d.id);}});
+    extraFuncs: npcId => (enableSystemEvents && npcId === 1727)
+      ? [
+          { id: 1042, name: 'Nồi Bánh Chưng Tết', kind: 0 },
+          { id: 1174, name: 'Chúc Phúc Năm Mới', kind: 0 },
+        ]
+      : [],
+    onComplete:(ws,d)=>{weapon.questDone(ws,d.id);dantian.questDone(ws,d.id);welfare.record(ws,{tasks:1,exp:d.reward?.exp||0});}});
   const drops = require("./drops.cjs")({send,world,save,collision,notice,members:ws=>social.members(ws),grant:(r,id,n)=>inventory.grant(r,id,n),changed:ws=>{self(ws);inventory.snapshot(ws);},questDrops:require("../data/publisher.cjs").questDrops});
   // Systems read out of the original client; each one's protocol and provenance is in docs/PROTOCOL-*.md.
   const refreshAll = ws => { sheet(ws); self(ws); inventory.snapshot(ws); };
@@ -245,9 +261,18 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const wedding = require("./wedding.cjs")({send,clients,roles,save,scenes,stats,solo,
     grant:(r,id,n)=>inventory.grant(r,id,n),changed:ws=>{self(ws);state(ws);},
     warp:(ws,scene,x,y)=>{if(!transfer?.(ws,scene))return false;Object.assign(ws.role,{x,y});return true;}});
+  let activity;
+  const systemEvents = require("./system-events.cjs")({
+    send,
+    clients,
+    now,
+    onBossWave: () => (activity ? activity.respawnBosses() : 0),
+  });
   const arena = require("./arena.cjs")({send,clients,roles,save,
     writeItem:inventory.writeItem,snapshot:inventory.snapshot,self,sheet,resources,
     transfer:(ws,scene)=>transfer?.(ws,scene),
+    isOpen:t=>systemEvents.arenaOpen(t),
+    onParticipate:ws=>welfare.record(ws,{pvp:1}),
     // Solo play (data/solo-rules.json `arena`, LOCAL): bot opponents fought through the normal cast path.
     bots:solo.rules.arena,isStandIn:solo.isStandIn,world,collision,stats,appearance:require('./appearance.cjs'),
     place:scene=>{if(!dummies.has(scene))dummies.set(scene,new Map());return dummies.get(scene);},
@@ -258,6 +283,9 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     revive:ws=>death.revive(ws,0,true)});
   const huashan = require("./huashan.cjs")({send,clients,roles,save,world,
     transfer:(ws,scene)=>transfer?.(ws,scene),
+    isOpen:t=>systemEvents.huashanOpen(t),
+    windowClosesAt:t=>systemEvents.huashanClosesAt(t),
+    onParticipate:ws=>welfare.record(ws,{pvp:1}),
     earn:(role,gain)=>{const a=arena.state(role);a.pending.exp+=gain.exp||0;a.pending.prestige+=gain.prestige||0;},
     hurt:(ws,amount)=>{const max=stats(ws.role);ws.role.combat.hp=Math.max(0,currentHp(ws.role)-amount);
       for(const peer of world.observers(ws.entity))send(peer,110,w=>w.u32(ws.role.id).i32(ws.role.combat.hp).i32(max.hp));
@@ -271,8 +299,23 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     team:ws=>social.team(ws),actors:key=>dummies.get(key),alive:ws=>currentHp(ws.role)>0,
     stop:ws=>{meditation.stop(ws);auto.stop(ws);jump.stop(ws);},
     reward:(r,exp,copper)=>reward(r,exp,copper),
+    onClear:(ws,def)=>{welfare.record(ws,{instances:1,exp:def.reward?.exp||0});if(enableSystemEvents)vngEvents?.onOfflineActivity(ws,'instance');},
     drop:key=>{for(const d of dummies.get(key)?.values()||[]){effects.clear(d.entity);world.remove(d.entity);}dummies.delete(key);monsterAI.forget(key);}});
-  const activity = require("./activity.cjs")({send,clients,collision,actors:key=>dummies.get(key)});
+  activity = require("./activity.cjs")({
+    send,
+    clients,
+    collision,
+    world,
+    scenes,
+    actors:key=>dummies.get(key),
+    events:systemEvents,
+    onBossKilled:(ws,row)=>{
+      welfare.record(ws,{boss:1});
+      cisha?.onKill(ws,{isBoss:true});
+      if(enableSystemEvents)vngEvents?.onOfflineActivity(ws,'worldBoss');
+      systemEvents.broadcast(`【Hệ Thống】Đại hiệp [${ws.role.name}] tại [${row.map}] đã tiêu diệt BOSS Thế Giới [${row.name}], uy chấn giang hồ!`);
+    },
+  });
   // Hiệu ứng bay (newer build 29ee050459b0, fresh pair C 0xc9e / S 0xc9f). Dormant for the mirrored
   // build 7c1bebf98598, which has no such panel. See docs/BUILD-29ee050459b0.md.
   const flying = require("./flying-effects.cjs")({send,save});
@@ -298,12 +341,100 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const vanBao = require("./van-bao.cjs")({send,save});
   // Bế Quan (biguan): passive seclusion cultivation (mirrored build). Shares packet 740 (system 4)
   // with the Mạch family; claimed for exp (progression.reward) + chân khí (r.zhenqi). docs/PROTOCOL-BE-QUAN.md.
-  const biguan = require("./biguan.cjs")({send,save,reward,onChange:refreshAll,onZhenqi:ws=>meridian.qi(ws)});
+  const biguan = require("./biguan.cjs")({send,save,reward,expMultiplier:()=>(enableSystemEvents?systemEvents.expMultiplier():1),onChange:refreshAll,onZhenqi:ws=>meridian.qi(ws)});
   // Thoại trong game (voice): recorded push-to-talk clips relayed over chat channels. docs/PROTOCOL-THOAI.md.
   const voice = require("./voice.cjs")({send,clients,save});
-  // Phúc lợi (điểm danh / quà online / giftcode), read out of the client; see docs/PROTOCOL-WELFARE.md.
-  const welfare = require("./welfare.cjs")({send,save,roles,grant:(r,id,n)=>inventory.grant(r,id,n),
+  // Phúc lợi (điểm danh / quà online / giftcode / năng động / hộp quà), read out of the client; see docs/PROTOCOL-WELFARE.md.
+  const welfare = require("./welfare.cjs")({send,save,roles,affiche:()=>systemEvents.affiche(),grant:(r,id,n)=>inventory.grant(r,id,n),
+    onChestClaim:(ws,_idx,chest)=>{if(enableSystemEvents&&(chest?.need||0)>=100)vngEvents?.onOfflineActivity(ws,'active100');},
     onChange:ws=>{sheet(ws);self(ws);inventory.snapshot(ws);inventory.wallet(ws);}});
+  // Sự kiện Nạp Tích Lũy, Tích Tiêu, Theo Tháng / Quý / Năm & Đua Top Máy Chủ chuẩn VLCM VNG.
+  vngEvents = require("./vng-events.cjs")({
+    send,
+    save,
+    clients,
+    roles,
+    now,
+    pushFeatures: enableSystemEvents,
+    grant: (r, id, n) => inventory.grant(r, id, n),
+    rewardExp: (r, exp, copper) => reward(r, exp, copper),
+    power: r => power(r),
+    broadcast: text => systemEvents.broadcast(text),
+    onChange: ws => { sheet(ws); self(ws); inventory.snapshot(ws); inventory.wallet(ws); },
+  });
+  flashshop = require("./flashshop.cjs")({
+    send,
+    save,
+    now,
+    showOnLogin: enableSystemEvents,
+    grant: (r, id, n) => inventory.grant(r, id, n),
+    onSpend: (ws, cost) => vngEvents.recordSpend(ws, cost),
+    broadcast: text => systemEvents.broadcast(text),
+    onChange: ws => { sheet(ws); self(ws); inventory.snapshot(ws); inventory.wallet(ws); },
+  });
+  twitchgift = require("./twitchgift.cjs")({
+    send,
+    save,
+    now,
+    inventory,
+    onTopupBonus: (ws, pts, src) => vngEvents.recordTopup(ws, pts, { creditWallet: true, source: src }),
+    broadcast: text => systemEvents.broadcast(text),
+    onChange: ws => { sheet(ws); self(ws); inventory.snapshot(ws); inventory.wallet(ws); },
+  });
+  tuinhuy = require("./tuinhuy.cjs")({
+    send,
+    save,
+    inventory,
+    broadcast: text => systemEvents.broadcast(text),
+  });
+  cisha = require("./cisha.cjs")({
+    send,
+    save,
+    clients,
+    roles,
+    scenes,
+    inventory,
+    pvp,
+    now,
+    showOnLogin: enableSystemEvents,
+    onSpend: (ws, cost) => vngEvents.recordSpend(ws, cost),
+    broadcast: text => systemEvents.broadcast(text),
+  });
+  tetEvents = require("./tet-events.cjs")({
+    send,
+    save,
+    now,
+    inventory,
+    onTopupBonus: (ws, pts, src) => vngEvents.recordTopup(ws, pts, { creditWallet: true, source: src }),
+    broadcast: text => systemEvents.broadcast(text),
+    onChange: ws => { sheet(ws); self(ws); inventory.snapshot(ws); inventory.wallet(ws); },
+  });
+  tenmau = require("./tenmau.cjs")({
+    send,
+    save,
+    inventory,
+    now,
+  });
+  worldEvents = require("./world-events.cjs")({
+    enabled: enableSystemEvents,
+    send,
+    clients,
+    world,
+    collision,
+    scenes,
+    ensureSceneLoaded: scId => { if (!dummies.has(scId) && scenes.has(scId)) dummy({ role: { scene: scId } }); },
+    actorsOf: scId => dummies.get(scId),
+    clearEffects: ent => effects.clear(ent),
+    rewardExp: (r, exp, copper) => reward(r, exp, copper),
+    grant: (r, id, n) => inventory.grant(r, id, n),
+    deliverMail: (r, opts) => economy.mail.deliver(r, opts),
+    onTopupBonus: (ws, pts, src) => vngEvents.recordTopup(ws, pts, { creditWallet: true, source: src }),
+    onBossRecord: ws => welfare.record(ws, { boss: 1 }),
+    onChange: ws => { sheet(ws); self(ws); inventory.snapshot(ws); inventory.wallet(ws); },
+    broadcast: text => systemEvents.broadcast(text),
+    save,
+    now,
+  });
   // Thành tựu (achievement half of the unified "Thành tựu và danh hiệu" panel). Owns the shared
   // Catalog(570->580)/Info(571->581) packets plus Claim/Search/Compare; see docs/PROTOCOL-THANH-TUU.md.
   const achievements = require("./achievements.cjs")({send,roles,clients,save,
@@ -637,6 +768,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     if (death.dead(ws) && [6,200,819,351,1120].includes(id)) return true;
     if (guild.handle(ws,id,b)) return true;
     if (social.handle(ws,id,b)) return true;
+    if (cisha.handle(ws,id,b)) return true;
     if (pvp.handle(ws,id,b)) return true;
     if (meditation.handle(ws,id,b)) return true;
     if ([3,10061,10051,819,200,6,351].includes(id)) meditation.stop(ws);
@@ -676,6 +808,12 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     if (biguan.handle(ws, id, b)) return true;
     if (voice.handle(ws, id, b)) return true;
     if (welfare.handle(ws, id, b)) return true;
+    if (vngEvents.handle(ws, id, b)) return true;
+    if (flashshop.handle(ws, id, b)) return true;
+    if (twitchgift.handle(ws, id, b)) return true;
+    if (tuinhuy.handle(ws, id, b)) return true;
+    if (tetEvents.handle(ws, id, b)) return true;
+    if (tenmau.handle(ws, id, b)) return true;
     if (achievements.handle(ws, id, b)) return true;
     if (inventory.handle(ws, id, b)) return true;
     if (auto.handle(ws, id, b)) return true;
@@ -857,6 +995,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   // S1190 feature list; see docs/FEATURE-UNLOCKS.md.
   const unlocks = require("./unlocks.cjs")({send});
   function tick(ws) {
+    systemEvents.tick();
     economy.tick(ws);
     if(ws.ready&&ws.role){jump.regen(ws);tasks.refresh(ws);mounts.tick(ws);mentor.tick(ws);wedding.tick(ws);arena.tick(ws);huashan.tick(ws);pvp.tick(ws);duel.tick();}
     instances.tick(ws);
@@ -886,6 +1025,21 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       save();
     }
   }
+  // Lightweight scene-deduplicated tick for hundreds of AI Clone bots (avoids N * 20Hz monsterAI / welfare / task scans).
+  function tickBotScenes() {
+    duel.tick();
+    drops.tick();
+    const seen = new Set();
+    for (const ws of clients) {
+      if (!ws.isBot || !ws.ready || !ws.role) continue;
+      jump.settle(ws);
+      const pl = where(ws);
+      if (seen.has(pl)) continue;
+      seen.add(pl);
+      const actors = dummies.get(pl);
+      if (actors) monsterAI.tick(pl, actors);
+    }
+  }
   return {
     death,
     combo,
@@ -895,6 +1049,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     duel,
     guild,
     init,
+    stats,
     sheet,
     self,
     catalog,
@@ -903,6 +1058,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     handle,
     auto,
     tick,
+    tickBotScenes,
     effects,
     inventory,
     mounts,
@@ -922,6 +1078,25 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     equipSets,
     biguan, voice,
     welfare,
+    vngEvents,
+    flashshop,
+    twitchgift,
+    tuinhuy,
+    cisha,
+    tetEvents,
+    tenmau,
+    worldEvents,
+    hasActiveEventMob: (sceneId, x, y, radius = 26) => {
+      const map = dummies.get(sceneId);
+      if (!map) return false;
+      for (const d of map.values()) {
+        if (d.worldEvent && d.hp > 0 && !d.respawning && Math.max(Math.abs(d.x - x), Math.abs(d.y - y)) <= radius) {
+          return true;
+        }
+      }
+      return false;
+    },
+    systemEvents,
     achievements,
     questSpawns,
   };

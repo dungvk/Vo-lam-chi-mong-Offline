@@ -41,6 +41,9 @@ const PATCHES = Object.freeze([
   { id: 'kf-tab-wrap', file: 'v/7c1bebf98598/css/kungfu.css',
     find: '.kf-menu-btn{position:relative;isolation:isolate;width:80px;height:20px;padding:0;border:0;background:none;color:var(--c-blue50);text-align:center;line-height:19px;white-space:nowrap;cursor:pointer}',
     replace: '.kf-menu-btn{position:relative;isolation:isolate;width:80px;min-height:20px;height:auto;padding:3px 2px;border:0;background:none;color:var(--c-blue50);text-align:center;line-height:14px;white-space:normal;cursor:pointer}' },
+  { id: 'topup-portal', file: BUILD + 'chunk-PDHAXXNK.js', variant: 'readable',
+    find: '{ name: "Tự nạp tại trang thanh toán", host: "pay.tpl.vn", url: "https://pay.tpl.vn/" },\n    { name: "Nạp qua CTV chính thức", host: "ctv.tepaylink.vn", url: "https://ctv.tepaylink.vn/" },',
+    replace: '{ name: "Cổng Nạp TPoint & Gói VIP VNG", host: "Cổng Nạp Trực Tiếp", url: "/nap-tien/" },\n    { name: "Trung Tâm GM Studio & Phát Quà", host: "Quản Trị Máy Chủ", url: "/admin/" },' },
 ]);
 
 function count(text, find) {

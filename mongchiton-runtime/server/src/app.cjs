@@ -25,6 +25,10 @@ const { newTicket, TICKET_LENGTH } = require("./auth/portal.cjs");
 let tickets = new Sessions(120000, 10000, { tokenLength: TICKET_LENGTH });
 let portal;
 const registerPage = path.join(__dirname, "../public/dang-ky.html");
+const payPage = path.join(__dirname, "../public/nap-tien.html");
+const payCatalog = require("../data/pay-packages.json");
+const { growMount } = require("./admin/vip.cjs");
+const mountModels = require("../data/mount-models.json");
 // The original portal's "Đăng ký" button points at the publisher's site; serve ours instead. The
 // obfuscated chunk holds the URL as a string-table entry, the readable one as a plain literal.
 const { encodeLiteral } = require("./auth/client-strings.cjs");
@@ -225,6 +229,122 @@ const server = http.createServer(async (req, res) => {
       });
       return res.end(fs.readFileSync(registerPage));
     }
+    if (p === "/nap-tien" || p === "/nap-tien/") {
+      if (!p.endsWith("/")) { res.writeHead(301, { Location: p + "/" }); return res.end(); }
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-cache",
+        "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; form-action 'self'",
+        "X-Content-Type-Options": "nosniff",
+        "Referrer-Policy": "same-origin",
+      });
+      return res.end(fs.readFileSync(payPage));
+    }
+    if (p === "/api/pay/packages" || p === "/api/pay/checkout") {
+      if (req.method !== "POST") return json({ ok: false, error: "method" }, 405);
+      const ip = clientIp(req);
+      if (!config.adminRemote && !/^(::ffff:)?127\.\d+\.\d+\.\d+$|^::1$/.test(ip)) {
+        return json({ ok: false, error: "Cổng nạp Offline chỉ mở trên máy chủ Localhost." }, 403);
+      }
+      let raw = "";
+      for await (const c of req) { raw += c; if (raw.length > 32768) return json({ ok: false }, 413); }
+      let b = {};
+      try { b = raw ? JSON.parse(raw) : {}; } catch { return json({ ok: false, error: "json" }, 400); }
+      const humanRoles = db.roles
+        .filter(r => !cloneBots.isCloneRole(r) && String(r.account || "") !== "#solo-stand-in")
+        .map(r => {
+          gameplay.init(r);
+          const ws = owners.get(r.id);
+          return {
+            id: r.id,
+            name: r.name,
+            account: r.account,
+            level: r.level || 1,
+            online: ws?.readyState === 1 && !ws.isBot,
+            gold: r.wallet?.gold || 0,
+            locked: r.wallet?.locked || 0,
+            totalTopup: Number(r.vngEvents?.totalPaid || 0),
+            payBought: Array.isArray(r.payBought) ? r.payBought : [],
+          };
+        })
+        .sort((a, b2) => Number(b2.online) - Number(a.online) || b2.level - a.level);
+      if (p === "/api/pay/packages") {
+        return json({ ok: true, roles: humanRoles, packages: payCatalog.packages || [] });
+      }
+      const role = db.roles.find(r => r.id === Number(b.roleId) && !cloneBots.isCloneRole(r));
+      if (!role) return json({ ok: false, error: "Không tìm thấy nhân vật nhận nạp." }, 404);
+      gameplay.init(role);
+      const ws = owners.get(role.id);
+      const liveWs = ws?.readyState === 1 ? ws : null;
+      if (b.packageId === "custom") {
+        const amt = Math.max(50, Math.min(500000, Math.floor(Number(b.customAmount) || 0)));
+        gameplay.vngEvents.recordTopup(liveWs || role, amt, { creditWallet: true, source: "Cổng Nạp VNG Pay" });
+        save();
+        await checkpoint.flush();
+        return json({ ok: true, message: `Nạp thành công +${amt.toLocaleString("vi-VN")} TPoint cho ${role.name}! Toàn bộ mốc sự kiện Nạp trong game đã được cập nhật.` });
+      }
+      const pkg = (payCatalog.packages || []).find(x => x.id === String(b.packageId || ""));
+      if (!pkg) return json({ ok: false, error: "Gói nạp không tồn tại." }, 400);
+      role.payBought = Array.isArray(role.payBought) ? role.payBought : [];
+      const isFirst = !role.payBought.includes(pkg.id) && (pkg.firstMult || 1) > 1;
+      if (!role.payBought.includes(pkg.id)) role.payBought.push(pkg.id);
+      const gainTp = pkg.tpoint * (isFirst ? pkg.firstMult : 1);
+
+      gameplay.vngEvents.recordTopup(liveWs || role, gainTp, { creditWallet: true, source: pkg.name });
+      role.wallet ||= { gold: 0, locked: 0 };
+      if (pkg.lockedBonus > 0) role.wallet.locked = (role.wallet.locked || 0) + pkg.lockedBonus;
+      if (pkg.copperBonus > 0 && Number.isSafeInteger((role.copper || 0) + pkg.copperBonus)) {
+        role.copper = (role.copper || 0) + pkg.copperBonus;
+      }
+      if (pkg.tenmauDays > 0) {
+        gameplay.tenmau.grantDays(liveWs || role, pkg.tenmauDays, pkg.tenmauColor || 8);
+      }
+      let extraNotes = "";
+      if (pkg.mountId && mountModels[pkg.mountId]) {
+        role.mounts ||= { maxSlot: 6, rideId: 0, fightId: 0, nextId: 1, list: [] };
+        if (!role.mounts.list.some(m => m.horseId === pkg.mountId)) {
+          const nid = Math.max(1, role.mounts.nextId || 1, ...role.mounts.list.map(m => (m.id || 0) + 1));
+          const m = growMount({ id: nid, horseId: pkg.mountId, grade: 1 });
+          role.mounts.list.push(m);
+          role.mounts.nextId = nid + 1;
+          role.mounts.maxSlot = Math.max(role.mounts.maxSlot || 6, role.mounts.list.length + 1);
+          role.mounts.skins ||= {};
+          role.mounts.skins[pkg.mountId] = true;
+          if (!role.mounts.rideId) role.mounts.rideId = m.id;
+          extraNotes += ` · Mở khóa Thần Thú [${pkg.mountName || mountModels[pkg.mountId][0]}]`;
+        }
+      }
+      if (pkg.titleId) {
+        if (pkg.titleId === 3) role.vipTitle = true;
+        else role.titlesGranted = [...new Set([...(role.titlesGranted || []), pkg.titleId])];
+        extraNotes += " · Nhận Danh Hiệu VIP";
+      }
+      if (Array.isArray(pkg.items) && pkg.items.length > 0) {
+        gameplay.economy.mail.deliver(role, {
+          from: "VNG Pay",
+          title: `Quà Gói Nạp: ${pkg.name.slice(0, 42)}`,
+          body: `Cảm ơn đại hiệp ${role.name} đã kích hoạt [${pkg.name}] (+${gainTp.toLocaleString("vi-VN")} TPoint)! Hãy bấm Nhận tất cả để đưa bảo vật VIP vào túi!`,
+          items: pkg.items.slice(0, 16).map(it => ({ id: it.id, count: it.count || 1, bind: true })),
+        });
+        extraNotes += ` · Đã gửi ${pkg.items.length} bảo vật qua Phi Cáp Truyền Thư (phím H)`;
+      }
+      if (liveWs) {
+        gameplay.self(liveWs);
+        gameplay.sheet(liveWs);
+        gameplay.inventory.wallet(liveWs);
+        gameplay.mounts.login(liveWs);
+        titles.sync();
+      }
+      gameplay.systemEvents.broadcast(`【Đại Gia Nạp Thẻ】Đại hiệp [${role.name}] vừa kích hoạt [${pkg.name}] trên Cổng Nạp VNG Pay, nhận +${gainTp.toLocaleString("vi-VN")} TPoint cùng thần bảo Chí Tôn!`);
+      gameplay.worldEvents.triggerGuardKneel(`Chúc mừng Đại Hiệp ${role.name} khai mở ${pkg.name}!`, 6500);
+      save();
+      await checkpoint.flush();
+      return json({
+        ok: true,
+        creditedGold: gainTp,
+        message: `Kích hoạt [${pkg.name}] thành công cho ${role.name}: +${gainTp.toLocaleString("vi-VN")} TPoint${pkg.lockedBonus ? ` +${pkg.lockedBonus.toLocaleString("vi-VN")} TP Khóa` : ""}${extraNotes}!`,
+      });
+    }
     if (p.startsWith("/api/") || p.startsWith("/lapi/")) {
       let raw = "";
       for await (const c of req) {
@@ -423,7 +543,7 @@ const walkGuard = speedGuard || process.env.WALK_GUARD === "1"
   : require("./movement/walk-guard.cjs").createTerrainGuard({ collision, send });
 // Dead-actor packet policy: while a player is dead, gameplay mutations are rejected. docs/PROTOCOL-DEAD-ACTOR.md.
 const deadPolicy = require("./gameplay/dead-policy.cjs")({ send });
-const gameplay = require("./gameplay/gameplay.cjs")({ send, clients, save, world, collision, scenes, roles:()=>db.roles, trainingDummy: process.env.TRAINING_DUMMY === "1", transfer: transferScene, landing: landingPoint, createRole });
+const gameplay = require("./gameplay/gameplay.cjs")({ send, clients, save, world, collision, scenes, roles:()=>db.roles, trainingDummy: process.env.TRAINING_DUMMY === "1", enableSystemEvents: process.env.SYSTEM_EVENTS !== "0", transfer: transferScene, landing: landingPoint, createRole });
 // Walkable tile nearest the scene's first NPC (or its centre): where transfers and town revives land.
 function landingPoint(sceneId) {
   const dest=scenes.get(sceneId),map=collision.maps.get(sceneId);
@@ -447,6 +567,26 @@ const titles = require("./gameplay/titles.cjs")({send,roles:()=>db.roles,clients
 const titleTimer=setInterval(()=>titles.sync(),2000);titleTimer.unref();
 const ranking = require("./gameplay/ranking.cjs")({send, roles:()=>db.roles, clients, writeItem:gameplay.inventory.writeItem, power:r=>gameplay.power(r)});
 const appearance=require("./gameplay/appearance.cjs");
+function writeEntity(w, r) {
+  const [hp, maxHp] = gameplay.pvp.vitals(r);
+  w.u32(r.id)
+    .u8(1)
+    .str(r.name)
+    .i32(0)
+    .i32(r.body)
+    .u8(r.sex)
+    .u16(r.level)
+    .i16(r.x)
+    .i16(r.y)
+    .u8(0)
+    .i32(hp)
+    .i32(maxHp)
+    .u8(hp <= 0 ? 1 : 0); // dead flag: a fallen player enters AOI as a corpse
+  appearance.write(w,r).u16(0);
+}
+const cloneBots = require("./gameplay/clone-bots.cjs")({
+  db: () => db, send, clients, owners, world, collision, scenes, gameplay, titles, appearance, writeEntity, createRole, removeRole, save,
+});
 let accounts;
 const admin = require("./admin/http.cjs")({
   token: config.adminToken, allowRemote: config.adminRemote, local: config.adminLocal,
@@ -472,7 +612,7 @@ const admin = require("./admin/http.cjs")({
       gameplay.tuteng, gameplay.prestige, gameplay.mentor, gameplay.wedding,
       gameplay.arena, gameplay.huashan, gameplay.flying, gameplay.amulet, gameplay.feast, gameplay.luckycard,
       gameplay.doiPhai, gameplay.honHoan, gameplay.lucLong, gameplay.thienPhu, gameplay.yuanpan, gameplay.vanBao,
-      gameplay.welfare, gameplay.achievements]) m.login(ws);
+      gameplay.welfare, gameplay.systemEvents, gameplay.vngEvents, gameplay.flashshop, gameplay.twitchgift, gameplay.cisha, gameplay.tenmau, gameplay.achievements]) m.login(ws);
     const look = w => { w.u32(r.id); appearance.write(w, r); };
     if (ws.entity) for (const peer of world.observers(ws.entity)) send(peer, 116, look);
     else send(ws, 116, look);
@@ -481,40 +621,54 @@ const admin = require("./admin/http.cjs")({
   kick: ws => ws.close(4000, "Admin update"),
   transfer: transferScene, landing: landingPoint, accounts: () => accounts,
   createRole, removeRole,
+  clients,
+  systemEvents: gameplay.systemEvents,
+  vngEvents: gameplay.vngEvents,
+  flashshop: gameplay.flashshop,
+  tetEvents: gameplay.tetEvents,
+  worldEvents: gameplay.worldEvents,
+  mail: gameplay.economy.mail,
+  vipMall: gameplay.inventory.vipMall,
+  tenmau: gameplay.tenmau,
+  cloneBots,
+  bossStatus: () => gameplay.activity.bossStatus(),
 });
 if (config.adminToken && !admin.enabled) console.warn("ADMIN_TOKEN ngắn hơn 16 ký tự: trang quản trị bị tắt");
 if (config.adminLocal && config.adminRemote) console.warn("ADMIN_LOCAL=1 bị bỏ qua khi có ADMIN_REMOTE=1: trang quản trị cần ADMIN_TOKEN");
-function writeEntity(w, r) {
-  const [hp, maxHp] = gameplay.pvp.vitals(r);
-  w.u32(r.id)
-    .u8(1)
-    .str(r.name)
-    .i32(0)
-    .i32(r.body)
-    .u8(r.sex)
-    .u16(r.level)
-    .i16(r.x)
-    .i16(r.y)
-    .u8(0)
-    .i32(hp)
-    .i32(maxHp)
-    .u8(hp <= 0 ? 1 : 0); // dead flag: a fallen player enters AOI as a corpse
-  appearance.write(w,r).u16(0);
-}
-const autoTimer=setInterval(()=>{for(const ws of clients){try{gameplay.tick(ws);gameplay.auto.tick(ws)}catch(e){console.error('auto tick',e.message);ws.auto=null}}},50);
+let botAutoPhase = 0;
+const autoTimer=setInterval(()=>{
+  botAutoPhase = (botAutoPhase + 1) % 5;
+  try{gameplay.systemEvents.tick();}catch(e){console.error('events tick',e.message);}
+  try{gameplay.worldEvents.tick();}catch(e){console.error('world events tick',e.message);}
+  try{cloneBots.tick();}catch(e){console.error('clone tick',e.message);}
+  if (botAutoPhase === 0 || botAutoPhase === 2) {
+    try{gameplay.tickBotScenes();}catch(e){console.error('bot scene tick',e.message);}
+  }
+  let botIdx = 0;
+  for(const ws of clients){
+    if (ws.isBot) {
+      if ((botIdx++ % 5) === botAutoPhase && ws.auto) {
+        try{gameplay.auto.tick(ws);}catch(e){ws.auto=null;}
+      }
+      continue;
+    }
+    try{gameplay.tick(ws);gameplay.auto.tick(ws)}catch(e){console.error('auto tick',e.message);ws.auto=null}
+  }
+},50);
 autoTimer.unref();
 // Monster speech bubbles (S825 MonsterSay) for what each player can see; rate and caps in the module.
 const mobSpeech = require("./gameplay/mob-speech.cjs")({ send, world, table: mobtalk.table });
-const mobSpeechTimer = setInterval(() => { for (const ws of clients) { try { mobSpeech.tick(ws); } catch (e) { console.error("mob speech", e.message); } } }, 500);
+const mobSpeechTimer = setInterval(() => { for (const ws of clients) { if (ws.isBot) continue; try { mobSpeech.tick(ws); } catch (e) { console.error("mob speech", e.message); } } }, 500);
 mobSpeechTimer.unref();
 const pingTimer = setInterval(() => {
   for (const peer of clients)
-    if (peer.role) send(peer, 10002, (w) => w.f64(Date.now()).u16(0));
+    if (peer.role && !peer.isBot) send(peer, 10002, (w) => w.f64(Date.now()).u16(0));
 }, 5000);
 pingTimer.unref();
 // Logout work for one socket, run once: on its close event, or at once when a newer login of the same
 // role takes over (then the old socket's late close event must not touch the new session).
 function detach(ws) {
+  if (ws.isBot) { if (ws.role) cloneBots.disconnectBot(ws.role.id); return; }
   if (ws.detached) return;
   ws.detached = true;
   clients.delete(ws);
@@ -548,7 +702,8 @@ function kick(ws, text, reason) {
 }
 const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 65536 });
 wss.on("connection", (ws) => {
-  if (draining || clients.size >= config.maxConnections) { ws.close(1013, "Unavailable"); return; }
+  const humanCount = [...clients].reduce((n, c) => n + (c.isBot ? 0 : 1), 0);
+  if (draining || humanCount >= config.maxConnections) { ws.close(1013, "Unavailable"); return; }
   ws.budget = new Budget(config.packetRate, config.packetBurst);
   clients.add(ws);
   ws.on("error", console.error);
@@ -662,6 +817,7 @@ wss.on("connection", (ws) => {
             continue;
           }
           r.wallet.gold -= 1;
+          gameplay.vngEvents.recordSpend(ws, 1, { silent: true });
           send(ws, 850, w => w.f64(r.wallet.gold).f64(r.wallet.locked || 0).f64(0));
           save();
           continue;
@@ -694,8 +850,15 @@ wss.on("connection", (ws) => {
           // Newer-build 29ee050459b0 ADD-SAFE panels; each pushes only if the role uses it (dormant for the mirror).
           for (const m of [gameplay.doiPhai, gameplay.honHoan, gameplay.lucLong, gameplay.thienPhu, gameplay.yuanpan, gameplay.vanBao]) m.login(ws);
           gameplay.inventory.qualities(ws);              // S1442: item quality colours (docs/ITEM-ASSETS.md)
+          if (!ws.loginDone) gameplay.inventory.prepushEventDefs(ws); // S240: publisher event item defs
           gameplay.equipSets.sync(ws);                   // S1214: combination-set counts, only when any is non-zero
           gameplay.welfare.login(ws);                    // Phúc lợi: count the login day, push the Hint dots
+          gameplay.systemEvents.login(ws);               // Sự kiện hệ thống: banner Giờ Nhân Đôi EXP (S974) + chấm đỏ Hoạt Động (S973)
+          gameplay.vngEvents.login(ws);                  // Chuỗi sự kiện VNG: Nạp Tích Lũy (S2644), Tích Tiêu (S2647), Nhận Quà & Đua Top (S1190/S1265)
+          gameplay.flashshop.login(ws);                  // Cửa hàng Hạn Giờ Trân Phẩm Giờ Vàng (S2851)
+          gameplay.twitchgift.login(ws);                 // Tầm Bảo Sóc Báu & nhắc quà chưa nhận (S1306)
+          gameplay.cisha.login(ws);                      // Thích Khách Mật Lệnh & Tiền Trang Ngầm (S1962)
+          gameplay.tenmau.login(ws);                     // Thẻ Sắc Danh 8 màu VIP (S2770)
           // Once per socket, not per scene: enter() clears ws.ready on every transfer, so C2 comes again.
           if (!ws.loginDone) {
             ws.loginDone = true;
@@ -824,6 +987,7 @@ async function bootstrap() {
     accounts,
     sessions: portalSessions, remember: rememberTokens, tickets, server: sv, roles: () => db.roles,
   });
+  cloneBots.restore();
   server.listen(Number(process.env.PORT || 3100), "127.0.0.1", () => {
     const port = process.env.PORT || 3100;
     console.log("Client local: http://localhost:" + port + "/choi/");

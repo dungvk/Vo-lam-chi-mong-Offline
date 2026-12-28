@@ -13,7 +13,7 @@ module.exports = function solo({ clients, roles, save, createRole = null, init =
   const online = id => [...clients].some(p => p.ready && p.role?.id === id);
   const isStandIn = r => !!r && r.account === rules.standIns?.account;
   // The asker is the only human playing right now.
-  const alone = ws => ![...clients].some(p => p !== ws && p.ready && p.role && p.role.id !== ws.role.id);
+  const alone = ws => ![...clients].some(p => p !== ws && !p.isBot && p.ready && p.role && p.role.id !== ws.role.id);
   function consent(ws, target) {
     if (!target || target.id === ws.role.id || online(target.id)) return false;
     if (isStandIn(target)) return true;
@@ -28,7 +28,7 @@ module.exports = function solo({ clients, roles, save, createRole = null, init =
   function standIns(ws) {
     const cfg = rules.standIns, r = ws.role;
     if (!cfg?.enabled || !createRole || isStandIn(r)) return null;
-    const others = roles().filter(a => a.id !== r.id && !isStandIn(a));
+    const others = roles().filter(a => a.id !== r.id && !isStandIn(a) && !a.isClone);
     if (others.length) return null;
     const make = (row, level) => {
       let a = roles().find(x => isStandIn(x) && x.name === row.name);

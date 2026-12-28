@@ -141,7 +141,7 @@ function writeInstanceTail(w,it){
   const gems=Array.isArray(it.gems)?it.gems:[];w.u8(gems.length);for(const g of gems)w.i32(g.id||0).u8((g.type||0)&0xff).i32(g.val||0);
   w.u8((it.cvType||0)&0x3f).u8(it.cvVal||0).u8(it.ascend||0);
 }
-module.exports = function inventory({ send, save, stats, mana, self, sheet, useBuff, useMount, useWeapon, transfer, resources, look, publisherShops }) {
+module.exports = function inventory({ send, save, stats, mana, self, sheet, useBuff, useMount, useWeapon, transfer, resources, look, publisherShops, onSpend, vipMall = null }) {
   const valid = (r, slot) => Number.isInteger(slot) && slot >= 100 && slot < 100 + r.inventory.pages * 30;
   // Ids the local catalog once used and later had to give back to the originals. Each bump remaps
   // what a saved character is carrying, or the item silently becomes whatever now owns that id.
@@ -243,9 +243,35 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     return true;
   }
   function wallet(ws) {send(ws,850,w=>w.f64(ws.role.wallet.gold).f64(ws.role.wallet.locked).f64(0));}
-  const mallRows=originalMall.tabs.flatMap(t=>t.rows.map(row=>({...row,tab:t.tab})));
+  const hydrateVipRow = row => {
+    const d = defById.get(row.itemId);
+    if (!d) return null;
+    return {
+      id: row.id,
+      tab: row.tab || 1,
+      itemId: d.id,
+      price: Math.max(1, Math.floor(Number(row.price) || 100)),
+      origin: Math.max(1, Math.floor(Number(row.origin) || row.price || 100)),
+      hot: row.hot ? 1 : 0,
+      off: row.off !== 0 ? 1 : 0,
+      name: row.name || d.name,
+      iconBig: row.iconBig || d.iconBig || d.icon || 4003,
+      effect: row.effect || '',
+      desc: row.desc || d.desc || '',
+    };
+  };
+  const customVipRows = (vipMall?.items || []).map(hydrateVipRow).filter(Boolean);
+  let vipMallRevision = customVipRows.length ? 100 : 0;
+  let nextVipRowId = Math.max(890001, ...customVipRows.map(r => (r.id || 0) + 1));
+  const baseMallRows = originalMall.tabs.flatMap(t => t.rows.map(row => ({ ...row, tab: t.tab })));
+  const allMallRows = () => (customVipRows.length ? [...customVipRows, ...baseMallRows] : baseMallRows);
+  const tabMallRows = tab => {
+    const orig = originalMall.tabs.find(t => t.tab === tab)?.rows || [];
+    if (!customVipRows.length) return orig;
+    return [...customVipRows.filter(r => r.tab === tab), ...orig];
+  };
   const mallLimits=new Map((originalMall.limits||[]).flatMap(t=>t.rows.map(row=>[row.id,row.limit])));
-  const description=id=>mallRows.find(row=>row.itemId===id)?.desc || defById.get(id)?.desc || '';
+  const description=id=>allMallRows().find(row=>row.itemId===id)?.desc || defById.get(id)?.desc || '';
   function limitState(r) {
     const day=new Date(Date.now()+7*3600000).toISOString().slice(0,10);
     if(r.mallPurchases?.day!==day)r.mallPurchases={day,rows:{}};
@@ -253,22 +279,24 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
   }
   function limitStateDay(r) { limitState(r);return r.mallPurchases.day; }
   function limits(ws,tab) {
-    const purchases=limitState(ws.role),rows=mallRows.filter(row=>row.tab===tab&&mallLimits.has(row.id));
+    const purchases=limitState(ws.role),rows=allMallRows().filter(row=>row.tab===tab&&mallLimits.has(row.id));
     send(ws,855,w=>{w.u8(tab).u32(Math.max(1,Math.ceil((Date.parse(limitStateDay(ws.role))+86400000-7*3600000-Date.now())/1000))).u16(rows.length);for(const row of rows)w.i32(row.id).i32(mallLimits.get(row.id)).i32(purchases[row.id]||0);});
   }
   function mall(ws,id,b) {
     // 843 Withdraw is i32 amount, u8 kind, i32 0 (chunk-GGPOOTDX.js withdraw(), the Rút TPoint panel).
     const sizes={840:5,841:8,842:5,843:9,844:0};
     if(b.length!==sizes[id])throw Error('mall packet length');
-    if(id===843) { send(ws,112,w=>w.u8(1).str('TPoint local dùng thử, không hỗ trợ rút/nạp tiền thật.'));return true; }
+    if(id===843) { send(ws,112,w=>w.u8(1).str('Hãy bấm nút "Nạp" trên màn hình để mở Cổng Nạp VNG Pay (/nap-tien/)!'));return true; }
     if(id===844){send(ws,854,w=>w.f64(0).f64(0).u8(0).i32(0));return true;}
     if(id===840) {
-      const tab=b[0],captured=originalMall.tabs.find(t=>t.tab===tab),rows=captured?.rows||[];
-      send(ws,851,w=>{w.u8(tab).u32(captured?.hash||1).u8(1).u16(rows.length);for(const row of rows)w.i32(row.id).i32(row.itemId).i32(row.price).i32(row.origin).u8(+row.hot).u8(+row.off).str(row.name).i32(row.iconBig).str(row.effect).str(row.desc);});
+      const tab=b[0],captured=originalMall.tabs.find(t=>t.tab===tab),rows=tabMallRows(tab);
+      if (customVipRows.length) held(ws, rows.map(r => ({ id: r.itemId })));
+      const hash = ((captured?.hash || 1) + vipMallRevision) >>> 0;
+      send(ws,851,w=>{w.u8(tab).u32(hash).u8(1).u16(rows.length);for(const row of rows)w.i32(row.id).i32(row.itemId).i32(row.price).i32(row.origin).u8(+row.hot).u8(+row.off).str(row.name).i32(row.iconBig).str(row.effect).str(row.desc);});
       limits(ws,tab);
       wallet(ws);return true;
     }
-    const row=mallRows.find(row=>(id===841?row.id:row.itemId)===b.readInt32BE());
+    const row=allMallRows().find(row=>(id===841?row.id:row.itemId)===b.readInt32BE());
     if(!row)return true;
     const d=defById.get(row.itemId);
     if(id===842){send(ws,853,w=>w.i32(row.id).i32(d.id).i32(row.price).i32(mallLimits.has(row.id)?Math.max(0,mallLimits.get(row.id)-(limitState(ws.role)[row.id]||0)):-1).u8(row.tab).str(row.name).i32(row.iconBig).str(row.effect));return true;}
@@ -277,11 +305,17 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     if(count<1||count>9999||cost>ws.role.wallet[key]||!add(ws.role,d,count)){
       send(ws,112,w=>w.u8(1).str('Không đủ TPoint hoặc chỗ trống trong túi.'));return true;
     }
-    ws.role.wallet[key]-=cost;purchases[row.id]=(purchases[row.id]||0)+count;save();wallet(ws);snapshot(ws);limits(ws,row.tab);
+    ws.role.wallet[key]-=cost;purchases[row.id]=(purchases[row.id]||0)+count;if(key==='gold')onSpend?.(ws,cost);save();wallet(ws);snapshot(ws);limits(ws,row.tab);
     send(ws,852,w=>w.i32(d.id).u8(1).u8(key==='locked'?2:1).i32(count));return true;
   }
+  const EVENT_PREPUSH = [
+    991402, 3011, 3012, 3013, 3014, 3015, 7004, 7006, 7011, 7012,
+    7100, 7101, 7102, 7103, 7104, 7105, 7822, 7823, 9180, 9221, 9222, 9319,
+    710589, 710590, 710591,
+  ].map(id => ({ id }));
   function login(ws) {
-    init(ws.role); definitions(ws);menus(ws);held(ws,ws.role.inventory.slots);
+    init(ws.role); definitions(ws);menus(ws);
+    held(ws,ws.role.inventory.slots);
     // Keep expansion free on the local server, including the original paid tiers.
     send(ws, 1441, w => {
       w.u8(MAX_PAGES - 1);
@@ -519,7 +553,34 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
       else if(ok)ok=add(r,d,it.count);
       if(!ok){inv.slots=before;return false;}}
     return true;}
-  return {init,login,qualities,held,handle,snapshot,body,wallet,bonuses,writeItem,mountGear,mountBonuses,take,receive,grant(r,id,count){init(r);const d=defById.get(id);return !!d&&Number.isSafeInteger(count)&&count>0&&add(r,d,count);}};
+  const vipMallApi = {
+    list: () => customVipRows.slice(),
+    add: ({ itemId, tab = 1, price = 100, origin = 200, effect = '', desc = '', hot = 1 } = {}) => {
+      const row = hydrateVipRow({
+        id: nextVipRowId++,
+        tab: [1, 4, 5, 7].includes(Number(tab)) ? Number(tab) : 1,
+        itemId: Number(itemId),
+        price,
+        origin,
+        hot,
+        off: 1,
+        effect,
+        desc,
+      });
+      if (!row) return null;
+      customVipRows.unshift(row);
+      vipMallRevision++;
+      return row;
+    },
+    remove: rowId => {
+      const idx = customVipRows.findIndex(r => r.id === Number(rowId));
+      if (idx < 0) return false;
+      customVipRows.splice(idx, 1);
+      vipMallRevision++;
+      return true;
+    },
+  };
+  return {init,login,qualities,held,prepushEventDefs:ws=>held(ws,EVENT_PREPUSH),handle,snapshot,body,wallet,bonuses,writeItem,mountGear,mountBonuses,take,receive,vipMall:vipMallApi,grant(r,id,count){init(r);const d=defById.get(id);return !!d&&Number.isSafeInteger(count)&&count>0&&add(r,d,count);}};
 };
 
 module.exports.itemDefinitions=defs;

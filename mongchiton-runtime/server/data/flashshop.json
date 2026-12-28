@@ -1,0 +1,30 @@
+{
+  "source": "LOCAL VNG Flash Shop (Trân Phẩm Giờ Vàng — 24 siêu phẩm VIP giảm giá sốc hằng ngày) for C2840/2841 -> S2850/2851.",
+  "enabled": true,
+  "rows": [
+    { "id": 1, "item": 3300, "money": 2, "price": 60, "origin": 180, "total": 200, "perRole": 30, "bind": 1 },
+    { "id": 2, "item": 114801, "money": 1, "price": 2888, "origin": 6800, "total": 10, "perRole": 1, "bind": 1 },
+    { "id": 3, "item": 114999, "money": 1, "price": 999, "origin": 3600, "total": 20, "perRole": 2, "bind": 1 },
+    { "id": 4, "item": 101999, "money": 1, "price": 888, "origin": 3000, "total": 20, "perRole": 2, "bind": 1 },
+    { "id": 5, "item": 9221, "money": 1, "price": 88, "origin": 300, "total": 100, "perRole": 15, "bind": 1 },
+    { "id": 6, "item": 103999, "money": 1, "price": 750, "origin": 2400, "total": 25, "perRole": 2, "bind": 1 },
+    { "id": 7, "item": 112999, "money": 1, "price": 580, "origin": 1900, "total": 25, "perRole": 2, "bind": 1 },
+    { "id": 8, "item": 118701, "money": 1, "price": 1588, "origin": 4500, "total": 15, "perRole": 1, "bind": 1 },
+    { "id": 9, "item": 113701, "money": 1, "price": 499, "origin": 1600, "total": 30, "perRole": 2, "bind": 1 },
+    { "id": 10, "item": 60800, "money": 1, "price": 599, "origin": 1800, "total": 30, "perRole": 2, "bind": 1 },
+    { "id": 11, "item": 9736, "money": 1, "price": 299, "origin": 1000, "total": 40, "perRole": 3, "bind": 1 },
+    { "id": 12, "item": 991402, "money": 1, "price": 99, "origin": 400, "total": 50, "perRole": 5, "bind": 1 },
+    { "id": 13, "item": 3015, "money": 1, "price": 128, "origin": 500, "total": 50, "perRole": 5, "bind": 1 },
+    { "id": 14, "item": 9222, "money": 1, "price": 138, "origin": 480, "total": 60, "perRole": 10, "bind": 1 },
+    { "id": 15, "item": 2042, "money": 1, "price": 38, "origin": 150, "total": 150, "perRole": 30, "bind": 1 },
+    { "id": 16, "item": 3006, "money": 1, "price": 42, "origin": 150, "total": 120, "perRole": 20, "bind": 1 },
+    { "id": 17, "item": 121999, "money": 1, "price": 480, "origin": 1600, "total": 25, "perRole": 2, "bind": 1 },
+    { "id": 18, "item": 124999, "money": 1, "price": 480, "origin": 1600, "total": 25, "perRole": 2, "bind": 1 },
+    { "id": 19, "item": 7012, "money": 2, "price": 88, "origin": 260, "total": 120, "perRole": 15, "bind": 1 },
+    { "id": 20, "item": 9150, "money": 2, "price": 10, "origin": 35, "total": 500, "perRole": 100, "bind": 1 },
+    { "id": 21, "item": 1213, "money": 2, "price": 15, "origin": 50, "total": 500, "perRole": 100, "bind": 1 },
+    { "id": 22, "item": 9120, "money": 2, "price": 30, "origin": 90, "total": 200, "perRole": 30, "bind": 1 },
+    { "id": 23, "item": 990403, "money": 2, "price": 60, "origin": 180, "total": 80, "perRole": 5, "bind": 1 },
+    { "id": 24, "item": 990404, "money": 2, "price": 60, "origin": 180, "total": 80, "perRole": 5, "bind": 1 }
+  ]
+}
