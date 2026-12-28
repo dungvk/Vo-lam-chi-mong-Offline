@@ -575,6 +575,7 @@ module.exports = function createCloneBots({
 
     r.mentor = { ...(r.mentor || {}), auto: true };
 
+    gameplay.invalidateRoleCache?.(r);
     const st = gameplay.stats(r);
     r.combat ||= {};
     r.combat.hp = st.hp;

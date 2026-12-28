@@ -634,6 +634,7 @@ const admin = require("./admin/http.cjs")({
   tenmau: gameplay.tenmau,
   cloneBots,
   bossStatus: () => gameplay.activity.bossStatus(),
+  invalidateRoleCache: r => gameplay.invalidateRoleCache(r),
 });
 if (config.adminToken && !admin.enabled) console.warn("ADMIN_TOKEN ngắn hơn 16 ký tự: trang quản trị bị tắt");
 if (config.adminLocal && config.adminRemote) console.warn("ADMIN_LOCAL=1 bị bỏ qua khi có ADMIN_REMOTE=1: trang quản trị cần ADMIN_TOKEN");

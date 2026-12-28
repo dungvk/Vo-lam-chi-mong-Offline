@@ -149,6 +149,7 @@ module.exports = function createFlashShop({
     serverSold = {};
     for (const peer of clients) {
       if (peer.role?.flashShop) peer.role.flashShop.bought = {};
+      if (peer.isBot) continue;
       if (peer.ready && peer.readyState === 1 && peer.role) sendList(peer);
     }
   }
@@ -156,6 +157,7 @@ module.exports = function createFlashShop({
   function setEnabled(on, clients = []) {
     enabled = !!on;
     for (const peer of clients) {
+      if (peer.isBot) continue;
       if (peer.ready && peer.readyState === 1 && peer.role) sendOn(peer);
     }
     return enabled;
@@ -176,6 +178,7 @@ module.exports = function createFlashShop({
     };
     rows.unshift(row);
     for (const peer of clients) {
+      if (peer.isBot) continue;
       if (peer.ready && peer.readyState === 1 && peer.role) sendList(peer);
     }
     return row;
@@ -186,6 +189,7 @@ module.exports = function createFlashShop({
     if (idx < 0) return false;
     rows.splice(idx, 1);
     for (const peer of clients) {
+      if (peer.isBot) continue;
       if (peer.ready && peer.readyState === 1 && peer.role) sendList(peer);
     }
     return true;

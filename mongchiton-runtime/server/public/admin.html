@@ -159,6 +159,7 @@
   #login input { flex: 1; }
 
   /* App shell: fixed left sidebar + independent scrollable stage */
+  button[data-busy="1"] { opacity: 0.65; pointer-events: none; cursor: progress; }
   .shell {
     display: grid;
     grid-template-columns: 236px 1fr;
@@ -518,7 +519,7 @@ const isCharGear = d => d.kind === 2 && d.position >= 1 && d.position < 21;
 const isMountGear = d => d.kind === 2 && d.position >= 21 && d.position <= 31;
 
 let token = sessionStorage.getItem(KEY) || '';
-let catalog = null, current = null, eventsData = null, allRolesCache = [];
+let catalog = null, catalogItemById = new Map(), current = null, eventsData = null, allRolesCache = [];
 let viewMode = 'overview';
 
 // Independent sub-tab state so switching keeps each screen compact and single-purpose
@@ -559,6 +560,16 @@ function h(tag, props, ...children) {
     if (v === undefined || v === null || v === false) continue;
     if (k === 'class') el.className = v;
     else if (k === 'text') el.textContent = v;
+    else if (k === 'onclick' && tag === 'button' && typeof v === 'function') {
+      el.addEventListener('click', ev => {
+        if (el.dataset.busy === '1') return;
+        const out = v(ev);
+        if (out && typeof out.then === 'function') {
+          el.dataset.busy = '1';
+          out.finally(() => { delete el.dataset.busy; });
+        }
+      });
+    }
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else if (k in el && typeof v !== 'string') el[k] = v;
     else el.setAttribute(k, v === true ? '' : String(v));
@@ -642,12 +653,13 @@ async function start() {
   const hadToken = !!token;
   try {
     const me = await api('me');
-    catalog = await api('catalog');
     $('login').classList.add('hidden');
     $('app').classList.remove('hidden');
     $('logout').classList.toggle('hidden', me.open);
     if (token) sessionStorage.setItem(KEY, token);
-    await Promise.all([loadRoles(), refreshEvents(false)]);
+    const [catData] = await Promise.all([api('catalog'), loadRoles(), refreshEvents(false)]);
+    catalog = catData;
+    catalogItemById = new Map((catalog.items || []).map(i => [i.id, i]));
     renderAll();
   } catch (e) {
     logout(hadToken ? e.message : '');
@@ -703,8 +715,11 @@ function renderSidebar() {
 function navigate(mode) {
   viewMode = mode;
   renderAll();
-  if (Date.now() - lastEventsFetchAt > 5000) {
-    refreshEvents(false).then(() => { if (viewMode === mode) renderAll(); });
+  if (Date.now() - lastEventsFetchAt > 8000) {
+    refreshEvents(false).then(() => {
+      const tag = document.activeElement?.tagName;
+      if (viewMode === mode && !['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) renderAll();
+    });
   }
 }
 
@@ -786,13 +801,32 @@ async function openRole(id) {
   } catch (e) { toast(e.message, false); }
 }
 
+function syncCachedRoleSummary(roleDetail) {
+  if (!roleDetail?.id) return;
+  const row = {
+    id: roleDetail.id,
+    name: roleDetail.name,
+    account: roleDetail.account,
+    party: roleDetail.party,
+    level: roleDetail.level,
+    scene: roleDetail.scene,
+    sceneName: roleDetail.sceneName || '',
+    online: !!roleDetail.online,
+    vipTitle: !!roleDetail.vipTitle,
+    isClone: !!roleDetail.isClone,
+  };
+  const idx = allRolesCache.findIndex(x => x.id === row.id);
+  if (idx >= 0) allRolesCache[idx] = row;
+  else allRolesCache.unshift(row);
+}
+
 async function roleAct(action, body = {}, confirmText) {
   if (confirmText && !confirm(confirmText)) return;
   try {
     const data = await api(`roles/${current.id}/${action}`, body);
     current = data.role;
+    syncCachedRoleSummary(current);
     toast(data.message);
-    await loadRoles();
     renderAll();
   } catch (e) { toast(e.message, false); }
 }
@@ -833,8 +867,11 @@ function openCreateModal() {
           });
           toast(out.message);
           close();
-          await loadRoles();
-          await openRole(out.role.id);
+          syncCachedRoleSummary(out.role);
+          current = out.role;
+          selectedMountId = current.mounts?.[0]?.id || 0;
+          viewMode = 'role';
+          renderAll();
         } catch (err) { toast(err.message, false); }
       },
     },
@@ -1410,7 +1447,7 @@ function renderShopsView(host) {
   const d = eventsData || {};
   const mallItems = d.vipMall || [];
   const fsSt = d.flashshop || { enabled: true, items: [] };
-  const itemById = new Map((catalog?.items || []).map(i => [i.id, i]));
+  const itemById = catalogItemById;
 
   const tabs = subTabBar([
     ['mall', `Kỳ Trân Các VIP (${mallItems.length})`],
@@ -1529,7 +1566,7 @@ function renderShopsView(host) {
 // ============================================================================
 function renderBroadcastView(host) {
   const d = eventsData || {};
-  const itemById = new Map((catalog?.items || []).map(i => [i.id, i]));
+  const itemById = catalogItemById;
 
   const tabs = subTabBar([
     ['mail', 'Gửi Phi Cáp Truyền Thư (Phím H)'],
@@ -1879,7 +1916,7 @@ function renderRoleItemsTab(r) {
   const addBtn = h('button', { type: 'button', class: 'primary', text: 'Bỏ vào túi đồ' });
 
   const sync = () => {
-    const d = catalog.items.find(x => String(x.id) === pick.value);
+    const d = catalogItemById.get(Number(pick.value));
     addBtn.disabled = !d;
     wearBtn.disabled = !d || !isCharGear(d);
   };
@@ -2263,9 +2300,9 @@ function renderRoleAccountTab(r) {
             try {
               const out = await api(`roles/${r.id}/delete`, { confirmName: confirmIn.value });
               toast(out.message);
+              allRolesCache = allRolesCache.filter(x => x.id !== r.id);
               current = null;
               viewMode = 'players';
-              await loadRoles();
               renderAll();
             } catch (err) { toast(err.message, false); }
           },

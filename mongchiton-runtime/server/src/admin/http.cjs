@@ -43,7 +43,7 @@ module.exports = function createAdmin({
   transfer, landing, scenes, accounts, createRole, removeRole, clients = new Set(),
   systemEvents = null, vngEvents = null, flashshop = null, tetEvents = null,
   worldEvents = null, mail = null, vipMall = null, tenmau = null, cloneBots = null,
-  bossStatus = () => [], log = console.log,
+  bossStatus = () => [], invalidateRoleCache = () => {}, log = console.log,
 }) {
   const open = local === true && !allowRemote;
   const hasToken = typeof token === 'string' && token.length >= MIN_TOKEN;
@@ -73,6 +73,18 @@ module.exports = function createAdmin({
     longChauMax: meridianCfg.longChauMax,
     scenes: [...scenes.values()].map(s => ({ id: s.id, name: s.name })).sort((a, b) => a.id - b.id),
   };
+  const catalogJson = Buffer.from(JSON.stringify({ ok: true, ...catalog }));
+  let cachedPageHtml = null;
+  let cachedPageStamp = '';
+  function getAdminPageBuffer() {
+    const st = fs.statSync(PAGE);
+    const stamp = `${st.mtimeMs}:${st.size}`;
+    if (!cachedPageHtml || cachedPageStamp !== stamp) {
+      cachedPageHtml = fs.readFileSync(PAGE);
+      cachedPageStamp = stamp;
+    }
+    return cachedPageHtml;
+  }
 
   function summary(r) {
     const isClone = r.isClone === true || String(r.account || '').startsWith('#clone:');
@@ -83,11 +95,12 @@ module.exports = function createAdmin({
     return { slot: it.slot, id: it.id, count: it.count || 1, name: d?.name || `#${it.id}`, kind: d?.kind ?? 1, position: d?.position || 0, icon: d ? d.iconBig ?? d.icon : 0, ...itemLook(d) };
   }
   // The guild this character belongs to, read the same way guild.cjs reads it.
-  function guildOf(r) {
-    const g = roles().map(v => v.guildData).filter(Boolean).find(g => g.members.some(m => m.id === r.id));
+  function guildOf(r, allRoles, allGuilds) {
+    const g = allGuilds.find(g => g.members.some(m => m.id === r.id));
     if (!g) return null;
     const me = g.members.find(m => m.id === r.id);
-    const leader = roles().find(v => v.id === g.members.find(m => m.rank === 1)?.id);
+    const leaderId = g.members.find(m => m.rank === 1)?.id;
+    const leader = allRoles.find(v => v.id === leaderId);
     return {
       id: g.id, name: g.name, notice: g.notice || '', flagName: g.flagName || '', autoJoin: g.autoJoin === true,
       members: g.members.length, copper: g.copper || 0, leader: leader?.name || '',
@@ -96,6 +109,8 @@ module.exports = function createAdmin({
   }
   function detail(r) {
     init(r);
+    const allRoles = roles();
+    const allGuilds = allRoles.map(v => v.guildData).filter(Boolean);
     const inv = r.inventory;
     return {
       ...summary(r),
@@ -126,8 +141,8 @@ module.exports = function createAdmin({
         active: Object.keys(r.tasks?.active || {}).map(Number),
         completed: Object.keys(r.tasks?.completed || {}).map(Number),
       },
-      guild: guildOf(r),
-      guilds: roles().map(v => v.guildData).filter(Boolean).map(g => ({ id: g.id, name: g.name, members: g.members.length })),
+      guild: guildOf(r, allRoles, allGuilds),
+      guilds: allGuilds.map(g => ({ id: g.id, name: g.name, members: g.members.length })),
       buffs: Object.entries(r.combat?.effects || {})
         .filter(([id]) => itemBuffRules.rules[id])
         .map(([id, e]) => ({ id: Number(id), name: itemById.get(Number(id))?.name || `#${id}`, until: e.until || 0 })),
@@ -139,7 +154,7 @@ module.exports = function createAdmin({
       titles: titleDefinitions.map(d => ({
         id: d.id, name: d.name,
         kind: d.value ? 'ranked' : d.earned ? 'earned' : 'granted',
-        owned: titleHolders(d, roles()).has(r.id),
+        owned: titleHolders(d, allRoles).has(r.id),
         granted: d.flag ? r[d.flag] === true : (r.titlesGranted || []).includes(d.id),
         hidden: (r.titles?.hidden || []).includes(d.id),
       })),
@@ -164,6 +179,7 @@ module.exports = function createAdmin({
 
   // Runs one action on one role, persists it, then refreshes or re-logs the player if online.
   async function act(r, action, b, ip) {
+    invalidateRoleCache(r);
     init(r);
     const ws = online(r), ctx = { roles, grant, relogin: false };
     let message;
@@ -238,6 +254,7 @@ module.exports = function createAdmin({
       message = spec.run(r, b, ctx);
       if (!spec.live) ctx.relogin = true;
     }
+    invalidateRoleCache(r);
     save();
     await flush();
     const safe = { ...b }; if ('password' in safe) safe.password = '***';
@@ -309,6 +326,7 @@ module.exports = function createAdmin({
       role.mounts = { maxSlot: 6, rideId: 1, fightId: 0, nextId: 2, list: [m] };
       role.scene = 20002; role.x = 70; role.y = 72;
     }
+    invalidateRoleCache(role);
     save();
     await flush();
     log(`[admin] ${ip} role-create role=${role.id} (${role.name}) account=${account} preset=${preset}`);
@@ -334,6 +352,7 @@ module.exports = function createAdmin({
     }
     const { id, name, account } = r;
     removeRole(r);
+    invalidateRoleCache(r);
     save();
     await flush();
     log(`[admin] ${ip} delete role=${id} (${name}) account=${account}`);
@@ -355,7 +374,10 @@ module.exports = function createAdmin({
     }
     try {
       if (req.method === 'GET' && route === 'me') return json({ ok: true, open });
-      if (req.method === 'GET' && route === 'catalog') return json({ ok: true, ...catalog });
+      if (req.method === 'GET' && route === 'catalog') {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+        return res.end(catalogJson);
+      }
       if (req.method === 'GET' && route === 'events') {
         const st = systemEvents ? systemEvents.status() : { serverTime: Date.now(), events: [], worldBoss: {}, affiche: [] };
         return json({
@@ -709,7 +731,7 @@ module.exports = function createAdmin({
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
       });
-      res.end(fs.readFileSync(PAGE));
+      res.end(getAdminPageBuffer());
       return true;
     }
     if (p.startsWith('/admin-api/')) { await api(req, res, p.slice(11), ip); return true; }
