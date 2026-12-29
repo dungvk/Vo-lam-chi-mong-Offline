@@ -1,0 +1,152 @@
+{
+  "bgSound": "9922",
+  "h": 320,
+  "id": 20317,
+  "name": "Vạn Lý Chiến Quốc Bình Nguyên",
+  "npcs": [
+    {
+      "id": 93171,
+      "name": "Trấn Quốc Đại Nguyên Soái",
+      "nickname": "Trung Tâm Bình Nguyên",
+      "sceneId": 20317,
+      "x": 160,
+      "y": 156,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Vạn Lý Chiến Quốc Bình Nguyên rộng hơn 60.000 ô đường thông thoáng trên đại bản đồ 320×320! Thiết kỵ tung hoành tứ phương, X7.0 EXP rực lửa!",
+      "icon": 2147
+    },
+    {
+      "id": 93172,
+      "name": "Chiến Quốc Thần Công",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20317,
+      "x": 154,
+      "y": 162,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Chiến đao, trường thương, thần kiếm rèn giữa lửa khói Vạn Lý Bình Nguyên!",
+      "icon": 2163
+    },
+    {
+      "id": 93173,
+      "name": "Bình Nguyên Thiết Giáp Sứ",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20317,
+      "x": 166,
+      "y": 162,
+      "model": 135,
+      "type": 3,
+      "direction": 0,
+      "talk": "Hoàng kim chiến giáp dành cho bậc đại tướng chinh phạt biên cương!",
+      "icon": 2140
+    },
+    {
+      "id": 93174,
+      "name": "Vạn Lý Quân Y Vương",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20317,
+      "x": 160,
+      "y": 165,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thần dược quân doanh cung ứng bất tận cho vạn dặm chinh chiến!",
+      "icon": 2167
+    },
+    {
+      "id": 93175,
+      "name": "Tây Bắc Sa Trường Tướng",
+      "nickname": "Tây Bắc Doanh",
+      "sceneId": 20317,
+      "x": 80,
+      "y": 80,
+      "model": 291,
+      "type": 1,
+      "direction": 0,
+      "talk": "Tây Bắc Sa Trường — đại quân tinh nhuệ đóng giữ trùng điệp!",
+      "icon": 2147
+    },
+    {
+      "id": 93176,
+      "name": "Đông Bắc Hùng Quan Tướng",
+      "nickname": "Đông Bắc Doanh",
+      "sceneId": 20317,
+      "x": 240,
+      "y": 80,
+      "model": 233,
+      "type": 1,
+      "direction": 0,
+      "talk": "Đông Bắc Hùng Quan — cửa ải chiến lược hiểm yếu!",
+      "icon": 2163
+    },
+    {
+      "id": 93177,
+      "name": "Tây Nam Cổ Đạo Tướng",
+      "nickname": "Tây Nam Doanh",
+      "sceneId": 20317,
+      "x": 80,
+      "y": 240,
+      "model": 135,
+      "type": 1,
+      "direction": 0,
+      "talk": "Tây Nam Cổ Đạo — rừng núi hùng vĩ ẩn giấu vô số tinh anh!",
+      "icon": 2140
+    },
+    {
+      "id": 93178,
+      "name": "Đông Nam Biên Ải Tướng",
+      "nickname": "Đông Nam Doanh",
+      "sceneId": 20317,
+      "x": 240,
+      "y": 240,
+      "model": 143,
+      "type": 1,
+      "direction": 0,
+      "talk": "Đông Nam Biên Ải — bãi luyện cấp thần tốc cho anh hùng lục phái!",
+      "icon": 2167
+    }
+  ],
+  "pathName": "mega_chienquoc_binhnguyen",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94171,
+      "x": 160,
+      "y": 76,
+      "target": 20318,
+      "targetName": "Cửu Thiên Hồng Hoang Thánh Vực"
+    },
+    {
+      "id": 94172,
+      "x": 76,
+      "y": 160,
+      "target": 20314,
+      "targetName": "Huyết Chiến Liên Trảm Cốc"
+    },
+    {
+      "id": 94173,
+      "x": 244,
+      "y": 160,
+      "target": 20305,
+      "targetName": "Hoàng Thành Lễ Hội Đài"
+    },
+    {
+      "id": 94174,
+      "x": 160,
+      "y": 244,
+      "target": 20315,
+      "targetName": "Tây Vực Đại Hoang Châu"
+    },
+    {
+      "id": 94175,
+      "x": 160,
+      "y": 148,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 320
+}

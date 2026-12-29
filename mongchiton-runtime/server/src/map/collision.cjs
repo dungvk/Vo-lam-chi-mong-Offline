@@ -1,4 +1,5 @@
 const fs=require('node:fs'),path=require('node:path');
+const {getMegaVmapBuffer}=require('../world/virtual-map-assets.cjs');
 class Grid {
   constructor(bytes) {
     if(bytes.length<10||bytes.toString('ascii',0,4)!=='VMAP'||bytes[4]!==1)throw Error('Invalid VMAP header');
@@ -12,10 +13,11 @@ class Grid {
 class CollisionMaps {
   // directory is the base terrain dir (resolved-data/map). extraDirs are optional additive layers
   // (e.g. resolved-data/map-29ee050459b0); a scene's vmap is taken from the first dir that has it,
-  // base first, so existing maps are never shadowed. With no extraDirs the behaviour is unchanged.
+  // base first, so existing maps are never shadowed. Virtual 320x320 Mega-Maps fall back to
+  // getMegaVmapBuffer(scene.pathName, directory).
   constructor(scenes,directory,extraDirs=[]) {
     this.maps=new Map();const roots=[path.resolve(directory),...extraDirs.map(d=>path.resolve(d))];
-    for(const [id,scene] of scenes){let grid=null;for(const root of roots){const file=path.resolve(root,scene.pathName+'.vmap');if(!file.startsWith(root+path.sep))throw Error('Invalid map path');if(!fs.existsSync(file))continue;grid=new Grid(fs.readFileSync(file));break;}if(!grid)continue;if(grid.w!==scene.w||grid.h!==scene.h)throw Error('Map dimensions mismatch: '+id);this.maps.set(id,grid);}
+    for(const [id,scene] of scenes){let grid=null;for(const root of roots){const file=path.resolve(root,scene.pathName+'.vmap');if(!file.startsWith(root+path.sep))throw Error('Invalid map path');if(!fs.existsSync(file))continue;grid=new Grid(fs.readFileSync(file));break;}if(!grid){const vbuf=getMegaVmapBuffer(scene.pathName,roots[0]);if(vbuf)grid=new Grid(vbuf);}if(!grid)continue;if(grid.w!==scene.w||grid.h!==scene.h)throw Error('Map dimensions mismatch: '+id);this.maps.set(id,grid);}
   }
   canStep(scene,x,y,nx,ny){return this.maps.get(scene)?.canStep(x,y,nx,ny)??false;}
 }

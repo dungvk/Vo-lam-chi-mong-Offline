@@ -47,8 +47,8 @@ test('All 10 expansion maps (20301..20310): 100% local .vres tiles/smallMap/.vma
     path.join(ROOT, 'resolved-data/scene-29ee050459b0'),
     EXTRA_SCENES_DIR,
   ]);
-  assert.equal(scenes.size, 169, '144 base + 15 layer-29ee + 10 extra maps = 169 scenes');
-  assert.equal(extraMaps.EXTRA_MAP_SPECS.length, 10);
+  assert.equal(scenes.size, 177, '144 base + 15 layer-29ee + 18 extra maps = 177 scenes');
+  assert.equal(extraMaps.EXTRA_MAP_SPECS.length, 18);
 
   const collision = new CollisionMaps(scenes, path.join(ROOT, 'resolved-data/map'), [
     path.join(ROOT, 'resolved-data/map-29ee050459b0'),

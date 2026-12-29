@@ -15,8 +15,15 @@ const STUDIO_CSS = [
   '#game{ transition:filter .35s ease }',
   '#vl-map-atmo{ position:fixed;inset:0;pointer-events:none;z-index:4;transition:background .8s ease,opacity .8s ease;opacity:.85 }',
   '#vl-weather-canvas{ position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5 }',
-  '.vl-studio-wrap{ position:absolute;right:8px;top:184px;z-index:28;pointer-events:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none }',
+  '.vl-studio-wrap{ position:absolute;right:8px;top:184px;z-index:28;pointer-events:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;transition:top .2s ease }',
+  'html.vl-mm-large .minimap-panel:not(.is-collapsed){ transform:scale(1.34);transform-origin:top right }',
+  'html.vl-mm-large .minimap-panel:not(.is-collapsed)~.vl-studio-wrap{ top:246px }',
   '.minimap-panel.is-collapsed~.vl-studio-wrap{ top:30px }',
+  '.vl-mm-tools{ position:absolute;left:62px;top:151px;z-index:6;display:flex;align-items:center;gap:2px;pointer-events:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif }',
+  '.minimap-panel.is-collapsed .vl-mm-tools{ display:none }',
+  '.vl-mm-tbtn{ height:17px;min-width:19px;padding:0 4px;border:1px solid rgba(245,214,128,.6);border-radius:4px;background:rgba(18,12,6,.9);color:#ffe79e;font-size:10px;font-weight:800;line-height:15px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.7) }',
+  '.vl-mm-tbtn:hover{ background:#6e490e;color:#fff;border-color:#fff0b3 }',
+  '.vl-mm-tbtn.is-on{ background:linear-gradient(180deg,#8c5e12,#4d3106);border-color:#ffe49c;color:#fff }',
   '.vl-studio-pill{ display:flex;align-items:center;gap:5px;height:24px;padding:0 10px;border:1px solid rgba(245,214,128,.65);border-radius:12px;background:linear-gradient(180deg,rgba(32,20,8,.92),rgba(14,9,4,.95));color:#f5d680;font-size:11px;font-weight:700;letter-spacing:.02em;box-shadow:0 2px 10px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,235,170,.25);cursor:pointer;transition:transform .15s ease,border-color .15s ease }',
   '.vl-studio-pill:hover{ border-color:#ffe799;transform:translateY(-1px);color:#fff3c4 }',
   '.vl-studio-panel{ margin-top:5px;width:248px;max-height:calc(100vh - 220px);overflow-y:auto;padding:9px 10px;border:1px solid rgba(212,168,67,.6);border-radius:9px;background:linear-gradient(180deg,rgba(20,14,7,.96),rgba(10,7,4,.97));box-shadow:0 10px 28px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,220,130,.18);color:#e8dcc0;font-size:11px }',
@@ -97,6 +104,14 @@ const STUDIO_JS = `
   }
 
   const MAP_VISUALS = [
+    { re: /hồng hoang|thánh vực/, icon: "🌍", title: "CỬU THIÊN HỒNG HOANG THÁNH VỰC", meta: "ĐẠI LỤC 320×320 (Gấp 4) · 92 Quái Tứ Linh Cấp 272–300 · X8.0 EXP", sub: "Tứ Linh Thanh Long · Bạch Hổ · Chu Tước · Huyền Vũ Trấn Bốn Cõi", weather: "divine_thunder", grade: [1.12, 1.28, 1.05, 0.58], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,205,78,.17) 88%,rgba(92,46,8,.32) 100%)" },
+    { re: /chiến quốc|bình nguyên/, icon: "🌍", title: "VẠN LÝ CHIẾN QUỐC BÌNH NGUYÊN", meta: "ĐẠI LỤC 320×320 (60.900 Ô Mở) · 88 Quái Cấp 248–286 · X7.2 EXP", sub: "Vạn Dặm Sa Trường · Bốn Đại Quân Doanh Liên Hoàn", weather: "sacred_fire", grade: [1.11, 1.25, 1.03, 0.48], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,140,48,.16) 88%,rgba(72,24,8,.32) 100%)" },
+    { re: /tiên giới đại lục|côn luân tiên giới/, icon: "🌍", title: "CÔN LUÂN TIÊN GIỚI ĐẠI LỤC", meta: "ĐẠI LỤC 320×320 (Gấp 4) · 85 Quái Cấp 225–268 · X6.5 EXP", sub: "Tứ Đại Tiên Sơn · Vân Hải Ngọc Cung Bất Tận", weather: "taiji_stars", grade: [1.10, 1.22, 1.03, -0.35], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(120,225,255,.17) 88%,rgba(16,42,74,.32) 100%)" },
+    { re: /đại hoang châu|tây vực đại hoang/, icon: "🌍", title: "TÂY VỰC ĐẠI HOANG CHÂU", meta: "ĐẠI LỤC 320×320 (Gấp 4) · 82 Quái Cấp 170–222 · X4.8 EXP", sub: "Vạn Thú Ốc Đảo · Bích Hải Đào Châu · Tuyệt Tình · Hoang Sơn", weather: "dragon_mist", grade: [1.09, 1.24, 1.03, 0.24], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(72,235,190,.16) 88%,rgba(12,46,38,.30) 100%)" },
+    { re: /liên trảm cốc|huyết chiến liên trảm/, icon: "⚔️", title: "HUYẾT CHIẾN LIÊN TRẢM CỐC", meta: "Quái Dày Đặc Cấp 225–258 · Liên Trảm X5.8 EXP · 42 Tinh Binh", sub: "Thung Lũng Liên Trảm · Quét Quái Tốc Độ Cực Đại", weather: "sacred_fire", grade: [1.12, 1.26, 1.03, 0.62], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(255,95,42,.17) 86%,rgba(68,14,8,.34) 100%)" },
+    { re: /vô song luận kiếm/, icon: "🗡️", title: "VÔ SONG LUẬN KIẾM ĐÀI", meta: "Quái Cấp 205–242 · Siêu EXP X5.3 · Đài Bạch Ngọc", sub: "Vạn Kiếm Tranh Phong · Thanh Long Ấu Thú", weather: "sword_qi", grade: [1.10, 1.21, 1.03, -0.18], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(180,230,255,.16) 86%,rgba(22,44,72,.30) 100%)" },
+    { re: /vân nguyệt thiên cung/, icon: "🌙", title: "VÂN NGUYỆT THIÊN CUNG", meta: "Quái Cấp 182–220 · Siêu EXP X4.6 · Chu Tước Linh Điểu", sub: "Biển Mây Ngọc Điện · Tiền Trạm Côn Luân Tiên Giới", weather: "taiji_stars", grade: [1.10, 1.22, 1.03, -0.30], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(135,210,255,.16) 86%,rgba(18,36,68,.30) 100%)" },
+    { re: /viên nguyệt sơn trang/, icon: "🌕", title: "VIÊN NGUYỆT SƠN TRANG", meta: "Quái Cấp 145–180 · Linh Khí X3.4 EXP · Ngọc Thố Vương", sub: "Trăng Rằm Bạch Ngọc · Nguyệt Ảnh Kiếm Trang", weather: "dragon_mist", grade: [1.09, 1.20, 1.02, -0.24], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(110,235,215,.15) 86%,rgba(12,42,48,.30) 100%)" },
     { re: /thiên đế|vạn thần điện/, icon: "⚡", title: "THIÊN ĐẾ VẠN THẦN ĐIỆN", meta: "Quái Cấp 235–260 · Đỉnh Phong X6.0 EXP · Linh Thú & Thần Phạt", sub: "Cửu Thiên Thần Lôi · Hào Quang Vạn Thần", weather: "divine_thunder", grade: [1.12, 1.28, 1.05, 0.62], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(255,195,65,.18) 86%,rgba(95,52,10,.34) 100%)" },
     { re: /hoàng lăng|địa cung/, icon: "🔮", title: "HOÀNG LĂNG ĐỊA CUNG", meta: "Quái Cấp 215–248 · Siêu EXP X5.5 · Linh Thú & Minh Hoàng", sub: "U Minh Thần Lôi · Thượng Cổ Đế Lăng", weather: "divine_thunder", grade: [1.13, 1.22, 1.01, -0.46], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 54%,rgba(148,82,255,.18) 86%,rgba(28,10,56,.38) 100%)" },
     { re: /hoa sơn tuyệt đỉnh/, icon: "⚔️", title: "HOA SƠN TUYỆT ĐỈNH", meta: "Quái Cấp 196–230 · Siêu EXP X5.0 · Linh Thú & Kiếm Ảnh", sub: "Kiếm Khí Tuyệt Đỉnh · Vân Hải Ngũ Tuyệt", weather: "sword_qi", grade: [1.11, 1.20, 1.03, -0.22], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(165,220,255,.17) 86%,rgba(24,48,78,.32) 100%)" },
@@ -207,20 +222,28 @@ const STUDIO_JS = `
       ],
     },
     {
-      key: "bando", label: "🗺️ 10 Map Mới",
+      key: "bando", label: "🗺️ 18 Map Mới",
       items: [
         { idx: 0, icon: "🚀", name: "Bãi Quái Lên Cấp Nhanh Nhất Theo Cấp", req: "Tự chọn bãi tối ưu", cmd: "/lencap bay", actionLabel: "Cày Ngay" },
+        { idx: 18, icon: "🌍", name: "[320×320] Cửu Thiên Hồng Hoang (Quái 272–300)", req: "Đại Lục X8.0 EXP · 92 Quái", cmd: "/bando 18", actionLabel: "Bay Tới" },
+        { idx: 17, icon: "🌍", name: "[320×320] Vạn Lý Chiến Quốc (Quái 248–286)", req: "Đại Lục X7.2 EXP · 88 Quái", cmd: "/bando 17", actionLabel: "Bay Tới" },
+        { idx: 16, icon: "🌍", name: "[320×320] Côn Luân Tiên Giới (Quái 225–268)", req: "Đại Lục X6.5 EXP · 85 Quái", cmd: "/bando 16", actionLabel: "Bay Tới" },
+        { idx: 15, icon: "🌍", name: "[320×320] Tây Vực Đại Hoang (Quái 170–222)", req: "Đại Lục X4.8 EXP · 82 Quái", cmd: "/bando 15", actionLabel: "Bay Tới" },
         { idx: 10, icon: "⚡", name: "Thiên Đế Vạn Thần Điện (Quái 235–260)", req: "X6.0 EXP · Đỉnh Phong", cmd: "/bando 10", actionLabel: "Bay Tới" },
+        { idx: 14, icon: "⚔️", name: "Huyết Chiến Liên Trảm Cốc (Quái 225–258)", req: "X5.8 EXP · 42 Quái Dày", cmd: "/bando 14", actionLabel: "Bay Tới" },
         { idx: 9, icon: "🔮", name: "Hoàng Lăng Địa Cung (Quái 215–248)", req: "X5.5 EXP · CS 2–6", cmd: "/bando 9", actionLabel: "Bay Tới" },
-        { idx: 8, icon: "⚔️", name: "Hoa Sơn Tuyệt Đỉnh (Quái 196–230)", req: "X5.0 EXP · CS 1–3", cmd: "/bando 8", actionLabel: "Bay Tới" },
+        { idx: 13, icon: "🗡️", name: "Vô Song Luận Kiếm Đài (Quái 205–242)", req: "X5.3 EXP · Đài Bạch Ngọc", cmd: "/bando 13", actionLabel: "Bay Tới" },
+        { idx: 8, icon: "🏔️", name: "Hoa Sơn Tuyệt Đỉnh (Quái 196–230)", req: "X5.0 EXP · CS 1–3", cmd: "/bando 8", actionLabel: "Bay Tới" },
+        { idx: 12, icon: "🌙", name: "Vân Nguyệt Thiên Cung (Quái 182–220)", req: "X4.6 EXP · Chu Tước", cmd: "/bando 12", actionLabel: "Bay Tới" },
         { idx: 7, icon: "🐉", name: "Tàng Long Bích Thủy Đàm (Quái 178–216)", req: "X4.5 EXP · Cấp 168+", cmd: "/bando 7", actionLabel: "Bay Tới" },
         { idx: 6, icon: "☯️", name: "Thái Cực Lưỡng Nghi Trận (Quái 165–202)", req: "X4.0 EXP · Cấp 155+", cmd: "/bando 6", actionLabel: "Bay Tới" },
         { idx: 5, icon: "🎆", name: "Hoàng Thành Lễ Hội Đài (Quái 155–195)", req: "X3.6 EXP · Đại Hội 6 Phái", cmd: "/bando 5", actionLabel: "Bay Tới" },
+        { idx: 11, icon: "🌕", name: "Viên Nguyệt Sơn Trang (Quái 145–180)", req: "X3.4 EXP · Cấp 135+", cmd: "/bando 11", actionLabel: "Bay Tới" },
         { idx: 4, icon: "❄️", name: "Côn Luân Băng Tuyết Cốc (Quái 140–185)", req: "X3.3 EXP · Cấp 130+", cmd: "/bando 4", actionLabel: "Bay Tới" },
         { idx: 3, icon: "🪷", name: "Thiếu Lâm Đạt Ma Viện (Quái 125–168)", req: "X3.0 EXP · Cấp 115+", cmd: "/bando 3", actionLabel: "Bay Tới" },
         { idx: 2, icon: "🔥", name: "Quang Minh Đỉnh (Quái 108–152)", req: "X2.8 EXP · Minh Giáo", cmd: "/bando 2", actionLabel: "Bay Tới" },
         { idx: 1, icon: "🐍", name: "Bạch Đà Sơn Trang (Quái 95–138)", req: "X2.5 EXP · Bạch Đà", cmd: "/bando 1", actionLabel: "Bay Tới" },
-        { idx: 14, icon: "🏰", name: "Kinh Thành Tương Dương", req: "Trung Tâm Giao Thương", cmd: "/bando 14", actionLabel: "Bay Tới" },
+        { idx: 22, icon: "🏰", name: "Kinh Thành Tương Dương", req: "Trung Tâm Giao Thương", cmd: "/bando tuongduong", actionLabel: "Bay Tới" },
       ],
     },
   ];
@@ -231,9 +254,49 @@ const STUDIO_JS = `
   let currentParty = 1;
   let gfxKey = readStore("vlcm_gfx_preset", "hd");
   let weatherMode = readStore("vlcm_weather_mode", "auto");
+  let camZoom = Math.max(0.55, Math.min(1.2, Number(readStore("vlcm_cam_zoom", "0.84")) || 0.84));
+  let mmLarge = readStore("vlcm_mm_large", "1") !== "0";
+  window.__vlcmMmZoom = mmLarge ? 0.68 : 0.84;
+  document.documentElement.classList.toggle("vl-mm-large", mmLarge);
   let roseBurstUntil = 0;
   let fireworkBurstUntil = 0;
   let liveEventKey = "";
+
+  const CAM_PRESETS = [
+    { val: 0.62, label: "Đại Cảnh 62%" },
+    { val: 0.74, label: "Rộng 74%" },
+    { val: 0.84, label: "Thoáng 84%" },
+    { val: 1.00, label: "Chuẩn 100%" },
+    { val: 1.12, label: "Gần 112%" },
+  ];
+
+  function applyCamZoom(nextVal) {
+    const z = Math.max(0.55, Math.min(1.2, Math.round(Number(nextVal) * 100) / 100 || 0.84));
+    camZoom = z;
+    writeStore("vlcm_cam_zoom", String(camZoom));
+    const glRenderer = window.__vlcmGlRenderer;
+    if (glRenderer && typeof glRenderer.setViewScale === "function") {
+      if (glRenderer.setViewScale(camZoom) && vl.scene && typeof vl.scene.snapCamera === "function") {
+        vl.scene.snapCamera();
+      }
+    }
+    syncButtons();
+  }
+
+  function applyMinimapLarge(on) {
+    mmLarge = !!on;
+    writeStore("vlcm_mm_large", mmLarge ? "1" : "0");
+    document.documentElement.classList.toggle("vl-mm-large", mmLarge);
+    window.__vlcmMmZoom = mmLarge ? 0.68 : 0.84;
+    if (typeof window.__vlcmRedrawMinimap === "function") window.__vlcmRedrawMinimap();
+    syncButtons();
+  }
+
+  gameCanvas.addEventListener("wheel", (ev) => {
+    if (!ev.altKey) return;
+    ev.preventDefault();
+    applyCamZoom(camZoom + (ev.deltaY > 0 ? -0.06 : 0.06));
+  }, { passive: false });
 
   function applyGfx(key) {
     const p = GFX_PRESETS.find((x) => x.key === key) || GFX_PRESETS[1];
@@ -765,6 +828,10 @@ const STUDIO_JS = `
 
   const gfxBtns = new Map();
   const weatherBtns = new Map();
+  const zoomBtns = new Map();
+  let mmSizeBtn = null;
+  let mmZoomReadout = null;
+  let mmExpandBtn = null;
 
   function makeSec(title, badgeText) {
     const sec = document.createElement("div");
@@ -784,6 +851,26 @@ const STUDIO_JS = `
     panel.appendChild(sec);
     return sec;
   }
+
+  const s0 = makeSec("Tầm Nhìn Bản Đồ Rộng & Minimap", "Alt+Lăn Chuột");
+  const g0 = document.createElement("div");
+  g0.className = "vl-studio-grid3";
+  for (const zp of CAM_PRESETS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "vl-studio-btn";
+    b.textContent = zp.label;
+    b.addEventListener("click", () => applyCamZoom(zp.val));
+    zoomBtns.set(zp.val, b);
+    g0.appendChild(b);
+  }
+  mmSizeBtn = document.createElement("button");
+  mmSizeBtn.type = "button";
+  mmSizeBtn.className = "vl-studio-btn";
+  mmSizeBtn.textContent = "⤢ Minimap To";
+  mmSizeBtn.addEventListener("click", () => applyMinimapLarge(!mmLarge));
+  g0.appendChild(mmSizeBtn);
+  s0.appendChild(g0);
 
   const s1 = makeSec("Shader WebGL2 Ultra-HD", "GPU GLSL");
   const g1 = document.createElement("div");
@@ -829,7 +916,7 @@ const STUDIO_JS = `
   const openMapBtn = document.createElement("button");
   openMapBtn.type = "button";
   openMapBtn.className = "vl-studio-btn vl-studio-btn-wide";
-  openMapBtn.textContent = "🗺️ 10 Bản Đồ Mới Siêu EXP (Quái Cấp 95–260)";
+  openMapBtn.textContent = "🌍 18 Map Mới & 4 Đại Lục 320×320 (Cấp 95–300)";
   openMapBtn.addEventListener("click", () => toggleWardrobeModal(5));
   g3.appendChild(openMapBtn);
   const openWBtn = document.createElement("button");
@@ -890,6 +977,47 @@ const STUDIO_JS = `
   function syncButtons() {
     for (const [k, b] of gfxBtns) b.classList.toggle("is-on", k === gfxKey);
     for (const [k, b] of weatherBtns) b.classList.toggle("is-on", k === weatherMode);
+    for (const [z, b] of zoomBtns) b.classList.toggle("is-on", Math.abs(z - camZoom) < 0.03);
+    if (mmSizeBtn) mmSizeBtn.classList.toggle("is-on", mmLarge);
+    if (mmZoomReadout) mmZoomReadout.textContent = "🔍" + Math.round(camZoom * 100) + "%";
+    if (mmExpandBtn) mmExpandBtn.classList.toggle("is-on", mmLarge);
+  }
+
+  function ensureMinimapTools() {
+    const mmPanel = uiRoot.querySelector(".minimap-panel");
+    if (!mmPanel || mmPanel.querySelector(".vl-mm-tools")) return;
+    const bar = document.createElement("div");
+    bar.className = "vl-mm-tools";
+    const bOut = document.createElement("button");
+    bOut.type = "button";
+    bOut.className = "vl-mm-tbtn";
+    bOut.textContent = "−";
+    bOut.title = "Mở rộng tầm nhìn bản đồ (nhìn xa & nhiều hơn)";
+    bOut.addEventListener("click", () => applyCamZoom(camZoom - 0.1));
+    mmZoomReadout = document.createElement("button");
+    mmZoomReadout.type = "button";
+    mmZoomReadout.className = "vl-mm-tbtn";
+    mmZoomReadout.title = "Đổi nhanh chế độ Tầm Nhìn Camera (hoặc giữ Alt + Lăn Chuột)";
+    mmZoomReadout.addEventListener("click", () => {
+      const idx = CAM_PRESETS.findIndex((p) => Math.abs(p.val - camZoom) < 0.04);
+      const next = CAM_PRESETS[(idx + 1) % CAM_PRESETS.length];
+      applyCamZoom(next.val);
+    });
+    const bIn = document.createElement("button");
+    bIn.type = "button";
+    bIn.className = "vl-mm-tbtn";
+    bIn.textContent = "+";
+    bIn.title = "Thu gần tầm nhìn camera";
+    bIn.addEventListener("click", () => applyCamZoom(camZoom + 0.1));
+    mmExpandBtn = document.createElement("button");
+    mmExpandBtn.type = "button";
+    mmExpandBtn.className = "vl-mm-tbtn";
+    mmExpandBtn.textContent = "⤢";
+    mmExpandBtn.title = "Phóng to / Thu gọn Minimap Radar góc phải";
+    mmExpandBtn.addEventListener("click", () => applyMinimapLarge(!mmLarge));
+    bar.append(bOut, mmZoomReadout, bIn, mmExpandBtn);
+    mmPanel.appendChild(bar);
+    syncButtons();
   }
 
   wrap.append(pill, panel);
@@ -1048,8 +1176,12 @@ const STUDIO_JS = `
     } else {
       syncSectBadge();
       syncMapAtmosphere();
+      ensureMinimapTools();
       if (hasLiveEventData) evBanner.classList.remove("hidden");
-      if (window.__vlcmGlRenderer) applyGfx(gfxKey);
+      if (window.__vlcmGlRenderer) {
+        applyGfx(gfxKey);
+        applyCamZoom(camZoom);
+      }
     }
   };
   checkHud();
@@ -1204,6 +1336,58 @@ const PATCHES = Object.freeze([
   { id: 'sect-achievements', file: BUILD + 'm-thanh-tuu-TL37TIN7.js', variant: 'readable',
     find: 'vn = ["Thiếu Lâm", "Toàn Chân", "Cổ Mộ", "Đào Hoa"],',
     replace: 'vn = ["Thiếu Lâm", "Toàn Chân", "Cổ Mộ", "Đào Hoa", "Bạch Đà", "Minh Giáo"],' },
+  // --- Phase 11: Wide-Angle Camera Zoom, 2x2 Mega-Map Composite SmallMap, Large Minimap & Giant 35-Node World Map (M) ---
+  { id: 'webgl2-wide-zoom', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
+    find: '  q = 0.5,\n  $ = 2,\n  H = 0.5,\n  k = 1.5,\n  W = 0.4,',
+    replace: '  q = 0.35,\n  $ = 2,\n  H = 0.5,\n  k = 1.5,\n  W = 0.35,' },
+  { id: 'mega-smallmap-stitch', file: BUILD + 'chunk-ZJQM76WU.js', variant: 'readable',
+    find: 'async function pe(a1, a2 = {}) {\n  let a3 = await le(a1, a2);\n  return a3.ok ? new Blob([a3.data], { type: de(k(a1)) }) : null;\n}',
+    replace: 'var __megaSmapQuads = { "smallmap/mega_tayvuc_dailuc.jpg": ["wanshoushanzhuang", "taohuadao", "jueqinggu", "shendiaogu"], "smallmap/mega_conluan_tienvuc.jpg": ["yuanyueshanzhuangdiyiceng", "yuanyueshanzhuangdierceng", "yuanyueshanzhuangdisanceng", "huashan"], "smallmap/mega_chienquoc_binhnguyen.jpg": ["xiangyangzhanchang", "dashengguan", "zhongnanshan", "niujiacun"], "smallmap/mega_cuuthien_thanhvuc.jpg": ["lunjiantai", "biwuleitai01", "yuanyueshanzhuangdierceng", "yuanyueshanzhuangdisanceng"] }, __megaSmapBlobs = new Map();\nasync function pe(a1, a2 = {}) {\n  let mk = k(a1).toLowerCase(), mq = __megaSmapQuads[mk];\n  if (mq && typeof document < "u" && typeof createImageBitmap == "function") {\n    if (__megaSmapBlobs.has(mk)) return __megaSmapBlobs.get(mk);\n    try {\n      let bms = await Promise.all(mq.map(async (qn) => { let r = await le("smallMap/" + qn + ".jpg", a2); if (!r.ok) throw 0; return createImageBitmap(new Blob([r.data], { type: "image/jpeg" })); }));\n      let cv = document.createElement("canvas"); cv.width = 800; cv.height = 800;\n      let cx = cv.getContext("2d");\n      cx.drawImage(bms[0], 0, 0, 400, 400); cx.drawImage(bms[1], 400, 0, 400, 400); cx.drawImage(bms[2], 0, 400, 400, 400); cx.drawImage(bms[3], 400, 400, 400, 400);\n      bms.forEach((bm) => bm.close && bm.close());\n      cx.strokeStyle = "rgba(255,216,115,0.42)"; cx.lineWidth = 5;\n      cx.strokeRect(198, 198, 404, 404);\n      cx.beginPath(); cx.moveTo(400, 185); cx.lineTo(400, 615); cx.moveTo(185, 400); cx.lineTo(615, 400); cx.stroke();\n      cx.fillStyle = "rgba(255,215,96,0.34)"; cx.fillRect(370, 370, 60, 60);\n      let bl = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.9));\n      if (bl) { __megaSmapBlobs.set(mk, bl); return bl; }\n    } catch {}\n  }\n  let a3 = await le(a1, a2);\n  return a3.ok ? new Blob([a3.data], { type: de(k(a1)) }) : null;\n}' },
+  { id: 'minimap-wide-radar', file: BUILD + 'chunk-YGQD45YV.js', variant: 'readable',
+    find: '  let am = Jt,\n    an = am ? $ * p * Ut : k.naturalWidth / V,\n    ao = am ? P * p * Ut : k.naturalHeight / V;\n  x = wt(an, ao, $, P, S, O);\n  let { scaleX: ap, scaleY: aq, cx: ar, cy: as, offX: au, offY: av } = x;\n  am || V > 1\n    ? ((b.imageSmoothingEnabled = !0), b.drawImage(k, -Math.round(au), -Math.round(av), an, ao))\n    : b.drawImage(k, -Math.round(au), -Math.round(av));',
+    replace: '  typeof window < "u" && (window.__vlcmRedrawMinimap = I);\n  let am = Jt,\n    mz = (typeof window < "u" && window.__vlcmMmZoom) || 0.72,\n    an0 = am ? $ * p * Ut : k.naturalWidth / V,\n    ao0 = am ? P * p * Ut : k.naturalHeight / V,\n    ms = Math.max(mz, E / Math.max(1, an0), A / Math.max(1, ao0)),\n    an = Math.round(an0 * ms),\n    ao = Math.round(ao0 * ms);\n  x = wt(an, ao, $, P, S, O);\n  let { scaleX: ap, scaleY: aq, cx: ar, cy: as, offX: au, offY: av } = x;\n  ((b.imageSmoothingEnabled = !0), b.drawImage(k, -Math.round(au), -Math.round(av), an, ao));' },
+  { id: 'worldmap-canvas-540', file: BUILD + 'main.js', variant: 'readable',
+    find: '  p0 = 400,\n  qY = 100,',
+    replace: '  p0 = 540,\n  qY = 100,' },
+  { id: 'worldmap-upscale-fit', file: BUILD + 'main.js', variant: 'readable',
+    find: '    if (al5.imgReady && al5.img && al5.imgFor === am4.pathName)\n      ((al5.cw = Math.max(1, Math.min(p0, al5.img.naturalWidth))),\n        (al5.ch = Math.max(1, Math.min(p0, al5.img.naturalHeight))));',
+    replace: '    if (al5.imgReady && al5.img && al5.imgFor === am4.pathName) {\n      let amS = Math.min(p0 / Math.max(1, al5.img.naturalWidth), p0 / Math.max(1, al5.img.naturalHeight));\n      ((al5.cw = Math.max(1, Math.round(al5.img.naturalWidth * amS))),\n        (al5.ch = Math.max(1, Math.round(al5.img.naturalHeight * amS))));\n    }' },
+  { id: 'worldmap-atlas-teleport', file: BUILD + 'main.js', variant: 'readable',
+    find: '      for (let [aly, alz] of al3.items) {\n        let alA = al3.places.get(aly);\n        if (!alz.node || !alA) continue;\n        let alB = j5(alA.art);\n        oi(alB.up, () => {\n          ((alz.art = alB), alz.node.classList.add("has-art"), ali(alz));\n        });\n      }\n    }\n  }\n  function all(aly) {\n    let alz = {\n      sceneId: aly,\n      scene: (al3.graph && al3.graph.scenes.get(aly)) || null,\n      handled: !1,\n    };\n    (al1.bus.emit("worldmap:place", alz), alz.handled || al2.travelTo({ sceneId: aly }));\n  }\n  function alm(aly, alz) {\n    let alA = Ri(\n        alz ? "wm-row wm-place-row is-sub" : "wm-row wm-place-row",\n        "",\n        alz ? () => al2.travelTo({ sceneId: aly.id }) : () => all(aly.id),\n      ),',
+    replace: '      for (let [aly, alz] of al3.items) {\n        let alA = al3.places.get(aly);\n        if (!alz.node || !alA) continue;\n        if (aly >= 20315) alz.node.classList.add("is-mega");\n        else if (aly >= 20301) alz.node.classList.add("is-exp");\n        if (!alA.art) continue;\n        let alB = j5(alA.art);\n        oi(alB.up, () => {\n          ((alz.art = alB), alz.node.classList.add("has-art"), ali(alz));\n        });\n      }\n    }\n  }\n  function all(aly) {\n    if (aly >= 20301 && al1.socket && typeof al1.socket.send == "function") {\n      al1.socket.send(4, (w) => w.u8(1).str("/bando " + aly));\n      return;\n    }\n    let alz = {\n      sceneId: aly,\n      scene: (al3.graph && al3.graph.scenes.get(aly)) || null,\n      handled: !1,\n    };\n    (al1.bus.emit("worldmap:place", alz), alz.handled || al2.travelTo({ sceneId: aly }));\n  }\n  function alm(aly, alz) {\n    let alA = Ri(\n        alz ? "wm-row wm-place-row is-sub" : "wm-row wm-place-row",\n        "",\n        alz && aly.id < 20301 ? () => al2.travelTo({ sceneId: aly.id }) : () => all(aly.id),\n      ),' },
+  { id: 'map-zone-stream-boost', file: BUILD + 'main.js', variant: 'readable',
+    find: '  hi = 200,\n  hdt = 6,\n  GW = 300,',
+    replace: '  hi = 200,\n  hdt = 14,\n  GW = 450,' },
+  { id: 'worldmap-35-nodes', file: BUILD + 'chunk-NIOVY62M.js', variant: 'readable',
+    find: 'var Pt = [\n    x(20015, "huashan", "huashan", 224, 50, 87, 56, 258, 57),\n    x(20014, "gumu", "gumu", 105, 58, 87, 56, 156, 87),\n    x(20011, "shendiaogu", "shendiaogu", 196, 102, 87, 56, 212, 102),\n    x(20013, "zhongnanhoushan", "zhongnanhoushan", 30, 115, 87, 56, 93, 124),\n    x(20012, "zhongnanshan", "zhongnanshan", 140, 135, 87, 56, 134, 166),\n    x(20010, "xiangyangzhanchang", "xiangyangzhanchang", 211, 138, 87, 56, 260, 167),\n    x(20006, "yuchun", "yuchun", 342, 133, 87, 56, 356, 180),\n    x(20009, "taohuadao", "taohuadao", 426, 121, 87, 60, 474, 147),\n    x(20002, "xiangyangcheng", "xiangyangcheng", 265, 194, 87, 56, 298, 219),\n    x(20001, "zhongnanshanxia", "zhongnanshanxia", 165, 226, 87, 56, 206, 238),\n    x(20003, "dashengguan", "dashengguan", 378, 245, 87, 56, 378, 268),\n    x(20004, "niujiachun", "nuijiachun", 331, 306, 87, 56, 330, 324),\n    x(20007, "jueqingshenjian", "queqingshenjian", 95, 297, 87, 69, 177, 334),\n    x(20005, "jueqinggu", "queqinggu", 222, 348, 87, 56, 251, 339),\n    x(20212, "yuanyueshanzhuang", "yuanyueshanzhuang", 355, 50, 87, 56, 393, 100),\n    x(20250, "diwangbaoku", "diwangbaoku", 433, 194, 76, 53, 439, 220),\n    x(20280, "baituoshanxia", "baituoshanxia", 30, 200, 87, 56, 113, 215),\n  ],',
+    replace: 'var Pt = [\n    x(20015, "huashan", "huashan", 287, 67, 87, 56, 330, 76),\n    x(20014, "gumu", "gumu", 134, 78, 87, 56, 195, 112),\n    x(20011, "shendiaogu", "shendiaogu", 251, 137, 87, 56, 272, 137),\n    x(20013, "zhongnanhoushan", "zhongnanhoushan", 38, 158, 87, 56, 115, 168),\n    x(20012, "zhongnanshan", "zhongnanshan", 179, 181, 87, 56, 172, 222),\n    x(20010, "xiangyangzhanchang", "xiangyangzhanchang", 270, 185, 87, 56, 332, 224),\n    x(20006, "yuchun", "yuchun", 438, 178, 87, 56, 456, 241),\n    x(20009, "taohuadao", "taohuadao", 545, 162, 87, 60, 604, 196),\n    x(20002, "xiangyangcheng", "xiangyangcheng", 339, 260, 87, 56, 381, 293),\n    x(20001, "zhongnanshanxia", "zhongnanshanxia", 211, 303, 87, 56, 263, 319),\n    x(20003, "dashengguan", "dashengguan", 484, 328, 87, 56, 484, 359),\n    x(20004, "niujiachun", "nuijiachun", 424, 410, 87, 56, 424, 434),\n    x(20007, "jueqingshenjian", "queqingshenjian", 122, 398, 87, 69, 226, 447),\n    x(20005, "jueqinggu", "queqinggu", 284, 466, 87, 56, 321, 455),\n    x(20212, "yuanyueshanzhuang", "yuanyueshanzhuang", 454, 67, 87, 56, 503, 134),\n    x(20250, "diwangbaoku", "diwangbaoku", 554, 260, 76, 53, 562, 295),\n    x(20280, "baituoshanxia", "baituoshanxia", 38, 268, 87, 56, 144, 288),\n    x(20316, "mega_conluan", "", 12, 10, 144, 26, 84, 23),\n    x(20304, "exp_conluan", "", 162, 12, 116, 23, 220, 23),\n    x(20308, "exp_tuyetdinh", "", 284, 12, 112, 23, 340, 23),\n    x(20310, "exp_vanthan", "", 402, 12, 122, 23, 463, 23),\n    x(20318, "mega_honghoang", "", 530, 10, 146, 26, 603, 23),\n    x(20312, "exp_vannguyet", "", 682, 12, 122, 23, 743, 23),\n    x(20311, "exp_viennguyet", "", 682, 54, 122, 23, 743, 65),\n    x(20313, "exp_vosong", "", 682, 96, 122, 23, 743, 107),\n    x(20306, "exp_luongnghi", "", 682, 138, 122, 23, 743, 149),\n    x(20307, "exp_tanglong", "", 682, 180, 122, 23, 743, 191),\n    x(20305, "exp_hoangthanh", "", 682, 222, 122, 23, 743, 233),\n    x(20309, "exp_hoanglang", "", 682, 264, 122, 23, 743, 275),\n    x(20314, "exp_lientram", "", 682, 306, 122, 23, 743, 317),\n    x(20302, "exp_quangminh", "", 14, 118, 112, 23, 70, 129),\n    x(20301, "exp_bachda", "", 14, 342, 116, 23, 72, 353),\n    x(20315, "mega_tayvuc", "", 14, 514, 148, 26, 88, 527),\n    x(20303, "exp_thieulam", "", 378, 516, 126, 23, 441, 527),\n    x(20317, "mega_chienquoc", "", 652, 514, 152, 26, 728, 527),\n  ],' },
+  { id: 'worldmap-large-css', file: 'v/7c1bebf98598/css/worldmap.css',
+    find: '.wm-window{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:890px;',
+    replace: '.wm-window{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1080px;' },
+  { id: 'worldmap-large-panels', file: 'v/7c1bebf98598/css/worldmap.css',
+    find: '.wm-scene,.wm-world{display:flex;gap:8px;height:409px}',
+    replace: '.wm-scene,.wm-world{display:flex;gap:8px;height:550px}' },
+  { id: 'worldmap-large-mapbox', file: 'v/7c1bebf98598/css/worldmap.css',
+    find: '.wm-map-box{flex:none;width:410px;height:409px;display:flex;align-items:center;justify-content:center;overflow:hidden}',
+    replace: '.wm-map-box{flex:none;width:552px;height:550px;display:flex;align-items:center;justify-content:center;overflow:hidden}' },
+  { id: 'worldmap-large-atlas', file: 'v/7c1bebf98598/css/worldmap.css',
+    find: '.wm-col-world{flex:none;width:232px}',
+    replace: '.wm-col-world{flex:none;width:244px}' },
+  { id: 'worldmap-large-art', file: 'v/7c1bebf98598/css/worldmap.css',
+    find: '.wm-art{position:relative;flex:none;width:634px;height:409px;background:no-repeat 0 0 / 100% 100%;overflow:hidden}',
+    replace: '.wm-art{position:relative;flex:none;width:812px;height:550px;background:no-repeat 0 0 / 100% 100%;overflow:hidden}' },
+  { id: 'worldmap-large-card', file: 'v/7c1bebf98598/css/worldmap.css',
+    find: '.wm-card{flex:none;width:232px;height:168px;padding:6px 10px;overflow:hidden}.wm-card:before{border:none;background:url(../../../art/program526/skin/ui.tse/ui.map.portal.ui.png?Ver=3grje-dm5ix4ae3mds) no-repeat 0 0}',
+    replace: '.wm-card{flex:none;width:244px;height:184px;padding:7px 11px;overflow:hidden}.wm-card:before{border:none;background:url(../../../art/program526/skin/ui.tse/ui.map.portal.ui.png?Ver=3grje-dm5ix4ae3mds) no-repeat 0 0 / 100% 100%}' +
+      '.wm-node.is-exp,.wm-node.is-mega{display:flex;align-items:center;justify-content:center;padding:0 6px;border-radius:11px;border:1px solid rgba(115,235,195,.75);background:linear-gradient(180deg,rgba(14,34,28,.93),rgba(6,16,13,.96));color:#d9fff0;font-size:10.5px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.78);transition:transform .14s,filter .14s,border-color .14s}' +
+      '.wm-node.is-mega{border:1.5px solid rgba(255,214,105,.92);background:linear-gradient(180deg,rgba(78,38,8,.95),rgba(32,14,3,.97));color:#fff1bd;font-size:10.8px;font-weight:800;box-shadow:0 2px 12px rgba(0,0,0,.85),0 0 10px rgba(255,192,64,.36)}' +
+      '.wm-node.is-mega .wm-node-name:before{content:"🌍 "}' +
+      '.wm-node.is-exp .wm-node-name,.wm-node.is-mega .wm-node-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '.wm-node.is-exp:hover,.wm-node.is-mega:hover{transform:translateY(-1px) scale(1.03);filter:brightness(1.16);border-color:#fff2b2;z-index:3}' +
+      '.wm-node.is-here.is-exp,.wm-node.is-here.is-mega{border-color:#4dff88;box-shadow:0 0 12px rgba(77,255,136,.65)}' },
+  { id: 'worldmap-large-media', file: 'v/7c1bebf98598/css/worldmap.css',
+    find: '@media(max-width:920px),(max-height:520px){.wm-window{zoom:.82}}@media(max-width:760px),(max-height:430px){.wm-window{zoom:.66}}',
+    replace: '@media(max-width:1120px),(max-height:640px){.wm-window{zoom:.84}}@media(max-width:900px),(max-height:510px){.wm-window{zoom:.68}}' },
 ]);
 
 function count(text, find) {

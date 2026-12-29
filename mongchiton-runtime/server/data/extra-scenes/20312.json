@@ -1,0 +1,86 @@
+{
+  "bgSound": "9908",
+  "h": 160,
+  "id": 20312,
+  "name": "Vân Nguyệt Thiên Cung",
+  "npcs": [
+    {
+      "id": 93121,
+      "name": "Vân Nguyệt Cung Chủ",
+      "nickname": "",
+      "sceneId": 20312,
+      "x": 81,
+      "y": 76,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Vân Nguyệt Thiên Cung lơ lửng giữa tầng mây — bước qua cổng bắc là thông thẳng tới Côn Luân Tiên Giới Đại Lục rộng gấp bốn lần nhân gian!",
+      "icon": 2147
+    },
+    {
+      "id": 93122,
+      "name": "Vân Cung Thần Tượng",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20312,
+      "x": 69,
+      "y": 84,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thần binh thiên cung rèn bằng thiên thạch cửu tiêu!",
+      "icon": 2163
+    },
+    {
+      "id": 93123,
+      "name": "Vân Thường Tiên Nữ",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20312,
+      "x": 90,
+      "y": 78,
+      "model": 135,
+      "type": 3,
+      "direction": 0,
+      "talk": "Nghê thường tiên giáp giúp đại hiệp tung hoành cõi tiên!",
+      "icon": 2140
+    },
+    {
+      "id": 93124,
+      "name": "Thiên Cung Đan Tôn",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20312,
+      "x": 88,
+      "y": 95,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Tiên đan thượng giới phục hồi sinh lực tức thì giữa trận chiến!",
+      "icon": 2167
+    }
+  ],
+  "pathName": "yuanyueshanzhuangdierceng",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94121,
+      "x": 76,
+      "y": 25,
+      "target": 20316,
+      "targetName": "Côn Luân Tiên Giới Đại Lục"
+    },
+    {
+      "id": 94122,
+      "x": 23,
+      "y": 136,
+      "target": 20311,
+      "targetName": "Viên Nguyệt Sơn Trang"
+    },
+    {
+      "id": 94123,
+      "x": 128,
+      "y": 128,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 160
+}

@@ -159,6 +159,11 @@ const { scenes } = loadScenes(
   path.join(ROOT, "resolved-data/scene"),
   sceneLayerDirs,
 );
+const extraMapsMeta = require("./gameplay/extra-maps.cjs");
+const virtualMapAssets = require("./world/virtual-map-assets.cjs").createVirtualMapAssets({
+  scenes,
+  extraMapSpecs: extraMapsMeta.EXTRA_MAP_SPECS,
+});
 const resourceFile = path.join(__dirname, "../config/resources.json");
 const resourceConfig = () =>
   fs.existsSync(resourceFile)
@@ -496,6 +501,22 @@ const server = http.createServer(async (req, res) => {
     }
     let rel = p.startsWith("/cdn/") ? p.slice(5) : null,
       base = rel !== null ? CDN : WEB;
+    const virtualHit = virtualMapAssets.serve(rel, p);
+    if (virtualHit) {
+      const vHeaders = {
+        "Content-Type": virtualHit.contentType || "application/octet-stream",
+        "Cache-Control": virtualHit.immutable ? "public, max-age=86400" : "no-cache",
+        ETag: virtualHit.etag,
+      };
+      if (etagMatches(req.headers["if-none-match"], virtualHit.etag)) {
+        res.writeHead(304, vHeaders);
+        return res.end();
+      }
+      vHeaders["Content-Length"] = virtualHit.data.length;
+      res.writeHead(200, vHeaders);
+      if (req.method === "HEAD") return res.end();
+      return res.end(virtualHit.data);
+    }
     let file = path.resolve(base, "." + (rel !== null ? "/" + rel : p));
     if (!file.startsWith(base + path.sep) && file !== base) {
       res.writeHead(403);
@@ -642,6 +663,7 @@ function enter(ws) {
 }
 const { World } = require("./world/world.cjs");
 const world = new World({
+  radius: 3,
   enter: (peer, entity) => { if (peer.isBot) return; send(peer, 103, w => { w.u16(1); entity.write(w); }); gameplay.effects.snapshot(peer, entity); gameplay.jump.snapshot(peer, entity); },
   leave: (peer, entity) => { if (peer.isBot) return; send(peer, 104, w => w.u16(1).u32(entity.id)); },
 });

@@ -1,0 +1,152 @@
+{
+  "bgSound": "9924",
+  "h": 320,
+  "id": 20316,
+  "name": "Côn Luân Tiên Giới Đại Lục",
+  "npcs": [
+    {
+      "id": 93161,
+      "name": "Côn Luân Tiên Đế Sứ",
+      "nickname": "Trung Tâm Tiên Giới",
+      "sceneId": 20316,
+      "x": 160,
+      "y": 156,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Côn Luân Tiên Giới Đại Lục rộng 320×320 ô — tứ đại tiên sơn liên hoàn bất tận, linh khí X6.2 EXP giúp cao thủ chuyển sinh đột phá thần tốc!",
+      "icon": 2147
+    },
+    {
+      "id": 93162,
+      "name": "Tiên Giới Chú Khí Tôn",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20316,
+      "x": 154,
+      "y": 162,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Tiên kiếm Côn Luân chém đứt phong vân cửu trọng!",
+      "icon": 2163
+    },
+    {
+      "id": 93163,
+      "name": "Ngọc Cung Tiên Y",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20316,
+      "x": 166,
+      "y": 162,
+      "model": 135,
+      "type": 3,
+      "direction": 0,
+      "talk": "Tiên bào Côn Luân tỏa sáng giữa biển mây tuyết lĩnh!",
+      "icon": 2140
+    },
+    {
+      "id": 93164,
+      "name": "Côn Luân Thần Đan Sư",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20316,
+      "x": 160,
+      "y": 165,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Băng tâm tiên đan trợ lực tu tiên chuyển thế!",
+      "icon": 2167
+    },
+    {
+      "id": 93165,
+      "name": "Viên Nguyệt Tiên Trấn Sứ",
+      "nickname": "Tây Bắc Tiên Cảnh",
+      "sceneId": 20316,
+      "x": 80,
+      "y": 80,
+      "model": 291,
+      "type": 1,
+      "direction": 0,
+      "talk": "Tây Bắc Tiên Cảnh — trăng sáng ngàn thu chiếu rọi đài luyện công!",
+      "icon": 2147
+    },
+    {
+      "id": 93166,
+      "name": "Vân Cung Trấn Thiên Sứ",
+      "nickname": "Đông Bắc Tiên Cảnh",
+      "sceneId": 20316,
+      "x": 240,
+      "y": 80,
+      "model": 135,
+      "type": 1,
+      "direction": 0,
+      "talk": "Đông Bắc Ngọc Cung — nơi tiên thú tụ hội dày đặc!",
+      "icon": 2140
+    },
+    {
+      "id": 93167,
+      "name": "Tinh Hà Trấn Huyền Sứ",
+      "nickname": "Tây Nam Tiên Cảnh",
+      "sceneId": 20316,
+      "x": 80,
+      "y": 240,
+      "model": 233,
+      "type": 1,
+      "direction": 0,
+      "talk": "Tây Nam Tinh Hà — trận pháp thiên tinh rực sáng đêm ngày!",
+      "icon": 2163
+    },
+    {
+      "id": 93168,
+      "name": "Vân Hải Trấn Phong Sứ",
+      "nickname": "Đông Nam Tiên Cảnh",
+      "sceneId": 20316,
+      "x": 240,
+      "y": 240,
+      "model": 143,
+      "type": 1,
+      "direction": 0,
+      "talk": "Đông Nam Vân Hải — đỉnh núi tuyết trắng thông liền tứ phương!",
+      "icon": 2167
+    }
+  ],
+  "pathName": "mega_conluan_tienvuc",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94161,
+      "x": 160,
+      "y": 76,
+      "target": 20318,
+      "targetName": "Cửu Thiên Hồng Hoang Thánh Vực"
+    },
+    {
+      "id": 94162,
+      "x": 76,
+      "y": 160,
+      "target": 20304,
+      "targetName": "Côn Luân Băng Tuyết Cốc"
+    },
+    {
+      "id": 94163,
+      "x": 244,
+      "y": 160,
+      "target": 20312,
+      "targetName": "Vân Nguyệt Thiên Cung"
+    },
+    {
+      "id": 94164,
+      "x": 160,
+      "y": 244,
+      "target": 20315,
+      "targetName": "Tây Vực Đại Hoang Châu"
+    },
+    {
+      "id": 94165,
+      "x": 160,
+      "y": 148,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 320
+}
