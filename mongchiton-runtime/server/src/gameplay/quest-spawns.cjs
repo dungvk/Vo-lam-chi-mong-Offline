@@ -69,9 +69,9 @@ module.exports = function questSpawns({ send, world, collision, save = () => {},
     for (const a of actors(key)?.values() || []) if (a.cfgId === cfgId && !a.questOwner) return true;
     return false;
   }
-  function freeTile(scene, x, y) {
+  function freeTile(scene, key, x, y) {
     const grid = collision?.maps?.get(scene); if (!grid) return null;
-    const taken = new Set([...(actors(scene)?.values() || [])].map(a => a.x + ':' + a.y));
+    const taken = new Set([...(actors(key)?.values() || [])].map(a => a.x + ':' + a.y));
     for (let radius = 1; radius <= 7; radius++)
       for (let dy = -radius; dy <= radius; dy++)
         for (let dx = -radius; dx <= radius; dx++) {
@@ -94,7 +94,7 @@ module.exports = function questSpawns({ send, world, collision, save = () => {},
     const key = placeKey(ws), r = ws.role, template = verify(cfgId);
     if (!template) return null;                                   // no verified data → skip (reported)
     const map = actors(key); if (!map) return null;
-    const spot = freeTile(r.scene, r.x, r.y); if (!spot) return null;
+    const spot = freeTile(r.scene, key, r.x, r.y); if (!spot) return null;
     const d = rewards({ ...template, x: spot.x, y: spot.y, placement: 'quest-spawn' });
     d.id = allocId(key); d.spawnX = spot.x; d.spawnY = spot.y; d.hp = d.maxHp; d.questOwner = ws;
     d.entity = { id: d.id, actor: d, scene: r.scene, place: key, x: spot.x, y: spot.y, private: ws.entity,

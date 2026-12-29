@@ -144,8 +144,8 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
 
   function sweep(t = now()) {
     for (const item of ground.values()) if (t >= item.expires) remove(item);
-    for (const scene of new Set([...ground.values()].map(i => i.scene))) {
-      const list = [...ground.values()].filter(i => i.scene === scene);
+    for (const place of new Set([...ground.values()].map(i => i.place ?? i.scene))) {
+      const list = [...ground.values()].filter(i => (i.place ?? i.scene) === place);
       for (const item of list.slice(0, Math.max(0, list.length - rules.maxPerScene))) remove(item);
     }
   }

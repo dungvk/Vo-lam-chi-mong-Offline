@@ -623,6 +623,12 @@ const admin = require("./admin/http.cjs")({
   kick: ws => ws.close(4000, "Admin update"),
   transfer: transferScene, landing: landingPoint, accounts: () => accounts,
   createRole, removeRole,
+  onDeleteRole: id => {
+    gameplay.guild?.removeRole?.(id);
+    gameplay.social?.removeRole?.(id);
+    gameplay.mentor?.removeRole?.(id);
+    gameplay.wedding?.removeRole?.(id);
+  },
   clients,
   systemEvents: gameplay.systemEvents,
   vngEvents: gameplay.vngEvents,
@@ -686,6 +692,7 @@ function detach(ws) {
   if (ws.detached) return;
   ws.detached = true;
   clients.delete(ws);
+  if(ws.role)gameplay.economy.logout(ws);
   if(ws.role)gameplay.social.logout(ws);
   if(ws.role)for(const m of [gameplay.mentor,gameplay.wedding,gameplay.arena,gameplay.huashan])m.logout(ws);
   if(ws.role)gameplay.questSpawns.logout(ws);
@@ -864,6 +871,7 @@ wss.on("connection", (ws) => {
           // Newer-build 29ee050459b0 ADD-SAFE panels; each pushes only if the role uses it (dormant for the mirror).
           for (const m of [gameplay.doiPhai, gameplay.honHoan, gameplay.lucLong, gameplay.thienPhu, gameplay.yuanpan, gameplay.vanBao]) m.login(ws);
           gameplay.inventory.qualities(ws);              // S1442: item quality colours (docs/ITEM-ASSETS.md)
+          gameplay.inventory.wallet(ws);                 // S850: ensure mid-transfer top-ups sync HUD TPoint
           if (!ws.loginDone) gameplay.inventory.prepushEventDefs(ws); // S240: publisher event item defs
           gameplay.equipSets.sync(ws);                   // S1214: combination-set counts, only when any is non-zero
           gameplay.welfare.login(ws);                    // Phúc lợi: count the login day, push the Hint dots
@@ -953,17 +961,28 @@ wss.on("connection", (ws) => {
           let x = b.readInt16BE(0),
             y = b.readInt16BE(2),
             s = scenes.get(r.scene),
-            t = s.trans?.find(
+            t = s?.trans?.find(
               (t) => Math.abs(t.x - x) <= 1 && Math.abs(t.y - y) <= 1,
             );
           if (ws.ready && t && Math.max(Math.abs(r.x - t.x), Math.abs(r.y - t.y)) <= 1 && scenes.has(t.target)) {
             let dest = scenes.get(t.target),
-              back = dest.trans?.find((t) => t.target === r.scene);
+              back = dest.trans?.find((t) => t.target === r.scene),
+              map = collision.maps.get(t.target);
+            gameplay.meditation.stop(ws);
+            gameplay.auto.stop(ws);
+            gameplay.jump.stop(ws);
             world.remove(ws.entity);
             ws.entity = null;
+            ws.itemShop = null;
+            let lx = back?.x ?? Math.floor(dest.w / 2),
+              ly = back?.y ?? Math.floor(dest.h / 2);
+            if (map && (lx < 0 || ly < 0 || lx >= dest.w || ly >= dest.h || map.solid(lx, ly))) {
+              const safe = landingPoint(t.target);
+              if (safe) { lx = safe.x; ly = safe.y; }
+            }
             r.scene = t.target;
-            r.x = back?.x || Math.floor(dest.w / 2);
-            r.y = back?.y || Math.floor(dest.h / 2);
+            r.x = lx;
+            r.y = ly;
             enter(ws);
             save();
           }

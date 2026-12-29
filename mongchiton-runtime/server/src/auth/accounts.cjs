@@ -72,7 +72,10 @@ class MysqlAccounts {
     await this.pool.execute('INSERT INTO accounts (name, password_hash) VALUES (?, ?) ON DUPLICATE KEY UPDATE password_hash = VALUES(password_hash)', [name, passwordHash]);
   }
   async setLocked(name, locked) {
-    await this.pool.execute('UPDATE accounts SET locked_at = ? WHERE name = ?', [locked ? new Date() : null, name]);
+    await this.pool.execute(
+      "INSERT INTO accounts (name, password_hash, locked_at) VALUES (?, '', ?) ON DUPLICATE KEY UPDATE locked_at = VALUES(locked_at)",
+      [name, locked ? new Date() : null],
+    );
   }
   async touch(name) { await this.pool.execute('UPDATE accounts SET last_login_at = CURRENT_TIMESTAMP(3) WHERE name = ?', [name]); }
 }

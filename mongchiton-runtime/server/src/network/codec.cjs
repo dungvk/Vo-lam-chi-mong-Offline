@@ -4,7 +4,11 @@ class Writer {
   }
   num(m, n, v) {
     let b = Buffer.alloc(n);
-    b[m](v);
+    try {
+      b[m](v);
+    } catch (err) {
+      throw Error(`writer ${m}: ${err.message}`);
+    }
     this.parts.push(b);
     return this;
   }

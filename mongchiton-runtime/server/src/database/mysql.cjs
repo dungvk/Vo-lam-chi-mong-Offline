@@ -1,26 +1,45 @@
 const mysql = require('mysql2/promise');
 class MysqlStore {
-  constructor(pool) { this.pool = pool; this.revision = null; }
+  constructor(pool) { this.pool = pool; this.revision = null; this.hasMetaCol = null; }
   static connect(url) {
     return new MysqlStore(mysql.createPool({ uri: url, connectionLimit: 4, waitForConnections: true, queueLimit: 32, connectTimeout: 5000, enableKeepAlive: true }));
+  }
+  async checkMetaCol(connection) {
+    if (this.hasMetaCol !== null) return this.hasMetaCol;
+    const [cols] = await connection.execute("SHOW COLUMNS FROM game_state_meta LIKE 'meta_json'");
+    this.hasMetaCol = cols.length > 0;
+    return this.hasMetaCol;
   }
   async load() {
     const connection = await this.pool.getConnection();
     try {
+      const withMeta = await this.checkMetaCol(connection);
       await connection.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
       await connection.beginTransaction();
-      const [meta] = await connection.execute('SELECT next_role_id, revision FROM game_state_meta WHERE id = 1');
+      const [meta] = await connection.execute(
+        withMeta
+          ? 'SELECT next_role_id, revision, meta_json FROM game_state_meta WHERE id = 1'
+          : 'SELECT next_role_id, revision FROM game_state_meta WHERE id = 1',
+      );
       if (meta.length !== 1) throw Error('Missing migrations');
       const [rows] = await connection.execute('SELECT state_json FROM characters ORDER BY id');
       await connection.commit();
       this.revision = Number(meta[0].revision);
-      return { next: meta[0].next_role_id, roles: rows.map(r => typeof r.state_json === 'string' ? JSON.parse(r.state_json) : r.state_json) };
+      const extra = withMeta && meta[0].meta_json
+        ? (typeof meta[0].meta_json === 'string' ? JSON.parse(meta[0].meta_json) : meta[0].meta_json)
+        : null;
+      const base = {
+        next: meta[0].next_role_id,
+        roles: rows.map(r => typeof r.state_json === 'string' ? JSON.parse(r.state_json) : r.state_json),
+      };
+      return extra && typeof extra === 'object' ? { ...extra, ...base } : base;
     } catch (error) { await connection.rollback(); throw error; }
     finally { connection.release(); }
   }
   async write(snapshot) {
     const connection = await this.pool.getConnection();
     try {
+      const withMeta = await this.checkMetaCol(connection);
       await connection.beginTransaction();
       const [rows] = await connection.execute('SELECT revision FROM game_state_meta WHERE id = 1 FOR UPDATE');
       if (Number(rows[0]?.revision) !== this.revision) throw Error('Stale writer revision');
@@ -30,7 +49,18 @@ class MysqlStore {
         const values = batch.flatMap(r => [r.id,r.account,r.name,r.scene,JSON.stringify(r),revision]);
         await connection.execute('INSERT INTO characters (id,account,name,scene_id,state_json,revision) VALUES '+batch.map(()=>'(?,?,?,?,?,?)').join(',')+' ON DUPLICATE KEY UPDATE account=VALUES(account),name=VALUES(name),scene_id=VALUES(scene_id),state_json=VALUES(state_json),revision=VALUES(revision)',values);
       }
-      await connection.execute('UPDATE game_state_meta SET next_role_id = ?, revision = ? WHERE id = 1',[snapshot.next,revision]);
+      if (snapshot.roles.length === 0) {
+        await connection.execute('DELETE FROM characters');
+      } else {
+        await connection.execute('DELETE FROM characters WHERE revision <> ?', [revision]);
+      }
+      if (withMeta) {
+        const { roles: _r, next: _n, accounts: _a, ...extra } = snapshot;
+        const metaJson = Object.keys(extra).length > 0 ? JSON.stringify(extra) : null;
+        await connection.execute('UPDATE game_state_meta SET next_role_id = ?, revision = ?, meta_json = ? WHERE id = 1', [snapshot.next, revision, metaJson]);
+      } else {
+        await connection.execute('UPDATE game_state_meta SET next_role_id = ?, revision = ? WHERE id = 1',[snapshot.next,revision]);
+      }
       await connection.commit(); this.revision = revision;
     } catch (error) { await connection.rollback(); throw error; }
     finally { connection.release(); }

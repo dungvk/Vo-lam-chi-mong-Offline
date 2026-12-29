@@ -404,8 +404,12 @@ module.exports = ({send,clients,roles,save,world,transfer=()=>false,guildOf,earn
       const row = board().find(x=>x.r.id===ws.role.id),a = st(ws.role);
       const count = row ? honorFor(row.rank) : 0;
       if (count > 0 && a.honorDay !== dayKey(now())) {
+        if (cfg.honorItem && grant && !grant(ws.role,cfg.honorItem,count)) {
+          notice(ws,'Túi đồ đã đầy, hãy dọn túi rồi nhận Lệnh Bài Vinh Dự.');
+          myRank(ws);
+          return true;
+        }
         a.honorDay = dayKey(now());a.honor += count;
-        if (cfg.honorItem && grant) grant(ws.role,cfg.honorItem,count);
         notice(ws,`Nhận ${count} Lệnh Bài Vinh Dự.`,0);
         save();
       } else notice(ws,'Hôm nay không còn Lệnh Bài Vinh Dự để nhận.');

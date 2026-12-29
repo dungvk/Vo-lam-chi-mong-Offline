@@ -112,7 +112,8 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     if(d.respawning)return;d.respawning=true;effects.clear(d.entity);
     broadcast(d,111,w=>w.u32(d.id).u32(killer));
     if (d.exp) {
-      const ws = [...clients].find(peer => peer.ready && peer.role?.id === killer && peer.role.scene === d.entity.scene);
+      const dPlace = d.entity.place ?? d.entity.scene;
+      const ws = [...clients].find(peer => peer.ready && peer.role?.id === killer && (peer.entity?.place ?? where(peer)) === dPlace);
       if (ws && ws.isBot) {
         combo.kill(ws, d.id);
       } else if (ws) {
@@ -294,7 +295,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     now,
     onBossWave: () => (activity ? activity.respawnBosses() : 0),
   });
-  const arena = require("./arena.cjs")({send,clients,roles,save,
+  const arena = require("./arena.cjs")({send,clients,roles,save,now,
     writeItem:inventory.writeItem,snapshot:inventory.snapshot,self,sheet,resources,
     transfer:(ws,scene)=>transfer?.(ws,scene),
     isOpen:t=>systemEvents.arenaOpen(t),
@@ -307,16 +308,27 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
         send(peer,110,w=>w.u32(ws.role.id).i32(hp).i32(stats(ws.role).hp));if(hp===0)send(peer,111,w=>w.u32(ws.role.id).u32(by.id));}
       if(hp===0){auto.stop(ws);meditation.stop(ws);death.died(ws,by);}self(ws);resources(ws);save();return hp===0;},
     revive:ws=>death.revive(ws,0,true)});
-  const huashan = require("./huashan.cjs")({send,clients,roles,save,world,
+  const huashan = require("./huashan.cjs")({send,clients,roles,save,world,now,
     transfer:(ws,scene)=>transfer?.(ws,scene),
     isOpen:t=>systemEvents.huashanOpen(t),
     windowClosesAt:t=>systemEvents.huashanClosesAt(t),
     onParticipate:ws=>welfare.record(ws,{pvp:1}),
     earn:(role,gain)=>{const a=arena.state(role);a.pending.exp+=gain.exp||0;a.pending.prestige+=gain.prestige||0;},
-    hurt:(ws,amount)=>{const max=stats(ws.role);ws.role.combat.hp=Math.max(0,currentHp(ws.role)-amount);
-      for(const peer of world.observers(ws.entity))send(peer,110,w=>w.u32(ws.role.id).i32(ws.role.combat.hp).i32(max.hp));
-      if(ws.role.combat.hp===0){auto.stop(ws);meditation.stop(ws);death.died(ws,{id:0,name:'Hỏa Pháo Chiến Trường'});}
-      self(ws);resources(ws);save();},
+    hurt:(shooter,ws,amount)=>{
+      const victim=typeof ws==='object'&&ws?.role?ws:shooter;
+      const dmg=typeof ws==='object'&&ws?.role?Number(amount)||0:Number(ws)||0;
+      const max=stats(victim.role),before=currentHp(victim.role),hp=Math.max(0,before-Math.max(0,Math.floor(dmg)));
+      victim.role.combat.hp=hp;victim.role.combat.inCombatUntil=Date.now()+10000;
+      const attackerId=shooter!==victim&&shooter?.role?.id?shooter.role.id:0;
+      const attackerName=shooter!==victim&&shooter?.role?.name?`${shooter.role.name} (Hỏa Pháo)`:'Hỏa Pháo Chiến Trường';
+      if(victim.entity){for(const peer of world.observers(victim.entity)){
+        send(peer,109,w=>writeAttack(w,{attacker:attackerId,target:victim.role.id,skill:50000,dmg:before-hp,hp}));
+        send(peer,110,w=>w.u32(victim.role.id).i32(hp).i32(max.hp));
+        if(hp===0)send(peer,111,w=>w.u32(victim.role.id).u32(attackerId));
+      }}
+      if(hp===0){auto.stop(victim);meditation.stop(victim);death.died(victim,{id:attackerId,name:attackerName});if(shooter!==victim&&shooter?.role)huashan.kill(shooter,victim);}
+      self(victim);resources(victim);save();return hp===0;
+    },
     maxHp:ws=>stats(ws.role).hp,
     grant:(r,id,n)=>inventory.grant(r,id,n)});
   // Giao dịch, Phi Cáp Truyền Thư, bày bán: economy.cjs.
@@ -431,6 +443,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     save,
     now,
     inventory,
+    deliverMail: (r, opts) => economy.mail.deliver(r, opts),
     onTopupBonus: (ws, pts, src) => vngEvents.recordTopup(ws, pts, { creditWallet: true, source: src }),
     broadcast: text => systemEvents.broadcast(text),
     onChange: ws => { sheet(ws); self(ws); inventory.snapshot(ws); inventory.wallet(ws); },
@@ -584,7 +597,9 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     }
   }
   function currentHp(r) {
-    return Math.min(stats(r).hp, r.combat.hp ?? stats(r).hp);
+    const max = stats(r).hp;
+    if (r.combat && r.combat.hp !== undefined && !Number.isFinite(r.combat.hp)) r.combat.hp = max;
+    return Math.min(max, r.combat.hp ?? max);
   }
   function supportCast(ws, skill, target) {
     const r = ws.role,

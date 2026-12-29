@@ -375,12 +375,13 @@ module.exports = function createCloneBots({
     const pieces = set.forRole ? set.forRole(r) : set.rows;
     r.inventory ||= { pages: 4, slots: [], cooldown: 0, originalCatalogVersion: 2 };
     r.inventory.slots = r.inventory.slots.filter(it => it.slot >= 100);
+    const starCount = r.level >= 180 ? 10 : r.level >= 145 ? 8 : 6;
     for (const d of pieces) {
       r.inventory.slots.push({
         slot: d.position,
         id: d.id,
         count: 1,
-        stars: Array(10).fill(r.level >= 180 ? 10 : r.level >= 145 ? 8 : 6),
+        stars: Array(starCount).fill(1),
       });
     }
   }
@@ -568,6 +569,7 @@ module.exports = function createCloneBots({
     r.vngEvents ||= {
       totalPaid: topupPts,
       totalTopup: topupPts,
+      totalSpent: spendPts,
       totalSpend: spendPts,
       claimed: {},
       shopBought: {},
@@ -776,6 +778,8 @@ module.exports = function createCloneBots({
         const gLen = buf.readUInt16BE(p); p += 2 + gLen;
         p += 1;
         const jadeId = buf.readInt32BE(p);
+        const proposer = (getDb().roles || []).find(x => x && x.id === fromId);
+        if (proposer && (proposer.sex || 0) === (ws.role?.sex || 0)) return;
         const reply = new Writer().i32(fromId).i32(jadeId).u8(1).bytes();
         setTimeout(() => { if (ws.ready && !ws.detached) gameplay.handle(ws, 887, reply); }, 550).unref?.();
       } catch {}
@@ -868,6 +872,7 @@ module.exports = function createCloneBots({
     gameplay.death.stop(ws);
     if (ws.duel) gameplay.duel?.forfeit?.(ws);
     if (ws.role) {
+      gameplay.economy?.logout?.(ws);
       gameplay.social.logout(ws);
       for (const m of [gameplay.mentor, gameplay.wedding, gameplay.arena, gameplay.huashan]) m.logout(ws);
     }
@@ -1424,10 +1429,19 @@ module.exports = function createCloneBots({
     disconnectAll();
     const clones = cloneRoles();
     const cloneIds = new Set(clones.map(r => r.id));
+    for (const cid of cloneIds) {
+      gameplay.guild?.removeRole?.(cid);
+      gameplay.social?.removeRole?.(cid);
+      gameplay.mentor?.removeRole?.(cid);
+      gameplay.wedding?.removeRole?.(cid);
+    }
     for (const r of getDb().roles || []) {
       if (r.guildData) {
         if (cloneIds.has(r.id)) delete r.guildData;
-        else r.guildData.members = r.guildData.members.filter(m => !cloneIds.has(m.id));
+        else {
+          r.guildData.members = (r.guildData.members || []).filter(m => !cloneIds.has(m.id));
+          r.guildData.applies = (r.guildData.applies || []).filter(a => !cloneIds.has(a.id));
+        }
       }
       if (Array.isArray(r.friends)) {
         r.friends = r.friends.filter(fid => !cloneIds.has(fid));

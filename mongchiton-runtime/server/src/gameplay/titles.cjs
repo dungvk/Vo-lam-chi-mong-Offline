@@ -24,7 +24,7 @@ const definitions=[
   {id:6,name:'Thần Kỵ',earned:r=>(r.mounts?.list||[]).some(m=>m.grade>=100&&m.quality>=3)},
   {id:7,name:'Bang Chủ',earned:r=>r.guildData?.members?.some(m=>m.id===r.id&&m.rank===1)===true},
   {id:8,name:'Thần Tiên Quyến Lữ',earned:r=>!!r.wedding?.spouse},
-  {id:9,name:'Độc Cô Cầu Bại',earned:r=>(r.dugu?.learned||[]).length>=9},
+  {id:9,name:'Độc Cô Cầu Bại',earned:r=>(r.dugu?.grade||0)>=9||(r.dugu?.learned||[]).length>=9},
   // Operator-only.
   {id:10,name:'Nhất Đại Tông Sư'},
   {id:11,name:'Thiên Hạ Đệ Nhất'},
@@ -53,7 +53,18 @@ module.exports=({send,roles,clients,save})=>{
   function owned(r){return definitions.filter(d=>winners.get(d.id).has(r.id));}
   function visible(r){const s=state(r);return s.showAll?owned(r).filter(d=>!s.hidden.includes(d.id)).map(d=>d.id):[];}
   function list(ws){const s=state(ws.role);send(ws,586,w=>{w.u8(s.showAll?1:0).u16(definitions.length);for(const d of definitions)w.i32(d.id).u8(winners.get(d.id).has(ws.role.id)?1:0).u8(!s.hidden.includes(d.id)?1:0).i32(0);});}
-  function heads(ws){const rows=roles().filter(r=>r.scene===ws.role.scene);send(ws,587,w=>{w.u16(rows.length);for(const r of rows){const ids=visible(r);w.u32(r.id).i32(0).str('').u8(ids.length);for(const id of ids)w.i32(id);}});}
+  function placeRoles(ws){
+    const myPlace=ws.entity?.place??ws.role.scene;
+    const seen=new Set(),out=[];
+    for(const peer of clients||[]){
+      if(!peer.ready||!peer.role||peer.role.scene!==ws.role.scene)continue;
+      if((peer.entity?.place??peer.role.scene)!==myPlace)continue;
+      if(!seen.has(peer.role.id)){seen.add(peer.role.id);out.push(peer.role);}
+    }
+    if(!seen.has(ws.role.id))out.push(ws.role);
+    return out;
+  }
+  function heads(ws){const rows=placeRoles(ws);send(ws,587,w=>{w.u16(rows.length);for(const r of rows){const ids=visible(r);w.u32(r.id).i32(0).str('').u8(ids.length);for(const id of ids)w.i32(id);}});}
   function sync(){
     const humanPeers = [];
     for (const ws of clients) {
@@ -63,7 +74,7 @@ module.exports=({send,roles,clients,save})=>{
     refresh();
     const winnerSnap = definitions.map(d=>[...winners.get(d.id)]);
     for(const ws of humanPeers){
-      const fingerprint=JSON.stringify([winnerSnap,state(ws.role),roles().filter(r=>r.scene===ws.role.scene).map(r=>[r.id,visible(r)])]);
+      const fingerprint=JSON.stringify([winnerSnap,state(ws.role),placeRoles(ws).map(r=>[r.id,visible(r)])]);
       if(snapshots.get(ws)!==fingerprint){snapshots.set(ws,fingerprint);list(ws);heads(ws);}
     }
   }

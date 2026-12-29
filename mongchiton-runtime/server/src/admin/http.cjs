@@ -40,7 +40,7 @@ const itemLook = d => ({ iconUrl: itemAssets.iconUrl(d), color: d?.quality ? ite
 
 module.exports = function createAdmin({
   token, allowRemote = false, local = false, roles, save, flush, init, grant, online, refresh, kick, notice,
-  transfer, landing, scenes, accounts, createRole, removeRole, clients = new Set(),
+  transfer, landing, scenes, accounts, createRole, removeRole, onDeleteRole = null, clients = new Set(),
   systemEvents = null, vngEvents = null, flashshop = null, tetEvents = null,
   worldEvents = null, mail = null, vipMall = null, tenmau = null, cloneBots = null,
   bossStatus = () => [], invalidateRoleCache = () => {}, log = console.log,
@@ -320,7 +320,7 @@ module.exports = function createAdmin({
         const pieces = set120.forRole ? set120.forRole(role) : set120.rows;
         role.inventory.pages = 6;
         role.inventory.slots = role.inventory.slots.filter(it => it.slot >= 100);
-        for (const d of pieces) role.inventory.slots.push({ slot: d.position, id: d.id, count: 1, stars: Array(10).fill(8) });
+        for (const d of pieces) role.inventory.slots.push({ slot: d.position, id: d.id, count: 1, stars: Array(8).fill(1) });
       }
       const m = growMount({ id: 1, horseId: 20041, grade: 1 });
       role.mounts = { maxSlot: 6, rideId: 1, fightId: 0, nextId: 2, list: [m] };
@@ -350,7 +350,12 @@ module.exports = function createAdmin({
       if (founder) { for (const v of roles()) if (v.guildData?.id === own.id) delete v.guildData; }
       else own.members = own.members.filter(m => m.id !== r.id);
     }
+    for (const v of roles()) {
+      if (v.guildData?.applies) v.guildData.applies = v.guildData.applies.filter(a => a.id !== r.id);
+      if (Array.isArray(v.friends)) v.friends = v.friends.filter(fid => fid !== r.id);
+    }
     const { id, name, account } = r;
+    onDeleteRole?.(id);
     removeRole(r);
     invalidateRoleCache(r);
     save();
