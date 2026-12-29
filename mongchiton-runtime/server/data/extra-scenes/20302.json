@@ -1,0 +1,99 @@
+{
+  "bgSound": "3211",
+  "h": 72,
+  "id": 20302,
+  "name": "Quang Minh Đỉnh",
+  "npcs": [
+    {
+      "id": 93021,
+      "name": "Giáo Chủ Trương Vô Kỵ",
+      "nickname": "",
+      "sceneId": 20302,
+      "x": 64,
+      "y": 35,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Thánh Hỏa bừng cháy soi sáng Quang Minh Đỉnh! Đệ tử Minh Giáo hành hiệp trượng nghĩa, trừ bạo an dân!",
+      "icon": 2147
+    },
+    {
+      "id": 93022,
+      "name": "Quang Minh Tả Sứ Dương Tiêu",
+      "nickname": "",
+      "sceneId": 20302,
+      "x": 59,
+      "y": 36,
+      "model": 293,
+      "type": 2,
+      "direction": 0,
+      "talk": "Càn Khôn Loan Đao và Quang Minh Thánh Hỏa Trận một khi xuất chiêu thì tà ma đều khiếp vía!",
+      "icon": 2152
+    },
+    {
+      "id": 93023,
+      "name": "Lò Rèn Nhuệ Kim Kỳ",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20302,
+      "x": 67,
+      "y": 35,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Lửa thánh Nhuệ Kim Kỳ tôi luyện nên Hàn Nguyệt Đao và Càn Khôn Đồ Long Đao!",
+      "icon": 2163
+    },
+    {
+      "id": 93024,
+      "name": "Hộ Giáp Hậu Thổ Kỳ",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20302,
+      "x": 58,
+      "y": 39,
+      "model": 288,
+      "type": 3,
+      "direction": 0,
+      "talk": "Chiến bào Minh Giáo thêu ấn Thánh Hỏa hộ thân bất diệt giữa vạn quân!",
+      "icon": 2124
+    },
+    {
+      "id": 93025,
+      "name": "Tàng Bảo Liệt Hỏa Kỳ",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20302,
+      "x": 70,
+      "y": 34,
+      "model": 295,
+      "type": 3,
+      "direction": 0,
+      "talk": "Bí kíp Thánh Hỏa Đao Pháp, Chuyển Chức Huyền Thiết và đan dược Quang Minh Đỉnh luôn sẵn sàng!",
+      "icon": 2160
+    }
+  ],
+  "pathName": "sishengshou",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94021,
+      "x": 34,
+      "y": 45,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    },
+    {
+      "id": 94022,
+      "x": 32,
+      "y": 23,
+      "target": 20301,
+      "targetName": "Bạch Đà Sơn Trang"
+    },
+    {
+      "id": 94023,
+      "x": 94,
+      "y": 44,
+      "target": 20303,
+      "targetName": "Thiếu Lâm Đạt Ma Viện"
+    }
+  ],
+  "w": 128
+}

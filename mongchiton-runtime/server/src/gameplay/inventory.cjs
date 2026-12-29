@@ -335,10 +335,18 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     snapshot(ws);body(ws);wallet(ws);
   }
   const scenes = new Map();
+  function loadSceneDoc(sceneId) {
+    try { return require('../../../resolved-data/scene/' + sceneId + '.json'); }
+    catch {
+      try { return require('../../data/extra-scenes/' + sceneId + '.json'); }
+      catch { return null; }
+    }
+  }
   function merchant(r, id) {
     if (!scenes.has(r.scene)) {
-      try { scenes.set(r.scene, require('../../../resolved-data/scene/' + r.scene + '.json')); }
-      catch { return null; }
+      const doc = loadSceneDoc(r.scene);
+      if (!doc) return null;
+      scenes.set(r.scene, doc);
     }
     return scenes.get(r.scene).npcs?.find(n => n.id === id && n.type === 3 &&
       ['Thuốc', 'Tạp Hóa', 'Thợ Rèn', 'Gấm Vóc', 'Trang Sức', 'Luyện Ngựa', 'Thú Cưỡi'].includes(n.nickname) && Math.max(Math.abs(n.x-r.x),Math.abs(n.y-r.y)) <= 8);
@@ -360,8 +368,8 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
   }
   const shopAssign=new Map();               // scene -> Map(nickname -> Set(itemId))
   function sceneMerchantNicks(scene){
-    try { return (require('../../../resolved-data/scene/'+scene+'.json').npcs||[]).filter(n=>n.type===3&&MERCHANT_CATS[n.nickname]).map(n=>n.nickname); }
-    catch { return []; }
+    const doc = loadSceneDoc(scene);
+    return (doc?.npcs||[]).filter(n=>n.type===3&&MERCHANT_CATS[n.nickname]).map(n=>n.nickname);
   }
   function publisherAssignment(scene){
     if(shopAssign.has(scene)) return shopAssign.get(scene);

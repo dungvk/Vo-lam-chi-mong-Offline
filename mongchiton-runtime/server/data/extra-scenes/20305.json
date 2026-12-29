@@ -1,0 +1,86 @@
+{
+  "bgSound": "3205",
+  "h": 160,
+  "id": 20305,
+  "name": "Hoàng Thành Lễ Hội Đài",
+  "npcs": [
+    {
+      "id": 93051,
+      "name": "Tổng Quản Đại Hội Lục Phái",
+      "nickname": "",
+      "sceneId": 20305,
+      "x": 100,
+      "y": 80,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Hoàng Thành Lễ Hội Đài khai mở Đại Hội Lục Phái Tranh Hùng và đại tiệc pháo hoa rực sáng trời Nam!",
+      "icon": 2147
+    },
+    {
+      "id": 93052,
+      "name": "Ngự Dụng Thần Tượng",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20305,
+      "x": 94,
+      "y": 83,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thần binh cấp 80–120 của cả 6 đại môn phái Thiếu Lâm, Toàn Chân, Cổ Mộ, Đào Hoa, Bạch Đà, Minh Giáo đều hội tụ tại đây!",
+      "icon": 2163
+    },
+    {
+      "id": 93053,
+      "name": "Hoàng Cung Cẩm Y Sứ",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20305,
+      "x": 104,
+      "y": 81,
+      "model": 10017,
+      "type": 3,
+      "direction": 0,
+      "talk": "Chiến giáp bậc 80–120 của 6 phái được Ngự Phường dệt riêng cho các bậc hào kiệt!",
+      "icon": 2825
+    },
+    {
+      "id": 93054,
+      "name": "Hoàng Gia Kỳ Trân Các",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20305,
+      "x": 100,
+      "y": 86,
+      "model": 299,
+      "type": 3,
+      "direction": 0,
+      "talk": "Bùa Đổi Môn Phái, Chuyển Chức Huyền Thiết, Bí Kíp Lục Phái và linh dược cung đình đều mở bán bằng Đồng!",
+      "icon": 2173
+    }
+  ],
+  "pathName": "diwangbaoku",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94051,
+      "x": 47,
+      "y": 108,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    },
+    {
+      "id": 94052,
+      "x": 48,
+      "y": 51,
+      "target": 20303,
+      "targetName": "Thiếu Lâm Đạt Ma Viện"
+    },
+    {
+      "id": 94053,
+      "x": 150,
+      "y": 112,
+      "target": 20304,
+      "targetName": "Côn Luân Băng Tuyết Cốc"
+    }
+  ],
+  "w": 200
+}

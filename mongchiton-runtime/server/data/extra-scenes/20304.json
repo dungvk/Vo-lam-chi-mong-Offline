@@ -1,0 +1,60 @@
+{
+  "bgSound": "3440",
+  "h": 160,
+  "id": 20304,
+  "name": "Côn Luân Băng Tuyết Cốc",
+  "npcs": [
+    {
+      "id": 93041,
+      "name": "Côn Luân Kiếm Tiên",
+      "nickname": "",
+      "sceneId": 20304,
+      "x": 80,
+      "y": 80,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Băng tuyết vạn năm Côn Luân ẩn chứa linh khí thượng cổ và cổ vật thất truyền trong thiên hạ!",
+      "icon": 2825
+    },
+    {
+      "id": 93042,
+      "name": "Thương Nhân Tuyết Vực",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20304,
+      "x": 85,
+      "y": 83,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Đường lên đỉnh Côn Luân lạnh thấu xương, nhớ chuẩn bị đủ Kim Sang Dược và Nội Lực Đan!",
+      "icon": 2163
+    }
+  ],
+  "pathName": "yuanyueshanzhuangdisanceng",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94041,
+      "x": 35,
+      "y": 106,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    },
+    {
+      "id": 94042,
+      "x": 39,
+      "y": 47,
+      "target": 20301,
+      "targetName": "Bạch Đà Sơn Trang"
+    },
+    {
+      "id": 94043,
+      "x": 120,
+      "y": 112,
+      "target": 20305,
+      "targetName": "Hoàng Thành Lễ Hội Đài"
+    }
+  ],
+  "w": 160
+}

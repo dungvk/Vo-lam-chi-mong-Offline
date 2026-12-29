@@ -61,6 +61,9 @@ function allSpawns(sceneId, grid) {
   }
   for(const row of require('./reference-packs.cjs').packs(sceneId,grid,result))
     result.push(rewards({...row,id:10000000+sceneId*1000+result.length}));
+  if(!result.length){
+    for(const row of require('./extra-maps.cjs').spawns(sceneId,grid,rewards)) result.push(row);
+  }
   return result;
 }
 function spawns(sceneId,grid){return allSpawns(sceneId,grid).filter(row=>!require('./wild-horses.cjs').horseId(sceneId,row.cfgId));}

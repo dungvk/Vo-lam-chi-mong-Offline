@@ -708,7 +708,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
           send(peer, 116, (w) => { w.u32(ws.role.id); appearanceModule.write(w, ws.role); });
         }
       }
-      shakeScene(ws, { effectId: 2882, amp: 5, durationMs: 380 });
+      emitBreakthroughVfx(ws);
     },
   });
   const honHoan = createHonHoan({send,save,onChange:ws=>{self(ws);sheet(ws);}});
