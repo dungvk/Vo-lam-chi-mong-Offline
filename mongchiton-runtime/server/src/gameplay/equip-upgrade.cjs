@@ -328,10 +328,15 @@ module.exports = function createEquipUpgrade({
   function gemRemove(ws, slot, socket) {
     const r = ws.role, it = itemAt(r, slot);
     if (!it || !wearable(it) || !Array.isArray(it.gems) || socket < 0 || socket >= it.gems.length) { result(ws, OP_GEM_INLAY, 0, slot); return; }
-    const [gem] = it.gems.splice(socket, 1);
+    const gem = it.gems[socket];
+    // Removal returns the gem to the bag (LOCAL; the panel text says it costs nothing). Refuse if bag is full!
+    if (inventory?.grant && !inventory.grant(r, gem.id, 1)) {
+      notice(ws, "Túi đồ đã đầy, không thể tháo đá quý.");
+      result(ws, OP_GEM_INLAY, 0, slot);
+      return;
+    }
+    it.gems.splice(socket, 1);
     if (!it.gems.length) delete it.gems;
-    // Removal returns the gem to the bag (LOCAL; the panel text says it costs nothing).
-    inventory?.grant?.(r, gem.id, 1);
     save();
     refresh(ws);
     result(ws, OP_GEM_INLAY, 1, slot);

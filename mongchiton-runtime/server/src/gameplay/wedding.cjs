@@ -149,7 +149,7 @@ module.exports = function ({ send, clients, roles, save, scenes = new Map(), sta
       m.husband = husband.name; m.wife = wife.name; m.favor = 0; m.whispers = [];
       m.divorceFrom = 0; m.songPhiAt = 0; m.swap = 0;
       const half = halfOf(one, jade);
-      if (half) grant(one, half, 1);
+      if (half && !grant(one, half, 1)) m.reclaim = half;
       learn(one);
     }
     save();
@@ -190,6 +190,7 @@ module.exports = function ({ send, clients, roles, save, scenes = new Map(), sta
       const target = q.i32(); q.end();
       const a = role(target);
       if (!a || a.id === r.id) return notice(ws, 'Không tìm thấy người chơi.'), true;
+      if ((r.sex || 0) === (a.sex || 0)) return notice(ws, 'Chỉ nhân vật khác giới mới có thể kết hôn.'), true;
       if (m.spouse) return notice(ws, 'Bạn đã có phối ngẫu.'), true;
       if (st(a).spouse) return notice(ws, 'Người ấy đã có phối ngẫu.'), true;
       send(ws, S.Propose, w => card(w, a));
@@ -211,6 +212,7 @@ module.exports = function ({ send, clients, roles, save, scenes = new Map(), sta
       const target = q.i32(), jade = q.i32(); q.end();
       const a = role(target), peer = online(target);
       if (!a || a.id === r.id || m.spouse || st(a).spouse) return notice(ws, 'Không thể cầu hôn người này.'), true;
+      if ((r.sex || 0) === (a.sex || 0)) return notice(ws, 'Chỉ nhân vật khác giới mới có thể kết hôn.'), true;
       if (!pairItems.has(jade)) return notice(ws, T('WeddingLaunchProposal_Mediator#该物品不是玉佩')), true;
       if (!countOf(r, jade)) return notice(ws, T('WeddingLaunchProposal_Mediator#请先放入玉佩')), true;
       if (!peer && answers(ws, a)) {
@@ -230,7 +232,7 @@ module.exports = function ({ send, clients, roles, save, scenes = new Map(), sta
       proposals.delete(key);
       const a = role(from);
       if (!accept || !ask || ask.jade !== jade || ask.until < Date.now() || !a) return true;
-      if (m.spouse || st(a).spouse) return notice(ws, 'Không thể kết hôn.'), true;
+      if (m.spouse || st(a).spouse || (r.sex || 0) === (a.sex || 0)) return notice(ws, 'Không thể kết hôn.'), true;
       if (!consume(a, jade, 1)) return notice(ws, T('WeddingLaunchProposal_Mediator#请先放入玉佩')), true;
       marry(a, r, jade);
     }
@@ -285,7 +287,7 @@ module.exports = function ({ send, clients, roles, save, scenes = new Map(), sta
           s.reclaim = old;
           s.jade = value; s.swap = 0;
           const half = halfOf(one, value);
-          if (half) grant(one, half, 1);
+          if (half && !grant(one, half, 1)) s.reclaim = half;
           learn(one);
         }
         save();
@@ -352,8 +354,29 @@ module.exports = function ({ send, clients, roles, save, scenes = new Map(), sta
     notice(ws, `Chơi một mình: ${partner.name} đã được thêm vào hảo hữu. Mở menu tên trong danh sách hảo hữu để Cầu hôn.`);
   }
 
+  function removeRole(roleId) {
+    for (const k of [...proposals.keys()]) {
+      if (k.startsWith(`${roleId}:`) || k.endsWith(`:${roleId}`)) proposals.delete(k);
+    }
+    for (const r of roles()) {
+      if (!r || r.id === roleId) continue;
+      if (r.soloPartner === roleId) delete r.soloPartner;
+      if (r.wedding?.divorceFrom === roleId) r.wedding.divorceFrom = 0;
+      if (r.wedding?.spouse === roleId) {
+        const s = st(r), half = halfOf(r, s.jade) || 0;
+        strip(r, half);
+        s.reclaim = half;
+        s.spouse = 0; s.spouseName = ''; s.jade = 0; s.at = 0; s.husband = ''; s.wife = '';
+        s.favor = 0; s.whispers = []; s.divorceFrom = 0; s.swap = 0;
+        forget(r);
+        const p = online(r.id);
+        if (p) { send(p, S.Divorce, w => w.u8(0)); changed(p); refresh(p); }
+      }
+    }
+  }
+
   return {
-    handle, state: st, marry, divorce, coupleSkills,
+    handle, state: st, marry, divorce, coupleSkills, removeRole,
     feastTier: r => FEAST_FAVOR.filter(n => st(r).favor >= n).length,
     login(ws) {
       if (st(ws.role).spouse) learn(ws.role);

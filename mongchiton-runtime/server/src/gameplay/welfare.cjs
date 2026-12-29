@@ -263,11 +263,13 @@ module.exports = function welfare({ send, save, grant, onChange = () => {}, onCh
 
   // --- thu hoạch hôm nay & thông báo toàn server ------------------------------------------------
   function adviceFor(r) {
-    if ((r.meridian?.tier || 0) < 2) return 0;
+    const meridianDone = r.meridian?.tier === 1 && r.meridian?.hoThe === true
+      && Array.isArray(r.meridian?.process) && r.meridian.process.every((id, i) => id === (i + 1) * 100 + 1);
+    if (!meridianDone) return 0;
     if ((r.mounts?.list?.length || 0) === 0) return 2;
-    if (!(r.weapon?.anqi?.id > 0) && (r.level || 1) >= 14) return 3;
+    if (!((r.weapon?.hidden?.id || r.weapon?.anqi?.id) > 0) && (r.level || 1) >= 14) return 3;
     if ((r.amulet?.grade || 0) < 5 && (r.level || 1) >= 40) return 5;
-    if ((r.jingjie?.stage || 0) < 3 && (r.level || 1) >= 60) return 6;
+    if (((r.jingjie?.level ?? r.jingjie?.stage) || 0) < 3 && (r.level || 1) >= 60) return 6;
     return -1;
   }
   function sendBenefit(ws) {

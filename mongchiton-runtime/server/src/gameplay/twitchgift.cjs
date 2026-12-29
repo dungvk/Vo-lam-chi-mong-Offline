@@ -376,14 +376,23 @@ module.exports = function createTwitchGift({
   }
 
   // --- Thiên Chùy Bách Luyện (3003..3006) ---
+  const weaponTable = require('../../../resolved-data/client-data/weapon.json');
+  const WEAPON_PANEL_ITEMS = new Set([...(weaponTable.bow || []), ...(weaponTable.dongxiao || [])].map(row => row.itemId));
+  const MAX_HAMMER_OPT_VAL = 50000;
+  const wearableGear = d => !!d && d.kind === 2 && d.position >= 1 && d.position < 21 && !WEAPON_PANEL_ITEMS.has(d.id);
+  const litStarCount = it => (Array.isArray(it?.stars) ? it.stars.filter(s => s > 0).length : 0);
+
   function inspectHammerTarget(r, slot, itemId, op, hammerId) {
     const hSpec = config.hammers?.[String(hammerId)];
     if (!hSpec || slot < 100) return null;
     const it = (r.inventory?.slots || []).find(x => x.slot === slot && x.id === itemId);
     const d = defs.get(itemId);
-    if (!it || !d || d.kind !== 2) return null;
-    const curStars = Array.isArray(it.stars) ? it.stars.length : 0;
+    if (!it || !wearableGear(d)) return null;
+    const curStars = litStarCount(it);
     if (op === 0 && curStars >= 10) return { rate: 0, reason: 'Trang bị này đã đạt tối đa 10 sao cường hóa!' };
+    if (op !== 0 && Array.isArray(it.opts) && it.opts.length > 0 && it.opts.every(o => (o.val || 0) >= MAX_HAMMER_OPT_VAL)) {
+      return { rate: 0, reason: 'Thuộc tính phụ của trang bị này đã đạt cực hạn tôi luyện!' };
+    }
     return { rate: hSpec.rate, it, d, hSpec };
   }
 
@@ -409,17 +418,20 @@ module.exports = function createTwitchGift({
     if (win) {
       const it = check.it;
       if (op === 0) {
-        const cur = Array.isArray(it.stars) ? it.stars.slice() : [];
-        const add = Math.max(1, Math.min(10 - cur.length, check.hSpec.starAdd || 1));
-        for (let i = 0; i < add; i++) cur.push(1);
-        it.stars = cur;
-        notice(ws, `【Thiên Chùy Bách Luyện】Rèn thành công! [${check.d.name}] tăng lên ${cur.length} sao!`);
+        const curStars = litStarCount(it);
+        const nextStars = Math.min(10, curStars + Math.max(1, check.hSpec.starAdd || 1));
+        it.stars = Array(nextStars).fill(1);
+        notice(ws, `【Thiên Chùy Bách Luyện】Rèn thành công! [${check.d.name}] tăng lên ${nextStars} sao!`);
       } else {
         const boost = 1 + (check.hSpec.optBoost || 20) / 100;
         if (Array.isArray(it.opts) && it.opts.length > 0) {
-          it.opts = it.opts.map(o => ({ type: o.type || 1, val: Math.max((o.val || 10) + 5, Math.round((o.val || 10) * boost)) }));
+          it.opts = it.opts.map(o => ({
+            type: o.type || 1,
+            val: Math.min(MAX_HAMMER_OPT_VAL, Math.max((o.val || 10) + 5, Math.round((o.val || 10) * boost))),
+          }));
         } else {
-          it.opts = [{ type: 1, val: 25 * ( (hammerId - 3002) || 1 ) }, { type: 4, val: 120 * ( (hammerId - 3002) || 1 ) }];
+          const tierMult = Math.max(1, (hammerId - 3002) || 1);
+          it.opts = [{ type: 1, val: 25 * tierMult }, { type: 5, val: 120 * tierMult }];
         }
         notice(ws, `【Thiên Chùy Bách Luyện】Tôi luyện thành công! Thuộc tính phụ của [${check.d.name}] tăng mạnh!`);
       }

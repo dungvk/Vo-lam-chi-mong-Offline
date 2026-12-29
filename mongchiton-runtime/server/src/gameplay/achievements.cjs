@@ -45,8 +45,10 @@ const SAME = 1, LAST = 2, PENDING = 1, MAILED = 2;
 // (first-kill tutorials, escort/treasure/siege counts, equipment-set bonuses, mount bone tiers)
 // stay dormant. Those are still obtainable by the admin "grant achievement" action.
 const equipped = r => (r.equipment?.slots || r.equip?.slots || r.inventory?.slots || []).filter(it => it && it.slot !== undefined);
-const maxStars = r => equipped(r).reduce(
-  (best, it) => Math.max(best, Array.isArray(it.stars) ? it.stars.reduce((a, b) => Math.max(a, b || 0), 0) : 0), 0);
+const starCount = stars => Array.isArray(stars)
+  ? Math.max(stars.filter(s => s > 0).length, stars.reduce((a, b) => Math.max(a, b || 0), 0))
+  : 0;
+const maxStars = r => equipped(r).reduce((best, it) => Math.max(best, starCount(it.stars)), 0);
 const CONDITIONS = {
   // kind 0 — online / login (approximate from welfare + tracked online seconds).
   1:  (r) => Math.floor((r.achievements?.onlineSeconds || 0) / 60),   // phút online

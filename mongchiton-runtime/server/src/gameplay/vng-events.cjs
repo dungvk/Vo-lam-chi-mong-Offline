@@ -320,7 +320,13 @@ module.exports = function createVngEvents({
   }
 
   function achievementScore(r) {
-    const done = r.achievements?.done;
+    const ach = r.achievements;
+    if (!ach || typeof ach !== 'object') return 0;
+    if (Number(ach.points) > 0) return Math.floor(Number(ach.points));
+    if (Array.isArray(ach.completed) && ach.completed.length > 0) {
+      return ach.completed.reduce((sum, id) => sum + (achPointsById.get(Number(id)) || 10), 0);
+    }
+    const done = ach.done;
     if (!done || typeof done !== 'object') return 0;
     let sum = 0;
     for (const id of Object.keys(done)) sum += achPointsById.get(Number(id)) || 10;

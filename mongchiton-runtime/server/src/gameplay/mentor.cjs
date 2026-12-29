@@ -221,17 +221,21 @@ module.exports = function ({ send, clients, roles, save, stats = () => ({}),
     }
     else if (op === C.Leave) {
       q.end();
+      if (!m.master) return result(ws, false), true;
       const master = role(m.master);
-      if (!master) return result(ws, false), true;
-      unlink(master, r); save(); syncPair(r); sync(ws);
-      const p = online(master.id); if (p) sync(p);
+      if (master) unlink(master, r);
+      else m.master = 0;
+      save(); syncPair(r); sync(ws);
+      if (master) { const p = online(master.id); if (p) sync(p); }
       result(ws, true);
     }
     else if (op === C.Kick) {
       const target = q.i32(); q.end();
+      if (!entry(r, target)) return result(ws, false), true;
       const a = role(target);
-      if (!a || !entry(r, target)) return result(ws, false), true;
-      unlink(r, a); save(); sync(ws);
+      if (a) unlink(r, a);
+      else m.disciples = m.disciples.filter(d => d.id !== target);
+      save(); sync(ws);
       const p = online(target); if (p) sync(p);
       result(ws, true);
     }
@@ -335,8 +339,27 @@ module.exports = function ({ send, clients, roles, save, stats = () => ({}),
     return true;
   }
 
+  function removeRole(roleId) {
+    for (const k of [...asks.keys()]) {
+      if (k.startsWith(`${roleId}:`) || k.endsWith(`:${roleId}`)) asks.delete(k);
+    }
+    for (const r of roles()) {
+      if (!r || r.id === roleId || !r.mentor) continue;
+      let touched = false;
+      if (r.mentor.master === roleId) { r.mentor.master = 0; touched = true; }
+      if (Array.isArray(r.mentor.disciples) && r.mentor.disciples.some(d => d.id === roleId)) {
+        r.mentor.disciples = r.mentor.disciples.filter(d => d.id !== roleId);
+        touched = true;
+      }
+      if (touched) {
+        const p = online(r.id);
+        if (p) sync(p);
+      }
+    }
+  }
+
   return {
-    handle, bind, state: st,
+    handle, bind, state: st, removeRole,
     medicine: { id: medicineItemId, prestige: MEDICINE_PRESTIGE },
     login(ws) {
       const m = st(ws.role);

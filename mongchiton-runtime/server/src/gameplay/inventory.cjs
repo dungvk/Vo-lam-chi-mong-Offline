@@ -133,13 +133,17 @@ const bodyPosition=p=>Number.isInteger(p)&&p>=1&&p<=19;
 // cvFlags, cvVal, ascend. Byte-identical to the previous fixed tail for an item with no upgrades, and
 // the one place stars/opts/gems/innate/ascend reach the wire so the equip-upgrade systems show up
 // (gameplay/equip-upgrade.cjs, docs/PROTOCOL-REN-TRANG-BI.md). cvType/cvVal still carry Đồ Đằng.
+const clampI32=v=>Math.max(-2147483648,Math.min(2147483647,Math.trunc(Number(v)||0)));
+const plainUnbound=it=>!!it&&Object.keys(it).every(k=>k==='slot'||k==='id'||k==='count');
+const plainStack=it=>!!it&&Object.keys(it).every(k=>k==='slot'||k==='id'||k==='count'||k==='bind');
+const canMergeStacks=(a,b)=>!!a&&!!b&&a.id===b.id&&plainStack(a)&&plainStack(b)&&Boolean(a.bind)===Boolean(b.bind);
 function writeInstanceTail(w,it){
-  w.i32(it.dur||0).u8(it.innate||0);
-  const stars=Array.isArray(it.stars)?it.stars:[];w.u8(stars.length);for(const s of stars)w.u8((s||0)&0xff);
-  const opts=Array.isArray(it.opts)?it.opts:[];w.u8(opts.length);for(const o of opts)w.u8((o.type||0)&0xff).i32(o.val||0);
-  w.i32(it.durMax||0);
-  const gems=Array.isArray(it.gems)?it.gems:[];w.u8(gems.length);for(const g of gems)w.i32(g.id||0).u8((g.type||0)&0xff).i32(g.val||0);
-  w.u8((it.cvType||0)&0x3f).u8(it.cvVal||0).u8(it.ascend||0);
+  w.i32(clampI32(it.dur)).u8((it.innate||0)&0xff);
+  const stars=Array.isArray(it.stars)?it.stars:[];w.u8(Math.min(255,stars.length));for(const s of stars.slice(0,255))w.u8((s||0)&0xff);
+  const opts=Array.isArray(it.opts)?it.opts:[];w.u8(Math.min(255,opts.length));for(const o of opts.slice(0,255))w.u8((o.type||0)&0xff).i32(clampI32(o.val));
+  w.i32(clampI32(it.durMax));
+  const gems=Array.isArray(it.gems)?it.gems:[];w.u8(Math.min(255,gems.length));for(const g of gems.slice(0,255))w.i32(clampI32(g.id)).u8((g.type||0)&0xff).i32(clampI32(g.val));
+  w.u8((it.cvType||0)&0x3f).u8((it.cvVal||0)&0xff).u8((it.ascend||0)&0xff);
 }
 module.exports = function inventory({ send, save, stats, mana, self, sheet, useBuff, useMount, useWeapon, transfer, resources, look, publisherShops, onSpend, vipMall = null }) {
   const valid = (r, slot) => Number.isInteger(slot) && slot >= 100 && slot < 100 + r.inventory.pages * 30;
@@ -230,7 +234,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
   }
   function add(r,d,count) {
     const inv=r.inventory,limit=d.stack||99,bag=inv.slots.filter(it=>it.slot>=100);
-    const stacks=bag.filter(it=>it.id===d.id);
+    const stacks=bag.filter(it=>it.id===d.id&&plainUnbound(it));
     if(stacks.reduce((n,it)=>n+limit-it.count,0)+(inv.pages*30-bag.length)*limit<count)return false;
     let left=count;
     for(const it of stacks){const n=Math.min(limit-it.count,left);it.count+=n;left-=n;}
@@ -471,9 +475,9 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     }
     if(id===264) {
       const worn=slots.filter(it=>it.slot<100);
-      const bag=slots.filter(it=>it.slot>=100).sort((a,b)=>a.id-b.id||a.slot-b.slot);
+      const bag=slots.filter(it=>it.slot>=100).sort((a,b)=>a.id-b.id||Number(Boolean(a.bind))-Number(Boolean(b.bind))||a.slot-b.slot);
       const merged=[];
-      for(const it of bag) { let left=it.count;const limit=defById.get(it.id)?.stack||99; for(const old of merged) if(old.id===it.id && old.count<limit) { const n=Math.min(limit-old.count,left);old.count+=n;left-=n; } if(left) merged.push({...it,count:left}); }
+      for(const it of bag) { let left=it.count;const limit=defById.get(it.id)?.stack||99; if(plainStack(it)) for(const old of merged) if(canMergeStacks(old,it) && old.count<limit) { const n=Math.min(limit-old.count,left);old.count+=n;left-=n; } if(left) merged.push({...it,count:left}); }
       inv.slots=[...worn,...merged.map((it,i)=>({...it,slot:100+i}))];
     } else if(!item || !valid(r,slot)) return true;
     else if(id===262) slots.splice(slots.indexOf(item),1);
@@ -489,7 +493,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
       if(target===0) target=empty();
       if(!valid(r,target)||target===slot) return true;
       const other=slots.find(it=>it.slot===target);
-      if(other?.id===item.id) { const n=Math.min((defById.get(item.id)?.stack||99)-other.count,item.count);other.count+=n;item.count-=n; }
+      if(canMergeStacks(other,item)) { const n=Math.min((defById.get(item.id)?.stack||99)-other.count,item.count);other.count+=n;item.count-=n; }
       else { if(other) other.slot=slot; item.slot=target; }
     } else if(id===260) {
       const d=defById.get(item.id), count=b.readInt32BE(6);

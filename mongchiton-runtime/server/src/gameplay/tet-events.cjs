@@ -57,6 +57,7 @@ module.exports = function createTetEvents({
   send,
   save = () => {},
   inventory,
+  deliverMail = null,
   onTopupBonus = () => {},
   onChange = () => {},
   broadcast = () => {},
@@ -185,11 +186,19 @@ module.exports = function createTetEvents({
       r.wallet ||= { gold: 0, locked: 0 };
       r.wallet.locked = (r.wallet.locked || 0) + locked;
       inventory.held?.(ws, [{ id: 7006 }]);
-      inventory.grant(r, 7006, 1); // tặng thêm 1 Đại Hồng Bao (Event)
+      const bagged = inventory.grant(r, 7006, 1); // tặng thêm 1 Đại Hồng Bao (Event)
+      if (!bagged && deliverMail) {
+        deliverMail(r, {
+          from: 'Sứ Giả Tân Xuân',
+          title: 'Lì Xì Chúc Phúc Đầu Năm',
+          body: 'Túi đồ của đại hiệp đã đầy, Sứ Giả gửi Đại Hồng Bao (Event) vào Phi Cáp Truyền Thư!',
+          items: [{ id: 7006, count: 1, bind: true }],
+        });
+      }
       onTopupBonus(ws, 50, 'Lì Xì Chúc Phúc Đầu Năm');
       save();
       onChange(ws);
-      notice(ws, '【Lì Xì Chúc Phúc】Nhận lộc chúc phúc hôm nay: +100.000 đồng, +200 TPoint khóa, +1 Đại Hồng Bao (Event) và +50 TPoint mốc Nạp!');
+      notice(ws, '【Lì Xì Chúc Phúc】Nhận lộc chúc phúc hôm nay: +100.000 đồng, +200 TPoint khóa, +1 Đại Hồng Bao (Event)' + (!bagged && deliverMail ? ' (gửi qua Thư)' : '') + ' và +50 TPoint mốc Nạp!');
     } else {
       r.tetEvents.totalWishes = (r.tetEvents.totalWishes || 0) + 1;
       save();
