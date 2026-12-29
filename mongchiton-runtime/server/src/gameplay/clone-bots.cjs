@@ -505,10 +505,26 @@ module.exports = function createCloneBots({
       if (index % 3 === 2) r.meridian.hoThe = false;
       equipTierSet(r, gearSets.has('vip') ? 'vip' : 'tier-120');
       r.vipTitle = index % 2 === 0;
+      r.wardrobe = {
+        costume: (index % 8) + 1,
+        weapon: index % 4 === 0 ? 0 : ((index % 5) + 1),
+        back: index % 3 === 0 ? ((index % 5) + 1) : 0,
+        orbs: index % 3 === 0 ? 4 : index % 2 === 0 ? 3 : 2,
+        unlocked: [],
+      };
     } else if (tier === 'elite') {
       maxMeridian(r);
       if (index % 2 === 1) r.meridian.hoThe = false;
       equipTierSet(r, gearSets.has('tier-120') ? 'tier-120' : 'vip');
+      if (index % 2 === 0) {
+        r.wardrobe = {
+          costume: (index % 5) + 1,
+          weapon: index % 3 === 0 ? ((index % 3) + 1) : 0,
+          back: index % 2 === 0 ? ((index % 4) + 1) : 0,
+          orbs: index % 3 === 0 ? 1 : 0,
+          unlocked: [],
+        };
+      }
     } else if (tier === 'veteran') {
       equipTierSet(r, gearSets.has('tier-100') ? 'tier-100' : 'prestige');
     } else {

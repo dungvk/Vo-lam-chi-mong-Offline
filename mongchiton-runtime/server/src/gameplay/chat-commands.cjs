@@ -4,6 +4,8 @@
 //   - Máy chủ Localhost / GM dùng thêm: /gm, /nap <tp>, /item <id|tên> [sl], /level <cấp>, /tp <map> [x] [y], /x2 [phút], /clone <sl|gather|off>, /summonboss [sl]
 const { itemDefinitions, qualityOf } = require('./inventory.cjs');
 const { fold } = require('./economy-wire.cjs');
+const wardrobe = require('./wardrobe.cjs');
+const appearance = require('./appearance.cjs');
 
 const DUEL_GREETINGS = [
   'Hảo hán có nhã hứng tỷ thí, tại hạ xin lĩnh giáo cao chiêu!',
@@ -336,6 +338,97 @@ module.exports = function createChatCommands({
     }
   }
 
+  function broadcastLook(ws) {
+    const r = ws.role;
+    const writeLook = w => {
+      w.u32(r.id);
+      appearance.write(w, r);
+    };
+    if (ws.entity && gameplay.effects?.world?.observers) {
+      for (const peer of gameplay.effects.world.observers(ws.entity)) send(peer, 116, writeLook);
+    } else {
+      gameplay.state(ws);
+      send(ws, 116, writeLook);
+    }
+  }
+
+  function handleWardrobeCommand(ws, args) {
+    const r = ws.role;
+    const sub = String(args[0] || '').toLowerCase();
+    if (!sub || sub === 'xem' || sub === 'list' || sub === 'info') {
+      echo(ws, '【Tủ Ngoại Trang】', wardrobe.describeSummary(r));
+      return;
+    }
+    if (['macdinh', 'reset', 'goc', 'off'].includes(sub)) {
+      wardrobe.resetAll(r);
+      save();
+      broadcastLook(ws);
+      echo(ws, '【Tủ Ngoại Trang】', 'Đã khôi phục toàn bộ diện mạo nhân vật về trang bị gốc!');
+      return;
+    }
+    if (['ngau', 'random', 'dep'].includes(sub)) {
+      const picked = wardrobe.randomize(r);
+      save();
+      broadcastLook(ws);
+      echo(
+        ws,
+        '【Tủ Ngoại Trang】',
+        `✨ Đã phối bộ ngoại trang ngẫu nhiên: 【${picked.costume.name}】 + 【${picked.weapon.name}】 + 【${picked.back.name}】${picked.orbs ? ` + 【${picked.orbs.name}】` : ''}!`,
+      );
+      return;
+    }
+    const catMap = {
+      ao: 'costume', camy: 'costume', giap: 'costume',
+      vk: 'weapon', vukhi: 'weapon', thanbinh: 'weapon',
+      lung: 'back', cung: 'back', tieu: 'back',
+      chau: 'orbs', linhchau: 'orbs', haoquang: 'orbs',
+    };
+    const catKey = catMap[sub];
+    if (!catKey || args.length < 2) {
+      echo(ws, '【Tủ Ngoại Trang】', wardrobe.describeSummary(r));
+      return;
+    }
+    const res = wardrobe.selectOption(r, catKey, args.slice(1).join(' '));
+    if (res.ok) {
+      if (res.unlockedNow) gameplay.inventory.wallet(ws);
+      save();
+      broadcastLook(ws);
+    }
+    echo(ws, '【Tủ Ngoại Trang】', res.message);
+  }
+
+  function handleLiantiCommand(ws) {
+    if (!gameplay.lianti) {
+      echo(ws, '【Rèn Luyện】', 'Hệ thống Rèn Luyện Nhục Thân chưa khả dụng.');
+      return;
+    }
+    echo(ws, '【Rèn Luyện Nhục Thân】', gameplay.lianti.statusLines(ws.role));
+  }
+
+  function handleCurioCommand(ws, arg) {
+    if (!gameplay.curios) {
+      echo(ws, '【Sưu Tầm Đồ Cổ】', 'Hệ thống Sưu Tầm Đồ Cổ chưa khả dụng.');
+      return;
+    }
+    const sub = String(arg || '').toLowerCase();
+    if (['npc', 'tp', 'go', 'bay'].includes(sub)) {
+      echo(ws, '【Sưu Tầm Đồ Cổ】', gameplay.curios.teleportToNpc(ws));
+      return;
+    }
+    if (['nop', 'submit', 'all'].includes(sub)) {
+      const res = gameplay.curios.submitAllFromBag(ws);
+      echo(
+        ws,
+        '【Sưu Tầm Đồ Cổ】',
+        res.totalItems > 0
+          ? `🏺 Đã nộp nhanh +${res.totalItems} món đồ cổ từ túi vào bộ sưu tập!${res.newlyReady > 0 ? ` Có ${res.newlyReady} bộ vừa đạt 100% — mở bảng Đồ Cổ nhận thưởng Tiềm Năng ngay!` : ''}`
+          : 'Trong hành trang hiện không có món đồ cổ nào chưa nộp.',
+      );
+      return;
+    }
+    echo(ws, '【Sưu Tầm Đồ Cổ】', gameplay.curios.statusLines(ws.role));
+  }
+
   function handleWaveTrialCommand(ws, arg) {
     if (!gameplay.waveTrial) {
       echo(ws, '【Thí Luyện】', 'Hệ thống Thí Luyện Sinh Tử chưa khả dụng.');
@@ -558,9 +651,9 @@ module.exports = function createChatCommands({
 
     if (['help', '?', 'lenh'].includes(cmd)) {
       const lines = [
-        '📜 Cách chơi mới: /chuyensinh (Cửu Chuyển Luân Hồi) · /truyna [tp|doi] (Truy Nã 10 vòng) · /thiluyen [roi|top] (Lôi Đài 10 đợt)',
-        '📜 Luyện công & PK: /maxskill (Nâng max chiêu) · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi',
-        '📜 Tiện ích: /tanthu (Thư quà tân thủ) · /boss · /vip · /code <mã> · /unstuck',
+        '🎨 Đồ họa & Ngoại trang: /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] (Cẩm Y, Thần Binh & Linh Châu Xoay 360°)',
+        '📜 Cách chơi & Cảnh giới: /luyenthe (8 cảnh giới Rèn Luyện) · /doco [nop|npc] (40 bộ Sưu Tầm Đồ Cổ) · /chuyensinh · /truyna [tp|doi] · /thiluyen [roi|top]',
+        '📜 Luyện công & PK: /maxskill (Nâng max chiêu) · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
       ];
       if (isGm) lines.push('⚡ Máy chủ Local/GM: gõ /gm để xem bộ lệnh GM (/nap, /item, /level, /tp, /x2, /clone, /summonboss).');
       echo(ws, '【Cẩm Nang】', lines);
@@ -580,6 +673,18 @@ module.exports = function createChatCommands({
     }
     if (['autodon', 'autorecycle'].includes(cmd)) {
       handleAutoRecycleCommand(ws, args[0]);
+      return true;
+    }
+    if (['ngoaitrang', 'thoitrang', 'skin', 'wardrobe'].includes(cmd)) {
+      handleWardrobeCommand(ws, args);
+      return true;
+    }
+    if (['luyenthe', 'renluyen', 'nhucthan', 'lianti'].includes(cmd)) {
+      handleLiantiCommand(ws);
+      return true;
+    }
+    if (['doco', 'suutam', 'curio', 'shouji'].includes(cmd)) {
+      handleCurioCommand(ws, args[0]);
       return true;
     }
     if (['chuyensinh', 'cs', 'reborn'].includes(cmd)) {

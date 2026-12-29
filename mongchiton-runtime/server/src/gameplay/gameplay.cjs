@@ -44,6 +44,9 @@ const createDck = require("./dck.cjs");
 const createGl18 = require("./gl18.cjs");
 const createDantian = require("./dantian.cjs");
 const createJingjie = require("./jingjie.cjs");
+const createLianti = require("./lianti.cjs");
+const createCurios = require("./curios.cjs");
+const wardrobeModule = require("./wardrobe.cjs");
 const createTuteng = require("./tuteng.cjs");
 const createPrestige = require("./prestige.cjs");
 const createMentor = require("./mentor.cjs");
@@ -164,7 +167,7 @@ function statsStamp(r, nowMs) {
     if (Array.isArray(mer.process)) for (let i = 0; i < mer.process.length; i++) h = (h * 17 + (mer.process[i] | 0)) | 0;
     if (Array.isArray(mer.qihai)) for (let i = 0; i < mer.qihai.length; i++) if (mer.qihai[i]?.done) h = (h + (1 << i)) | 0;
   }
-  h = (h * 31 + (r.dantian?.level | 0) * 19 + (r.jingjie?.level | 0) * 23 + (r.jingjie?.weilie ? 71 : 0)) | 0;
+  h = (h * 31 + (r.dantian?.level | 0) * 19 + (r.jingjie?.level | 0) * 23 + (r.jingjie?.weilie ? 71 : 0) + (r.lianti?.realm | 0) * 103 + (r.lianti?.used | 0) * 107) | 0;
   const am = r.amulet;
   if (am) {
     h = (h * 31 + (am.grade | 0) * 37 + (am.legend ? 89 : 0) + (am.relics?.length | 0) * 13) | 0;
@@ -289,7 +292,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const jump = new Jump({send,world,collision,stats,effects,save,speed:movementSpeed});
   const status = (r,id) => (r.combat?.effects?.[id]?.until||0)>Date.now();
   // 53021 and the ám khí status 5001 "Ám Khí Trì" (its 0.7 is a LOCAL value, weapon.cjs) slow walking.
-  function movementSpeed(ws) {return Math.floor((150+createMounts.bonuses(ws.role)[8])*(status(ws.role,53021)||status(ws.role,5001)?.7:1));}
+  function movementSpeed(ws) {return Math.floor((150+createMounts.bonuses(ws.role)[8]+createLianti.moveBonus(ws.role))*(status(ws.role,53021)||status(ws.role,5001)?.7:1));}
   const online = id => id ? [...clients].find(p => p.ready && p.role?.id === id) : undefined;
   const monsterAI=createMonsterAI({world,collision,effects,send,
     alive:ws=>currentHp(ws.role)>0,
@@ -457,7 +460,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     onSpend: (ws, cost) => vngEvents?.recordSpend(ws, cost),
     vipMall: enableSystemEvents ? vipMallCatalog : null,
     // Items that open a panel or grant a weapon, tried before the generic buff rules.
-    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item),
+    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item),
     // A bow / Động Tiêu (kind 2, position 19) activated from the bag arrives as C261 equip.
     useWeapon:(ws,item)=>weapon.use(ws,item),
     useBuff: (ws,item,def,desc,count,notice) => jumpAppearanceModule.use(ws,item,count,{notify:notice,save,changed:syncJumpAppearance}) || itemBuffs.use(ws,item,def,desc,count,notice),
@@ -506,6 +509,10 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     onBagFull: ws => (ws.role?.autoRecycleJunk === true ? recycleJunkGear(ws, { notify: true }).sold > 0 : false),
     changed:ws=>{self(ws);inventory.snapshot(ws);},
     questDrops:publisherQuestDrops,
+    extraDrops:(ws,d,sceneId,rand)=>[
+      ...createLianti.rollMonsterDrops(ws.role,d,rand),
+      ...createCurios.rollMonsterDrops(ws.role,d,sceneId,rand),
+    ],
   });
   // Systems read out of the original client; each one's protocol and provenance is in docs/PROTOCOL-*.md.
   const refreshAll = ws => { sheet(ws); self(ws); inventory.snapshot(ws); };
@@ -547,6 +554,8 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const dantian = createDantian({send,save,onChange:refreshAll,
     learnSkill:(ws,id)=>{const r=ws.role;r.known[id] ||= {level:1,slot:0};state(ws);}});
   const jingjie = createJingjie({send,save,onChange:refreshAll});
+  const lianti = createLianti({send,save,onChange:ws=>{refreshAll(ws);send(ws,614,w=>w.u16(movementSpeed(ws)));}});
+  const curios = createCurios({send,save,inventory,transfer:(ws,sc)=>transfer?.(ws,sc),onChange:refreshAll});
   const tuteng = createTuteng({send,save,inventory});
   const prestige = createPrestige({send,save,inventory,onChange:ws=>sheet(ws),
     arenaPool:{get:r=>arena.state(r).prestige,set:(r,v)=>{arena.state(r).prestige=v;}}});
@@ -794,6 +803,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     gl18.init(r);
     dantian.init(r);
     jingjie.init(r);
+    lianti.init(r);
     r.points ||= [0, 0, 0, 0];
     r.free ??= 10;
     r.copper ??= 10000;
@@ -825,7 +835,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     const passive = passiveStats(r);
     passive.mp+=pet[1];passive.pp+=pet[2];passive.crit+=pet[5];passive.dodge+=pet[6];
     const meridianAdd = status(r,58004) ? Array(7).fill(0) : meridian.add(r);
-    const systems = [dck.add(r), dugu.add(r), gl18.add(r), dantian.add(r), jingjie.add(r), amulet.add(r)]
+    const systems = [dck.add(r), dugu.add(r), gl18.add(r), dantian.add(r), jingjie.add(r), lianti.add(r), amulet.add(r)]
       .reduce((sum, add) => sum.map((v, i) => v + (add[i] || 0)), Array(7).fill(0));
     const bk = weapon.bonuses(r);
     gear.hp += bk.hp; gear.atk += bk.atk; gear.def += bk.def;
@@ -1158,6 +1168,8 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     // either order works; both return false for the other's system.
     if (dantian.handle(ws, id, b)) return true;
     if (jingjie.handle(ws, id, b)) return true;
+    if (lianti.handle(ws, id, b)) return true;
+    if (curios.handle(ws, id, b)) return true;
     if (dugu.handle(ws, id, b) || dck.handle(ws, id, b) || gl18.handle(ws, id, b)) return true;
     if (weapon.handle(ws, id, b)) return true;
     if (tuteng.handle(ws, id, b)) return true;
@@ -1443,7 +1455,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     mounts,
     tasks,
     meridian,
-    weapon, dugu, dck, gl18, dantian, jingjie, tuteng, prestige, mentor, wedding, arena, huashan, solo,
+    weapon, dugu, dck, gl18, dantian, jingjie, lianti, curios, wardrobe: wardrobeModule, tuteng, prestige, mentor, wedding, arena, huashan, solo,
     amulet, feast, luckycard,
     economy,
     instances, activity, flying,
