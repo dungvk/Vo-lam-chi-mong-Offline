@@ -146,6 +146,7 @@ if ($OpenLogin) {
   Write-Step "Đăng ký:   http://localhost:$Port/dang-ky/"
   Write-Step "Đăng nhập: $url"
 }
+Write-Step "Nạp VIP:   http://localhost:$Port/nap-tien/  (Cổng Nạp VNG Pay miễn phí)"
 Write-Step "Quản trị:  http://localhost:$Port/admin/  (không cần mã trên máy này)"
 Write-Step 'Nhấn Ctrl+C để dừng.'
 

@@ -513,13 +513,47 @@ const server = http.createServer(async (req, res) => {
       ".css": "text/css; charset=utf-8",
       ".png": "image/png",
       ".jpg": "image/jpeg",
+      ".jpeg": "image/jpeg",
+      ".gif": "image/gif",
       ".webp": "image/webp",
+      ".avif": "image/avif",
       ".svg": "image/svg+xml",
+      ".ico": "image/x-icon",
+      ".mp3": "audio/mpeg",
+      ".ogg": "audio/ogg",
+      ".wav": "audio/wav",
+      ".woff": "font/woff",
+      ".woff2": "font/woff2",
+      ".ttf": "font/ttf",
       ".webmanifest": "application/manifest+json",
     };
+    if (!generated && !TEXT_EXT.has(ext)) {
+      const st = await fs.promises.stat(file);
+      const binHeaders = { "Content-Type": mime[ext] || "application/octet-stream" };
+      const isMedia = /\.(png|jpe?g|gif|webp|avif|svg|ico|mp3|ogg|wav|woff2?|ttf)$/i.test(ext);
+      if (isMedia) {
+        const binEtag = `"vlcm-bin-${Math.trunc(st.mtimeMs)}-${st.size}"`;
+        binHeaders["Cache-Control"] = "public, max-age=86400";
+        binHeaders.ETag = binEtag;
+        if (etagMatches(req.headers["if-none-match"], binEtag)) {
+          res.writeHead(304, binHeaders);
+          return res.end();
+        }
+      }
+      binHeaders["Content-Length"] = st.size;
+      res.writeHead(200, binHeaders);
+      if (req.method === "HEAD") return res.end();
+      const stream = fs.createReadStream(file);
+      stream.on("error", (err) => {
+        console.error("static stream", err.code || err.message);
+        if (!res.headersSent) res.writeHead(500);
+        res.destroy();
+      });
+      return stream.pipe(res);
+    }
     let data, etag;
     if (generated) ({ data, etag } = generated);
-    else if (TEXT_EXT.has(ext)) {
+    else {
       let source = file, variant = null;
       if (cdnKey && CLIENT_JS.test(cdnKey)) {
         variant = "original";
@@ -531,7 +565,7 @@ const server = http.createServer(async (req, res) => {
         }
       }
       ({ data, etag } = textResponse(source, cdnKey, variant));
-    } else data = fs.readFileSync(file);
+    }
     // Text and generated files are revalidated on every load (no-cache + ETag of the final bytes), so
     // a browser never mixes readable and obfuscated chunks or keeps an older patch set, and an
     // unchanged file costs a 304.
@@ -955,6 +989,9 @@ wss.on("connection", (ws, req) => {
               send(peer, 108, (w) =>
                 w.u8(channel).u32(r.id).str(r.name).str(text),
               );
+          if (!ws.entity?.place || ws.entity.place === r.scene) {
+            cloneBots.onHumanChat(ws, channel, text);
+          }
           continue;
         }
         if (id === 3) {
@@ -1077,9 +1114,11 @@ async function bootstrap() {
     sessions: portalSessions, remember: rememberTokens, tickets, server: sv, roles: () => db.roles,
   });
   cloneBots.restore();
-  server.listen(Number(process.env.PORT || 3100), "127.0.0.1", () => {
+  const listenHost = process.env.HOST || (config.adminRemote ? "0.0.0.0" : "127.0.0.1");
+  server.listen(Number(process.env.PORT || 3100), listenHost, () => {
     const port = process.env.PORT || 3100;
     console.log("Client local: http://localhost:" + port + "/choi/");
+    console.log("Cổng Nạp VIP: http://localhost:" + port + "/nap-tien/");
     if (admin.enabled) console.log("Trang quản trị: http://localhost:" + port + "/admin/" + (admin.open ? " (không cần mã, chỉ từ máy này)" : ""));
   });
 }

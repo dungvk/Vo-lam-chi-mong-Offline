@@ -36,8 +36,11 @@ const definitions=[
 // loop down, because those read optional role state written by modules that may not be wired yet.
 const safe=(fn,r)=>{try{return fn(r)===true;}catch{return false;}};
 const holders=(d,all)=>{
+  const rankPool=d.value&&all.some(r=>r&&!r.isClone)
+    ? all.filter(r=>r&&!r.isClone)
+    : all;
   const own=d.value
-    ? [...all].sort((a,b)=>d.value(b)-d.value(a)||a.id-b.id).slice(0,10)
+    ? [...rankPool].sort((a,b)=>d.value(b)-d.value(a)||a.id-b.id).slice(0,10)
     : d.flag ? [...all].filter(r=>r[d.flag]===true)
     : d.earned ? [...all].filter(r=>safe(d.earned,r))
     : [];

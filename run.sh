@@ -146,6 +146,7 @@ else
   log "Đăng ký:  http://localhost:$PORT/dang-ky/"
   log "Đăng nhập: $URL"
 fi
+log "Nạp VIP:  http://localhost:$PORT/nap-tien/  (Cổng Nạp VNG Pay miễn phí)"
 log "Quản trị: http://localhost:$PORT/admin/  (không cần mã trên máy này)"
 log "Nhấn Ctrl+C để dừng."
 
