@@ -977,6 +977,105 @@ module.exports = function createCloneBots({
     }
   }
 
+  const RESTRICTED_TEAM_SCENES = (() => {
+    const s = new Set([20197, 20215, 20222]);
+    try {
+      const inst = require('../../data/instances.json');
+      for (const dg of inst.dungeons || []) {
+        for (const fl of dg.floors || []) s.add(fl);
+      }
+    } catch {}
+    return s;
+  })();
+
+  const pendingReplies = [];
+  let lastHumanReplyAt = 0;
+
+  function buildHumanChatReply(humanName, text) {
+    const q = String(text || '').toLowerCase();
+    if (/(^|\s)(chào|xin chào|hello|hi|chao|alo)(\s|!|\?|$)/u.test(q)) {
+      return pick([
+        `Chào đại hiệp ${humanName}, chúc huynh đài hành tẩu giang hồ đại cát!`,
+        `Hảo hữu ${humanName} mới lên mạng đó à, cùng đi săn BOSS Hoàng Kim không?`,
+        `Chào ${humanName}! Hôm nay Tương Dương đông vui quá!`,
+      ]);
+    }
+    if (/(boss|hoàng kim|săn)/u.test(q)) {
+      return pick([
+        `Đại hiệp ${humanName} gõ /boss là xem được tọa độ BOSS Hoàng Kim ngay đó!`,
+        `Nghe đồn BOSS Hoàng Kim vừa xuất hiện, lập tổ đội cùng săn thôi ${humanName}!`,
+        `Đội ta cũng đang tìm BOSS Hoàng Kim kiếm Rương Tử Kim và mốc Nạp VNG đây!`,
+      ]);
+    }
+    if (/(^|\s)(pt|tổ đội|kéo|train|luyện công)(\s|!|\?|$)/u.test(q)) {
+      return pick([
+        `Đại hiệp ${humanName} cứ mời tổ đội đi, tại hạ theo hộ pháp dọn quái giúp ngay!`,
+        `Mời tổ đội đi huynh đài, đồng đội hạ quái đại hiệp vẫn hưởng trọn EXP và vật phẩm!`,
+      ]);
+    }
+    if (/(bang|vào bang|xin slot)/u.test(q)) {
+      return pick([
+        `Các bang lớn đều đang bật tự động duyệt đó ${humanName}, mở bảng Bang (phím G) xin vào là được ngay!`,
+        `Hoan nghênh đại hiệp ${humanName} gia nhập bang hội cùng xưng bá võ lâm!`,
+      ]);
+    }
+    if (/(tỷ võ|tyvo|pk|solo|đấu)/u.test(q)) {
+      return pick([
+        `Muốn so tài cao thấp thì đứng gần hoặc gõ /tyvo kèm tên tại hạ nhé ${humanName}!`,
+        `Võ học vô biên, đại hiệp ${humanName} cứ gõ /tyvo là chúng ta tỷ thí ngay!`,
+      ]);
+    }
+    if (/(code|giftcode|quà|nạp|vip)/u.test(q)) {
+      return pick([
+        `Đại hiệp ${humanName} mở mục Nhận Quà hoặc gõ /code nhận trọn bộ Giftcode miễn phí nhé!`,
+        `Cổng Nạp VNG Pay ở /nap-tien/ miễn phí 100%, nhớ kích hoạt Thẻ Tuần và Thẻ Tháng nhận lương mỗi ngày!`,
+      ]);
+    }
+    return null;
+  }
+
+  function onHumanChat(ws, channel, text) {
+    const cfg = state();
+    if (!cfg.enabled || !cfg.autoRun || !cfg.chatEnabled || activeBots.size === 0) return false;
+    if (!ws || ws.isBot || !ws.ready || !ws.role) return false;
+    const t = now();
+    if (t - lastHumanReplyAt < 6000 || pendingReplies.length >= 3) return false;
+    const line = buildHumanChatReply(ws.role.name, text);
+    if (!line) return false;
+
+    const sameScene = [...activeBots.values()].filter(b => b.ws.ready && b.ws.role?.scene === ws.role.scene);
+    const speaker = pick(sameScene.length ? sameScene : (channel === 0 ? [...activeBots.values()].filter(b => b.ws.ready) : []));
+    if (!speaker) return false;
+
+    lastHumanReplyAt = t;
+    const replyChannel = sameScene.length && channel !== 0 ? 1 : 0;
+    pendingReplies.push({
+      dueAt: t + randInt(800, 1800),
+      botId: speaker.ws.role.id,
+      channel: replyChannel,
+      scene: speaker.ws.role.scene,
+      line,
+    });
+    return true;
+  }
+
+  function flushChatReplies(t) {
+    if (!pendingReplies.length) return;
+    const humans = [...clients].filter(p => !p.isBot && p.ready && p.role);
+    for (let i = pendingReplies.length - 1; i >= 0; i--) {
+      const item = pendingReplies[i];
+      if (t < item.dueAt) continue;
+      pendingReplies.splice(i, 1);
+      const bot = activeBots.get(item.botId);
+      if (!bot?.ws?.ready || !bot.ws.role) continue;
+      for (const peer of humans) {
+        if (item.channel === 0 || peer.role.scene === bot.ws.role.scene) {
+          send(peer, 108, w => w.u8(item.channel).u32(bot.ws.role.id).str(bot.ws.role.name).str(item.line));
+        }
+      }
+    }
+  }
+
   // Pairs up songtu bots (opposite sex in same scene) so they sit 1 tile apart in couple meditation!
   function findSongTuPartner(bot) {
     const r = bot.ws.role;
@@ -1034,13 +1133,15 @@ module.exports = function createCloneBots({
 
     if (t < bot.walkUntil || gameplay.jump.flying(ws)) return;
 
-    // 2. Follow human team leader if grouped with a real player!
+    // 2. Follow human team leader if grouped with a real player (never follow into Arena, Hoa Sơn, or Dungeons)!
     const team = gameplay.social.team(ws);
     if (team && team.leader !== r.id) {
       const leaderWs = [...clients].find(p => !p.isBot && p.ready && p.role?.id === team.leader);
-      if (leaderWs && !leaderWs.place) {
-        if (leaderWs.role.scene !== r.scene && scenes.has(leaderWs.role.scene)) {
-          placeBotInScene(ws, leaderWs.role.scene, leaderWs.role.x + randInt(-2, 2), leaderWs.role.y + randInt(-2, 2));
+      const leaderScene = leaderWs?.role?.scene;
+      const leaderInInstance = Boolean(leaderWs?.place || (leaderWs?.entity?.place && leaderWs.entity.place !== leaderScene));
+      if (leaderWs && !leaderInInstance && !RESTRICTED_TEAM_SCENES.has(leaderScene)) {
+        if (leaderScene !== r.scene && scenes.has(leaderScene)) {
+          placeBotInScene(ws, leaderScene, leaderWs.role.x + randInt(-2, 2), leaderWs.role.y + randInt(-2, 2));
           return;
         }
         const dist = Math.max(Math.abs(leaderWs.role.x - r.x), Math.abs(leaderWs.role.y - r.y));
@@ -1246,13 +1347,13 @@ module.exports = function createCloneBots({
       case 'boss_hunter':
       case 'farm':
       default: {
-        // Boss hunters occasionally hop to a scene where a World Event / Golden Boss is active!
+        // Boss hunters walk toward active Golden Bosses in the same scene (off-screen boss rallying runs in tick())!
         if (bot.persona === 'boss_hunter' && t >= bot.nextModeSwapAt) {
-          bot.nextModeSwapAt = t + randInt(60_000, 140_000);
+          bot.nextModeSwapAt = t + randInt(15_000, 35_000);
           const weSt = gameplay.worldEvents?.status?.();
-          const bossTarget = pick(weSt?.goldenBosses || []);
-          if (bossTarget && scenes.has(bossTarget.sceneId) && bossTarget.sceneId !== r.scene) {
-            placeBotInScene(ws, bossTarget.sceneId, bossTarget.x + randInt(-4, 4), bossTarget.y + randInt(-4, 4));
+          const localBoss = (weSt?.goldenBosses || []).find(b => b.sceneId === r.scene);
+          if (localBoss && Math.max(Math.abs(localBoss.x - r.x), Math.abs(localBoss.y - r.y)) > 8) {
+            walkToward(ws, localBoss.x + randInt(-3, 3), localBoss.y + randInt(-3, 3), 12);
             startBotAutoHunt(ws);
             return;
           }
@@ -1283,6 +1384,32 @@ module.exports = function createCloneBots({
   }
 
   let lastSweep = 0;
+  let lastBossRallyAt = 0;
+  function rallyBossHuntersToWatchedScenes(humanScenes, t) {
+    if (t - lastBossRallyAt < 12000) return;
+    lastBossRallyAt = t;
+    if (state().distribution === 'tuongduong') return;
+    const bosses = (gameplay.worldEvents?.status?.()?.goldenBosses || [])
+      .filter(b => humanScenes.has(b.sceneId) && scenes.has(b.sceneId));
+    if (!bosses.length) return;
+    const targetBoss = pick(bosses);
+    let localHunters = 0;
+    const idleHunters = [];
+    for (const bot of activeBots.values()) {
+      if (bot.persona !== 'boss_hunter' || !bot.ws.ready || bot.ws.duel) continue;
+      if (gameplay.social?.team?.(bot.ws)) continue;
+      if (bot.ws.role.scene === targetBoss.sceneId) localHunters++;
+      else if (!humanScenes.has(bot.ws.role.scene)) idleHunters.push(bot);
+    }
+    if (localHunters >= 4 || !idleHunters.length) return;
+    const recruitCount = Math.min(2, 4 - localHunters, idleHunters.length);
+    for (let i = 0; i < recruitCount; i++) {
+      const recruit = idleHunters[i];
+      placeBotInScene(recruit.ws, targetBoss.sceneId, targetBoss.x + randInt(-4, 4), targetBoss.y + randInt(-4, 4));
+      startBotAutoHunt(recruit.ws);
+    }
+  }
+
   function tick(watchedScenes = null) {
     const t = now();
     if (t - lastSweep < 200) return;
@@ -1296,6 +1423,9 @@ module.exports = function createCloneBots({
       return s;
     })();
     if (humanScenes.size === 0) return;
+
+    rallyBossHuntersToWatchedScenes(humanScenes, t);
+    flushChatReplies(t);
 
     // Only animate bots in scenes where a human player is actually present!
     const watchedBots = [];
@@ -1545,6 +1675,7 @@ module.exports = function createCloneBots({
     gatherAll,
     purgeAll,
     setOptions,
+    onHumanChat,
     connectBot,
     disconnectBot,
   };

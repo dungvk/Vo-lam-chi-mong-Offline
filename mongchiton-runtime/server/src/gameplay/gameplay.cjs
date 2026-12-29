@@ -108,16 +108,30 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       self(ws);resources(ws);save();
     },
   });
+  function resolveKillBeneficiary(killerWs, dPlace) {
+    if (!killerWs || !killerWs.isBot) return killerWs;
+    const team = social?.team?.(killerWs);
+    if (!team) return null;
+    const samePlaceHumans = [...clients].filter(p =>
+      !p.isBot && p.ready && p.role && team.members?.includes(p.role.id) && (p.entity?.place ?? where(p)) === dPlace,
+    );
+    if (!samePlaceHumans.length) return null;
+    return samePlaceHumans.find(p => p.role.id === team.leader) || samePlaceHumans[0];
+  }
   function killed(d,killer) {
     if(d.respawning)return;d.respawning=true;effects.clear(d.entity);
     broadcast(d,111,w=>w.u32(d.id).u32(killer));
+    const dPlace = d.entity.place ?? d.entity.scene;
+    const rawKillerWs = [...clients].find(peer => peer.ready && peer.role?.id === killer && (peer.entity?.place ?? where(peer)) === dPlace);
+    const beneficiaryWs = resolveKillBeneficiary(rawKillerWs, dPlace);
+    const creditKillerId = beneficiaryWs ? beneficiaryWs.role.id : killer;
     if (d.exp) {
-      const dPlace = d.entity.place ?? d.entity.scene;
-      const ws = [...clients].find(peer => peer.ready && peer.role?.id === killer && (peer.entity?.place ?? where(peer)) === dPlace);
-      if (ws && ws.isBot) {
-        combo.kill(ws, d.id);
-      } else if (ws) {
-        combo.kill(ws,d.id);
+      if (rawKillerWs && rawKillerWs.isBot) {
+        combo.kill(rawKillerWs, d.id);
+      }
+      const ws = beneficiaryWs;
+      if (ws && !ws.isBot) {
+        if (ws === rawKillerWs) combo.kill(ws,d.id);
         tasks.event(ws,1,d.cfgId||d.id,d.entity.scene);
         mounts.gain(ws,require("../../data/mount-rules.json").killExp);
         const x2Mult = enableSystemEvents ? systemEvents.expMultiplier() : 1;
@@ -128,13 +142,14 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
         cisha?.onKill(ws, { isBoss: false });
         if (levels) { ws.role.combat.hp = stats(ws.role).hp; ws.role.combat.mp = stats(ws.role).mp; state(ws); }
         sheet(ws); self(ws);
-        notice(ws, `Hạ ${d.name}: +${gainedExp} EXP${x2Mult > 1 ? ` (X${x2Mult} sự kiện)` : ''}, +${d.copper} đồng.${levels ? ` Đạt cấp ${ws.role.level}, +${levels * 5} điểm tiềm năng!` : ""}`);
+        const assistTag = rawKillerWs && rawKillerWs !== ws ? ` (Đồng đội ${rawKillerWs.role.name} trợ chiến)` : '';
+        notice(ws, `Hạ ${d.name}${assistTag}: +${gainedExp} EXP${x2Mult > 1 ? ` (X${x2Mult} sự kiện)` : ''}, +${d.copper} đồng.${levels ? ` Đạt cấp ${ws.role.level}, +${levels * 5} điểm tiềm năng!` : ""}`);
         drops.killed(ws, d);
         save();
       }
     }
-    activity.killed(d,killer);
-    if(d.worldEvent&&worldEvents?.killed(d,killer))return;
+    activity.killed(d,creditKillerId);
+    if(d.worldEvent&&worldEvents?.killed(d,creditKillerId))return;
     if(d.arenaBot){arena.botDown(d,killer);return;}
     if(d.dungeon!==undefined){instances.killed(d);return;}
     const timer=setTimeout(()=>{

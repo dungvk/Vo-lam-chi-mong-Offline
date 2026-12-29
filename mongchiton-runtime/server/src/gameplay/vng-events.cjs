@@ -129,6 +129,7 @@ function quarterWindow(t, forcedQuarter = 0) {
     realQuarter: realQ,
     year: y,
     key: `${y}-Q${q}`,
+    progressKey: `${y}-Q${realQ}`,
     startMs: start.getTime(),
     endMs: end.getTime(),
   };
@@ -245,6 +246,7 @@ module.exports = function createVngEvents({
       return new Date(d.getFullYear(), d.getMonth(), 1, 0, 0, 0, 0).getTime();
     })(),
     offlineBonusEnabled: true,
+    humanPriorityTop: true,
   };
 
   const notice = (ws, text) => send(ws, 112, w => w.u8(1).str(text));
@@ -302,6 +304,14 @@ module.exports = function createVngEvents({
   function pruneHistory(map, keep = 45) {
     const keys = Object.keys(map).sort();
     while (keys.length > keep) delete map[keys.shift()];
+  }
+
+  function quarterPaidOf(s, qWin) {
+    return Math.max(s.quarterlyPaid[qWin.progressKey] || 0, s.quarterlyPaid[qWin.key] || 0);
+  }
+
+  function quarterSpentOf(s, qWin) {
+    return Math.max(s.quarterlySpent[qWin.progressKey] || 0, s.quarterlySpent[qWin.key] || 0);
   }
 
   function monthPaidDaysCount(s, mWin, thr) {
@@ -419,7 +429,7 @@ module.exports = function createVngEvents({
 
     // Part 2: Dài Hạn — Đại Lễ Tích Nạp Quý (auto-themed by Quarter)
     const longCfg = config.topup?.longTerm || { line: 102, tiers: [] };
-    const qPaid = s.quarterlyPaid[qWin.key] || 0;
+    const qPaid = quarterPaidOf(s, qWin);
     const p2Mocs = longCfg.tiers.map((tier, idx) => {
       const order = idx + 1;
       const claimKey = `ntl:102:${qWin.key}:${order}`;
@@ -634,7 +644,7 @@ module.exports = function createVngEvents({
 
     // Tab 3 (id 203): Tích Tiêu Quý
     const qCfg = config.spend?.quarterly || { id: 203, tiers: [] };
-    const qSpent = s.quarterlySpent[qWin.key] || 0;
+    const qSpent = quarterSpentOf(s, qWin);
     const qMocs = qCfg.tiers.map((tier, idx) => {
       const order = idx + 1;
       const ck = `tp:203:${qWin.key}:${order}`;
@@ -777,11 +787,11 @@ module.exports = function createVngEvents({
     { board: 4, eventId: 880004, title: 'Đua Top Cảnh Giới', column: 'Cảnh Giới', value: r => jingjieLevel(r) },
   ];
 
-  function rankedBoard(boardNo) {
+  function rankedBoard(boardNo, { excludeClones = false } = {}) {
     const spec = RACE_BOARDS.find(b => b.board === boardNo) || RACE_BOARDS[0];
     return roles()
-      .filter(Boolean)
-      .map(r => ({ id: r.id, name: r.name, value: spec.value(r) }))
+      .filter(r => r && (!excludeClones || !r.isClone))
+      .map(r => ({ id: r.id, name: r.name, value: spec.value(r), isClone: !!r.isClone }))
       .sort((a, b) => b.value - a.value || a.id - b.id)
       .map((row, i) => ({ ...row, rank: i + 1 }));
   }
@@ -827,7 +837,7 @@ module.exports = function createVngEvents({
     const nowSec = Math.floor(t / 1000);
 
     const mPaid = s.monthlyPaid[mWin.key] || 0;
-    const qPaid = s.quarterlyPaid[qWin.key] || 0;
+    const qPaid = quarterPaidOf(s, qWin);
     const yPaid = s.yearlyPaid[yWin.key] || 0;
     const mLogins = monthLoginDaysCount(r, mWin);
     const bossToday = r.welfare?.daily?.boss || 0;
@@ -941,7 +951,7 @@ module.exports = function createVngEvents({
               claimKey: `gf:12:${mWin.key}:2`,
               ready: mLogins >= 7,
               btn: 'Nhận thưởng',
-              text: htmlBlock(htmlLine(`【Chuyên Cần Tháng ${pad2(mWin.month)}】Điểm danh Phúc Lợi đủ 7 ngày trong tháng (${Math.min(mLogins, 7)}/7)`, '#ffcc00')),
+              text: htmlBlock(htmlLine(`【Chuyên Cần Tháng ${pad2(mTheme.month)}】Điểm danh Phúc Lợi đủ 7 ngày trong tháng (${Math.min(mLogins, 7)}/7)`, '#ffcc00')),
               awards: [
                 { id: -3, count: 400 },
                 { id: 1213, count: 5, bind: 1 },
@@ -955,7 +965,7 @@ module.exports = function createVngEvents({
               claimKey: `gf:12:${mWin.key}:3`,
               ready: mPaid >= 1000,
               btn: 'Nhận thưởng',
-              text: htmlBlock(htmlLine(`【Hào Phú Tháng ${pad2(mWin.month)}】Tích nạp trong tháng đạt 1.000 TPoint (${fmtNum(Math.min(mPaid, 1000))}/1.000)`, '#ff9900')),
+              text: htmlBlock(htmlLine(`【Hào Phú Tháng ${pad2(mTheme.month)}】Tích nạp trong tháng đạt 1.000 TPoint (${fmtNum(Math.min(mPaid, 1000))}/1.000)`, '#ff9900')),
               awards: [
                 { id: 1215, count: 4, bind: 1 },
                 { id: 9221, count: 2, bind: 1 },
@@ -969,7 +979,7 @@ module.exports = function createVngEvents({
               claimKey: `gf:12:${mWin.key}:4`,
               ready: mPaid >= 3000,
               btn: 'Nhận thưởng',
-              text: htmlBlock(htmlLine(`【Bá Chủ Tháng ${pad2(mWin.month)}】Tích nạp trong tháng đạt 3.000 TPoint (${fmtNum(Math.min(mPaid, 3000))}/3.000)`, '#ff66cc')),
+              text: htmlBlock(htmlLine(`【Bá Chủ Tháng ${pad2(mTheme.month)}】Tích nạp trong tháng đạt 3.000 TPoint (${fmtNum(Math.min(mPaid, 3000))}/3.000)`, '#ff66cc')),
               awards: [
                 { id: 2042, count: 8, bind: 1 },
                 { id: 9408, count: 8, bind: 1 },
@@ -1235,11 +1245,11 @@ module.exports = function createVngEvents({
               view: 3,
               order: 2,
               claimKey: `gf:17:${todayKey}:2`,
-              ready: wd.weekend && dPaid >= 100,
+              ready: wd.weekend && (dPaid >= 100 || bossToday >= 2),
               btn: wd.weekend ? 'Nhận lộc X2' : 'Mở T7 & CN',
               text: htmlBlock(
                 htmlLine(
-                  `【Đặc Quyền Đại Lễ Cuối Tuần】Thứ Bảy / Chủ Nhật tích nạp từ 100 TPoint (hoặc hạ 2 BOSS Thế Giới) nhận Rương Tử Kim & Đại Hồng Bao (${fmtNum(Math.min(dPaid, 100))}/100)`,
+                  `【Đặc Quyền Đại Lễ Cuối Tuần】Thứ Bảy / Chủ Nhật tích nạp từ 100 TPoint (hoặc hạ 2 BOSS Thế Giới) nhận Rương Tử Kim & Đại Hồng Bao (Nạp ${fmtNum(Math.min(dPaid, 100))}/100 · BOSS ${Math.min(bossToday, 2)}/2)`,
                   '#ff9900',
                 ),
               ),
@@ -1536,6 +1546,8 @@ module.exports = function createVngEvents({
               order: ord,
               claimKey: `gf:23:${todayKey}:${ord}`,
               ready: dPaid >= need,
+              dailyTopupCur: dPaid,
+              dailyTopupNeed: need,
               btn: 'Nhận hoàn trả',
               text: htmlBlock(
                 htmlLine(`【Hoàn Trả Mốc ${fmtNum(need)} TP Hôm Nay】Tặng lại +${fmtNum(rebate)} TPoint Khóa & Bảo Vật (${fmtNum(Math.min(dPaid, need))}/${fmtNum(need)})`, '#ffcc00'),
@@ -1585,6 +1597,8 @@ module.exports = function createVngEvents({
               order: 2,
               claimKey: `gf:24:${todayKey}:2`,
               ready: dPaid >= 200,
+              dailyTopupCur: dPaid,
+              dailyTopupNeed: 200,
               btn: 'Khai mở Bồn Bạc',
               text: htmlBlock(htmlLine(`【Tụ Bảo Bồn Tầng 1】Hôm nay tích nạp 200 TP nhận 25.000.000 Đồng + 1.000 TP Khóa + Túi Như Ý Lớn (${fmtNum(Math.min(dPaid, 200))}/200)`, '#00e5ff')),
               awards: [
@@ -1599,6 +1613,8 @@ module.exports = function createVngEvents({
               order: 3,
               claimKey: `gf:24:${todayKey}:3`,
               ready: dPaid >= 1500,
+              dailyTopupCur: dPaid,
+              dailyTopupNeed: 1500,
               btn: 'Khai mở Bồn Vàng',
               text: htmlBlock(htmlLine(`【Tụ Bảo Bồn Hoàng Kim】Hôm nay tích nạp 1.500 TP nhận 100.000.000 Đồng + 3.000 TP Khóa + Rương Kim Cương (${fmtNum(Math.min(dPaid, 1500))}/1.500)`, '#ff9900')),
               awards: [
@@ -1686,76 +1702,82 @@ module.exports = function createVngEvents({
       for (const rb of RACE_BOARDS) {
         if (onlyRaceEventId && rb.eventId !== onlyRaceEventId) continue;
         const list = rankedBoard(rb.board);
-      const top10 = list.slice(0, 10);
-      const mine = list.find(x => x.id === r.id);
-      const myRank = mine ? mine.rank : 0;
-      const myVal = mine ? mine.value : 0;
-      const tierClaimKey = `gf:${rb.eventId}:${qWin.key}:1`;
-      const tierAwards = myRank === 1
-        ? config.raceRewards.top1
-        : (myRank >= 2 && myRank <= 3)
-          ? config.raceRewards.top3
-          : config.raceRewards.top10;
-      events.push({
-        id: rb.eventId,
-        name: rb.title,
-        span: null,
-        entries: [
-          {
-            view: 60,
-            text: '',
-            race: {
-              state: 2, // đang đua (countdown live)
-              start: Math.floor(qWin.startMs / 1000),
-              end: Math.floor(qWin.endMs / 1000),
-              now: nowSec,
-              column: rb.column,
-              rank: myRank,
-              has: myRank > 0,
-              value: myVal,
-              note: `Mùa Đua Top ${qTheme.label}/${qWin.year} (${qTheme.festival}) — Xếp hạng trực tiếp toàn máy chủ!`,
+        const humanList = runtime.humanPriorityTop && !r.isClone ? rankedBoard(rb.board, { excludeClones: true }) : list;
+        const top10 = list.slice(0, 10);
+        const mine = list.find(x => x.id === r.id);
+        const mineHuman = humanList.find(x => x.id === r.id);
+        const myRank = mine ? mine.rank : 0;
+        const effRank = mineHuman ? mineHuman.rank : myRank;
+        const myVal = mine ? mine.value : 0;
+        const tierClaimKey = `gf:${rb.eventId}:${qWin.key}:1`;
+        const tierAwards = effRank === 1
+          ? config.raceRewards.top1
+          : (effRank >= 2 && effRank <= 3)
+            ? config.raceRewards.top3
+            : config.raceRewards.top10;
+        const rankLabel = effRank > 0 && effRank !== myRank
+          ? `Hạng người chơi #${effRank} · Toàn máy chủ #${myRank}`
+          : (effRank ? `#${effRank}` : 'Chưa lên bảng');
+        events.push({
+          id: rb.eventId,
+          name: rb.title,
+          span: null,
+          entries: [
+            {
+              view: 60,
+              text: '',
+              race: {
+                state: 2, // đang đua (countdown live)
+                start: Math.floor(qWin.startMs / 1000),
+                end: Math.floor(qWin.endMs / 1000),
+                now: nowSec,
+                column: rb.column,
+                rank: effRank,
+                has: effRank > 0,
+                value: myVal,
+                note: `Mùa Đua Top ${qTheme.label}/${qWin.year} (${qTheme.festival}) — ${rankLabel}!`,
+              },
             },
-          },
-          {
-            view: 61,
-            text: '',
-            table: {
-              column: rb.column,
-              rows: top10,
-              footer: `Bảng xếp hạng cập nhật tức thì · Ngày mở máy chủ: ${serverOpenDays(t)} ngày`,
+            {
+              view: 61,
+              text: '',
+              table: {
+                column: rb.column,
+                rows: top10,
+                footer: `Bảng xếp hạng cập nhật tức thì · Ngày mở máy chủ: ${serverOpenDays(t)} ngày`,
+              },
             },
-          },
-          {
-            view: 62,
-            text: htmlBlock(htmlLine('◆ Phần thưởng Hạng 1 toàn máy chủ ◆', '#ff6600')),
-            awards: config.raceRewards.top1,
-          },
-          {
-            view: 62,
-            text: htmlBlock(htmlLine('◆ Phần thưởng Hạng 2 – 3 toàn máy chủ ◆', '#ffcc00')),
-            awards: config.raceRewards.top3,
-          },
-          {
-            view: 62,
-            text: htmlBlock(htmlLine('◆ Phần thưởng Top 4 – 10 toàn máy chủ ◆', '#00e5ff')),
-            awards: config.raceRewards.top10,
-          },
-          {
-            view: 3,
-            order: 1,
-            claimKey: tierClaimKey,
-            ready: myRank >= 1 && myRank <= 10 && myVal > 0,
-            btn: 'Nhận lộc Top',
-            text: htmlBlock(
-              htmlLine(
-                `【Phúc Lợi Thượng Bảng ${qTheme.label}】Đạt Top 10 ${rb.column} nhận ngay thưởng mùa hiện tại (Hạng hiện tại: ${myRank || 'Chưa lên bảng'})`,
-                '#00ff99',
+            {
+              view: 62,
+              text: htmlBlock(htmlLine('◆ Phần thưởng Hạng 1 toàn máy chủ ◆', '#ff6600')),
+              awards: config.raceRewards.top1,
+            },
+            {
+              view: 62,
+              text: htmlBlock(htmlLine('◆ Phần thưởng Hạng 2 – 3 toàn máy chủ ◆', '#ffcc00')),
+              awards: config.raceRewards.top3,
+            },
+            {
+              view: 62,
+              text: htmlBlock(htmlLine('◆ Phần thưởng Top 4 – 10 toàn máy chủ ◆', '#00e5ff')),
+              awards: config.raceRewards.top10,
+            },
+            {
+              view: 3,
+              order: 1,
+              claimKey: tierClaimKey,
+              ready: effRank >= 1 && effRank <= 10 && myVal > 0,
+              btn: 'Nhận lộc Top',
+              text: htmlBlock(
+                htmlLine(
+                  `【Phúc Lợi Thượng Bảng ${qTheme.label}】Đạt Top 10 ${rb.column} nhận ngay thưởng mùa hiện tại (${rankLabel})`,
+                  '#00ff99',
+                ),
               ),
-            ),
-            awards: tierAwards,
-          },
-        ],
-      });
+              awards: tierAwards,
+            },
+          ],
+        });
       }
     }
 
@@ -1900,7 +1922,13 @@ module.exports = function createVngEvents({
           w.i32(e.order || 0).str(e.btn || 'Nhận thưởng');
           if (e.view === 3 && e.claimKey) {
             const st = s.claimed[e.claimKey] ? 2 : e.ready ? 1 : 0;
-            npcStates.push({ idx, state: st });
+            npcStates.push({
+              idx,
+              func: Math.max(0, Math.floor(e.npcFunc || 0)),
+              state: st,
+              cur: Math.max(0, Math.floor(e.dailyTopupCur || 0)),
+              need: Math.max(0, Math.floor(e.dailyTopupNeed || 0)),
+            });
           }
         } else if (e.view === 10) {
           w.i32(e.itemId).str(e.itemName).i32(e.iconBig || 0).str(e.btn || 'Mua ngay');
@@ -1926,7 +1954,7 @@ module.exports = function createVngEvents({
       }
       w.u16(0); // hours
       w.u16(npcStates.length);
-      for (const ns of npcStates) w.u16(ns.idx).i32(0).u8(ns.state).i32(0).i32(0);
+      for (const ns of npcStates) w.u16(ns.idx).i32(ns.func).u8(ns.state).i32(ns.cur).i32(ns.need);
       w.u16(0); // shop
       w.u16(0); // showCodes
       w.u16(0); // claimedAt
@@ -2053,7 +2081,7 @@ module.exports = function createVngEvents({
     s.dailyPaid[dayK] = (s.dailyPaid[dayK] || 0) + pts;
     s.monthlyPaid[mWin.key] = (s.monthlyPaid[mWin.key] || 0) + pts;
     s.monthWeekPaid[`${mWin.key}#W${mWin.curWeek}`] = (s.monthWeekPaid[`${mWin.key}#W${mWin.curWeek}`] || 0) + pts;
-    s.quarterlyPaid[qWin.key] = (s.quarterlyPaid[qWin.key] || 0) + pts;
+    s.quarterlyPaid[qWin.progressKey] = (s.quarterlyPaid[qWin.progressKey] || 0) + pts;
     s.yearlyPaid[yWin.key] = (s.yearlyPaid[yWin.key] || 0) + pts;
     pruneHistory(s.dailyPaid, 45);
 
@@ -2090,7 +2118,7 @@ module.exports = function createVngEvents({
     s.totalSpent += pts;
     s.dailySpent[dayK] = (s.dailySpent[dayK] || 0) + pts;
     s.monthlySpent[mWin.key] = (s.monthlySpent[mWin.key] || 0) + pts;
-    s.quarterlySpent[qWin.key] = (s.quarterlySpent[qWin.key] || 0) + pts;
+    s.quarterlySpent[qWin.progressKey] = (s.quarterlySpent[qWin.progressKey] || 0) + pts;
     s.yearlySpent[yWin.key] = (s.yearlySpent[yWin.key] || 0) + pts;
     pruneHistory(s.dailySpent, 45);
 
@@ -2151,8 +2179,8 @@ module.exports = function createVngEvents({
       monthSpent: s.monthlySpent[mWin.key] || 0,
       monthStreakDays: monthPaidDaysCount(s, mWin, config.topup?.streak?.dailyThreshold || 100),
       quarterKey: qWin.key,
-      quarterPaid: s.quarterlyPaid[qWin.key] || 0,
-      quarterSpent: s.quarterlySpent[qWin.key] || 0,
+      quarterPaid: quarterPaidOf(s, qWin),
+      quarterSpent: quarterSpentOf(s, qWin),
       yearKey: yWin.key,
       yearPaid: s.yearlyPaid[yWin.key] || 0,
       yearSpent: s.yearlySpent[yWin.key] || 0,
@@ -2170,6 +2198,7 @@ module.exports = function createVngEvents({
       seasonMode: runtime.seasonMode,
       monthMode: runtime.monthMode,
       offlineBonusEnabled: runtime.offlineBonusEnabled,
+      humanPriorityTop: runtime.humanPriorityTop,
       serverOpenDays: serverOpenDays(t),
       activeMonth: `${pad2(mWin.month)}/${mWin.year}`,
       activeMonthTheme: mTheme,
@@ -2221,6 +2250,11 @@ module.exports = function createVngEvents({
   function setOfflineBonus(enabled) {
     runtime.offlineBonusEnabled = !!enabled;
     return runtime.offlineBonusEnabled;
+  }
+
+  function setHumanPriorityTop(enabled) {
+    runtime.humanPriorityTop = !!enabled;
+    return runtime.humanPriorityTop;
   }
 
   function setServerOpenDays(days, t = now()) {
@@ -2403,6 +2437,7 @@ module.exports = function createVngEvents({
     setSeasonMode,
     setMonthMode,
     setOfflineBonus,
+    setHumanPriorityTop,
     setServerOpenDays,
     sendTopupInfo,
     sendTopupHud,
