@@ -1082,12 +1082,12 @@ wss.on("connection", (ws, req) => {
         // A dead player may only read/panel/chat/revive: reject gameplay mutations centrally.
         if (gameplay.death.dead(ws) && deadPolicy.blocks(id)) { deadPolicy.reject(ws, id); continue; }
         if (gameplay.handle(ws, id, b)) continue;
-        // Local world travel costs 1 tpoint for classic scenes (< 20301) and is FREE (status=1) for all expansion / Tam Giới / Vũ Trụ / Hồng Hoang scenes (>= 20301).
+        // Local world travel costs 1 tpoint between classic scenes, and is FREE (status=1) whenever entering or leaving any expansion / Tam Giới / Vũ Trụ / Hồng Hoang scene (>= 20301) or holding VIP title.
         if (id === 2040) {
           if (!ws.ready) continue;
           const target = b.readInt32BE(0);
           if (!scenes.has(target)) continue;
-          const isFreeExp = target >= 20301;
+          const isFreeExp = target >= 20301 || r.scene >= 20301 || Boolean(r.vipTitle);
           send(ws, 2060, w => w.i32(target).i32(isFreeExp ? 0 : 1).u8(isFreeExp ? 1 : 0));
           continue;
         }
@@ -1102,7 +1102,7 @@ wss.on("connection", (ws, req) => {
             notice("Không thể dịch chuyển khi đã tử vong.");
             continue;
           }
-          const fee = target >= 20301 ? 0 : 1;
+          const fee = (target >= 20301 || r.scene >= 20301 || Boolean(r.vipTitle)) ? 0 : 1;
           if (fee > 0 && (!Number.isFinite(r.wallet?.gold) || r.wallet.gold < fee)) {
             notice("Không đủ tpoint để dịch chuyển (cần 1 tpoint).");
             continue;
