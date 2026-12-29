@@ -21,9 +21,11 @@ const growth = require('../gameplay/mount-growth.cjs');
 const { definitions: titleDefinitions, holders: titleHolders } = require('../gameplay/titles.cjs');
 const meridianCfg = require('../../data/meridian.json');
 const itemBuffRules = require('../gameplay/item-buffs.cjs');
-const { ACTIONS, AdminError, int, TRAINING_STANCES, upgradeItems, kungfuSummary, weaponSummary, POINT_NAMES, HEAD_MIN, HEAD_MAX, GUILD_RANKS, taskDefinitions, gearSets } = require('./actions.cjs');
+const { ACTIONS, AdminError, int, TRAINING_STANCES, upgradeItems, kungfuSummary, amuletSummary, weaponSummary, POINT_NAMES, HEAD_MIN, HEAD_MAX, GUILD_RANKS, taskDefinitions, gearSets } = require('./actions.cjs');
 const { makeVip, growMount, grantable, learnable, SKILL_GROUPS } = require('./vip.cjs');
 const payCatalog = require('../../data/pay-packages.json');
+const equipUpgradeCfg = require('../../data/equip-upgrade.json');
+const biguanMod = require('../gameplay/biguan.cjs');
 
 const PAGE = path.join(__dirname, '../../public/admin.html');
 const MIN_TOKEN = 16;
@@ -43,6 +45,7 @@ module.exports = function createAdmin({
   transfer, landing, scenes, accounts, createRole, removeRole, onDeleteRole = null, clients = new Set(),
   systemEvents = null, vngEvents = null, flashshop = null, tetEvents = null,
   worldEvents = null, mail = null, vipMall = null, tenmau = null, cloneBots = null,
+  onConfigChange = null, backups = null,
   bossStatus = () => [], invalidateRoleCache = () => {}, log = console.log,
 }) {
   const open = local === true && !allowRemote;
@@ -71,6 +74,24 @@ module.exports = function createAdmin({
     mountGrade: growth.rules.maxGrade,
     trainingStances: TRAINING_STANCES,
     longChauMax: meridianCfg.longChauMax,
+    forge: {
+      maxStars: equipUpgradeCfg.strengthen?.maxLevel || 15,
+      maxInnate: equipUpgradeCfg.innate?.maxLevel || 10,
+      maxAscend: equipUpgradeCfg.ascend?.maxLevel || 5,
+      maxSockets: equipUpgradeCfg.gems?.maxSockets || 5,
+      gems: Object.entries(equipUpgradeCfg.gems?.catalog || {}).map(([id, g]) => ({
+        id: Number(id), name: g.name, type: g.type, val: g.val,
+      })),
+      optTypes: [
+        { type: 1, label: 'Tấn công' },
+        { type: 2, label: 'Phòng thủ' },
+        { type: 3, label: 'Bạo kích' },
+        { type: 4, label: 'Né tránh' },
+        { type: 5, label: 'Sinh lực (HP)' },
+        { type: 6, label: 'Nội lực (MP)' },
+        { type: 7, label: 'Thể lực' },
+      ],
+    },
     scenes: [...scenes.values()].map(s => ({ id: s.id, name: s.name })).sort((a, b) => a.id - b.id),
   };
   const catalogJson = Buffer.from(JSON.stringify({ ok: true, ...catalog }));
@@ -92,7 +113,21 @@ module.exports = function createAdmin({
   }
   function itemRow(it) {
     const d = itemById.get(it.id);
-    return { slot: it.slot, id: it.id, count: it.count || 1, name: d?.name || `#${it.id}`, kind: d?.kind ?? 1, position: d?.position || 0, icon: d ? d.iconBig ?? d.icon : 0, ...itemLook(d) };
+    return {
+      slot: it.slot,
+      id: it.id,
+      count: it.count || 1,
+      name: d?.name || `#${it.id}`,
+      kind: d?.kind ?? 1,
+      position: d?.position || 0,
+      icon: d ? d.iconBig ?? d.icon : 0,
+      stars: Array.isArray(it.stars) ? it.stars.filter(s => s > 0).length : 0,
+      innate: it.innate || 0,
+      ascend: it.ascend || 0,
+      gems: Array.isArray(it.gems) ? it.gems.map(g => ({ id: g.id, type: g.type, val: g.val })) : [],
+      opts: Array.isArray(it.opts) ? it.opts.map(o => ({ type: o.type, val: o.val })) : [],
+      ...itemLook(d),
+    };
   }
   // The guild this character belongs to, read the same way guild.cjs reads it.
   function guildOf(r, allRoles, allGuilds) {
@@ -136,6 +171,15 @@ module.exports = function createAdmin({
       },
       training: { stance: r.training?.dichCanKinhStance || 0 },
       kungfu: kungfuSummary(r),
+      amulet: amuletSummary(r),
+      biguan: {
+        seconds: r.biguan?.startAt ? Math.min(biguanMod.packets.MAX_SECONDS, Math.max(0, Math.floor((Date.now() - r.biguan.startAt) / 1000))) : 0,
+        max: biguanMod.packets.MAX_SECONDS,
+      },
+      feast: {
+        day: r.feast?.day || '',
+        gifts: Array.isArray(r.feast?.gifts) ? r.feast.gifts.length : 0,
+      },
       weapon: weaponSummary(r),
       tasks: {
         active: Object.keys(r.tasks?.active || {}).map(Number),
@@ -149,6 +193,7 @@ module.exports = function createAdmin({
       seals: { foot: r.langbaSeals?.footUntil || 0, mount: r.langbaSeals?.mountUntil || 0, learned: !!r.known?.[58007] },
       mall: { day: r.mallPurchases?.day || '', rows: Object.keys(r.mallPurchases?.rows || {}).length },
       vngEvents: vngEvents ? vngEvents.roleSummary(r) : null,
+      passes: vngEvents?.passSummary ? vngEvents.passSummary(r) : null,
       titleShowAll: r.titles?.showAll !== false,
       // `owned` is what the game shows (ranking, earned or granted); `granted` is the hand-out itself.
       titles: titleDefinitions.map(d => ({
@@ -245,6 +290,13 @@ module.exports = function createAdmin({
         }
         r.inventory = staged.inventory;
         message = `Đã tặng Gói Đạo Cụ Đại Hội Sự Kiện VNG (Thông Tím, Túi Như Ý, Đá Huyền Hoàng, Rương Tử Kim/Kim Cương, Chùy Tím, Đĩnh Bạc, Đại Hồng Bao, Hòm Tự Chọn) cho ${r.name}!`;
+      } else if (kind === 'pass') {
+        const passKind = b.passKind === 'monthly' ? 'monthly' : 'weekly';
+        const days = int(b.days ?? (passKind === 'monthly' ? 30 : 7), 1, 365, 'Số ngày thẻ');
+        const ps = vngEvents.activatePass(ws || r, passKind, days);
+        message = passKind === 'monthly'
+          ? `Đã kích hoạt/gia hạn Thẻ Tháng Chí Tôn (+${days} ngày, hiện còn ${ps?.monthlyDaysLeft || days} ngày) và phát lương hôm nay vào Thư cho ${r.name}!`
+          : `Đã kích hoạt/gia hạn Thẻ Tuần Hoàng Kim (+${days} ngày, hiện còn ${ps?.weeklyDaysLeft || days} ngày) và phát lương hôm nay vào Thư cho ${r.name}!`;
       } else {
         throw new AdminError('Thao tác sự kiện VNG trên nhân vật không hợp lệ.');
       }
@@ -451,7 +503,8 @@ module.exports = function createAdmin({
           message = `Đã phát lệnh cho ${n} Cấm Vệ Quân Tương Dương đồng loạt quỳ gối cung nghênh!`;
         } else if (b.action === 'options') {
           worldEvents.setOptions(b);
-          message = 'Đã cập nhật cấu hình tự động xoay vòng Sự Kiện Bản Đồ & chu kỳ BOSS Liên Tục!';
+          await onConfigChange?.();
+          message = 'Đã cập nhật & lưu cấu hình tự động xoay vòng Sự Kiện Bản Đồ & chu kỳ BOSS Liên Tục!';
         } else {
           throw new AdminError('Thao tác Sự Kiện Bản Đồ không hợp lệ.');
         }
@@ -491,6 +544,7 @@ module.exports = function createAdmin({
         } else {
           throw new AdminError('Thao tác cửa hàng không hợp lệ.');
         }
+        await onConfigChange?.();
         log(`[admin] ${ip} shops ${JSON.stringify(b)}`);
         return json({
           ok: true,
@@ -671,6 +725,7 @@ module.exports = function createAdmin({
         } else {
           throw new AdminError('Thao tác sự kiện không hợp lệ.');
         }
+        await onConfigChange?.();
         log(`[admin] ${ip} events ${JSON.stringify(b)}`);
         return json({
           ok: true,
@@ -685,6 +740,40 @@ module.exports = function createAdmin({
           clones: cloneBots ? cloneBots.status() : null,
           bosses: bossStatus(),
         });
+      }
+      if (req.method === 'GET' && route === 'backups') {
+        if (!backups) throw new AdminError('Máy chủ chưa bật tính năng Sao lưu Snapshot.');
+        return json({ ok: true, backups: await backups.list() });
+      }
+      if (req.method === 'GET' && route === 'backups/download') {
+        if (!backups) throw new AdminError('Máy chủ chưa bật tính năng Sao lưu Snapshot.');
+        const name = String(new URL(req.url, 'http://x').searchParams.get('name') || '').trim();
+        const buf = await backups.read(name);
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Disposition': `attachment; filename="${name.replace(/[^a-zA-Z0-9_.-]/g, '_')}"`,
+          'Cache-Control': 'no-store',
+        });
+        return res.end(buf);
+      }
+      if (req.method === 'POST' && route === 'backups') {
+        if (!backups) throw new AdminError('Máy chủ chưa bật tính năng Sao lưu Snapshot.');
+        const b = await body(req);
+        let message;
+        if (b.action === 'create') {
+          const created = await backups.create(String(b.label || 'manual'));
+          message = `Đã tạo bản sao lưu Snapshot [${created.name}] (${created.roleCount} nhân vật)!`;
+        } else if (b.action === 'restore') {
+          const out = await backups.restore(String(b.name || ''));
+          message = `Đã khôi phục thành công máy chủ về Snapshot [${out.name}] (${out.roleCount} nhân vật)! Bản sao lưu an toàn trước khôi phục: ${out.preBackupName}.`;
+        } else if (b.action === 'delete') {
+          await backups.remove(String(b.name || ''));
+          message = `Đã xóa bản sao lưu [${b.name}].`;
+        } else {
+          throw new AdminError('Thao tác sao lưu không hợp lệ.');
+        }
+        log(`[admin] ${ip} backups ${JSON.stringify(b)}`);
+        return json({ ok: true, message, backups: await backups.list() });
       }
       if (req.method === 'GET' && route === 'roles') {
         const q = String(new URL(req.url, 'http://x').searchParams.get('q') || '').trim().toLowerCase();

@@ -469,6 +469,7 @@
 </div>
 
 <div id="create-modal" class="modal-backdrop hidden"></div>
+<div id="forge-modal" class="modal-backdrop hidden"></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -490,6 +491,7 @@ const NAV_GROUPS = [
     items: [
       { id: 'overview', label: 'Tổng quan máy chủ' },
       { id: 'players', label: 'Danh sách nhân vật', countKey: 'humans' },
+      { id: 'backups', label: 'Sao lưu & Khôi phục', countKey: 'backups' },
     ],
   },
   {
@@ -519,7 +521,7 @@ const isCharGear = d => d.kind === 2 && d.position >= 1 && d.position < 21;
 const isMountGear = d => d.kind === 2 && d.position >= 21 && d.position <= 31;
 
 let token = sessionStorage.getItem(KEY) || '';
-let catalog = null, catalogItemById = new Map(), current = null, eventsData = null, allRolesCache = [];
+let catalog = null, catalogItemById = new Map(), current = null, eventsData = null, allRolesCache = [], backupsList = [];
 let viewMode = 'overview';
 
 // Independent sub-tab state so switching keeps each screen compact and single-purpose
@@ -657,7 +659,7 @@ async function start() {
     $('app').classList.remove('hidden');
     $('logout').classList.toggle('hidden', me.open);
     if (token) sessionStorage.setItem(KEY, token);
-    const [catData] = await Promise.all([api('catalog'), loadRoles(), refreshEvents(false)]);
+    const [catData] = await Promise.all([api('catalog'), loadRoles(), refreshEvents(false), loadBackups(false)]);
     catalog = catData;
     catalogItemById = new Map((catalog.items || []).map(i => [i.id, i]));
     renderAll();
@@ -669,6 +671,15 @@ async function start() {
 async function loadRoles() {
   const data = await api('roles');
   allRolesCache = data.roles || [];
+}
+
+async function loadBackups(showErr = true) {
+  try {
+    const data = await api('backups');
+    backupsList = data.backups || [];
+  } catch (e) {
+    if (showErr) toast(e.message, false);
+  }
 }
 
 let lastEventsFetchAt = 0;
@@ -687,6 +698,7 @@ function navCounts() {
   const cl = eventsData?.clones;
   return {
     humans: String(humans),
+    backups: backupsList.length ? String(backupsList.length) : '',
     mapEvent: we?.activeEvent ? 'Đang mở' : '',
     bosses: we ? String((we.goldenBosses || []).length) : '',
     clones: cl ? String(cl.onlineClones || 0) : '',
@@ -728,6 +740,7 @@ function renderAll() {
   const titles = {
     overview: 'Tổng quan máy chủ',
     players: 'Danh sách nhân vật',
+    backups: 'Sao lưu & Khôi phục Snapshot',
     'map-events': 'Sự kiện biến đổi bản đồ',
     bosses: 'Quản lý BOSS',
     clones: 'Quần hùng Clone AI',
@@ -742,6 +755,7 @@ function renderAll() {
   const host = $('content');
   if (viewMode === 'role' && current) return renderRoleDetail(host);
   if (viewMode === 'players') return renderPlayersView(host);
+  if (viewMode === 'backups') return renderBackupsView(host);
   if (viewMode === 'map-events') return renderMapEventsView(host);
   if (viewMode === 'bosses') return renderBossesView(host);
   if (viewMode === 'clones') return renderClonesView(host);
@@ -829,6 +843,178 @@ async function roleAct(action, body = {}, confirmText) {
     toast(data.message);
     renderAll();
   } catch (e) { toast(e.message, false); }
+}
+
+// ============================================================================
+// MODAL: LÒ RÈN TRANG BỊ TRỰC QUAN (CƯỜNG HÓA, THIÊN SINH, THĂNG CẤP, NGỌC, TẨY LUYỆN)
+// ============================================================================
+function openForgeModal(it) {
+  const modal = $('forge-modal');
+  const fg = catalog?.forge || { maxStars: 15, maxInnate: 10, maxAscend: 5, maxSockets: 5, gems: [], optTypes: [] };
+  const starsIn = h('input', { type: 'number', min: '0', max: String(fg.maxStars), value: String(it.stars || 0) });
+  const innateIn = h('input', { type: 'number', min: '0', max: String(fg.maxInnate), value: String(it.innate || 0) });
+  const ascendIn = h('input', { type: 'number', min: '0', max: String(fg.maxAscend), value: String(it.ascend || 0) });
+
+  const gemSels = Array.from({ length: fg.maxSockets }, (_, idx) => {
+    const curGemId = it.gems?.[idx]?.id || 0;
+    return h('select', {}, [
+      h('option', { value: '0', text: '— Trống —', selected: !curGemId }),
+      ...fg.gems.map(g => h('option', { value: String(g.id), text: `${g.name} (+${g.val})`, selected: g.id === curGemId })),
+    ]);
+  });
+
+  const optRows = Array.from({ length: 5 }, (_, idx) => {
+    const curOpt = it.opts?.[idx] || { type: 0, val: 0 };
+    const typeSel = h('select', {}, [
+      h('option', { value: '0', text: '— Không dùng —', selected: !curOpt.type }),
+      ...fg.optTypes.map(o => h('option', { value: String(o.type), text: o.label, selected: o.type === curOpt.type })),
+    ]);
+    const valIn = h('input', { type: 'number', class: 'medium', min: '0', max: '1000000', value: String(curOpt.val || 0) });
+    return { typeSel, valIn };
+  });
+
+  const applyMaxPreset = () => {
+    starsIn.value = String(fg.maxStars);
+    innateIn.value = String(fg.maxInnate);
+    ascendIn.value = String(fg.maxAscend);
+    const defaultGems = [6101, 6102, 6104, 6106, 6105];
+    gemSels.forEach((sel, i) => { sel.value = String(defaultGems[i % defaultGems.length] || fg.gems[0]?.id || 0); });
+    const defaultOpts = [[1, 3500], [5, 18000], [2, 2200], [3, 600], [4, 600]];
+    optRows.forEach((row, i) => {
+      row.typeSel.value = String(defaultOpts[i][0]);
+      row.valIn.value = String(defaultOpts[i][1]);
+    });
+  };
+
+  const close = () => modal.classList.add('hidden');
+  modal.onclick = e => { if (e.target === modal) close(); };
+
+  modal.replaceChildren(
+    h('form', {
+      class: 'modal',
+      style: 'max-width:640px',
+      onsubmit: async e => {
+        e.preventDefault();
+        const gems = gemSels.map(s => Number(s.value)).filter(id => id > 0);
+        const opts = optRows
+          .map(r => ({ type: Number(r.typeSel.value), val: Math.max(0, Math.floor(Number(r.valIn.value) || 0)) }))
+          .filter(o => o.type >= 1 && o.type <= 7 && o.val > 0);
+        close();
+        await roleAct('equip-forge', {
+          slot: it.slot,
+          stars: Math.max(0, Math.floor(Number(starsIn.value) || 0)),
+          innate: Math.max(0, Math.floor(Number(innateIn.value) || 0)),
+          ascend: Math.max(0, Math.floor(Number(ascendIn.value) || 0)),
+          gems,
+          opts,
+        });
+      },
+    },
+      h('div', { class: 'panel-head' },
+        h('h2', { text: `Lò Rèn Trang Bị: ${it.name}` }),
+        h('button', { type: 'button', class: 'ghost', text: 'Đóng', onclick: close })),
+      h('div', { class: 'row', style: 'margin-top:0;margin-bottom:12px' },
+        h('span', { class: 'muted', text: `Vị trí: ${it.slot < 100 ? slotName(it.slot) : 'Ô túi ' + (it.slot - 99)} · Mã #${it.id}` }),
+        h('span', { class: 'spacer' }),
+        h('button', { type: 'button', class: 'accent', text: '⚡ Điền nhanh Max +15 · 5 Ngọc · 5 Dòng Cực Phẩm', onclick: applyMaxPreset })),
+      h('div', { class: 'form-grid' },
+        h('label', {}, `Cường hóa (0–${fg.maxStars} sao)`, starsIn),
+        h('label', {}, `Thiên sinh (0–${fg.maxInnate})`, innateIn),
+        h('label', {}, `Thăng cấp (0–${fg.maxAscend})`, ascendIn)),
+      h('div', { class: 'divider' }),
+      h('h3', { text: `Khảm đá quý (${fg.maxSockets} lỗ khảm)` }),
+      h('div', { class: 'form-grid' }, gemSels.map((sel, i) => h('label', {}, `Lỗ khảm ${i + 1}`, sel))),
+      h('div', { class: 'divider' }),
+      h('h3', { text: 'Thuộc tính Tẩy luyện (tối đa 5 dòng)' }),
+      ...optRows.map((row, i) => h('div', { class: 'row', style: 'margin-top:6px' },
+        h('span', { class: 'muted', style: 'width:62px', text: `Dòng ${i + 1}:` }),
+        row.typeSel,
+        row.valIn)),
+      h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:18px' },
+        h('button', { type: 'button', text: 'Hủy', onclick: close }),
+        h('button', { type: 'submit', class: 'primary', text: 'Lưu chỉ số rèn ngay' }))));
+  modal.classList.remove('hidden');
+}
+
+// ============================================================================
+// SAO LƯU & KHÔI PHỤC SNAPSHOT MÁY CHỦ
+// ============================================================================
+function renderBackupsView(host) {
+  const labelIn = h('input', { class: 'medium', placeholder: 'Ghi chú (vd: truoc-update)', value: 'manual' });
+  const fmtBytes = b => b >= 1048576 ? `${(b / 1048576).toFixed(2)} MB` : `${Math.max(1, Math.round((b || 0) / 1024))} KB`;
+
+  const downloadSnapshot = async name => {
+    try {
+      const res = await fetch(`/admin-api/backups/download?name=${encodeURIComponent(name)}`, {
+        headers: { 'X-VLCM-Admin': '1', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+      });
+      if (!res.ok) throw Error(`Không tải được tệp (${res.status}).`);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = h('a', { href: url, download: name });
+      document.body.append(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (e) { toast(e.message, false); }
+  };
+
+  const backupAct = async (body, confirmMsg) => {
+    if (confirmMsg && !confirm(confirmMsg)) return;
+    try {
+      const out = await api('backups', body);
+      backupsList = out.backups || [];
+      toast(out.message);
+      if (body.action === 'restore') {
+        current = null;
+        await Promise.all([loadRoles(), refreshEvents(false)]);
+      }
+      renderAll();
+    } catch (e) { toast(e.message, false); }
+  };
+
+  host.replaceChildren(
+    h('div', { class: 'panel' },
+      h('div', { class: 'panel-head' },
+        h('div', {},
+          h('h2', { style: 'margin-bottom:4px', text: 'Trung tâm Sao lưu & Khôi phục dữ liệu (Snapshot JSON)' }),
+          h('p', { class: 'muted', style: 'margin:0', text: 'Sao lưu toàn bộ nhân vật, tài khoản local, Bang hội, Clone AI và cấu hình Sự kiện/Cửa hàng. Trước mỗi lần khôi phục, hệ thống tự động tạo thêm 1 bản sao lưu an toàn.' })),
+        h('div', { class: 'row', style: 'margin:0' },
+          labelIn,
+          h('button', {
+            type: 'button',
+            class: 'primary',
+            text: '+ Tạo bản sao lưu ngay',
+            onclick: () => backupAct({ action: 'create', label: labelIn.value.trim() || 'manual' }),
+          }))),
+      h('div', { class: 'divider' }),
+      backupsList.length ? h('div', { class: 'table-box table-scroll' }, h('table', {},
+        h('thead', {}, h('tr', {},
+          h('th', { text: 'Tên tệp Snapshot' }),
+          h('th', { text: 'Thời điểm tạo' }),
+          h('th', { class: 'num', text: 'Nhân vật' }),
+          h('th', { class: 'num', text: 'Dung lượng' }),
+          h('th'))),
+        h('tbody', {}, backupsList.map(bk => h('tr', {},
+          h('td', {}, h('strong', { text: bk.name })),
+          h('td', { class: 'muted', text: new Date(bk.createdAt).toLocaleString('vi-VN') }),
+          h('td', { class: 'num', text: bk.roleCount !== null && bk.roleCount !== undefined ? fmt(bk.roleCount) : '—' }),
+          h('td', { class: 'num muted', text: fmtBytes(bk.size) }),
+          h('td', { class: 'actions' },
+            h('button', { type: 'button', text: 'Tải về', onclick: () => downloadSnapshot(bk.name) }),
+            h('button', {
+              type: 'button',
+              class: 'accent',
+              text: 'Khôi phục',
+              onclick: () => backupAct({ action: 'restore', name: bk.name }, `Khôi phục toàn bộ máy chủ về bản sao lưu "${bk.name}"? Người chơi đang online sẽ tự động đăng nhập lại.`),
+            }),
+            h('button', {
+              type: 'button',
+              class: 'danger',
+              text: 'Xóa',
+              onclick: () => backupAct({ action: 'delete', name: bk.name }, `Xóa vĩnh viễn tệp sao lưu "${bk.name}"?`),
+            })))))))
+        : h('p', { class: 'muted', text: 'Chưa có bản sao lưu Snapshot nào. Hãy bấm "+ Tạo bản sao lưu ngay" ở góc trên để lưu mốc dữ liệu đầu tiên.' })));
 }
 
 // ============================================================================
@@ -1796,13 +1982,19 @@ function renderRoleStatsTab(r) {
   syncPts();
 
   const pointsPanel = h('div', { class: 'panel' },
-    h('h2', { text: 'Phân bổ điểm tiềm năng' }),
+    h('h2', { text: 'Phân bổ điểm tiềm năng & Đổi môn phái' }),
     h('div', { class: 'form-grid' }, catalog.pointNames.map((name, i) =>
       h('label', {}, name[0].toUpperCase() + name.slice(1), ptInputs[i]))),
     leftNote,
     h('div', { class: 'row', style: 'margin-top:16px' },
       h('button', { type: 'button', class: 'primary', text: 'Lưu tiềm năng', onclick: () => roleAct('points', { points: ptInputs.map(el => Number(el.value) || 0) }) }),
-      h('button', { type: 'button', text: 'Tẩy điểm về 0', onclick: () => roleAct('points-reset', {}) })));
+      h('button', { type: 'button', text: 'Tẩy điểm về 0', onclick: () => roleAct('points-reset', {}) })),
+    h('div', { class: 'divider' }),
+    h('h3', { text: `Đổi môn phái trực tiếp (Hiện tại: ${partyName(r.party)})` }),
+    h('p', { class: 'muted', text: 'Tự động ánh xạ toàn bộ cấp kỹ năng môn phái hiện tại sang bộ chiêu thức tương ứng của phái mới.' }),
+    h('div', { class: 'row', style: 'margin-top:8px' },
+      segControl([[1, 'Thiếu Lâm'], [2, 'Toàn Chân'], [3, 'Cổ Mộ'], [4, 'Đào Hoa']], r.party,
+        p => { if (p !== r.party) roleAct('sect', { party: p }, `Chuyển ${r.name} sang phái ${partyName(p)} và chuyển đổi toàn bộ kỹ năng phái?`); })));
 
   return h('div', { class: 'split-2' }, basicForm, pointsPanel);
 }
@@ -1841,13 +2033,19 @@ function renderRoleVngTab(r) {
   const tpIn = h('input', { type: 'number', class: 'medium', value: '5000', min: '1', max: '10000000' });
   const spIn = h('input', { type: 'number', class: 'medium', value: '2000', min: '1', max: '10000000' });
 
+  const ps = r.passes || { weeklyActive: false, monthlyActive: false, weeklyDaysLeft: 0, monthlyDaysLeft: 0 };
   return h('div', { class: 'panel' },
     h('div', { class: 'metrics' },
       metric('Tổng tích nạp trọn đời', `${fmt(v.totalPaid)} TP`),
       metric('Nạp hôm nay', `${fmt(v.todayPaid)} TP`),
       metric('Nạp Tuần / Tháng', `${fmt(v.weekPaid)} / ${fmt(v.monthPaid)} TP`),
       metric(`Nạp Quý (${v.quarterKey})`, `${fmt(v.quarterPaid)} TP`),
-      metric('Tiêu hôm nay / Quý', `${fmt(v.todaySpent)} / ${fmt(v.quarterSpent)} TP`)),
+      metric('Thẻ Tuần / Thẻ Tháng', `${ps.weeklyActive ? ps.weeklyDaysLeft + ' ngày' : 'Chưa mở'} · ${ps.monthlyActive ? ps.monthlyDaysLeft + ' ngày' : 'Chưa mở'}`)),
+
+    h('div', { class: 'row' },
+      h('span', { class: 'muted', style: 'min-width:135px', text: 'Đặc quyền Thẻ VIP:' }),
+      h('button', { type: 'button', class: 'primary', text: '+ Kích hoạt / Gia hạn Thẻ Tuần (7 ngày)', onclick: () => roleAct('vng-event', { kind: 'pass', passKind: 'weekly', days: 7 }) }),
+      h('button', { type: 'button', class: 'accent', text: '+ Kích hoạt / Gia hạn Thẻ Tháng (30 ngày)', onclick: () => roleAct('vng-event', { kind: 'pass', passKind: 'monthly', days: 30 }) })),
 
     h('div', { class: 'row' },
       h('span', { class: 'muted', style: 'min-width:135px', text: 'Cộng mốc Nạp VNG:' }),
@@ -1870,18 +2068,37 @@ function renderRoleVngTab(r) {
       h('button', { type: 'button', class: 'danger', text: 'Xóa bộ đếm Nạp/Tiêu về 0', onclick: () => roleAct('vng-event', { kind: 'reset', scope: 'counters' }, `Xóa toàn bộ bộ đếm Nạp/Tiêu của ${r.name}?`) })));
 }
 
+function forgeSummaryText(it) {
+  const tags = [];
+  if (it.stars > 0) tags.push(`+${it.stars}★`);
+  if (it.innate > 0) tags.push(`TS ${it.innate}`);
+  if (it.ascend > 0) tags.push(`TC ${it.ascend}`);
+  if (it.gems?.length > 0) tags.push(`${it.gems.length} Ngọc`);
+  if (it.opts?.length > 0) tags.push(`${it.opts.length} Dòng`);
+  return tags.length ? `  [${tags.join(' · ')}]` : '';
+}
+
 function renderItemRowsTable(rows, worn) {
   if (!rows.length) return h('p', { class: 'muted', text: worn ? 'Nhân vật chưa mặc trang bị nào.' : 'Túi đồ đang trống.' });
   return h('div', { class: 'table-box table-scroll' }, h('table', {},
-    h('thead', {}, h('tr', {}, h('th', { text: worn ? 'Vị trí mặc' : 'Ô túi' }), h('th', { text: 'Vật phẩm' }), h('th', { class: 'num', text: 'Số lượng' }), h('th', { class: 'num', text: 'Mã ID' }), h('th'))),
-    h('tbody', {}, rows.map(it => h('tr', {},
-      h('td', { class: 'muted', text: worn ? slotName(it.slot) : `Ô ${it.slot - 99}` }),
-      h('td', {}, itemIcon(it), itemName(it)),
-      h('td', { class: 'num', text: fmt(it.count) }),
-      h('td', { class: 'num muted', text: `#${it.id}` }),
-      h('td', { class: 'actions' },
-        !worn && it.count > 1 ? h('button', { type: 'button', text: '-1', onclick: () => roleAct('item-remove', { slot: it.slot, count: 1 }) }) : null,
-        h('button', { type: 'button', class: 'danger', text: 'Xóa', onclick: () => roleAct('item-remove', { slot: it.slot }, `Xóa ${it.count} x ${it.name}?`) })))))));
+    h('thead', {}, h('tr', {}, h('th', { text: worn ? 'Vị trí mặc' : 'Ô túi' }), h('th', { text: 'Vật phẩm & Rèn luyện' }), h('th', { class: 'num', text: 'Số lượng' }), h('th', { class: 'num', text: 'Mã ID' }), h('th'))),
+    h('tbody', {}, rows.map(it => {
+      const def = catalogItemById.get(it.id) || it;
+      const canForge = isCharGear(def);
+      const forgeTag = forgeSummaryText(it);
+      return h('tr', {},
+        h('td', { class: 'muted', text: worn ? slotName(it.slot) : `Ô ${it.slot - 99}` }),
+        h('td', {},
+          itemIcon(it),
+          itemName(it),
+          forgeTag ? h('span', { class: 'muted', style: 'font-weight:600;color:#d97706', text: forgeTag }) : null),
+        h('td', { class: 'num', text: fmt(it.count) }),
+        h('td', { class: 'num muted', text: `#${it.id}` }),
+        h('td', { class: 'actions' },
+          canForge ? h('button', { type: 'button', class: 'primary', text: 'Rèn chỉ số', onclick: () => openForgeModal(it) }) : null,
+          !worn && it.count > 1 ? h('button', { type: 'button', text: '-1', onclick: () => roleAct('item-remove', { slot: it.slot, count: 1 }) }) : null,
+          h('button', { type: 'button', class: 'danger', text: 'Xóa', onclick: () => roleAct('item-remove', { slot: it.slot }, `Xóa ${it.count} x ${it.name}?`) })));
+    }))));
 }
 
 function renderRoleItemsTab(r) {
@@ -2095,7 +2312,55 @@ function renderRoleCultivationTab(r) {
       ['meridian', 'Kinh mạch Chân Long & Ấn Lăng Ba'],
       ['kungfu', 'Tuyệt học Công pháp'],
       ['weapon', 'Ám khí · Thần cung · Đan điền'],
+      ['extra', 'Hộ Thân Phù · Bế Quan · Yến Tiệc'],
     ], roleCultSub, v => { roleCultSub = v; renderAll(); }));
+
+  if (roleCultSub === 'extra') {
+    const am = r.amulet || { grade: 0, max: 8, legend: false, relics: 0 };
+    const bg = r.biguan || { seconds: 0, max: 43200 };
+    const fsInfo = r.feast || { day: '', gifts: 0 };
+    const maxBgHours = Math.max(1, Math.round((bg.max || 43200) / 3600));
+    const amGradeIn = h('input', { type: 'number', class: 'small', min: '0', max: String(am.max || 8), value: String(am.grade || 0) });
+    const amRelicsIn = h('input', { type: 'number', class: 'small', min: '0', max: '5', value: String(am.relics || 0) });
+    const amLegendChk = h('input', { type: 'checkbox', checked: !!am.legend });
+    const bgHoursIn = h('input', { type: 'number', class: 'small', min: '0', max: String(maxBgHours), value: String(Math.round((bg.seconds || 0) / 3600)) });
+
+    return h('div', { class: 'panel' },
+      bar,
+      h('div', { class: 'metrics' },
+        metric('Hộ Thân Phù', am.grade ? `Cấp ${am.grade}/${am.max}${am.legend ? ' (Thần Long)' : ''}` : 'Chưa trang bị'),
+        metric('Xá Lợi khảm', `${am.relics || 0} / 5 viên`),
+        metric('Giờ Bế Quan tích lũy', `${Math.floor((bg.seconds || 0) / 3600)}h ${Math.floor(((bg.seconds || 0) % 3600) / 60)}p`),
+        metric('Lì xì Yến Tiệc chờ nhận', `${fsInfo.gifts || 0} bao`)),
+      h('h3', { text: 'Hộ Thân Phù & Xá Lợi Truyền Thuyết' }),
+      h('div', { class: 'row', style: 'margin-top:6px' },
+        h('span', { class: 'muted', text: `Cấp (0–${am.max || 8}):` }), amGradeIn,
+        h('span', { class: 'muted', text: 'Số Xá Lợi tối đa (0–5):' }), amRelicsIn,
+        h('label', {}, amLegendChk, ' Thần Long Truyền Thuyết (Cấp 8)'),
+        h('button', {
+          type: 'button',
+          class: 'primary',
+          text: 'Lưu Hộ Thân Phù',
+          onclick: () => roleAct('amulet', {
+            grade: Number(amGradeIn.value) || 0,
+            relics: Number(amRelicsIn.value) || 0,
+            legend: amLegendChk.checked && (Number(amGradeIn.value) || 0) >= (am.max || 8),
+          }),
+        }),
+        h('button', {
+          type: 'button',
+          class: 'accent',
+          text: '⚡ Max Hộ Thân Phù Cấp 8 + 5 Xá Lợi',
+          onclick: () => roleAct('amulet', { grade: am.max || 8, legend: true, relics: 5 }),
+        })),
+      h('div', { class: 'divider' }),
+      h('h3', { text: 'Bế Quan Tu Luyện & Yến Tiệc Phu Thê' }),
+      h('div', { class: 'row', style: 'margin-top:6px' },
+        h('span', { class: 'muted', text: `Giờ tích lũy (0–${maxBgHours}h):` }), bgHoursIn,
+        h('button', { type: 'button', text: 'Đặt giờ Bế Quan', onclick: () => roleAct('biguan', { seconds: Math.min(bg.max || 43200, Math.max(0, Math.round((Number(bgHoursIn.value) || 0) * 3600))) }) }),
+        h('button', { type: 'button', class: 'primary', text: 'Đầy 100% Bế Quan (Sẵn sàng lĩnh)', onclick: () => roleAct('biguan', { full: true }) }),
+        h('button', { type: 'button', text: 'Làm mới lượt dự Yến Tiệc hôm nay', onclick: () => roleAct('feast', { resetDaily: true }) })));
+  }
 
   if (roleCultSub === 'meridian') {
     const stance = h('select', {}, [
@@ -2317,7 +2582,7 @@ $('login-form').addEventListener('submit', e => { e.preventDefault(); token = $(
 $('logout').addEventListener('click', () => logout());
 $('open-create-modal').addEventListener('click', openCreateModal);
 $('reload').addEventListener('click', async () => {
-  await Promise.all([loadRoles(), refreshEvents(false)]);
+  await Promise.all([loadRoles(), refreshEvents(false), loadBackups(false)]);
   if (viewMode === 'role' && current) await openRole(current.id);
   else renderAll();
   toast('Đã đồng bộ dữ liệu máy chủ mới nhất.');

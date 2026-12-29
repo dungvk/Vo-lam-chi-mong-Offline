@@ -256,7 +256,17 @@ module.exports = function createTetEvents({
     throw Error('tet wish length');
   }
 
-  return { handle, sendCakeInfo, setEnabled, status, C, S };
+  function exportConfig() {
+    return { enabled };
+  }
+
+  function importConfig(cfg) {
+    if (!cfg || typeof cfg !== 'object') return false;
+    if (cfg.enabled !== undefined) enabled = !!cfg.enabled;
+    return true;
+  }
+
+  return { handle, sendCakeInfo, setEnabled, status, exportConfig, importConfig, C, S };
 };
 
 module.exports.C = C;

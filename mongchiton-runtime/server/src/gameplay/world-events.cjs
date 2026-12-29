@@ -506,6 +506,22 @@ module.exports = function createWorldEvents({
     };
   }
 
+  function exportConfig() {
+    return {
+      autoRotate,
+      rotateMinutes,
+      continuousBossEnabled,
+      continuousBossIntervalSec,
+      maxContinuousBosses,
+    };
+  }
+
+  function importConfig(cfg) {
+    if (!cfg || typeof cfg !== 'object') return false;
+    setOptions(cfg);
+    return true;
+  }
+
   return {
     tick,
     killed,
@@ -518,5 +534,7 @@ module.exports = function createWorldEvents({
     expMultiplierForScene,
     setOptions,
     status,
+    exportConfig,
+    importConfig,
   };
 };

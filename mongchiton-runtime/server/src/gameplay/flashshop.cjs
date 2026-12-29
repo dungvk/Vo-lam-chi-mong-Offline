@@ -232,7 +232,36 @@ module.exports = function createFlashShop({
     return true;
   }
 
-  return { login, handle, sendList, sendOn, resetStock, setEnabled, addItem, removeItem, status, C, S };
+  function exportConfig() {
+    return { enabled, rows: rows.map(r => ({ ...r })) };
+  }
+
+  function importConfig(cfg) {
+    if (!cfg || typeof cfg !== 'object') return false;
+    if (cfg.enabled !== undefined) enabled = !!cfg.enabled;
+    if (Array.isArray(cfg.rows)) {
+      rows.length = 0;
+      for (const raw of cfg.rows) {
+        const itemId = Number(raw?.item ?? raw?.itemId);
+        if (!defs.has(itemId)) continue;
+        rows.push({
+          id: Number(raw.id) || nextRowId++,
+          item: itemId,
+          money: Number(raw.money) === 2 ? 2 : 1,
+          price: Math.max(1, Math.floor(Number(raw.price) || 100)),
+          origin: Math.max(1, Math.floor(Number(raw.origin) || raw.price || 200)),
+          total: Math.max(0, Math.floor(Number(raw.total) || 0)),
+          perRole: Math.max(0, Math.floor(Number(raw.perRole) || 0)),
+          hours: Number(raw.hours) || 0,
+          bind: raw.bind !== 0 ? 1 : 0,
+        });
+      }
+      nextRowId = Math.max(100, ...rows.map(r => (r.id || 0) + 1));
+    }
+    return true;
+  }
+
+  return { login, handle, sendList, sendOn, resetStock, setEnabled, addItem, removeItem, status, exportConfig, importConfig, C, S };
 };
 
 module.exports.packets = { sizes: { 2840: 0, 2841: 6 } };

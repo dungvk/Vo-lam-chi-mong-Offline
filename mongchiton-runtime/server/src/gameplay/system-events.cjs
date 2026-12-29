@@ -402,6 +402,21 @@ module.exports = function createSystemEvents({
     };
   }
 
+  function exportConfig() {
+    return { overrides: JSON.parse(JSON.stringify(overrides)) };
+  }
+
+  function importConfig(cfg) {
+    if (!cfg || typeof cfg !== 'object' || !cfg.overrides) return false;
+    for (const k of ['x2Exp', 'arena', 'huashan']) {
+      const ov = cfg.overrides[k];
+      if (ov && ['auto', 'open', 'closed'].includes(ov.mode)) {
+        overrides[k] = { mode: ov.mode, until: Math.max(0, Number(ov.until) || 0) };
+      }
+    }
+    return true;
+  }
+
   return {
     config,
     tick,
@@ -421,6 +436,8 @@ module.exports = function createSystemEvents({
     sendDots,
     setOverride,
     status,
+    exportConfig,
+    importConfig,
   };
 };
 module.exports.NOTICE_WORLD = NOTICE_WORLD;

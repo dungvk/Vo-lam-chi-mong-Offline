@@ -672,6 +672,125 @@ const cloneBots = require("./gameplay/clone-bots.cjs")({
 const chatCommands = require("./gameplay/chat-commands.cjs")({
   send, clients, scenes, collision, gameplay, cloneBots, titles, transfer: transferScene, landing: landingPoint, save, flush: () => checkpoint.flush(),
 });
+function persistServerConfig() {
+  db.serverConfig = {
+    vipMall: gameplay.inventory.vipMall.exportConfig?.(),
+    flashshop: gameplay.flashshop.exportConfig?.(),
+    vngEvents: gameplay.vngEvents.exportConfig?.(),
+    worldEvents: gameplay.worldEvents.exportConfig?.(),
+    tetEvents: gameplay.tetEvents.exportConfig?.(),
+    systemEvents: gameplay.systemEvents.exportConfig?.(),
+  };
+  save();
+}
+function applyServerConfig(cfg) {
+  if (!cfg || typeof cfg !== "object") return;
+  gameplay.inventory.vipMall.importConfig?.(cfg.vipMall);
+  gameplay.flashshop.importConfig?.(cfg.flashshop);
+  gameplay.vngEvents.importConfig?.(cfg.vngEvents);
+  gameplay.worldEvents.importConfig?.(cfg.worldEvents);
+  gameplay.tetEvents.importConfig?.(cfg.tetEvents);
+  gameplay.systemEvents.importConfig?.(cfg.systemEvents);
+}
+const BACKUP_DIR = path.join(path.dirname(store), "backups");
+const BACKUP_NAME_RE = /^[a-zA-Z0-9_.-]+\.json$/;
+function resolveBackupFile(name) {
+  const clean = String(name || "").trim();
+  if (!BACKUP_NAME_RE.test(clean) || clean.includes("..")) {
+    throw new adminActions.AdminError("Tên bản sao lưu không hợp lệ.");
+  }
+  const full = path.resolve(BACKUP_DIR, clean);
+  if (!full.startsWith(path.resolve(BACKUP_DIR) + path.sep)) {
+    throw new adminActions.AdminError("Đường dẫn sao lưu không hợp lệ.");
+  }
+  return { clean, full };
+}
+const adminActions = require("./admin/actions.cjs");
+const backupManager = {
+  async list() {
+    if (!fs.existsSync(BACKUP_DIR)) return [];
+    const entries = await fs.promises.readdir(BACKUP_DIR, { withFileTypes: true });
+    const out = [];
+    for (const ent of entries) {
+      if (!ent.isFile() || !ent.name.endsWith(".json")) continue;
+      const full = path.join(BACKUP_DIR, ent.name);
+      try {
+        const st = await fs.promises.stat(full);
+        let roleCount = null;
+        if (st.size <= 25 * 1024 * 1024) {
+          try {
+            const parsed = JSON.parse(await fs.promises.readFile(full, "utf8"));
+            roleCount = Array.isArray(parsed?.roles) ? parsed.roles.length : null;
+          } catch {}
+        }
+        out.push({ name: ent.name, size: st.size, createdAt: Math.trunc(st.mtimeMs), roleCount });
+      } catch {}
+    }
+    return out.sort((a, b) => b.createdAt - a.createdAt);
+  },
+  async create(label = "snapshot") {
+    persistServerConfig();
+    await checkpoint.flush();
+    await fs.promises.mkdir(BACKUP_DIR, { recursive: true });
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}-${String(d.getMilliseconds()).padStart(3, "0")}`;
+    const slug = String(label || "snapshot")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-zA-Z0-9_-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 32) || "snapshot";
+    const name = `${stamp}-${slug}.json`;
+    const full = path.join(BACKUP_DIR, name);
+    const tmp = full + ".tmp";
+    const payload = JSON.stringify(db, null, 2);
+    await fs.promises.writeFile(tmp, payload, "utf8");
+    await fs.promises.rename(tmp, full);
+    const st = await fs.promises.stat(full);
+    return { name, size: st.size, createdAt: Math.trunc(st.mtimeMs), roleCount: (db.roles || []).length };
+  },
+  async read(name) {
+    const { full } = resolveBackupFile(name);
+    if (!fs.existsSync(full)) throw new adminActions.AdminError("Không tìm thấy bản sao lưu này.");
+    return fs.promises.readFile(full);
+  },
+  async remove(name) {
+    const { full } = resolveBackupFile(name);
+    if (!fs.existsSync(full)) throw new adminActions.AdminError("Không tìm thấy bản sao lưu này.");
+    await fs.promises.unlink(full);
+    return true;
+  },
+  async restore(name) {
+    const { clean, full } = resolveBackupFile(name);
+    if (!fs.existsSync(full)) throw new adminActions.AdminError("Không tìm thấy bản sao lưu này.");
+    let parsed;
+    try {
+      parsed = JSON.parse(await fs.promises.readFile(full, "utf8"));
+    } catch {
+      throw new adminActions.AdminError("Tệp sao lưu bị hỏng hoặc không đúng định dạng JSON.");
+    }
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.roles) || !Number.isFinite(parsed.next)) {
+      throw new adminActions.AdminError("Tệp sao lưu không chứa cấu trúc dữ liệu máy chủ hợp lệ.");
+    }
+    const pre = await backupManager.create("truoc-khoi-phuc");
+    cloneBots.disconnectAll();
+    for (const ws of [...clients]) {
+      if (!ws.isBot) {
+        send(ws, 112, (w) => w.u8(1).str("Máy chủ vừa khôi phục bản sao lưu dữ liệu. Vui lòng đăng nhập lại!"));
+        ws.close(4000, "Backup restore");
+      }
+    }
+    owners.clear();
+    for (const k of Object.keys(db)) delete db[k];
+    Object.assign(db, parsed);
+    applyServerConfig(db.serverConfig);
+    cloneBots.restore();
+    titles.sync();
+    save();
+    await checkpoint.flush();
+    return { name: clean, roleCount: db.roles.length, preBackupName: pre.name };
+  },
+};
 let accounts;
 const admin = require("./admin/http.cjs")({
   token: config.adminToken, allowRemote: config.adminRemote, local: config.adminLocal,
@@ -722,6 +841,8 @@ const admin = require("./admin/http.cjs")({
   vipMall: gameplay.inventory.vipMall,
   tenmau: gameplay.tenmau,
   cloneBots,
+  onConfigChange: async () => { persistServerConfig(); await checkpoint.flush(); },
+  backups: backupManager,
   bossStatus: () => gameplay.activity.bossStatus(),
   invalidateRoleCache: r => gameplay.invalidateRoleCache(r),
 });
@@ -1109,6 +1230,7 @@ async function bootstrap() {
   }
   const { JsonAccounts, MysqlAccounts } = require("./auth/accounts.cjs");
   accounts = sqlStore ? new MysqlAccounts(sqlStore.pool) : new JsonAccounts(() => db, save);
+  applyServerConfig(db.serverConfig);
   portal = require("./auth/portal.cjs").createPortal({
     accounts,
     sessions: portalSessions, remember: rememberTokens, tickets, server: sv, roles: () => db.roles,
