@@ -381,6 +381,197 @@ const EXTRA_MAP_SPECS = Object.freeze([
       { cfgId: 931805, name: '【Thái Cổ Thần Vương】Cửu Châu Vân Mộng Đế Tôn', model: 10102, level: 300, maxHp: 225000, exp: 1200000, copper: 135000, zhenqi: 2100, locked: 38, count: 8 },
     ],
   },
+  // --- Phase 12: Tam Giới (Địa Phủ · Thiên Đình · Tu La Giới), Tam Thập Tam Thiên, Cửu Thiên Tinh Hà Vũ Trụ, Thái Cổ Hồng Hoang, Thiên Địa Huyền Hoàng & Hỗn Độn Khai Thiên (20319..20326) ---
+  {
+    id: 20319,
+    code: 'diaphu',
+    realmGroup: 'tamgioi',
+    realmGroupLabel: 'Tam Giới · Minh Giới',
+    sizeLabel: '240×240 Đại Giới',
+    aliases: ['19', '20319', 'diaphu', 'uminh', 'hoangtuyen', 'naiha', 'minhgioi'],
+    name: 'U Minh Địa Phủ · Hoàng Tuyền',
+    sect: 0,
+    sectLabel: 'Tam Giới Minh Giới 240×240 · Sông Hoàng Tuyền Cầu Nại Hà & Hoa Bỉ Ngạn',
+    minRecLv: 320,
+    recLevel: '195–200 (CS 7+ / Phi Thăng 1)',
+    expTag: 'Tam Giới X8.5 EXP',
+    theme: 'Sông Hoàng Tuyền Cầu Nại Hà · Hoa Bỉ Ngạn Đỏ & Diêm La Minh Điện',
+    shrineTitle: 'U Minh Lục Đạo Phán Sinh Tử Kiếm',
+    monsters: [
+      { cfgId: 931901, name: 'Hoàng Tuyền Hắc Bạch Vô Thường', model: 777784, level: 268, maxHp: 112000, exp: 520000, copper: 58000, zhenqi: 900, locked: 10, count: 16 },
+      { cfgId: 931902, name: 'U Minh Ngưu Đầu Mã Diện Tướng', model: 777778, level: 282, maxHp: 134000, exp: 640000, copper: 70000, zhenqi: 1080, locked: 14, count: 15 },
+      { cfgId: 931903, name: 'Bỉ Ngạn Vong Xuyên Yêu Linh', model: 10036, level: 294, maxHp: 158000, exp: 780000, copper: 84000, zhenqi: 1280, locked: 18, count: 14 },
+      { cfgId: 931904, name: '【Linh Thú EXP】U Minh Đề Thính Thần Thú', model: 349, level: 300, maxHp: 80000, exp: 1100000, copper: 120000, zhenqi: 1850, locked: 30, count: 6 },
+      { cfgId: 931905, name: '【Thập Điện Diêm Vương】Tần Quảng Minh Đế', model: 777781, level: 305, maxHp: 245000, exp: 1360000, copper: 150000, zhenqi: 2350, locked: 42, count: 4 },
+    ],
+  },
+  {
+    id: 20320,
+    code: 'thiendinh',
+    realmGroup: 'tamgioi',
+    realmGroupLabel: 'Tam Giới · Thiên Giới',
+    sizeLabel: '240×240 Đại Giới',
+    aliases: ['20', '20320', 'thiendinh', 'namthienmon', 'linhtieu', 'thiengioi', 'daotri'],
+    name: 'Nam Thiên Môn · Linh Tiêu Thiên Đình',
+    sect: 0,
+    sectLabel: 'Tam Giới Thiên Giới 240×240 · Nam Thiên Môn Bàn Đào Viên & Dao Trì',
+    minRecLv: 342,
+    recLevel: '195–200 (CS 8+ / Phi Thăng 1–2)',
+    expTag: 'Tam Giới X9.2 EXP',
+    theme: 'Nam Thiên Môn Cầu Bạch Ngọc · Vườn Bàn Đào Tiên & Linh Tiêu Bảo Điện',
+    shrineTitle: 'Linh Tiêu Trấn Thiên Hiên Viên Thần Kiếm',
+    monsters: [
+      { cfgId: 932001, name: 'Nam Thiên Môn Kim Giáp Thiên Binh', model: 10096, level: 288, maxHp: 126000, exp: 610000, copper: 66000, zhenqi: 1020, locked: 12, count: 17 },
+      { cfgId: 932002, name: 'Dao Trì Tiên Nga Kiếm Sứ', model: 10024, level: 302, maxHp: 148000, exp: 750000, copper: 80000, zhenqi: 1220, locked: 16, count: 16 },
+      { cfgId: 932003, name: 'Linh Tiêu Cự Linh Thần Tướng', model: 10081, level: 315, maxHp: 176000, exp: 910000, copper: 98000, zhenqi: 1460, locked: 20, count: 15 },
+      { cfgId: 932004, name: '【Linh Thú EXP】Bàn Đào Thụy Thái Kỳ Lân', model: 345, level: 320, maxHp: 88000, exp: 1280000, copper: 140000, zhenqi: 2100, locked: 34, count: 6 },
+      { cfgId: 932005, name: '【Thiên Đình Đế Quân】Linh Tiêu Thánh Hoàng Pháp Ảnh', model: 10031, level: 325, maxHp: 275000, exp: 1580000, copper: 175000, zhenqi: 2700, locked: 48, count: 4 },
+    ],
+  },
+  {
+    id: 20321,
+    code: 'tulagioi',
+    isMega: true,
+    realmGroup: 'tamgioi',
+    realmGroupLabel: 'Tam Giới · Tu La Ma Giới',
+    sizeLabel: '320×320 Đại Giới',
+    aliases: ['21', '20321', 'tulagioi', 'tula', 'magioi', 'huyethai', 'tulahuyethai'],
+    name: 'Tu La Huyết Hải · Ma Giới Chiến Trường',
+    sect: 0,
+    sectLabel: 'Đại Giới Tu La Ma Vực 320×320 · Sông Dung Nham Cốt Long & Thành Hắc Thiết',
+    minRecLv: 368,
+    recLevel: '198–200 (CS 9 / Phi Thăng 1–3)',
+    expTag: 'Tam Giới X10.0 EXP',
+    theme: 'Huyết Hải Nghiệp Hỏa · Vòm Xương Cổ Long · Cự Kiếm Trận & Ma Thành Hắc Thiết',
+    shrineTitle: 'Tu La Phá Giới Nghiệp Hỏa Ma Đao',
+    monsters: [
+      { cfgId: 932101, name: 'Tu La Huyết Giáp Chiến Ma', model: 77783335, level: 308, maxHp: 142000, exp: 720000, copper: 78000, zhenqi: 1200, locked: 14, count: 28 },
+      { cfgId: 932102, name: 'La Sát Dạ Xoa Cuồng Đao Vương', model: 10010, level: 322, maxHp: 168000, exp: 880000, copper: 95000, zhenqi: 1440, locked: 18, count: 26 },
+      { cfgId: 932103, name: 'Nghiệp Hỏa Hồng Liên Pháp Tôn', model: 10026, level: 335, maxHp: 198000, exp: 1080000, copper: 115000, zhenqi: 1750, locked: 24, count: 24 },
+      { cfgId: 932104, name: '【Linh Thú EXP】Huyết Hải Nghiệp Hỏa Huyết Báo', model: 341, level: 340, maxHp: 96000, exp: 1520000, copper: 165000, zhenqi: 2500, locked: 38, count: 10 },
+      { cfgId: 932105, name: '【Ma Tôn Tam Giới】A Tu La Thủy Tổ Ma Hoàng', model: 777781, level: 345, maxHp: 315000, exp: 1880000, copper: 205000, zhenqi: 3150, locked: 54, count: 8 },
+    ],
+  },
+  {
+    id: 20322,
+    code: 'tamthaptamthien',
+    isMega: true,
+    realmGroup: 'vutru',
+    realmGroupLabel: 'Tam Thập Tam Thiên',
+    sizeLabel: '320×320 Chư Thiên',
+    aliases: ['22', '20322', 'tamthaptamthien', '33thien', 'dausuat', 'tutieucung', 'chuthien'],
+    name: 'Tam Thập Tam Thiên · Đâu Suất Tử Tiêu',
+    sect: 0,
+    sectLabel: 'Chư Thiên 33 Tầng Trời 320×320 · Đâu Suất Đan Lô & Tử Tiêu Đạo Cung',
+    minRecLv: 398,
+    recLevel: '200 (Phi Thăng 2–4)',
+    expTag: 'Chư Thiên X11.5 EXP',
+    theme: '33 Tầng Đảo Ngọc Treo Mây · Lò Bát Quái Đâu Suất & Tử Tiêu Đạo Cung',
+    shrineTitle: 'Tam Thập Tam Thiên Thái Thượng Đạo Kiếm',
+    monsters: [
+      { cfgId: 932201, name: 'Đâu Suất Kim Đan Hộ Lô Tiên Đồng', model: 10039, level: 328, maxHp: 162000, exp: 860000, copper: 92000, zhenqi: 1420, locked: 16, count: 28 },
+      { cfgId: 932202, name: 'Tam Thập Tam Thiên Hộ Đạo Chân Tiên', model: 10009, level: 342, maxHp: 192000, exp: 1060000, copper: 112000, zhenqi: 1720, locked: 22, count: 26 },
+      { cfgId: 932203, name: 'Tử Tiêu Thần Lôi Thiên Tôn', model: 10035, level: 356, maxHp: 228000, exp: 1290000, copper: 138000, zhenqi: 2080, locked: 28, count: 26 },
+      { cfgId: 932204, name: '【Linh Thú EXP】Tử Khí Đông Lai Bản Mệnh Thanh Ngưu', model: 349, level: 360, maxHp: 110000, exp: 1820000, copper: 195000, zhenqi: 2950, locked: 45, count: 10 },
+      { cfgId: 932205, name: '【Chưởng Giáo Chư Thiên】Tử Tiêu Huyền Đô Đạo Tổ', model: 10005, level: 365, maxHp: 365000, exp: 2250000, copper: 245000, zhenqi: 3750, locked: 65, count: 8 },
+    ],
+  },
+  {
+    id: 20323,
+    code: 'tinhha',
+    isMega: true,
+    realmGroup: 'vutru',
+    realmGroupLabel: 'Vũ Trụ Tinh Hà',
+    sizeLabel: '320×320 Đại Vũ Trụ',
+    aliases: ['23', '20323', 'tinhha', 'vutru', 'cuuthientinhha', 'tinhdau', 'nganha'],
+    name: 'Cửu Thiên Tinh Hà · Vũ Trụ Tinh Đấu',
+    sect: 0,
+    sectLabel: 'Đại Vũ Trụ Tinh Hà 320×320 · Cầu Ngân Hà · Hỗn Thiên Nghi & Bắc Đẩu Đài',
+    minRecLv: 432,
+    recLevel: '200 (Phi Thăng 3–5)',
+    expTag: 'Vũ Trụ X13.0 EXP',
+    theme: 'Dải Ngân Hà Tinh Lộ · Di Tích Hỗn Thiên Nghi · Thiên Thạch Tinh Vân & Bắc Đẩu Đài',
+    shrineTitle: 'Chu Thiên Tinh Đấu Trấn Vũ Trụ Kiếm',
+    monsters: [
+      { cfgId: 932301, name: 'Chu Thiên Tinh Thần Khôi Lỗi Vệ', model: 10033, level: 352, maxHp: 188000, exp: 1050000, copper: 112000, zhenqi: 1700, locked: 20, count: 30 },
+      { cfgId: 932302, name: 'Ngân Hà Phi Tinh Kiếm Tiên', model: 777787, level: 368, maxHp: 224000, exp: 1280000, copper: 136000, zhenqi: 2050, locked: 26, count: 28 },
+      { cfgId: 932303, name: 'Thái Dương Kim Ô Viêm Thần', model: 10120, level: 382, maxHp: 265000, exp: 1560000, copper: 168000, zhenqi: 2480, locked: 34, count: 24 },
+      { cfgId: 932304, name: '【Linh Thú EXP】Tinh Hà Cửu Tiêu Thần Lộc', model: 309, level: 386, maxHp: 126000, exp: 2200000, copper: 235000, zhenqi: 3500, locked: 54, count: 10 },
+      { cfgId: 932305, name: '【Tinh Không Chúa Tể】Chu Thiên Tinh Đấu Đại Đế', model: 10089, level: 390, maxHp: 420000, exp: 2750000, copper: 295000, zhenqi: 4400, locked: 78, count: 8 },
+    ],
+  },
+  {
+    id: 20324,
+    code: 'batchuson',
+    isMega: true,
+    realmGroup: 'honghoang',
+    realmGroupLabel: 'Thái Cổ Hồng Hoang',
+    sizeLabel: '360×360 Siêu Đại Lục',
+    aliases: ['24', '20324', 'batchuson', 'thaicohonghoang', 'thaico', 'vutoc', 'yeudinh'],
+    name: 'Thái Cổ Hồng Hoang · Bất Chu Sơn',
+    sect: 0,
+    sectLabel: 'Siêu Đại Lục 360×360 (9000×9000px · 129.600 Ô) · Trụ Trời Bất Chu & Thần Thụ Phù Tang',
+    minRecLv: 468,
+    recLevel: '200 (Phi Thăng 4–6)',
+    expTag: 'Hồng Hoang X15.0 EXP',
+    theme: 'Trụ Trời Bất Chu Sơn · Thần Thụ Phù Tang · Cầu Xương Tổ Long & Bộ Lạc Vu Yêu',
+    shrineTitle: 'Bất Chu Sơn Chống Trời Hồng Hoang Thần Trụ',
+    monsters: [
+      { cfgId: 932401, name: 'Hồng Hoang Vu Tộc Cự Thần Binh', model: 310, level: 382, maxHp: 225000, exp: 1320000, copper: 142000, zhenqi: 2150, locked: 24, count: 34 },
+      { cfgId: 932402, name: 'Thái Cổ Yêu Đình Bạch Hổ Đại Thánh', model: 10103, level: 398, maxHp: 268000, exp: 1620000, copper: 172000, zhenqi: 2600, locked: 32, count: 32 },
+      { cfgId: 932403, name: 'Bất Chu Sơn Cộng Công Thần Thú', model: 10023, level: 412, maxHp: 315000, exp: 1980000, copper: 210000, zhenqi: 3150, locked: 40, count: 28 },
+      { cfgId: 932404, name: '【Linh Thú EXP】Phù Tang Kim Ô Thánh Cầm', model: 10120, level: 420, maxHp: 148000, exp: 2800000, copper: 295000, zhenqi: 4400, locked: 65, count: 12 },
+      { cfgId: 932405, name: '【Hồng Hoang Bá Chủ】Thái Cổ Đông Hoàng Thái Nhất', model: 10130, level: 425, maxHp: 510000, exp: 3450000, copper: 365000, zhenqi: 5500, locked: 92, count: 8 },
+    ],
+  },
+  {
+    id: 20325,
+    code: 'thiendia',
+    isMega: true,
+    realmGroup: 'honghoang',
+    realmGroupLabel: 'Thiên Địa Huyền Hoàng',
+    sizeLabel: '320×320 Thiên Địa',
+    aliases: ['25', '20325', 'thiendia', 'huyenhoang', 'thiendiahuyenhoang', 'luonggioi', 'cankhon'],
+    name: 'Thiên Địa Huyền Hoàng · Càn Khôn Giới',
+    sect: 0,
+    sectLabel: 'Đại Lục Thiên Địa 320×320 · Thác Huyền Hoàng Mẫu Khí & Càn Khôn Lưỡng Giới Sơn',
+    minRecLv: 504,
+    recLevel: '200 (Phi Thăng 5–6)',
+    expTag: 'Thiên Địa X17.5 EXP',
+    theme: 'Thác Huyền Hoàng Mẫu Khí Từ Chín Tầng Trời · Lưỡng Giới Âm Dương & Cầu Đá Thái Sơ',
+    shrineTitle: 'Thiên Địa Huyền Hoàng Càn Khôn Định Giới Kiếm',
+    monsters: [
+      { cfgId: 932501, name: 'Huyền Hoàng Mẫu Khí Thần Giáp Vệ', model: 10095, level: 412, maxHp: 265000, exp: 1650000, copper: 175000, zhenqi: 2650, locked: 28, count: 30 },
+      { cfgId: 932502, name: 'Thiên Địa Càn Khôn Trấn Giới Tướng', model: 10080, level: 430, maxHp: 318000, exp: 2020000, copper: 215000, zhenqi: 3250, locked: 36, count: 28 },
+      { cfgId: 932503, name: 'Âm Dương Tạo Hóa Huyền Vũ Vương', model: 10102, level: 446, maxHp: 375000, exp: 2450000, copper: 260000, zhenqi: 3900, locked: 46, count: 26 },
+      { cfgId: 932504, name: '【Linh Thú EXP】Thiên Địa Huyền Hoàng Thụy Kỳ Lân', model: 345, level: 455, maxHp: 175000, exp: 3450000, copper: 360000, zhenqi: 5400, locked: 78, count: 12 },
+      { cfgId: 932505, name: '【Thiên Địa Chí Tôn】Huyền Hoàng Vạn Vật Thánh Hoàng', model: 311, level: 460, maxHp: 620000, exp: 4250000, copper: 450000, zhenqi: 6800, locked: 110, count: 8 },
+    ],
+  },
+  {
+    id: 20326,
+    code: 'khaitien',
+    isMega: true,
+    realmGroup: 'honghoang',
+    realmGroupLabel: 'Hỗn Độn Khai Thiên',
+    sizeLabel: '360×360 Siêu Vũ Trụ',
+    aliases: ['26', '20326', 'khaitien', 'hondon', 'banco', 'sangthe', 'hondonkhaitien'],
+    name: 'Hỗn Độn Khai Thiên · Bàn Cổ Thánh Vực',
+    sect: 0,
+    sectLabel: 'Siêu Vũ Trụ Đỉnh Phong 360×360 (9000×9000px · 120 Thần Ma Cấp 450–500)',
+    minRecLv: 540,
+    recLevel: '200 (Phi Thăng 6 Đỉnh Phong)',
+    expTag: 'Khai Thiên X20.0 EXP',
+    theme: 'Khai Thiên Thần Phủ Bàn Cổ · Hỗn Độn Thanh Liên 36 Cánh & Đại Đạo Tinh Vân',
+    shrineTitle: 'Bàn Cổ Khai Thiên Lập Địa Sáng Thế Thần Phủ',
+    monsters: [
+      { cfgId: 932601, name: 'Hỗn Độn Khai Thiên Tổ Long Thần Vệ', model: 10119, level: 450, maxHp: 320000, exp: 2150000, copper: 225000, zhenqi: 3400, locked: 35, count: 34 },
+      { cfgId: 932602, name: 'Tam Thiên Đại Đạo Sát Phạt Ma Thần', model: 10103, level: 468, maxHp: 385000, exp: 2650000, copper: 280000, zhenqi: 4200, locked: 45, count: 34 },
+      { cfgId: 932603, name: 'Tạo Hóa Thanh Liên Chu Tước Đế Quân', model: 10120, level: 485, maxHp: 455000, exp: 3250000, copper: 340000, zhenqi: 5100, locked: 58, count: 30 },
+      { cfgId: 932604, name: '【Linh Thú EXP】Hỗn Độn Sáng Thế Hồng Mông Kỳ Lân', model: 351, level: 495, maxHp: 210000, exp: 4600000, copper: 480000, zhenqi: 7200, locked: 96, count: 12 },
+      { cfgId: 932605, name: '【Sáng Thế Thần Đế】Bàn Cổ Khai Thiên Đạo Tổ', model: 10130, level: 500, maxHp: 780000, exp: 5800000, copper: 600000, zhenqi: 9200, locked: 145, count: 10 },
+    ],
+  },
 ]);
 
 const SANCTUARY_DESTINATIONS = Object.freeze([
@@ -388,7 +579,7 @@ const SANCTUARY_DESTINATIONS = Object.freeze([
   {
     id: 20026,
     code: 'toanchan',
-    aliases: ['19', '20026', 'toanchan', 'trungduong', 'trungduongcung'],
+    aliases: ['27', '20026', 'toanchan', 'trungduong', 'trungduongcung'],
     name: 'Trùng Dương Cung-Điện',
     sect: 2,
     sectLabel: 'Thánh Địa Toàn Chân (Nam)',
@@ -399,7 +590,7 @@ const SANCTUARY_DESTINATIONS = Object.freeze([
   {
     id: 20014,
     code: 'como',
-    aliases: ['20', '20014', 'como', 'hoatuminh'],
+    aliases: ['28', '20014', 'como', 'hoatuminh'],
     name: 'Cổ Mộ',
     sect: 3,
     sectLabel: 'Thánh Địa Cổ Mộ (Nữ)',
@@ -410,7 +601,7 @@ const SANCTUARY_DESTINATIONS = Object.freeze([
   {
     id: 20009,
     code: 'daohoa',
-    aliases: ['21', '20009', 'daohoa', 'daohoadao'],
+    aliases: ['29', '20009', 'daohoa', 'daohoadao'],
     name: 'Đào Hoa',
     sect: 4,
     sectLabel: 'Thánh Địa Đào Hoa Đảo (Nữ)',
@@ -421,7 +612,7 @@ const SANCTUARY_DESTINATIONS = Object.freeze([
   {
     id: 20002,
     code: 'tuongduong',
-    aliases: ['22', '20002', 'tuongduong', 'kinhthanh', 'td'],
+    aliases: ['30', '20002', 'tuongduong', 'kinhthanh', 'td'],
     name: 'Tương Dương',
     sect: 0,
     sectLabel: 'Kinh Thành Giao Thương Trung Tâm',
@@ -528,16 +719,22 @@ function decorations(sceneId, grid) {
     { x: cx - 5, y: cy - 4, name: `✦ ${spec.shrineTitle} (Đông)`, model: 4778 },
     { x: cx + 5, y: cy - 4, name: `✦ ${spec.shrineTitle} (Tây)`, model: 4777 },
   ];
-  if (spec.isMega || grid.w >= 300) {
+  if (spec.isMega || grid.w >= 240) {
+    const mx = Math.floor(grid.w / 2);
+    const my = Math.floor(grid.h / 2);
+    const q1x = Math.round(grid.w * 0.26);
+    const q2x = Math.round(grid.w * 0.74);
+    const q1y = Math.round(grid.h * 0.24);
+    const q2y = Math.round(grid.h * 0.74);
     rawList.push(
-      { x: 160, y: 152, name: `🌳 Thần Thụ Hoàng Kim · ${spec.name}`, model: 777835031 },
-      { x: 152, y: 156, name: '⚜️ Đại Tượng Võ Đế Trấn Châu', model: 77783386 },
-      { x: 168, y: 156, name: '⚜️ Đại Tượng Tiên Nữ Trấn Châu', model: 77783385 },
-      { x: 160, y: 168, name: '🗡️ Du Long Thần Đao Trấn Giới', model: 10062 },
-      { x: 84, y: 76, name: '⚑ Hoàng Kim Đại Kỳ Tây Bắc Châu', model: 10052 },
-      { x: 236, y: 76, name: '⚑ Hoàng Kim Đại Kỳ Đông Bắc Châu', model: 10053 },
-      { x: 84, y: 236, name: '⚑ Hoàng Kim Đại Kỳ Tây Nam Châu', model: 10054 },
-      { x: 236, y: 236, name: '⚑ Hoàng Kim Đại Kỳ Đông Nam Châu', model: 10055 },
+      { x: mx, y: my - 8, name: `🌳 Thần Thụ Trấn Giới · ${spec.name}`, model: 777835031 },
+      { x: mx - 8, y: my - 4, name: '⚜️ Đại Tượng Thần Đế Trấn Giới', model: 77783386 },
+      { x: mx + 8, y: my - 4, name: '⚜️ Đại Tượng Thánh Nữ Trấn Giới', model: 77783385 },
+      { x: mx, y: my + 8, name: '🗡️ Khai Thiên Thần Binh Trấn Giới', model: 10062 },
+      { x: q1x, y: q1y, name: '⚑ Thánh Kỳ Trấn Phương Tây Bắc', model: 10052 },
+      { x: q2x, y: q1y, name: '⚑ Thánh Kỳ Trấn Phương Đông Bắc', model: 10053 },
+      { x: q1x, y: q2y, name: '⚑ Thánh Kỳ Trấn Phương Tây Nam', model: 10054 },
+      { x: q2x, y: q2y, name: '⚑ Thánh Kỳ Trấn Phương Đông Nam', model: 10055 },
     );
   }
   const bannerModels = [10056, 10057, 10058, 10059];
@@ -587,7 +784,8 @@ function decorations(sceneId, grid) {
 function recommendTrainingMap(role, gridLookup = null) {
   const lv = Math.max(1, role?.level || 1);
   const reinc = Math.max(0, role?.reincarnation || 0);
-  const effLv = lv + reinc * 16;
+  const asc = Math.max(0, role?.ascension || 0);
+  const effLv = lv + reinc * 16 + asc * 38;
   const ordered = [...EXTRA_MAP_SPECS].sort((a, b) => a.minRecLv - b.minRecLv || a.id - b.id);
   let picked = ordered[0];
   for (const sp of ordered) {
@@ -639,20 +837,26 @@ function resolveDestination(raw) {
 
 function describeMaps(currentSceneId) {
   const lines = [
-    '🗺️ 【18 Bản Đồ Mở Rộng & 4 Đại Lục Khổng Lồ 320×320 (Quái Cấp 95–300, X2.5–X8.0 EXP)】:',
+    '🌌 【26 Bản Đồ Mở Rộng: Nhân Giới · Tam Giới · 33 Thiên · Vũ Trụ · Hồng Hoang · Thiên Địa (Quái Cấp 95–500, X2.5–X20.0 EXP)】:',
   ];
   SANCTUARY_DESTINATIONS.forEach((d, idx) => {
     const here = d.id === currentSceneId ? ' ★ [Đang đứng]' : '';
-    const tag = d.isMega
-      ? '🌍 ĐẠI LỤC 320×320'
-      : d.id >= 20306
-        ? '⚡ ĐỈNH PHONG'
-        : d.id >= 20301
-          ? '🔥 MAP MỚI'
-          : '☯️ Thánh Địa';
+    const tag = d.realmGroup === 'honghoang'
+      ? `🪐 ${d.sizeLabel || 'HỒNG HOANG'}`
+      : d.realmGroup === 'vutru'
+        ? `🌌 ${d.sizeLabel || 'VŨ TRỤ 33 THIÊN'}`
+        : d.realmGroup === 'tamgioi'
+          ? `☯️ ${d.sizeLabel || 'TAM GIỚI'}`
+          : d.isMega
+            ? '🌍 ĐẠI LỤC 320×320'
+            : d.id >= 20306
+              ? '⚡ ĐỈNH PHONG'
+              : d.id >= 20301
+                ? '🔥 MAP MỚI'
+                : '🏯 Thánh Địa';
     lines.push(`  ${idx + 1}. [${tag}] ${d.name} (#${d.id} · Cấp ${d.recLevel} · ${d.expTag}) — ${d.theme}${here}`);
   });
-  lines.push('👉 Gõ /bando <1..22 | tên_map> để bay ngay, bấm phím M mở Đại Bản Đồ Thế Giới, hoặc /lencap bay để tới bãi quái lên cấp nhanh nhất!');
+  lines.push('👉 Gõ /bando <1..30 | tên_map> để bay miễn phí, bấm phím M mở Đại Bản Đồ 5 Cõi, /phithang để độ kiếp Tam Giới, hoặc /lencap bay!');
   return lines;
 }
 

@@ -1,0 +1,152 @@
+{
+  "bgSound": "9918",
+  "h": 360,
+  "id": 20326,
+  "name": "Hỗn Độn Khai Thiên · Bàn Cổ Thánh Vực",
+  "npcs": [
+    {
+      "id": 93261,
+      "name": "Hồng Mông Khai Thiên Đạo Tổ",
+      "nickname": "Đỉnh Phong Vạn Giới 360×360",
+      "sceneId": 20326,
+      "x": 180,
+      "y": 180,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Đạo hữu đã đặt chân tới cõi tối thượng Hỗn Độn Khai Thiên (360×360 · Quái Cấp 450–500 · X20.0 EXP)! Phía Tây Bắc là Khai Thiên Thần Phủ của Bàn Cổ, phía Đông Nam là Hỗn Độn Thanh Liên 36 cánh!",
+      "icon": 2147
+    },
+    {
+      "id": 93262,
+      "name": "Khai Thiên Tạo Hóa Chú Thần",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20326,
+      "x": 174,
+      "y": 185,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Lửa Hỗn Độn Nguyên Thủy rèn đúc chí bảo Khai Thiên!",
+      "icon": 2163
+    },
+    {
+      "id": 93263,
+      "name": "Hồng Mông Tử Khí Y Tôn",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20326,
+      "x": 186,
+      "y": 185,
+      "model": 299,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thánh y dệt từ Hồng Mông Tử Khí bất diệt trước vạn kiếp!",
+      "icon": 2173
+    },
+    {
+      "id": 93264,
+      "name": "Thanh Liên Tạo Hóa Dược Tôn",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20326,
+      "x": 180,
+      "y": 189,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Hạt sen Hỗn Độn Thanh Liên hồi phục nguyên khí tức thì!",
+      "icon": 2167
+    },
+    {
+      "id": 93265,
+      "name": "Khai Thiên Thần Phủ Kiếm Linh",
+      "nickname": "Thần Phủ Tây Bắc",
+      "sceneId": 20326,
+      "x": 86,
+      "y": 86,
+      "model": 292,
+      "type": 1,
+      "direction": 0,
+      "talk": "Lưỡi búa Khai Thiên Thần Phủ năm xưa bổ đôi Hỗn Độn vẫn còn lưu lại đạo vận vô biên!",
+      "icon": 2149
+    },
+    {
+      "id": 93266,
+      "name": "Ngọc Điệp Tam Thiên Đạo Sư",
+      "nickname": "Đài Ngọc Điệp Đông Bắc",
+      "sceneId": 20326,
+      "x": 274,
+      "y": 86,
+      "model": 291,
+      "type": 1,
+      "direction": 0,
+      "talk": "Tạo Hóa Ngọc Điệp ghi chép đủ ba ngàn Đại Đạo của cả Vũ Trụ!",
+      "icon": 2147
+    },
+    {
+      "id": 93267,
+      "name": "Ngũ Thái Nguyên Tinh Thánh Giả",
+      "nickname": "Đảo Nguyên Tinh Tây Nam",
+      "sceneId": 20326,
+      "x": 86,
+      "y": 274,
+      "model": 135,
+      "type": 1,
+      "direction": 0,
+      "talk": "Địa - Thủy - Hỏa - Phong tứ đại nguyên tố dung hợp thành cõi đất mới!",
+      "icon": 2140
+    },
+    {
+      "id": 93268,
+      "name": "Hỗn Độn Thanh Liên Tiên Tôn",
+      "nickname": "Đài Sen Hỗn Độn Đông Nam",
+      "sceneId": 20326,
+      "x": 274,
+      "y": 274,
+      "model": 295,
+      "type": 1,
+      "direction": 0,
+      "talk": "Đài sen ngọc Hỗn Độn Thanh Liên 36 cánh tỏa sáng giữa biển sao nguyên thủy!",
+      "icon": 2160
+    }
+  ],
+  "pathName": "custom_khaitien_honduon",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94261,
+      "x": 180,
+      "y": 310,
+      "target": 20325,
+      "targetName": "Thiên Địa Huyền Hoàng · Càn Khôn Giới"
+    },
+    {
+      "id": 94262,
+      "x": 54,
+      "y": 180,
+      "target": 20324,
+      "targetName": "Thái Cổ Hồng Hoang · Bất Chu Sơn"
+    },
+    {
+      "id": 94263,
+      "x": 306,
+      "y": 180,
+      "target": 20323,
+      "targetName": "Cửu Thiên Tinh Hà · Vũ Trụ Tinh Đấu"
+    },
+    {
+      "id": 94264,
+      "x": 180,
+      "y": 50,
+      "target": 20322,
+      "targetName": "Tam Thập Tam Thiên · Đâu Suất Tử Tiêu"
+    },
+    {
+      "id": 94265,
+      "x": 180,
+      "y": 172,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 360
+}

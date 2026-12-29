@@ -1,0 +1,152 @@
+{
+  "bgSound": "9918",
+  "h": 240,
+  "id": 20320,
+  "name": "Nam Thiên Môn · Linh Tiêu Thiên Đình",
+  "npcs": [
+    {
+      "id": 93201,
+      "name": "Thái Bạch Kim Tinh Tiên Ông",
+      "nickname": "Sứ Giả Thiên Đình",
+      "sceneId": 20320,
+      "x": 120,
+      "y": 120,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Bước qua Nam Thiên Môn là đặt chân vào Thiên Giới — phía tây bắc là vườn Bàn Đào, đông nam là hồ Dao Trì, đông bắc là Linh Tiêu Bảo Điện!",
+      "icon": 2147
+    },
+    {
+      "id": 93202,
+      "name": "Thiên Công Thần Chú Tướng",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20320,
+      "x": 114,
+      "y": 125,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thần khí Thiên Đình đúc từ huyền thiết chín tầng mây!",
+      "icon": 2163
+    },
+    {
+      "id": 93203,
+      "name": "Chức Nữ Vân Cẩm Cung",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20320,
+      "x": 126,
+      "y": 125,
+      "model": 299,
+      "type": 3,
+      "direction": 0,
+      "talk": "Áo tiên Nghê Thường dệt bằng ráng chiều Nam Thiên Môn!",
+      "icon": 2173
+    },
+    {
+      "id": 93204,
+      "name": "Bàn Đào Tiên Dược Sứ",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20320,
+      "x": 120,
+      "y": 129,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Tiên đan Dao Trì và linh quả Bàn Đào giúp đại hiệp đột phá Phi Thăng!",
+      "icon": 2167
+    },
+    {
+      "id": 93205,
+      "name": "Bàn Đào Viên Thủ Tiên",
+      "nickname": "Vườn Đào Tây Bắc",
+      "sceneId": 20320,
+      "x": 58,
+      "y": 58,
+      "model": 295,
+      "type": 1,
+      "direction": 0,
+      "talk": "Bàn Đào chín ngàn năm mới kết quả một lần, linh khí ngập tràn!",
+      "icon": 2160
+    },
+    {
+      "id": 93206,
+      "name": "Linh Tiêu Điện Kim Giáp Tướng",
+      "nickname": "Bảo Điện Đông Bắc",
+      "sceneId": 20320,
+      "x": 182,
+      "y": 58,
+      "model": 292,
+      "type": 1,
+      "direction": 0,
+      "talk": "Linh Tiêu Bảo Điện nguy nga trên đỉnh mây vàng, thông thẳng lên Tam Thập Tam Thiên!",
+      "icon": 2149
+    },
+    {
+      "id": 93207,
+      "name": "Nam Thiên Môn Trấn Thủ Thiên Vương",
+      "nickname": "Nam Thiên Môn Tây Nam",
+      "sceneId": 20320,
+      "x": 58,
+      "y": 182,
+      "model": 233,
+      "type": 1,
+      "direction": 0,
+      "talk": "Nam Thiên Môn trấn giữ cửa ngõ giữa Nhân Giới và Chư Thiên!",
+      "icon": 2163
+    },
+    {
+      "id": 93208,
+      "name": "Dao Trì Liên Hoa Tiên Tử",
+      "nickname": "Hồ Dao Trì Đông Nam",
+      "sceneId": 20320,
+      "x": 182,
+      "y": 182,
+      "model": 135,
+      "type": 1,
+      "direction": 0,
+      "talk": "Nước hồ Dao Trì trong vắt soi bóng sen vàng Thiên Giới!",
+      "icon": 2140
+    }
+  ],
+  "pathName": "custom_tamgioi_thiendinh",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94201,
+      "x": 120,
+      "y": 34,
+      "target": 20322,
+      "targetName": "Tam Thập Tam Thiên · Đâu Suất Tử Tiêu"
+    },
+    {
+      "id": 94202,
+      "x": 204,
+      "y": 120,
+      "target": 20321,
+      "targetName": "Tu La Huyết Hải · Ma Giới Chiến Trường"
+    },
+    {
+      "id": 94203,
+      "x": 120,
+      "y": 206,
+      "target": 20319,
+      "targetName": "U Minh Địa Phủ · Hoàng Tuyền"
+    },
+    {
+      "id": 94204,
+      "x": 36,
+      "y": 120,
+      "target": 20310,
+      "targetName": "Thiên Đế Vạn Thần Điện"
+    },
+    {
+      "id": 94205,
+      "x": 120,
+      "y": 112,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 240
+}

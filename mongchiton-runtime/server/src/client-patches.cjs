@@ -104,6 +104,14 @@ const STUDIO_JS = `
   }
 
   const MAP_VISUALS = [
+    { re: /hỗn độn khai thiên|bàn cổ/, icon: "🪐", title: "HỖN ĐỘN KHAI THIÊN · BÀN CỔ THÁNH VỰC", meta: "SIÊU VŨ TRỤ 360×360 (9000×9000px) · 120 Thần Ma Cấp 450–500 · X20.0 EXP", sub: "Khai Thiên Thần Phủ Bàn Cổ · Hỗn Độn Thanh Liên 36 Cánh & Đại Đạo Tinh Vân", weather: "primordial_chaos", grade: [1.13, 1.30, 1.05, 0.56], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(255,205,86,.18) 84%,rgba(48,18,76,.36) 100%)" },
+    { re: /thiên địa huyền hoàng|càn khôn giới/, icon: "☯️", title: "THIÊN ĐỊA HUYỀN HOÀNG · CÀN KHÔN GIỚI", meta: "ĐẠI LỤC THIÊN ĐỊA 320×320 · 104 Quái Cấp 412–460 · X17.5 EXP", sub: "Thác Huyền Hoàng Mẫu Khí Từ Chín Tầng Trời · Lưỡng Giới Âm Dương Thái Sơ", weather: "primordial_chaos", grade: [1.12, 1.28, 1.04, 0.48], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,214,96,.17) 86%,rgba(24,52,64,.32) 100%)" },
+    { re: /thái cổ hồng hoang|bất chu sơn/, icon: "🌋", title: "THÁI CỔ HỒNG HOANG · BẤT CHU SƠN", meta: "SIÊU ĐẠI LỤC 360×360 (9000×9000px) · 114 Cự Thần Cấp 382–425 · X15.0 EXP", sub: "Trụ Trời Bất Chu Sơn · Thần Thụ Phù Tang · Cầu Xương Tổ Long & Bộ Lạc Vu Yêu", weather: "primordial_chaos", grade: [1.12, 1.27, 1.04, 0.52], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,176,72,.17) 86%,rgba(56,28,10,.34) 100%)" },
+    { re: /cửu thiên tinh hà|vũ trụ tinh đấu/, icon: "🌌", title: "CỬU THIÊN TINH HÀ · VŨ TRỤ TINH ĐẤU", meta: "ĐẠI VŨ TRỤ 320×320 · 100 Tinh Linh Cấp 352–390 · X13.0 EXP", sub: "Dải Ngân Hà Tinh Lộ · Di Tích Hỗn Thiên Nghi & Bắc Đẩu Thất Tinh Đài", weather: "cosmic_nebula", grade: [1.13, 1.26, 1.04, -0.44], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(96,195,255,.18) 84%,rgba(16,12,56,.38) 100%)" },
+    { re: /tam thập tam thiên|đâu suất|tử tiêu/, icon: "✨", title: "TAM THẬP TAM THIÊN · ĐÂU SUẤT TỬ TIÊU", meta: "CHƯ THIÊN 320×320 · 98 Chân Tiên Cấp 328–365 · X11.5 EXP", sub: "33 Tầng Đảo Ngọc Treo Tinh Hà · Lò Bát Quái Đâu Suất & Tử Tiêu Đạo Cung", weather: "cosmic_nebula", grade: [1.11, 1.26, 1.04, -0.22], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(196,148,255,.17) 86%,rgba(28,16,64,.34) 100%)" },
+    { re: /tu la huyết hải|ma giới chiến trường/, icon: "🩸", title: "TU LA HUYẾT HẢI · MA GIỚI CHIẾN TRƯỜNG", meta: "TAM GIỚI MA VỰC 320×320 · 96 Chiến Ma Cấp 308–345 · X10.0 EXP", sub: "Sông Dung Nham Huyết Hải · Vòm Xương Cổ Long · Cự Kiếm Trận & Thành Hắc Thiết", weather: "sacred_fire", grade: [1.14, 1.28, 1.02, 0.58], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 55%,rgba(235,58,96,.18) 85%,rgba(48,8,24,.38) 100%)" },
+    { re: /nam thiên môn|linh tiêu thiên đình/, icon: "👑", title: "NAM THIÊN MÔN · LINH TIÊU THIÊN ĐÌNH", meta: "TAM GIỚI THIÊN ĐÌNH 240×240 · 58 Thiên Binh Cấp 288–325 · X9.2 EXP", sub: "Nam Thiên Môn Cầu Bạch Ngọc · Vườn Bàn Đào Tiên & Dao Trì Linh Tiêu Điện", weather: "lotus", grade: [1.10, 1.25, 1.05, 0.46], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(255,222,120,.17) 88%,rgba(64,44,12,.28) 100%)" },
+    { re: /u minh địa phủ|hoàng tuyền/, icon: "🏮", title: "U MINH ĐỊA PHỦ · HOÀNG TUYỀN NẠI HÀ", meta: "TAM GIỚI MINH GIỚI 240×240 · 55 Minh Tướng Cấp 268–305 · X8.5 EXP", sub: "Sông Hoàng Tuyền Cầu Nại Hà · Hoa Bỉ Ngạn Đỏ · Tam Sinh Thạch & Diêm La Điện", weather: "underworld_soul", grade: [1.13, 1.24, 1.01, -0.48], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 55%,rgba(56,232,205,.17) 85%,rgba(8,28,34,.38) 100%)" },
     { re: /vân mộng tiên cảnh|cửu châu vân mộng/, icon: "🌍", title: "CỬU CHÂU VÂN MỘNG TIÊN CẢNH", meta: "ĐẠI LỤC 320×320 (86.862 Ô Mở) · 92 Quái Tứ Linh Cấp 272–300 · X8.0 EXP", sub: "Thác Đôi Suối Sen Cầu Tre · Rừng Ngân Hạnh Vàng & Đạo Quán Cổ", weather: "lotus", grade: [1.10, 1.24, 1.04, 0.36], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(255,212,92,.15) 88%,rgba(32,58,24,.28) 100%)" },
     { re: /nhạn môn quan|biên tái thảo nguyên/, icon: "🌍", title: "NHẠN MÔN QUAN BIÊN TÁI THẢO NGUYÊN", meta: "ĐẠI LỤC 320×320 (91.441 Ô Mở) · 88 Quái Cấp 248–286 · X7.2 EXP", sub: "Vạn Lý Trường Thành · Thảo Nguyên Bát Ngát & Trại Lều Du Mục", weather: "sword_qi", grade: [1.09, 1.22, 1.03, 0.28], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(225,188,92,.14) 88%,rgba(48,42,16,.28) 100%)" },
     { re: /trường bạch thiên trì|tuyết lĩnh/, icon: "🌍", title: "TRƯỜNG BẠCH THIÊN TRÌ TUYẾT LĨNH", meta: "ĐẠI LỤC 320×320 (75.291 Ô Mở) · 85 Quái Cấp 225–268 · X6.5 EXP", sub: "Hồ Thiên Trì Đỉnh Tuyết · Suối Khoáng Bậc Thang & Nhà Gỗ Ấm Đèn", weather: "snow", grade: [1.09, 1.18, 1.03, -0.34], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(145,225,255,.16) 88%,rgba(18,44,68,.30) 100%)" },
@@ -146,12 +154,12 @@ const STUDIO_JS = `
   ];
   const WEATHER_MODES = [
     { key: "auto", label: "Tự Động" },
+    { key: "cosmic_nebula", label: "🌌 Tinh Vân" },
+    { key: "primordial_chaos", label: "🪐 Hồng Hoang" },
+    { key: "underworld_soul", label: "🏮 Bỉ Ngạn" },
     { key: "fireworks", label: "🎆 Pháo Hoa" },
     { key: "divine_thunder", label: "⚡ Thần Lôi" },
     { key: "sword_qi", label: "⚔️ Kiếm Khí" },
-    { key: "dragon_mist", label: "🐉 Long Đàm" },
-    { key: "taiji_stars", label: "☯️ Tinh Hà" },
-    { key: "venom", label: "🐍 Linh Xà" },
     { key: "sacred_fire", label: "🔥 Thánh Hỏa" },
     { key: "off", label: "Tắt" },
   ];
@@ -222,9 +230,17 @@ const STUDIO_JS = `
       ],
     },
     {
-      key: "bando", label: "🗺️ 18 Map Mới",
+      key: "bando", label: "🌌 26 Map Mới",
       items: [
-        { idx: 0, icon: "🚀", name: "Bãi Quái Lên Cấp Nhanh Nhất Theo Cấp", req: "Tự chọn bãi tối ưu", cmd: "/lencap bay", actionLabel: "Cày Ngay" },
+        { idx: 0, icon: "🚀", name: "Bãi Quái Lên Cấp Nhanh Nhất Theo Cảnh Giới", req: "Tự chọn bãi tối ưu", cmd: "/lencap bay", actionLabel: "Cày Ngay" },
+        { idx: 26, icon: "🪐", name: "[360×360] Hỗn Độn Khai Thiên · Bàn Cổ", req: "Quái 450–500 · X20.0 EXP", cmd: "/bando 26", actionLabel: "Phi Thăng" },
+        { idx: 25, icon: "☯️", name: "[320×320] Thiên Địa Huyền Hoàng Giới", req: "Quái 412–460 · X17.5 EXP", cmd: "/bando 25", actionLabel: "Phi Thăng" },
+        { idx: 24, icon: "🌋", name: "[360×360] Thái Cổ Hồng Hoang · Bất Chu Sơn", req: "Quái 382–425 · X15.0 EXP", cmd: "/bando 24", actionLabel: "Phi Thăng" },
+        { idx: 23, icon: "🌌", name: "[320×320] Cửu Thiên Tinh Hà · Vũ Trụ", req: "Quái 352–390 · X13.0 EXP", cmd: "/bando 23", actionLabel: "Phi Thăng" },
+        { idx: 22, icon: "✨", name: "[320×320] Tam Thập Tam Thiên · Tử Tiêu Cung", req: "Quái 328–365 · X11.5 EXP", cmd: "/bando 22", actionLabel: "Phi Thăng" },
+        { idx: 21, icon: "🩸", name: "[320×320] Tu La Huyết Hải · Ma Giới", req: "Quái 308–345 · X10.0 EXP", cmd: "/bando 21", actionLabel: "Bay Tới" },
+        { idx: 20, icon: "👑", name: "[240×240] Nam Thiên Môn · Linh Tiêu Thiên Đình", req: "Quái 288–325 · X9.2 EXP", cmd: "/bando 20", actionLabel: "Bay Tới" },
+        { idx: 19, icon: "🏮", name: "[240×240] U Minh Địa Phủ · Hoàng Tuyền", req: "Quái 268–305 · X8.5 EXP", cmd: "/bando 19", actionLabel: "Bay Tới" },
         { idx: 18, icon: "🌍", name: "[320×320] Cửu Châu Vân Mộng Tiên Cảnh", req: "Thác Sen Ngân Hạnh · X8.0 EXP", cmd: "/bando 18", actionLabel: "Bay Tới" },
         { idx: 17, icon: "🌍", name: "[320×320] Nhạn Môn Quan Thảo Nguyên", req: "Trường Thành Du Mục · X7.2 EXP", cmd: "/bando 17", actionLabel: "Bay Tới" },
         { idx: 16, icon: "🌍", name: "[320×320] Trường Bạch Thiên Trì Tuyết Lĩnh", req: "Hồ Tuyết Suối Khoáng · X6.5 EXP", cmd: "/bando 16", actionLabel: "Bay Tới" },
@@ -243,7 +259,7 @@ const STUDIO_JS = `
         { idx: 3, icon: "🪷", name: "Thiếu Lâm Đạt Ma Viện (Quái 125–168)", req: "X3.0 EXP · Cấp 115+", cmd: "/bando 3", actionLabel: "Bay Tới" },
         { idx: 2, icon: "🔥", name: "Quang Minh Đỉnh (Quái 108–152)", req: "X2.8 EXP · Minh Giáo", cmd: "/bando 2", actionLabel: "Bay Tới" },
         { idx: 1, icon: "🐍", name: "Bạch Đà Sơn Trang (Quái 95–138)", req: "X2.5 EXP · Bạch Đà", cmd: "/bando 1", actionLabel: "Bay Tới" },
-        { idx: 22, icon: "🏰", name: "Kinh Thành Tương Dương", req: "Trung Tâm Giao Thương", cmd: "/bando tuongduong", actionLabel: "Bay Tới" },
+        { idx: 30, icon: "🏰", name: "Kinh Thành Tương Dương", req: "Trung Tâm Giao Thương", cmd: "/bando tuongduong", actionLabel: "Bay Tới" },
       ],
     },
   ];
@@ -389,7 +405,7 @@ const STUDIO_JS = `
 
   function seedParticle(p, kind, randomY) {
     p.x = Math.random() * (vw || 1280);
-    const rising = kind === "ember" || kind === "sacred_fire" || kind === "lotus" || kind === "fireworks" || kind === "dragon_mist" || kind === "divine_thunder";
+    const rising = kind === "ember" || kind === "sacred_fire" || kind === "lotus" || kind === "fireworks" || kind === "dragon_mist" || kind === "divine_thunder" || kind === "primordial_chaos" || kind === "underworld_soul";
     p.y = randomY ? Math.random() * (vh || 720) : (rising ? (vh || 720) + 14 : -16);
     p.rot = Math.random() * Math.PI * 2;
     p.ph = Math.random() * Math.PI * 2;
@@ -460,6 +476,25 @@ const STUDIO_JS = `
       p.r = 1.8 + Math.random() * 1.8;
       p.a = 0.35 + Math.random() * 0.55;
       p.vr = 0.03;
+    } else if (kind === "cosmic_nebula") {
+      p.y = randomY ? Math.random() * (vh || 720) : (p.tone === 2 ? -24 : Math.random() * (vh || 720));
+      p.vx = p.tone === 2 ? -(3.2 + Math.random() * 2.6) : (-0.28 + Math.random() * 0.56);
+      p.vy = p.tone === 2 ? (1.9 + Math.random() * 1.6) : (-0.25 + Math.random() * 0.5);
+      p.r = p.tone === 2 ? (16 + Math.random() * 20) : (1.8 + Math.random() * 2.8);
+      p.a = 0.48 + Math.random() * 0.46;
+      p.vr = 0.022;
+    } else if (kind === "primordial_chaos") {
+      p.vx = -0.45 + Math.random() * 0.9;
+      p.vy = -(0.65 + Math.random() * 1.25);
+      p.r = 2.4 + Math.random() * 3.2;
+      p.a = 0.52 + Math.random() * 0.42;
+      p.vr = 0.032;
+    } else if (kind === "underworld_soul") {
+      p.vx = -0.4 + Math.random() * 0.8;
+      p.vy = -(0.5 + Math.random() * 0.95);
+      p.r = 2.2 + Math.random() * 3.0;
+      p.a = 0.46 + Math.random() * 0.46;
+      p.vr = 0.026;
     } else if (kind === "rose" || kind === "rose_storm") {
       p.vx = -1.1 + Math.random() * 1.4;
       p.vy = 1.15 + Math.random() * 1.65;
@@ -538,8 +573,17 @@ const STUDIO_JS = `
       p.x += p.vx + Math.sin(nowMs * 0.002 + p.ph) * (kind === "rose_storm" ? 0.85 : 0.35);
       p.y += p.vy;
       p.rot += p.vr;
-      if (kind === "ember" || kind === "sacred_fire" || kind === "lotus" || kind === "fireworks" || kind === "dragon_mist" || kind === "divine_thunder") {
+      if (kind === "ember" || kind === "sacred_fire" || kind === "lotus" || kind === "fireworks" || kind === "dragon_mist" || kind === "divine_thunder" || kind === "primordial_chaos" || kind === "underworld_soul") {
         if (p.y < -18 || p.x < -24 || p.x > vw + 24) seedParticle(p, kind, false);
+      } else if (kind === "cosmic_nebula") {
+        if (p.tone === 2) {
+          if (p.y > vh + 35 || p.x < -55) seedParticle(p, kind, false);
+        } else {
+          if (p.x < -20) p.x = vw + 15;
+          if (p.x > vw + 20) p.x = -15;
+          if (p.y < -20) p.y = vh + 15;
+          if (p.y > vh + 20) p.y = -15;
+        }
       } else if (kind === "sword_qi") {
         if (p.y > vh + 35 || p.x < -45) seedParticle(p, kind, false);
       } else if (kind === "firefly" || kind === "venom" || kind === "taiji_stars") {
@@ -605,7 +649,26 @@ const STUDIO_JS = `
         ctx.lineTo(p.r * 0.1, p.r * 0.15);
         ctx.closePath();
         ctx.fill();
-      } else if (kind === "rose" || kind === "rose_storm") {
+      } else if (kind === "cosmic_nebula") {
+      p.y = randomY ? Math.random() * (vh || 720) : (p.tone === 2 ? -24 : Math.random() * (vh || 720));
+      p.vx = p.tone === 2 ? -(3.2 + Math.random() * 2.6) : (-0.28 + Math.random() * 0.56);
+      p.vy = p.tone === 2 ? (1.9 + Math.random() * 1.6) : (-0.25 + Math.random() * 0.5);
+      p.r = p.tone === 2 ? (16 + Math.random() * 20) : (1.8 + Math.random() * 2.8);
+      p.a = 0.48 + Math.random() * 0.46;
+      p.vr = 0.022;
+    } else if (kind === "primordial_chaos") {
+      p.vx = -0.45 + Math.random() * 0.9;
+      p.vy = -(0.65 + Math.random() * 1.25);
+      p.r = 2.4 + Math.random() * 3.2;
+      p.a = 0.52 + Math.random() * 0.42;
+      p.vr = 0.032;
+    } else if (kind === "underworld_soul") {
+      p.vx = -0.4 + Math.random() * 0.8;
+      p.vy = -(0.5 + Math.random() * 0.95);
+      p.r = 2.2 + Math.random() * 3.0;
+      p.a = 0.46 + Math.random() * 0.46;
+      p.vr = 0.026;
+    } else if (kind === "rose" || kind === "rose_storm") {
         ctx.rotate(p.rot);
         const colors = [
           "rgba(235,38,82," + p.a.toFixed(2) + ")",
@@ -670,6 +733,52 @@ const STUDIO_JS = `
         ctx.fill();
       } else if (kind === "snow") {
         ctx.fillStyle = "rgba(240,248,255," + p.a.toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (kind === "cosmic_nebula") {
+        if (p.tone === 2) {
+          ctx.rotate(Math.atan2(p.vy, p.vx));
+          const grad = ctx.createLinearGradient(-p.r, 0, p.r, 0);
+          grad.addColorStop(0, "rgba(120,195,255,0)");
+          grad.addColorStop(0.6, "rgba(165,220,255," + (p.a * 0.85).toFixed(2) + ")");
+          grad.addColorStop(1, "rgba(255,248,210,0.96)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.9;
+          ctx.beginPath();
+          ctx.moveTo(-p.r, 0);
+          ctx.lineTo(p.r, 0);
+          ctx.stroke();
+        } else {
+          const pulse = p.a * (0.45 + 0.55 * Math.sin(nowMs * 0.006 + p.ph));
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.tone === 0 ? "rgba(130,220,255," + pulse.toFixed(2) + ")" : "rgba(230,185,255," + pulse.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.moveTo(0, -p.r * 1.4);
+          ctx.lineTo(p.r * 0.4, -p.r * 0.4);
+          ctx.lineTo(p.r * 1.4, 0);
+          ctx.lineTo(p.r * 0.4, p.r * 0.4);
+          ctx.lineTo(0, p.r * 1.4);
+          ctx.lineTo(-p.r * 0.4, p.r * 0.4);
+          ctx.lineTo(-p.r * 1.4, 0);
+          ctx.lineTo(-p.r * 0.4, -p.r * 0.4);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (kind === "primordial_chaos") {
+        const pulse = p.a * (0.55 + 0.45 * Math.sin(nowMs * 0.007 + p.ph));
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.tone === 0 ? "rgba(255,215,92," + pulse.toFixed(2) + ")" : (p.tone === 1 ? "rgba(195,135,255," + pulse.toFixed(2) + ")" : "rgba(95,245,212," + pulse.toFixed(2) + ")");
+        ctx.beginPath();
+        ctx.moveTo(0, -p.r * 1.25);
+        ctx.lineTo(p.r * 0.9, 0);
+        ctx.lineTo(0, p.r * 1.25);
+        ctx.lineTo(-p.r * 0.9, 0);
+        ctx.closePath();
+        ctx.fill();
+      } else if (kind === "underworld_soul") {
+        const pulse = p.a * (0.55 + 0.45 * Math.sin(nowMs * 0.006 + p.ph));
+        ctx.fillStyle = p.tone === 0 ? "rgba(64,245,215," + pulse.toFixed(2) + ")" : "rgba(245,56,88," + pulse.toFixed(2) + ")";
         ctx.beginPath();
         ctx.arc(0, 0, p.r, 0, Math.PI * 2);
         ctx.fill();
@@ -916,7 +1025,7 @@ const STUDIO_JS = `
   const openMapBtn = document.createElement("button");
   openMapBtn.type = "button";
   openMapBtn.className = "vl-studio-btn vl-studio-btn-wide";
-  openMapBtn.textContent = "🌍 18 Map Mới & 4 Đại Lục 320×320 (Cấp 95–300)";
+  openMapBtn.textContent = "🌌 26 Map Mới: Tam Giới · 33 Thiên · Vũ Trụ · Hồng Hoang";
   openMapBtn.addEventListener("click", () => toggleWardrobeModal(5));
   g3.appendChild(openMapBtn);
   const openWBtn = document.createElement("button");
@@ -959,6 +1068,7 @@ const STUDIO_JS = `
     ["🐉 Rèn Luyện Thể", openLiantiTab],
     ["🏺 Sưu Tầm Đồ Cổ", () => emitNpcFunc(17, "/doco")],
     ["🔥 Chuyển Sinh", () => sendCmd("/chuyensinh")],
+    ["🌌 Phi Thăng", () => sendCmd("/phithang")],
     ["🎯 Truy Nã Ngày", () => sendCmd("/truyna")],
     ["⚔ Lôi Đài 10 Đợt", () => sendCmd("/thiluyen")],
     ["🐉 Tình Báo BOSS", () => sendCmd("/boss")],
@@ -1354,13 +1464,37 @@ const PATCHES = Object.freeze([
     replace: '    if (al5.imgReady && al5.img && al5.imgFor === am4.pathName) {\n      let amS = Math.min(p0 / Math.max(1, al5.img.naturalWidth), p0 / Math.max(1, al5.img.naturalHeight));\n      ((al5.cw = Math.max(1, Math.round(al5.img.naturalWidth * amS))),\n        (al5.ch = Math.max(1, Math.round(al5.img.naturalHeight * amS))));\n    }' },
   { id: 'worldmap-atlas-teleport', file: BUILD + 'main.js', variant: 'readable',
     find: '      for (let [aly, alz] of al3.items) {\n        let alA = al3.places.get(aly);\n        if (!alz.node || !alA) continue;\n        let alB = j5(alA.art);\n        oi(alB.up, () => {\n          ((alz.art = alB), alz.node.classList.add("has-art"), ali(alz));\n        });\n      }\n    }\n  }\n  function all(aly) {\n    let alz = {\n      sceneId: aly,\n      scene: (al3.graph && al3.graph.scenes.get(aly)) || null,\n      handled: !1,\n    };\n    (al1.bus.emit("worldmap:place", alz), alz.handled || al2.travelTo({ sceneId: aly }));\n  }\n  function alm(aly, alz) {\n    let alA = Ri(\n        alz ? "wm-row wm-place-row is-sub" : "wm-row wm-place-row",\n        "",\n        alz ? () => al2.travelTo({ sceneId: aly.id }) : () => all(aly.id),\n      ),',
-    replace: '      for (let [aly, alz] of al3.items) {\n        let alA = al3.places.get(aly);\n        if (!alz.node || !alA) continue;\n        if (aly >= 20315) alz.node.classList.add("is-mega");\n        else if (aly >= 20301) alz.node.classList.add("is-exp");\n        if (!alA.art) continue;\n        let alB = j5(alA.art);\n        oi(alB.up, () => {\n          ((alz.art = alB), alz.node.classList.add("has-art"), ali(alz));\n        });\n      }\n    }\n  }\n  function all(aly) {\n    if (aly >= 20301 && al1.socket && typeof al1.socket.send == "function") {\n      al1.socket.send(4, (w) => w.u8(1).str("/bando " + aly));\n      return;\n    }\n    let alz = {\n      sceneId: aly,\n      scene: (al3.graph && al3.graph.scenes.get(aly)) || null,\n      handled: !1,\n    };\n    (al1.bus.emit("worldmap:place", alz), alz.handled || al2.travelTo({ sceneId: aly }));\n  }\n  function alm(aly, alz) {\n    let alA = Ri(\n        alz ? "wm-row wm-place-row is-sub" : "wm-row wm-place-row",\n        "",\n        alz && aly.id < 20301 ? () => al2.travelTo({ sceneId: aly.id }) : () => all(aly.id),\n      ),' },
+    replace: '      for (let [aly, alz] of al3.items) {\n        let alA = al3.places.get(aly);\n        if (!alz.node || !alA) continue;\n        if (aly >= 20324) alz.node.classList.add("is-mega", "is-honghoang");\n        else if (aly >= 20322) alz.node.classList.add("is-mega", "is-cosmic");\n        else if (aly >= 20319) alz.node.classList.add("is-mega", "is-tamgioi");\n        else if (aly >= 20315) alz.node.classList.add("is-mega");\n        else if (aly >= 20301) alz.node.classList.add("is-exp");\n        if (!alA.art) continue;\n        let alB = j5(alA.art);\n        oi(alB.up, () => {\n          ((alz.art = alB), alz.node.classList.add("has-art"), ali(alz));\n        });\n      }\n    }\n  }\n  function all(aly) {\n    if (aly >= 20301 && al1.socket && typeof al1.socket.send == "function") {\n      al1.socket.send(4, (w) => w.u8(1).str("/bando " + aly));\n      typeof window < "u" && typeof window.__vlcmCloseWorldMap == "function" && window.__vlcmCloseWorldMap();\n      return;\n    }\n    let alz = {\n      sceneId: aly,\n      scene: (al3.graph && al3.graph.scenes.get(aly)) || null,\n      handled: !1,\n    };\n    (al1.bus.emit("worldmap:place", alz), alz.handled || al2.travelTo({ sceneId: aly }));\n  }\n  function alm(aly, alz) {\n    let alA = Ri(\n        alz ? "wm-row wm-place-row is-sub" : "wm-row wm-place-row",\n        "",\n        alz && aly.id < 20301 ? () => al2.travelTo({ sceneId: aly.id }) : () => all(aly.id),\n      ),' },
+  { id: 'worldmap-5realms-switcher', file: BUILD + 'main.js', variant: 'readable',
+    find: '  function alo() {\n    let aly = kd(alb.value.trim());\n    for (let alz of alc.children) Gn(alz, "hidden", aly !== "" && !alz.dataset.key.includes(aly));\n  }',
+    replace: '  var __wmRealm = "all",\n    __wmRealmOf = (sid) => sid >= 20324 || sid === 20318 ? "honghoang" : sid >= 20322 || sid === 20306 ? "vutru" : (sid >= 20319 && sid <= 20321) || sid === 20309 || sid === 20310 ? "tamgioi" : "nhangioi",\n    __wmZoomLayouts = {\n      tamgioi: { 20320: [290, 62, 232, 46], 20310: [550, 126, 220, 42], 20002: [296, 212, 220, 54], 20309: [54, 240, 212, 42], 20319: [110, 384, 244, 46], 20321: [454, 384, 256, 46] },\n      vutru: { 20323: [266, 78, 278, 52], 20322: [118, 222, 272, 50], 20310: [446, 222, 244, 46], 20306: [284, 368, 244, 46] },\n      honghoang: { 20326: [256, 68, 300, 54], 20324: [76, 218, 286, 50], 20325: [450, 218, 282, 50], 20318: [144, 372, 250, 46], 20316: [430, 372, 250, 46] }\n    },\n    __wmBar = Yt("div", "wm-realm-bar");\n  [["all", "✨ Toàn Vũ Trụ (43)"], ["nhangioi", "🏯 Nhân Giới"], ["tamgioi", "☯️ Tam Giới"], ["vutru", "🌌 33 Thiên & Vũ Trụ"], ["honghoang", "🪐 Hồng Hoang & Thiên Địa"]].forEach(([rk, rl]) => {\n    let rb = Ri("wm-realm-btn" + (rk === "all" ? " is-on" : ""), rl, () => {\n      __wmRealm = rk;\n      al5.dataset.realm = rk;\n      for (let c of __wmBar.children) Gn(c, "is-on", c === rb);\n      alo();\n    });\n    __wmBar.append(rb);\n  });\n  al5.append(__wmBar);\n  function alo() {\n    let aly = kd(alb.value.trim()), zl = __wmZoomLayouts[__wmRealm] || null;\n    for (let [sid, it] of al3.items) {\n      let inR = __wmRealm === "all" || (zl ? !!zl[sid] : __wmRealmOf(sid) === __wmRealm);\n      if (it.node) {\n        let p = al3.places.get(sid), box = zl && zl[sid];\n        Gn(it.node, "hidden", !inR);\n        Gn(it.node, "is-constellation", !!box);\n        if (box) { it.node.style.left = box[0] + "px"; it.node.style.top = box[1] + "px"; it.node.style.width = box[2] + "px"; it.node.style.height = box[3] + "px"; }\n        else if (p) { it.node.style.left = p.x + "px"; it.node.style.top = p.y + "px"; it.node.style.width = p.w + "px"; it.node.style.height = p.h + "px"; }\n      }\n      if (it.row) {\n        let mSearch = aly === "" || (it.row.dataset.key || "").includes(aly);\n        Gn(it.row, "hidden", !(inR && mSearch));\n      }\n    }\n  }' },
+  { id: 'worldmap-gate-canvas-click', file: BUILD + 'main.js', variant: 'readable',
+    find: 'if (am6 && am6.kind === "gate") alK(am6.gate.x, am6.gate.y);',
+    replace: 'if (am6 && am6.kind === "gate") al2.travelTo({ sceneId: am6.gate.target });' },
+  { id: 'worldmap-autoclose-hook', file: BUILD + 'main.js', variant: 'readable',
+    find: '    function alv(alU) {\n      (alU && !al4.info) ||',
+    replace: '    typeof window < "u" && (window.__vlcmCloseWorldMap = () => al8 && alv(!1));\n    function alv(alU) {\n      (alU && !al4.info) ||' },
   { id: 'map-zone-stream-boost', file: BUILD + 'main.js', variant: 'readable',
     find: '  hi = 200,\n  hdt = 6,\n  GW = 300,',
-    replace: '  hi = 200,\n  hdt = 14,\n  GW = 450,' },
+    replace: '  hi = 200,\n  hdt = 16,\n  GW = 640,' },
+  { id: 'map-zone-cache-keepalive', file: BUILD + 'main.js', variant: 'readable',
+    find: '      let alk = Math.max(0, ald - 1),\n        all = Math.max(0, ale - 1),\n        alm = Math.min(Math.ceil((this._mapW * 25) / hi) - 1, alf + 1),\n        aln = Math.min(Math.ceil((this._mapH * 25) / hi) - 1, alg + 1);\n      for (let [aly, alz] of this._zones)\n        (alz.zx < alk || alz.zx > alm || alz.zy < all || alz.zy > aln) &&\n          (alz.abort && alz.abort.abort(),\n          alz.tex && (alz.tex.destroy(), this.stats.zonesLoaded--),\n          this._zones.delete(aly));',
+    replace: '      let alk = Math.max(0, ald - 2),\n        all = Math.max(0, ale - 2),\n        alm = Math.min(Math.ceil((this._mapW * 25) / hi) - 1, alf + 2),\n        aln = Math.min(Math.ceil((this._mapH * 25) / hi) - 1, alg + 2);\n      for (let [aly, alz] of this._zones)\n        (alz.zx < alk || alz.zx > alm || alz.zy < all || alz.zy > aln) &&\n          !alz.tex &&\n          (alz.abort && alz.abort.abort(), this._zones.delete(aly));' },
+  { id: 'pathfinding-mega-radius', file: BUILD + 'chunk-JCWZ3BKM.js', variant: 'readable',
+    find: '  ["nearestWalkable"](c, d, f = 12) {',
+    replace: '  ["nearestWalkable"](c, d, f = 44) {' },
+  { id: 'pathfinding-mega-reach', file: BUILD + 'chunk-JCWZ3BKM.js', variant: 'readable',
+    find: '  ["reachableNear"](j, p, q, u, v = 12) {',
+    replace: '  ["reachableNear"](j, p, q, u, v = 44) {' },
+  { id: 'pathfinding-mega-cap', file: BUILD + 'chunk-JCWZ3BKM.js', variant: 'readable',
+    find: '  ["findPath"](j, p, q, v, x = 200000) {',
+    replace: '  ["findPath"](j, p, q, v, x = 420000) {' },
+  { id: 'pathfinding-octile-heuristic', file: BUILD + 'chunk-JCWZ3BKM.js', variant: 'readable',
+    find: 'function D(c, d) {\n  return ((c < 0 ? -c : c) + (d < 0 ? -d : d)) * 10;\n}',
+    replace: 'function D(c, d) {\n  let ax = c < 0 ? -c : c, ay = d < 0 ? -d : d;\n  return ax > ay ? ax * 10 + ay * 4 : ay * 10 + ax * 4;\n}' },
   { id: 'worldmap-35-nodes', file: BUILD + 'chunk-NIOVY62M.js', variant: 'readable',
     find: 'var Pt = [\n    x(20015, "huashan", "huashan", 224, 50, 87, 56, 258, 57),\n    x(20014, "gumu", "gumu", 105, 58, 87, 56, 156, 87),\n    x(20011, "shendiaogu", "shendiaogu", 196, 102, 87, 56, 212, 102),\n    x(20013, "zhongnanhoushan", "zhongnanhoushan", 30, 115, 87, 56, 93, 124),\n    x(20012, "zhongnanshan", "zhongnanshan", 140, 135, 87, 56, 134, 166),\n    x(20010, "xiangyangzhanchang", "xiangyangzhanchang", 211, 138, 87, 56, 260, 167),\n    x(20006, "yuchun", "yuchun", 342, 133, 87, 56, 356, 180),\n    x(20009, "taohuadao", "taohuadao", 426, 121, 87, 60, 474, 147),\n    x(20002, "xiangyangcheng", "xiangyangcheng", 265, 194, 87, 56, 298, 219),\n    x(20001, "zhongnanshanxia", "zhongnanshanxia", 165, 226, 87, 56, 206, 238),\n    x(20003, "dashengguan", "dashengguan", 378, 245, 87, 56, 378, 268),\n    x(20004, "niujiachun", "nuijiachun", 331, 306, 87, 56, 330, 324),\n    x(20007, "jueqingshenjian", "queqingshenjian", 95, 297, 87, 69, 177, 334),\n    x(20005, "jueqinggu", "queqinggu", 222, 348, 87, 56, 251, 339),\n    x(20212, "yuanyueshanzhuang", "yuanyueshanzhuang", 355, 50, 87, 56, 393, 100),\n    x(20250, "diwangbaoku", "diwangbaoku", 433, 194, 76, 53, 439, 220),\n    x(20280, "baituoshanxia", "baituoshanxia", 30, 200, 87, 56, 113, 215),\n  ],',
-    replace: 'var Pt = [\n    x(20015, "huashan", "huashan", 287, 67, 87, 56, 330, 76),\n    x(20014, "gumu", "gumu", 134, 78, 87, 56, 195, 112),\n    x(20011, "shendiaogu", "shendiaogu", 251, 137, 87, 56, 272, 137),\n    x(20013, "zhongnanhoushan", "zhongnanhoushan", 38, 158, 87, 56, 115, 168),\n    x(20012, "zhongnanshan", "zhongnanshan", 179, 181, 87, 56, 172, 222),\n    x(20010, "xiangyangzhanchang", "xiangyangzhanchang", 270, 185, 87, 56, 332, 224),\n    x(20006, "yuchun", "yuchun", 438, 178, 87, 56, 456, 241),\n    x(20009, "taohuadao", "taohuadao", 545, 162, 87, 60, 604, 196),\n    x(20002, "xiangyangcheng", "xiangyangcheng", 339, 260, 87, 56, 381, 293),\n    x(20001, "zhongnanshanxia", "zhongnanshanxia", 211, 303, 87, 56, 263, 319),\n    x(20003, "dashengguan", "dashengguan", 484, 328, 87, 56, 484, 359),\n    x(20004, "niujiachun", "nuijiachun", 424, 410, 87, 56, 424, 434),\n    x(20007, "jueqingshenjian", "queqingshenjian", 122, 398, 87, 69, 226, 447),\n    x(20005, "jueqinggu", "queqinggu", 284, 466, 87, 56, 321, 455),\n    x(20212, "yuanyueshanzhuang", "yuanyueshanzhuang", 454, 67, 87, 56, 503, 134),\n    x(20250, "diwangbaoku", "diwangbaoku", 554, 260, 76, 53, 562, 295),\n    x(20280, "baituoshanxia", "baituoshanxia", 38, 268, 87, 56, 144, 288),\n    x(20316, "mega_conluan", "", 12, 10, 144, 26, 84, 23),\n    x(20304, "exp_conluan", "", 162, 12, 116, 23, 220, 23),\n    x(20308, "exp_tuyetdinh", "", 284, 12, 112, 23, 340, 23),\n    x(20310, "exp_vanthan", "", 402, 12, 122, 23, 463, 23),\n    x(20318, "mega_honghoang", "", 530, 10, 146, 26, 603, 23),\n    x(20312, "exp_vannguyet", "", 682, 12, 122, 23, 743, 23),\n    x(20311, "exp_viennguyet", "", 682, 54, 122, 23, 743, 65),\n    x(20313, "exp_vosong", "", 682, 96, 122, 23, 743, 107),\n    x(20306, "exp_luongnghi", "", 682, 138, 122, 23, 743, 149),\n    x(20307, "exp_tanglong", "", 682, 180, 122, 23, 743, 191),\n    x(20305, "exp_hoangthanh", "", 682, 222, 122, 23, 743, 233),\n    x(20309, "exp_hoanglang", "", 682, 264, 122, 23, 743, 275),\n    x(20314, "exp_lientram", "", 682, 306, 122, 23, 743, 317),\n    x(20302, "exp_quangminh", "", 14, 118, 112, 23, 70, 129),\n    x(20301, "exp_bachda", "", 14, 342, 116, 23, 72, 353),\n    x(20315, "mega_tayvuc", "", 14, 514, 148, 26, 88, 527),\n    x(20303, "exp_thieulam", "", 378, 516, 126, 23, 441, 527),\n    x(20317, "mega_chienquoc", "", 652, 514, 152, 26, 728, 527),\n  ],' },
+    replace: 'var Pt = [\n    x(20015, "huashan", "huashan", 287, 94, 87, 56, 330, 103),\n    x(20014, "gumu", "gumu", 138, 100, 87, 56, 195, 128),\n    x(20011, "shendiaogu", "shendiaogu", 251, 152, 87, 56, 272, 152),\n    x(20013, "zhongnanhoushan", "zhongnanhoushan", 132, 162, 87, 56, 175, 182),\n    x(20012, "zhongnanshan", "zhongnanshan", 184, 218, 87, 56, 192, 248),\n    x(20010, "xiangyangzhanchang", "xiangyangzhanchang", 274, 206, 87, 56, 332, 236),\n    x(20006, "yuchun", "yuchun", 438, 188, 87, 56, 456, 241),\n    x(20009, "taohuadao", "taohuadao", 545, 172, 87, 60, 604, 206),\n    x(20002, "xiangyangcheng", "xiangyangcheng", 339, 268, 87, 56, 381, 301),\n    x(20001, "zhongnanshanxia", "zhongnanshanxia", 216, 312, 87, 56, 263, 328),\n    x(20003, "dashengguan", "dashengguan", 484, 334, 87, 56, 484, 365),\n    x(20004, "niujiachun", "nuijiachun", 424, 416, 87, 56, 424, 440),\n    x(20007, "jueqingshenjian", "queqingshenjian", 142, 404, 87, 69, 226, 447),\n    x(20005, "jueqinggu", "queqinggu", 284, 468, 87, 56, 321, 465),\n    x(20212, "yuanyueshanzhuang", "yuanyueshanzhuang", 454, 94, 87, 56, 503, 134),\n    x(20250, "diwangbaoku", "diwangbaoku", 554, 268, 76, 53, 562, 303),\n    x(20280, "baituoshanxia", "baituoshanxia", 136, 276, 87, 56, 184, 298),\n    x(20326, "khaitien_360", "", 10, 36, 150, 24, 85, 48),\n    x(20324, "batchuson_360", "", 166, 36, 148, 24, 240, 48),\n    x(20325, "thiendia_320", "", 320, 36, 148, 24, 394, 48),\n    x(20323, "tinhha_320", "", 474, 36, 144, 24, 546, 48),\n    x(20322, "33thien_320", "", 624, 36, 178, 24, 713, 48),\n    x(20316, "mega_conluan", "", 10, 64, 142, 23, 81, 75),\n    x(20320, "tamgioi_thiendinh", "", 158, 64, 142, 23, 229, 75),\n    x(20310, "exp_vanthan", "", 306, 64, 130, 23, 371, 75),\n    x(20318, "mega_honghoang", "", 442, 64, 148, 23, 516, 75),\n    x(20308, "exp_tuyetdinh", "", 674, 68, 130, 22, 739, 79),\n    x(20312, "exp_vannguyet", "", 674, 104, 130, 22, 739, 115),\n    x(20311, "exp_viennguyet", "", 674, 140, 130, 22, 739, 151),\n    x(20313, "exp_vosong", "", 674, 176, 130, 22, 739, 187),\n    x(20306, "exp_luongnghi", "", 674, 212, 130, 22, 739, 223),\n    x(20307, "exp_tanglong", "", 674, 248, 130, 22, 739, 259),\n    x(20305, "exp_hoangthanh", "", 674, 284, 130, 22, 739, 295),\n    x(20309, "exp_hoanglang", "", 674, 320, 130, 22, 739, 331),\n    x(20314, "exp_lientram", "", 674, 356, 130, 22, 739, 367),\n    x(20303, "exp_thieulam", "", 674, 392, 130, 22, 739, 403),\n    x(20304, "exp_conluan", "", 10, 124, 118, 22, 69, 135),\n    x(20302, "exp_quangminh", "", 10, 224, 118, 22, 69, 235),\n    x(20301, "exp_bachda", "", 10, 324, 118, 22, 69, 335),\n    x(20319, "tamgioi_diaphu", "", 10, 388, 126, 23, 73, 399),\n    x(20321, "tamgioi_tula", "", 10, 486, 144, 24, 82, 498),\n    x(20315, "mega_tayvuc", "", 10, 516, 148, 24, 84, 528),\n    x(20317, "mega_chienquoc", "", 650, 516, 154, 24, 727, 528),\n  ],' },
   { id: 'worldmap-large-css', file: 'v/7c1bebf98598/css/worldmap.css',
     find: '.wm-window{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:890px;',
     replace: '.wm-window{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:1080px;' },
@@ -1382,6 +1516,19 @@ const PATCHES = Object.freeze([
       '.wm-node.is-exp,.wm-node.is-mega{display:flex;align-items:center;justify-content:center;padding:0 6px;border-radius:11px;border:1px solid rgba(115,235,195,.75);background:linear-gradient(180deg,rgba(14,34,28,.93),rgba(6,16,13,.96));color:#d9fff0;font-size:10.5px;font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.78);transition:transform .14s,filter .14s,border-color .14s}' +
       '.wm-node.is-mega{border:1.5px solid rgba(255,214,105,.92);background:linear-gradient(180deg,rgba(78,38,8,.95),rgba(32,14,3,.97));color:#fff1bd;font-size:10.8px;font-weight:800;box-shadow:0 2px 12px rgba(0,0,0,.85),0 0 10px rgba(255,192,64,.36)}' +
       '.wm-node.is-mega .wm-node-name:before{content:"🌍 "}' +
+      '.wm-node.is-tamgioi{border:1.5px solid rgba(92,240,210,.92);background:linear-gradient(180deg,rgba(14,52,56,.95),rgba(6,22,26,.97));color:#d9fff6;box-shadow:0 2px 12px rgba(0,0,0,.86),0 0 11px rgba(72,235,205,.38)}' +
+      '.wm-node.is-tamgioi .wm-node-name:before{content:"☯️ "}' +
+      '.wm-node.is-cosmic{border:1.5px solid rgba(168,148,255,.95);background:linear-gradient(180deg,rgba(36,20,82,.95),rgba(14,8,38,.98));color:#eee6ff;box-shadow:0 2px 13px rgba(0,0,0,.88),0 0 12px rgba(152,120,255,.45)}' +
+      '.wm-node.is-cosmic .wm-node-name:before{content:"🌌 "}' +
+      '.wm-node.is-honghoang{border:1.5px solid rgba(255,204,88,.96);background:linear-gradient(180deg,rgba(92,28,18,.96),rgba(38,10,24,.98));color:#fff3c4;box-shadow:0 2px 14px rgba(0,0,0,.9),0 0 13px rgba(255,180,56,.48)}' +
+      '.wm-node.is-honghoang .wm-node-name:before{content:"🪐 "}' +
+      '.wm-node.is-constellation{font-size:12.5px!important;border-radius:14px!important;box-shadow:0 6px 22px rgba(0,0,0,.92),0 0 18px rgba(255,212,112,.48)!important;z-index:4}' +
+      '.wm-realm-bar{position:absolute;left:8px;top:5px;right:8px;z-index:6;display:flex;align-items:center;justify-content:center;gap:5px;pointer-events:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}' +
+      '.wm-realm-btn{height:23px;padding:0 10px;border-radius:12px;border:1px solid rgba(245,214,128,.55);background:rgba(16,11,6,.88);color:#ead9b0;font-size:10.8px;font-weight:800;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.78);transition:all .15s}' +
+      '.wm-realm-btn:hover{border-color:#fff0b3;color:#fff;transform:translateY(-1px)}' +
+      '.wm-realm-btn.is-on{border-color:#ffe494;background:linear-gradient(180deg,#8f5e10,#482d05);color:#fff9e6;box-shadow:0 0 12px rgba(255,208,96,.48)}' +
+      '.wm-art[data-realm="tamgioi"]:before,.wm-art[data-realm="vutru"]:before,.wm-art[data-realm="honghoang"]:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 28% 24%,rgba(110,76,220,.36),transparent 48%),radial-gradient(circle at 74% 68%,rgba(235,156,48,.30),transparent 52%),linear-gradient(160deg,rgba(8,10,28,.92),rgba(18,10,34,.94) 55%,rgba(8,16,26,.93))}' +
+      '.wm-art[data-realm="tamgioi"] .wm-nodes,.wm-art[data-realm="vutru"] .wm-nodes,.wm-art[data-realm="honghoang"] .wm-nodes,.wm-art .wm-here{z-index:3}' +
       '.wm-node.is-exp .wm-node-name,.wm-node.is-mega .wm-node-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.wm-node.is-exp:hover,.wm-node.is-mega:hover{transform:translateY(-1px) scale(1.03);filter:brightness(1.16);border-color:#fff2b2;z-index:3}' +
       '.wm-node.is-here.is-exp,.wm-node.is-here.is-mega{border-color:#4dff88;box-shadow:0 0 12px rgba(77,255,136,.65)}' },

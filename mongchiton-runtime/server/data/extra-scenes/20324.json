@@ -1,0 +1,152 @@
+{
+  "bgSound": "9919",
+  "h": 360,
+  "id": 20324,
+  "name": "Thái Cổ Hồng Hoang · Bất Chu Sơn",
+  "npcs": [
+    {
+      "id": 93241,
+      "name": "Hồng Hoang Tổ Vu Đại Tế Tư",
+      "nickname": "Thái Cổ Đại Lục 360×360",
+      "sceneId": 20324,
+      "x": 180,
+      "y": 180,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Thái Cổ Hồng Hoang rộng 360×360 (9000×9000px — gấp 5 lần bản đồ thường)! Tây Bắc là trụ trời Bất Chu Sơn, Đông Bắc là Thần Thụ Phù Tang, chính nam là Cầu Xương Tổ Long!",
+      "icon": 2147
+    },
+    {
+      "id": 93242,
+      "name": "Vu Tộc Thần Đỉnh Chú Tượng",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20324,
+      "x": 174,
+      "y": 185,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Đỉnh đồng Thái Cổ rèn thần binh từ xương Tổ Long và thiết tinh Bất Chu Sơn!",
+      "icon": 2163
+    },
+    {
+      "id": 93243,
+      "name": "Phù Tang Kim Vũ Y Phường",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20324,
+      "x": 186,
+      "y": 185,
+      "model": 299,
+      "type": 3,
+      "direction": 0,
+      "talk": "Chiến y dệt từ lông vũ Kim Ô trên ngọn Thần Thụ Phù Tang!",
+      "icon": 2173
+    },
+    {
+      "id": 93244,
+      "name": "Hồng Hoang Bách Thảo Thánh Y",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20324,
+      "x": 180,
+      "y": 189,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thần thảo thuở sơ khai Hồng Hoang giúp sinh lực bạo tăng vạn trượng!",
+      "icon": 2167
+    },
+    {
+      "id": 93245,
+      "name": "Bất Chu Sơn Trấn Thiên Thần Tướng",
+      "nickname": "Trụ Trời Tây Bắc",
+      "sceneId": 20324,
+      "x": 86,
+      "y": 86,
+      "model": 292,
+      "type": 1,
+      "direction": 0,
+      "talk": "Bất Chu Sơn chính là cột sống của Bàn Cổ hóa thành, chống đỡ cả bầu trời Hồng Hoang!",
+      "icon": 2149
+    },
+    {
+      "id": 93246,
+      "name": "Phù Tang Thần Thụ Thủ Hộ Giả",
+      "nickname": "Thần Thụ Đông Bắc",
+      "sceneId": 20324,
+      "x": 274,
+      "y": 86,
+      "model": 291,
+      "type": 1,
+      "direction": 0,
+      "talk": "Dưới tán Thần Thụ Phù Tang vàng rực là suối tiên ấm áp ngàn năm!",
+      "icon": 2147
+    },
+    {
+      "id": 93247,
+      "name": "Cổ Vu Thánh Hỏa Tộc Trưởng",
+      "nickname": "Doanh Trại Vu Tộc Tây Nam",
+      "sceneId": 20324,
+      "x": 86,
+      "y": 274,
+      "model": 233,
+      "type": 1,
+      "direction": 0,
+      "talk": "Lửa thiêng bộ lạc Vu Tộc cháy bập bùng giữa đại lục Hồng Hoang!",
+      "icon": 2163
+    },
+    {
+      "id": 93248,
+      "name": "Tổ Long Cốt Kiều Chiến Linh",
+      "nickname": "Bờ Sông Đông Nam",
+      "sceneId": 20324,
+      "x": 274,
+      "y": 274,
+      "model": 135,
+      "type": 1,
+      "direction": 0,
+      "talk": "Bước qua sống lưng Tổ Long là sang thung lũng rừng nguyên sinh Đông Nam!",
+      "icon": 2140
+    }
+  ],
+  "pathName": "custom_honghoang_batchuson",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94241,
+      "x": 180,
+      "y": 50,
+      "target": 20325,
+      "targetName": "Thiên Địa Huyền Hoàng · Càn Khôn Giới"
+    },
+    {
+      "id": 94242,
+      "x": 306,
+      "y": 180,
+      "target": 20326,
+      "targetName": "Hỗn Độn Khai Thiên · Bàn Cổ Thánh Vực"
+    },
+    {
+      "id": 94243,
+      "x": 180,
+      "y": 310,
+      "target": 20323,
+      "targetName": "Cửu Thiên Tinh Hà · Vũ Trụ Tinh Đấu"
+    },
+    {
+      "id": 94244,
+      "x": 54,
+      "y": 180,
+      "target": 20318,
+      "targetName": "Cửu Châu Vân Mộng Tiên Cảnh"
+    },
+    {
+      "id": 94245,
+      "x": 180,
+      "y": 172,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 360
+}

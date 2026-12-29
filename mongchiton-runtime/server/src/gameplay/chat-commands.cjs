@@ -155,9 +155,10 @@ module.exports = function createChatCommands({
       passes.monthlyDaysLeft > 0 ? `Thẻ Tháng còn ${passes.monthlyDaysLeft} ngày` : 'Thẻ Tháng: Chưa mở',
     ].join(' · ');
     const reincTag = r.reincarnation ? ` · Chuyển Sinh Tầng ${r.reincarnation}/9` : '';
+    const ascTag = r.ascension ? ` · Phi Thăng Tầng ${r.ascension}/6` : '';
     const trialTag = r.waveTrialBest ? ` · Thí Luyện Đợt ${r.waveTrialBest}/10` : '';
     echo(ws, '【Đặc Quyền VIP】', [
-      `Nhân vật ${r.name}: VIP ${vipLv}${reincTag}${trialTag} (Tổng nạp: ${totalPaid.toLocaleString('vi-VN')} TPoint${nextNeed > 0 ? ` · Còn ${nextNeed.toLocaleString('vi-VN')} TP lên VIP ${vipLv + 1}` : ' · Đạt Đỉnh Phong VIP 12'})`,
+      `Nhân vật ${r.name}: VIP ${vipLv}${reincTag}${ascTag}${trialTag} (Tổng nạp: ${totalPaid.toLocaleString('vi-VN')} TPoint${nextNeed > 0 ? ` · Còn ${nextNeed.toLocaleString('vi-VN')} TP lên VIP ${vipLv + 1}` : ' · Đạt Đỉnh Phong VIP 12'})`,
       `Ví hiện có: ${(r.wallet?.gold || 0).toLocaleString('vi-VN')} TPoint · ${(r.wallet?.locked || 0).toLocaleString('vi-VN')} TP Khóa · Hệ số EXP bản đồ: X${totalMult}`,
       `Đặc quyền thẻ: ${passText} (Nạp miễn phí tại /nap-tien/)`,
     ]);
@@ -322,6 +323,48 @@ module.exports = function createChatCommands({
     const res = gameplay.reincarnation.attemptBreakthrough(ws);
     if (res.ok) titles?.sync?.();
     echo(ws, '【Cửu Chuyển Luân Hồi】', res.lines);
+  }
+
+  function handleAscensionCommand(ws, arg) {
+    if (!gameplay.ascension) {
+      echo(ws, '【Phi Thăng Tam Giới】', 'Hệ thống Phi Thăng Tam Giới chưa được kích hoạt.');
+      return;
+    }
+    const r = ws.role;
+    const sub = String(arg || '').toLowerCase();
+    if (sub === 'info' || sub === 'xem') {
+      echo(ws, '【Phi Thăng Tam Giới & Hồng Hoang】', gameplay.ascension.infoLines(r));
+      return;
+    }
+    if (['bay', 'tp', 'go', 'canhgioi'].includes(sub)) {
+      const cur = gameplay.ascension.tierOf(r);
+      const spec = gameplay.ascension.specOf(Math.max(1, cur)) || gameplay.ascension.specOf(1);
+      const sc = spec ? scenes.get(spec.homeScene) : null;
+      if (!sc || !canSafeTeleport(ws, '【Phi Thăng Tam Giới】') || !transfer || !transfer(ws, sc.id)) {
+        echo(ws, '【Phi Thăng Tam Giới】', 'Không thể truyền tống tới bản đồ bản mệnh lúc này.');
+        return;
+      }
+      save();
+      send(ws, 117, (w) => w.u32(r.id));
+      echo(ws, '【Phi Thăng Tam Giới】', `🌌 Đã phi thăng truyền tống tới cõi bản mệnh 【${sc.name}】 (${spec.realmTag})!`);
+      return;
+    }
+    const cur = gameplay.ascension.tierOf(r);
+    const next = gameplay.ascension.specOf(cur + 1);
+    if (
+      !sub &&
+      (!next ||
+        (r.level || 1) < next.needLevel ||
+        (r.reincarnation || 0) < next.needReinc ||
+        (r.copper || 0) < next.copper ||
+        (r.zhenqi?.now || 0) < next.zhenqi)
+    ) {
+      echo(ws, '【Phi Thăng Tam Giới & Hồng Hoang】', gameplay.ascension.infoLines(r));
+      return;
+    }
+    const res = gameplay.ascension.attemptAscension(ws);
+    if (res.ok) titles?.sync?.();
+    echo(ws, '【Phi Thăng Tam Giới & Hồng Hoang】', res.lines);
   }
 
   function handleBountyCommand(ws, arg) {
@@ -535,13 +578,14 @@ module.exports = function createChatCommands({
       return;
     }
 
-    const reincStr = r.reincarnation ? ` · Chuyển Sinh Tầng ${r.reincarnation}/9` : '';
+    const reincStr = r.reincarnation ? ` · CS ${r.reincarnation}/9` : '';
+    const ascStr = r.ascension ? ` · Phi Thăng ${r.ascension}/6` : '';
     echo(ws, '【Cố Vấn Luyện Cấp】', [
-      `📈 Nhân vật ${r.name} (Cấp ${r.level || 1}${reincStr}): Bãi luyện tối ưu nhất hiện tại là 【${sp.name}】 (#${sp.id} · ${sp.expTag}).`,
-      `⚔ Quái cấp ${sp.monsters[0].level}–${sp.monsters.at(-1).level} (có Linh Thú EXP & Tinh Anh): ~${effExp.toLocaleString('vi-VN')} EXP/quái (Hệ số hiện tại X${liveMult}) → chỉ cần ~${effKills} quái/cấp!`,
+      `📈 Nhân vật ${r.name} (Cấp ${r.level || 1}${reincStr}${ascStr}): Bãi luyện tối ưu nhất hiện tại là 【${sp.name}】 (#${sp.id} · ${sp.expTag}).`,
+      `⚔ Quái cấp ${sp.monsters[0].level}–${sp.monsters.at(-1).level} (có Linh Thú EXP & Thần Ma): ~${effExp.toLocaleString('vi-VN')} EXP/quái (Hệ số hiện tại X${liveMult}) → chỉ cần ~${effKills} quái/cấp!`,
       r.level >= 200
-        ? '🌟 Đại hiệp đã đạt Cấp 200 Đỉnh Phong — hãy gõ /chuyensinh để đột phá Cửu Chuyển Luân Hồi rồi dùng /lencap bay cày vọt lại cấp 200!'
-        : '👉 Gõ /lencap bay (hoặc bấm nút ⚡ Bãi Cày Cấp Nhanh trên HUD) để bay thẳng ra giữa bãi quái!',
+        ? '🌌 Đã đạt Cấp 200 Đỉnh Phong — gõ /chuyensinh (CS 1–9) hoặc /phithang (Phi Thăng Tam Giới & Hồng Hoang Tầng 1–6, không giảm cấp) để đột phá!'
+        : '👉 Gõ /lencap bay (hoặc bấm nút 🚀 Cày Cấp trên HUD) để bay thẳng ra giữa bãi quái!',
     ]);
   }
 
@@ -858,9 +902,9 @@ module.exports = function createChatCommands({
 
     if (['help', '?', 'lenh'].includes(cmd)) {
       const lines = [
-        '🗺️ 10 Map Mới & Lên Cấp Nhanh: /lencap [bay] (Bãi Siêu EXP tới Cấp 260) · /bando [1..14|vanthan|hoanglang|tuyetdinh|tanglong|luongnghi] · /sukien [tp]',
+        '🌌 26 Map Mở Rộng (Tam Giới · 33 Thiên · Vũ Trụ · Hồng Hoang · Thiên Địa): /bando [1..30|diaphu|thiendinh|tamthaptamthien|tinhha|batchuson|thiendia|khaitien] · /lencap [bay] · /sukien [tp]',
         '🎨 Đồ họa & Ngoại trang: /haoquang [phai|1..6|tat] · /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] · /tanghoa <tên> [sl] · /doiten <tên_mới>',
-        '☯️ Môn phái & Cảnh giới: /doiphai [1..6|bachda|minhgiao] (6 phái Nam/Nữ) · /luyenthe · /doco [nop|npc] · /chuyensinh · /truyna · /thiluyen',
+        '☯️ Môn phái, Luân Hồi & Phi Thăng: /doiphai [1..6] · /chuyensinh [ok] · /phithang [ok|bay] (6 tầng Tam Giới & Hồng Hoang) · /luyenthe · /doco · /truyna · /thiluyen',
         '📜 Luyện công & PK: /maxskill · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
       ];
       if (isGm) lines.push('⚡ Máy chủ Local/GM: gõ /gm để xem bộ lệnh GM (/nap, /item, /level, /tp, /x2, /clone, /summonboss).');
@@ -938,6 +982,10 @@ module.exports = function createChatCommands({
     }
     if (['chuyensinh', 'cs', 'reborn'].includes(cmd)) {
       handleReincarnationCommand(ws, args[0]);
+      return true;
+    }
+    if (['phithang', 'pt', 'ascend', 'dokiep', 'tamgioi'].includes(cmd)) {
+      handleAscensionCommand(ws, args[0]);
       return true;
     }
     if (['truyna', 'bounty', 'santhuong'].includes(cmd)) {

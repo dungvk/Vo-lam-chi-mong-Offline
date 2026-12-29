@@ -690,7 +690,9 @@ function landingPoint(sceneId) {
   const dest=scenes.get(sceneId),map=collision.maps.get(sceneId);
   if(!dest||!map)return null;
   const origin=dest.npcs?.[0]||{x:Math.floor(dest.w/2),y:Math.floor(dest.h/2)};
-  for(let radius=0;radius<=30;radius++)for(let dx=-radius;dx<=radius;dx++)for(let dy=-radius;dy<=radius;dy++){
+  const maxR=Math.max(40,Math.ceil(Math.max(dest.w,dest.h)/2));
+  for(let radius=0;radius<=maxR;radius++)for(let dx=-radius;dx<=radius;dx++)for(let dy=-radius;dy<=radius;dy++){
+    if(radius>0&&Math.abs(dx)!==radius&&Math.abs(dy)!==radius)continue;
     const x=origin.x+dx,y=origin.y+dy;
     if(x>=0&&y>=0&&x<dest.w&&y<dest.h&&!map.solid(x,y))return {x,y};
   }
@@ -1080,12 +1082,13 @@ wss.on("connection", (ws, req) => {
         // A dead player may only read/panel/chat/revive: reject gameplay mutations centrally.
         if (gameplay.death.dead(ws) && deadPolicy.blocks(id)) { deadPolicy.reject(ws, id); continue; }
         if (gameplay.handle(ws, id, b)) continue;
-        // Local world travel costs 1 tpoint. Quote and charge use the same fee.
+        // Local world travel costs 1 tpoint for classic scenes (< 20301) and is FREE (status=1) for all expansion / Tam Giới / Vũ Trụ / Hồng Hoang scenes (>= 20301).
         if (id === 2040) {
           if (!ws.ready) continue;
           const target = b.readInt32BE(0);
           if (!scenes.has(target)) continue;
-          send(ws, 2060, w => w.i32(target).i32(1).u8(0));
+          const isFreeExp = target >= 20301;
+          send(ws, 2060, w => w.i32(target).i32(isFreeExp ? 0 : 1).u8(isFreeExp ? 1 : 0));
           continue;
         }
         if (id === 2041) {
@@ -1099,7 +1102,8 @@ wss.on("connection", (ws, req) => {
             notice("Không thể dịch chuyển khi đã tử vong.");
             continue;
           }
-          if (!Number.isFinite(r.wallet?.gold) || r.wallet.gold < 1) {
+          const fee = target >= 20301 ? 0 : 1;
+          if (fee > 0 && (!Number.isFinite(r.wallet?.gold) || r.wallet.gold < fee)) {
             notice("Không đủ tpoint để dịch chuyển (cần 1 tpoint).");
             continue;
           }
@@ -1107,9 +1111,11 @@ wss.on("connection", (ws, req) => {
             notice("Hiện không thể dịch chuyển tới bản đồ này.");
             continue;
           }
-          r.wallet.gold -= 1;
-          gameplay.vngEvents.recordSpend(ws, 1, { silent: true });
-          send(ws, 850, w => w.f64(r.wallet.gold).f64(r.wallet.locked || 0).f64(0));
+          if (fee > 0) {
+            r.wallet.gold -= fee;
+            gameplay.vngEvents.recordSpend(ws, fee, { silent: true });
+            send(ws, 850, w => w.f64(r.wallet.gold).f64(r.wallet.locked || 0).f64(0));
+          }
           save();
           continue;
         }

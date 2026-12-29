@@ -86,6 +86,7 @@ const createAchievements = require("./achievements.cjs");
 const createQuestSpawns = require("./quest-spawns.cjs");
 const createUnlocks = require("./unlocks.cjs");
 const createReincarnation = require("./reincarnation.cjs");
+const createAscension = require("./ascension.cjs");
 const createBounty = require("./bounty.cjs");
 const createWaveTrial = require("./wave-trial.cjs");
 const createBagpass = require("./bagpass.cjs");
@@ -123,7 +124,7 @@ function invalidateRoleCache(r) {
 // O(1) numeric stamp (~0.2µs) over every role input that affects stats(r).
 // Synchronous mutations in gameplay or unit tests change this stamp immediately without requiring explicit invalidation!
 function statsStamp(r, nowMs) {
-  let h = ((r.level || 1) * 2654435761) ^ ((r.reincarnation || 0) * 97531);
+  let h = ((r.level || 1) * 2654435761) ^ ((r.reincarnation || 0) * 97531) ^ ((r.ascension || 0) * 193939);
   const pts = r.points;
   if (pts) {
     h = (h * 31 + (pts[0] | 0)) | 0;
@@ -345,9 +346,10 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
         const x2Mult = enableSystemEvents ? systemEvents.expMultiplier() : 1;
         const mapMult = enableSystemEvents && worldEvents ? worldEvents.expMultiplierForScene(d.entity.scene) : 1;
         const overLevelMult = d.extraMap && d.level > (ws.role.level || 1)
-          ? (1 + Math.min(1.0, (d.level - (ws.role.level || 1)) * 0.015))
+          ? (1 + Math.min(1.5, (d.level - (ws.role.level || 1)) * 0.015))
           : 1;
-        const gainedExp = Math.floor(d.exp * itemBuffRules.expMultiplier(ws.role) * x2Mult * mapMult * overLevelMult);
+        const ascExpMult = createAscension.expMultiplier(ws.role);
+        const gainedExp = Math.floor(d.exp * itemBuffRules.expMultiplier(ws.role) * x2Mult * mapMult * overLevelMult * ascExpMult);
         const levels = reward(ws.role, gainedExp, d.copper);
         if (d.zhenqiBonus > 0) {
           ws.role.zhenqi ||= { now: 0, max: 1_000_000 };
@@ -838,6 +840,18 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     invalidateRoleCache,
     onChange: ws => { sheet(ws); self(ws); resources(ws); state(ws); inventory.snapshot(ws); inventory.wallet(ws); meridian.qi(ws); },
   });
+  const ascension = createAscension({
+    send,
+    save,
+    grant: (r, id, n) => inventory.grant(r, id, n),
+    deliverMail: (r, opts) => economy.mail.deliver(r, opts),
+    onTopupBonus: (ws, pts, src) => vngEvents.recordTopup(ws, pts, { creditWallet: true, source: src }),
+    triggerGuardKneel: (msg, ms) => worldEvents.triggerGuardKneel(msg, ms),
+    broadcast: text => systemEvents.broadcast(text),
+    stats: r => stats(r),
+    invalidateRoleCache,
+    onChange: ws => { sheet(ws); self(ws); resources(ws); state(ws); inventory.snapshot(ws); inventory.wallet(ws); meridian.qi(ws); },
+  });
   bounty = createBounty({
     send,
     scenes,
@@ -936,6 +950,9 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     const reinc = createReincarnation.bonuses(r);
     gear.atk += reinc.atk; gear.def += reinc.def; gear.hp += reinc.hp;
     passive.crit += reinc.crit; passive.dodge += reinc.dodge; passive.mp += reinc.mp; passive.pp += reinc.pp;
+    const asc = createAscension.bonuses(r);
+    gear.atk += asc.atk; gear.def += asc.def; gear.hp += asc.hp;
+    passive.crit += asc.crit; passive.dodge += asc.dodge; passive.mp += asc.mp; passive.pp += asc.pp;
     passive.crit += gear.crit || 0; passive.dodge += gear.dodge || 0; passive.mp += gear.mp || 0; passive.pp += gear.sp || 0;
     const active = (id) => (r.combat.buffs[id]?.until || 0) > nowMs;
     const computed = itemBuffRules.modify(r, equipSets.apply(r, {
@@ -1143,6 +1160,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       s = stats(r);
     const curLv = r.level || 1,
       curReinc = r.reincarnation || 0,
+      curAsc = r.ascension || 0,
       curLianti = r.lianti?.realm || 1,
       curJingjie = r.jingjie?.level || 0,
       curDantian = r.dantian?.level || 0;
@@ -1150,11 +1168,12 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     const brokeThrough = hadSnap && ws.ready && !ws.isBot && (
       curLv > ws._vfxSnap.lv ||
       curReinc > ws._vfxSnap.reinc ||
+      curAsc > ws._vfxSnap.asc ||
       curLianti > ws._vfxSnap.lianti ||
       curJingjie > ws._vfxSnap.jingjie ||
       curDantian > ws._vfxSnap.dantian
     );
-    ws._vfxSnap = { lv: curLv, reinc: curReinc, lianti: curLianti, jingjie: curJingjie, dantian: curDantian };
+    ws._vfxSnap = { lv: curLv, reinc: curReinc, asc: curAsc, lianti: curLianti, jingjie: curJingjie, dantian: curDantian };
     send(ws, 113, (w) =>
       w
         .u16(r.level)
@@ -1618,6 +1637,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     achievements,
     questSpawns,
     reincarnation,
+    ascension,
     bounty,
     waveTrial,
     recycleJunkGear,
