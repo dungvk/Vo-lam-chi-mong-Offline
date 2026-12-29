@@ -22,8 +22,8 @@
       "name": "Miêu Trại Luyện Binh Sư",
       "nickname": "Thợ Rèn",
       "sceneId": 20313,
-      "x": 74,
-      "y": 85,
+      "x": 78,
+      "y": 79,
       "model": 233,
       "type": 3,
       "direction": 0,
@@ -48,8 +48,8 @@
       "name": "Bách Thảo Cổ Y",
       "nickname": "Tạp Hóa",
       "sceneId": 20313,
-      "x": 80,
-      "y": 89,
+      "x": 83,
+      "y": 84,
       "model": 143,
       "type": 3,
       "direction": 0,
@@ -62,8 +62,8 @@
   "trans": [
     {
       "id": 94131,
-      "x": 80,
-      "y": 22,
+      "x": 73,
+      "y": 19,
       "target": 20318,
       "targetName": "Cửu Châu Vân Mộng Tiên Cảnh"
     },
@@ -77,7 +77,7 @@
     {
       "id": 94133,
       "x": 122,
-      "y": 122,
+      "y": 130,
       "target": 20002,
       "targetName": "Tương Dương"
     }

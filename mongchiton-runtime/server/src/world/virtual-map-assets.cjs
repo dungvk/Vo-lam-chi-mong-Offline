@@ -320,6 +320,16 @@ function createVirtualMapAssets({
             staticRel.set(relPath, entry);
             staticRel.set(BUILD_DIR + relPath, entry);
             staticPath.set('/' + relPath, entry);
+            const encUi = resenc.encrypt(key, buf, { rounds: 20, gzip: false });
+            const vresUiEntry = {
+              data: encUi,
+              etag: makeEtag('wmatlas-vres', encUi),
+              contentType: 'application/octet-stream',
+              immutable: false,
+            };
+            const vresRel = resAssetFileName(key, relPath);
+            staticRel.set(vresRel, vresUiEntry);
+            staticRel.set(BUILD_DIR + vresRel, vresUiEntry);
             virtualLogicalSet.add(relPath.toLowerCase());
           }
         }

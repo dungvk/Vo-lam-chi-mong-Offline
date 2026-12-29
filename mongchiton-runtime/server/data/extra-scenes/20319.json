@@ -9,8 +9,8 @@
       "name": "Thập Điện Diêm La Phán Quan",
       "nickname": "Chưởng Quản Minh Giới",
       "sceneId": 20319,
-      "x": 117,
-      "y": 117,
+      "x": 118,
+      "y": 118,
       "model": 291,
       "type": 2,
       "direction": 0,
@@ -22,7 +22,7 @@
       "name": "U Minh Chú Binh Sư",
       "nickname": "Thợ Rèn",
       "sceneId": 20319,
-      "x": 111,
+      "x": 112,
       "y": 122,
       "model": 233,
       "type": 3,
@@ -48,7 +48,7 @@
       "name": "Mạnh Bà Nại Hà Đình",
       "nickname": "Tạp Hóa",
       "sceneId": 20319,
-      "x": 112,
+      "x": 114,
       "y": 121,
       "model": 295,
       "type": 3,
@@ -75,7 +75,7 @@
       "nickname": "Minh Điện Đông Bắc",
       "sceneId": 20319,
       "x": 182,
-      "y": 58,
+      "y": 57,
       "model": 233,
       "type": 1,
       "direction": 0,
@@ -88,7 +88,7 @@
       "nickname": "Đài Tam Sinh Tây Nam",
       "sceneId": 20319,
       "x": 58,
-      "y": 182,
+      "y": 180,
       "model": 135,
       "type": 1,
       "direction": 0,
@@ -114,7 +114,7 @@
   "trans": [
     {
       "id": 94191,
-      "x": 120,
+      "x": 121,
       "y": 34,
       "target": 20320,
       "targetName": "Nam Thiên Môn · Linh Tiêu Thiên Đình"
@@ -128,14 +128,14 @@
     },
     {
       "id": 94193,
-      "x": 36,
-      "y": 120,
+      "x": 43,
+      "y": 119,
       "target": 20309,
       "targetName": "Hoàng Lăng Địa Cung"
     },
     {
       "id": 94194,
-      "x": 120,
+      "x": 121,
       "y": 206,
       "target": 20318,
       "targetName": "Cửu Châu Vân Mộng Tiên Cảnh"
@@ -143,7 +143,7 @@
     {
       "id": 94195,
       "x": 117,
-      "y": 109,
+      "y": 111,
       "target": 20002,
       "targetName": "Tương Dương"
     }
