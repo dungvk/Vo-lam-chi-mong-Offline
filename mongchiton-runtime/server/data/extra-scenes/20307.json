@@ -1,0 +1,73 @@
+{
+  "bgSound": "3362",
+  "h": 160,
+  "id": 20307,
+  "name": "Tàng Long Bích Thủy Đàm",
+  "npcs": [
+    {
+      "id": 93071,
+      "name": "Bích Thủy Long Nữ",
+      "nickname": "",
+      "sceneId": 20307,
+      "x": 73,
+      "y": 71,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Hồ Bích Thủy ẩn tàng chân long vạn năm, một canh giờ tu luyện bằng mười ngày nơi phàm tục!",
+      "icon": 2825
+    },
+    {
+      "id": 93072,
+      "name": "Long Đàm Cẩm Y Sứ",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20307,
+      "x": 72,
+      "y": 72,
+      "model": 135,
+      "type": 3,
+      "direction": 0,
+      "talk": "Bảo giáp dệt từ tơ băng Tàng Long Đàm hộ thể vô song!",
+      "icon": 2140
+    },
+    {
+      "id": 93073,
+      "name": "Long Đàm Dược Sư",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20307,
+      "x": 75,
+      "y": 73,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Bích Thủy Linh Tuyền hồi phục sinh lực tức thì cho chư vị anh hùng!",
+      "icon": 2167
+    }
+  ],
+  "pathName": "hushuitiaoyue",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94071,
+      "x": 39,
+      "y": 119,
+      "target": 20306,
+      "targetName": "Thái Cực Lưỡng Nghi Trận"
+    },
+    {
+      "id": 94072,
+      "x": 111,
+      "y": 41,
+      "target": 20308,
+      "targetName": "Hoa Sơn Tuyệt Đỉnh"
+    },
+    {
+      "id": 94073,
+      "x": 45,
+      "y": 52,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 160
+}

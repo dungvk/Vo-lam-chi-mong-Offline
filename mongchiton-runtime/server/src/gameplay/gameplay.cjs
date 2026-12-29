@@ -35,6 +35,7 @@ const createMeridian = require("./meridian.cjs");
 const createMounts = require("./mounts.cjs");
 const createMountCombat = require("./mount-combat.cjs");
 const monstersCatalog = require("./monsters.cjs");
+const extraMapsCatalog = require("./extra-maps.cjs");
 const wildHorsesCatalog = require("./wild-horses.cjs");
 const createTasks = require("./tasks.cjs");
 const createDrops = require("./drops.cjs");
@@ -343,15 +344,31 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
         mounts.gain(ws,mountRules.killExp);
         const x2Mult = enableSystemEvents ? systemEvents.expMultiplier() : 1;
         const mapMult = enableSystemEvents && worldEvents ? worldEvents.expMultiplierForScene(d.entity.scene) : 1;
-        const gainedExp = Math.floor(d.exp * itemBuffRules.expMultiplier(ws.role) * x2Mult * mapMult);
+        const overLevelMult = d.extraMap && d.level > (ws.role.level || 1)
+          ? (1 + Math.min(1.0, (d.level - (ws.role.level || 1)) * 0.015))
+          : 1;
+        const gainedExp = Math.floor(d.exp * itemBuffRules.expMultiplier(ws.role) * x2Mult * mapMult * overLevelMult);
         const levels = reward(ws.role, gainedExp, d.copper);
+        if (d.zhenqiBonus > 0) {
+          ws.role.zhenqi ||= { now: 0, max: 1_000_000 };
+          ws.role.zhenqi.now = Math.min(ws.role.zhenqi.max || 1_000_000, (ws.role.zhenqi.now || 0) + d.zhenqiBonus);
+          meridian.qi(ws);
+        }
+        if (d.lockedBonus > 0) {
+          ws.role.wallet ||= { gold: 0, locked: 0 };
+          ws.role.wallet.locked = (ws.role.wallet.locked || 0) + d.lockedBonus;
+          inventory.wallet(ws);
+        }
         welfare.record(ws, { monsters: 1, exp: gainedExp });
         cisha?.onKill(ws, { isBoss: false });
         bounty?.onKill(ws, d);
         if (levels) { ws.role.combat.hp = stats(ws.role).hp; ws.role.combat.mp = stats(ws.role).mp; state(ws); }
         sheet(ws); self(ws);
         const assistTag = rawKillerWs && rawKillerWs !== ws ? ` (Đồng đội ${rawKillerWs.role.name} trợ chiến)` : '';
-        notice(ws, `Hạ ${d.name}${assistTag}: +${gainedExp} EXP${x2Mult > 1 ? ` (X${x2Mult} sự kiện)` : ''}, +${d.copper} đồng.${levels ? ` Đạt cấp ${ws.role.level}, +${levels * 5} điểm tiềm năng!` : ""}`);
+        const bonusExtras =
+          (d.zhenqiBonus > 0 ? `, +${d.zhenqiBonus} Chân Khí` : '') +
+          (d.lockedBonus > 0 ? `, +${d.lockedBonus} TP Khóa` : '');
+        notice(ws, `Hạ ${d.name}${assistTag}: +${gainedExp} EXP${x2Mult > 1 ? ` (X${x2Mult} sự kiện)` : ''}${overLevelMult > 1.05 ? ` (+${Math.round((overLevelMult - 1) * 100)}% vượt cấp)` : ''}, +${d.copper} đồng${bonusExtras}.${levels ? ` Đạt cấp ${ws.role.level}, +${levels * 5} điểm tiềm năng!` : ""}`);
         if (!d.waveTrial) drops.killed(ws, d);
         save();
       }
@@ -369,7 +386,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       d.hp=d.maxHp||DUMMY_MAX_HP;d.respawning=false;d.ai=null;
       d.x=d.spawnX;d.y=d.spawnY;d.entity.x=d.x;d.entity.y=d.y;
       world.add(d.entity);
-    },5000);timer.unref();
+    }, d.respawnMs || 5000);timer.unref();
     d.respawnTimer=timer;
   }
   function recycleJunkGear(ws, { notify = true } = {}) {
@@ -1240,6 +1257,9 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     if (!scene || !grid) return;
     // A dungeon floor without verified monsters borrows them from another floor (instances.cjs, LOCAL).
     for (const row of (place !== r.scene && instances.spawns(r.scene)) || monstersCatalog.spawns(r.scene, grid)) spawn(row);
+    if (place === r.scene) {
+      for (const dec of extraMapsCatalog.decorations(r.scene, grid)) world.add(dec);
+    }
   }
 
   function notice(ws, text) {

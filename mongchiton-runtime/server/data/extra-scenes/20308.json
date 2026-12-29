@@ -1,0 +1,73 @@
+{
+  "bgSound": "9921",
+  "h": 80,
+  "id": 20308,
+  "name": "Hoa Sơn Tuyệt Đỉnh",
+  "npcs": [
+    {
+      "id": 93081,
+      "name": "Độc Cô Kiếm Tôn",
+      "nickname": "",
+      "sceneId": 20308,
+      "x": 59,
+      "y": 37,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Hoa Sơn Tuyệt Đỉnh mây mù vạn trượng, chỉ bậc đại tông sư mới đủ bản lĩnh lĩnh ngộ kiếm khí nơi này!",
+      "icon": 2147
+    },
+    {
+      "id": 93082,
+      "name": "Tuyệt Đỉnh Chú Kiếm Sư",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20308,
+      "x": 53,
+      "y": 41,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Nơi đây hội tụ thần binh cực phẩm của cả 6 đại môn phái!",
+      "icon": 2163
+    },
+    {
+      "id": 93083,
+      "name": "Vân Đỉnh Thương Nhân",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20308,
+      "x": 67,
+      "y": 39,
+      "model": 138,
+      "type": 3,
+      "direction": 0,
+      "talk": "Hành trang đầy đủ mới có thể trụ vững trước kiếm phong Hoa Sơn Tuyệt Đỉnh!",
+      "icon": 2146
+    }
+  ],
+  "pathName": "huashanzhidian",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94081,
+      "x": 25,
+      "y": 55,
+      "target": 20307,
+      "targetName": "Tàng Long Bích Thủy Đàm"
+    },
+    {
+      "id": 94082,
+      "x": 93,
+      "y": 20,
+      "target": 20309,
+      "targetName": "Hoàng Lăng Địa Cung"
+    },
+    {
+      "id": 94083,
+      "x": 91,
+      "y": 62,
+      "target": 20015,
+      "targetName": "Hoa Sơn"
+    }
+  ],
+  "w": 120
+}

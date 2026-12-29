@@ -58,7 +58,7 @@ test('5 new open-world maps (20301..20305): 100% local .vres tiles, smallMap, .v
     path.join(ROOT, 'resolved-data/scene-29ee050459b0'),
     EXTRA_SCENES_DIR,
   ]);
-  assert.equal(scenes.size, 164, '144 base + 15 layer-29ee + 5 extra maps = 164 scenes');
+  assert.equal(scenes.size, 169, '144 base + 15 layer-29ee + 10 extra maps = 169 scenes');
 
   const collision = new CollisionMaps(scenes, path.join(ROOT, 'resolved-data/map'), [
     path.join(ROOT, 'resolved-data/map-29ee050459b0'),

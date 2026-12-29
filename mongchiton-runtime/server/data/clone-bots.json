@@ -68,7 +68,12 @@
     { "scene": 20302, "minLevel": 90, "kind": "mixed", "weight": 12 },
     { "scene": 20303, "minLevel": 100, "kind": "mixed", "weight": 11 },
     { "scene": 20304, "minLevel": 120, "kind": "hunt", "weight": 11 },
-    { "scene": 20305, "minLevel": 110, "kind": "pvp_hunt", "weight": 12 }
+    { "scene": 20305, "minLevel": 110, "kind": "pvp_hunt", "weight": 12 },
+    { "scene": 20306, "minLevel": 140, "kind": "mixed", "weight": 11 },
+    { "scene": 20307, "minLevel": 150, "kind": "mixed", "weight": 11 },
+    { "scene": 20308, "minLevel": 165, "kind": "pvp_hunt", "weight": 11 },
+    { "scene": 20309, "minLevel": 175, "kind": "hunt", "weight": 11 },
+    { "scene": 20310, "minLevel": 180, "kind": "pvp_hunt", "weight": 12 }
   ],
   "huntScenes": [
     { "scene": 20001, "minLevel": 1, "weight": 14 },
@@ -94,7 +99,12 @@
     { "scene": 20302, "minLevel": 90, "weight": 11 },
     { "scene": 20303, "minLevel": 100, "weight": 10 },
     { "scene": 20304, "minLevel": 120, "weight": 10 },
-    { "scene": 20305, "minLevel": 110, "weight": 11 }
+    { "scene": 20305, "minLevel": 110, "weight": 11 },
+    { "scene": 20306, "minLevel": 140, "weight": 10 },
+    { "scene": 20307, "minLevel": 150, "weight": 10 },
+    { "scene": 20308, "minLevel": 165, "weight": 10 },
+    { "scene": 20309, "minLevel": 175, "weight": 10 },
+    { "scene": 20310, "minLevel": 180, "weight": 11 }
   ],
   "stallNames": [
     "Xả Kho Đồ VIP Rẻ",
