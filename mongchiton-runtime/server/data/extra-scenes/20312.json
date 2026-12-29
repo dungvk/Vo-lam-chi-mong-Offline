@@ -2,58 +2,58 @@
   "bgSound": "9908",
   "h": 160,
   "id": 20312,
-  "name": "Vân Nguyệt Thiên Cung",
+  "name": "Bồng Lai Đông Hải Đảo",
   "npcs": [
     {
       "id": 93121,
-      "name": "Vân Nguyệt Cung Chủ",
-      "nickname": "",
+      "name": "Đông Hải Tiên Ông",
+      "nickname": "Đảo Chủ Bồng Lai",
       "sceneId": 20312,
-      "x": 81,
-      "y": 76,
+      "x": 80,
+      "y": 80,
       "model": 291,
       "type": 2,
       "direction": 0,
-      "talk": "Vân Nguyệt Thiên Cung lơ lửng giữa tầng mây — bước qua cổng bắc là thông thẳng tới Côn Luân Tiên Giới Đại Lục rộng gấp bốn lần nhân gian!",
+      "talk": "Bồng Lai Đông Hải Đảo cát vàng sóng biếc, san hô rực rỡ bên bến thuyền gỗ, phía đông bắc có suối thác ngọt và rừng đào tiên!",
       "icon": 2147
     },
     {
       "id": 93122,
-      "name": "Vân Cung Thần Tượng",
+      "name": "Đông Hải Chú Khí Sư",
       "nickname": "Thợ Rèn",
       "sceneId": 20312,
       "x": 74,
-      "y": 81,
+      "y": 85,
       "model": 233,
       "type": 3,
       "direction": 0,
-      "talk": "Thần binh thiên cung rèn bằng thiên thạch cửu tiêu!",
+      "talk": "Thần binh rèn từ huyền thiết đáy biển Đông Hải!",
       "icon": 2163
     },
     {
       "id": 93123,
-      "name": "Vân Thường Tiên Nữ",
+      "name": "San Hô Chức Nữ",
       "nickname": "Gấm Vóc",
       "sceneId": 20312,
       "x": 86,
-      "y": 81,
+      "y": 85,
       "model": 135,
       "type": 3,
       "direction": 0,
-      "talk": "Nghê thường tiên giáp giúp đại hiệp tung hoành cõi tiên!",
+      "talk": "Tiên y kết ngọc trai và san hô biển Đông!",
       "icon": 2140
     },
     {
       "id": 93124,
-      "name": "Thiên Cung Đan Tôn",
+      "name": "Bồng Lai Đan Khách",
       "nickname": "Tạp Hóa",
       "sceneId": 20312,
       "x": 80,
-      "y": 85,
+      "y": 89,
       "model": 143,
       "type": 3,
       "direction": 0,
-      "talk": "Tiên đan thượng giới phục hồi sinh lực tức thì giữa trận chiến!",
+      "talk": "Linh thảo hải đảo luyện thành thần đan hồi phục tức thời!",
       "icon": 2167
     }
   ],
@@ -62,22 +62,22 @@
   "trans": [
     {
       "id": 94121,
-      "x": 76,
-      "y": 25,
+      "x": 80,
+      "y": 22,
       "target": 20316,
-      "targetName": "Côn Luân Tiên Giới Đại Lục"
+      "targetName": "Trường Bạch Thiên Trì Tuyết Lĩnh"
     },
     {
       "id": 94122,
-      "x": 23,
-      "y": 136,
+      "x": 38,
+      "y": 122,
       "target": 20311,
-      "targetName": "Viên Nguyệt Sơn Trang"
+      "targetName": "Giang Nam Yên Vũ Trấn"
     },
     {
       "id": 94123,
-      "x": 128,
-      "y": 128,
+      "x": 122,
+      "y": 122,
       "target": 20002,
       "targetName": "Tương Dương"
     }
