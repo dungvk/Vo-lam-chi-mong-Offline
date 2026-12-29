@@ -221,18 +221,16 @@ test('Place-key isolation in drops, Độc Cô Cầu Bại title (#9), +10 Star 
   const world = new World({ enter() {}, leave() {} });
   const drops = createDrops({
     send() {}, world, save() {}, collision, notice() {},
-    members: ws => [ws.role.id], grant: () => true,
+    members: ws => [ws.role.id], grant: () => true, random: () => 0,
   });
   const wsA = { ready: true, role: { id: 1, scene: 20050 }, entity: { id: 1, scene: 20050, place: '20050#1', x: 20, y: 20 } };
   const wsB = { ready: true, role: { id: 2, scene: 20050 }, entity: { id: 2, scene: 20050, place: '20050#2', x: 20, y: 20 } };
   const mobA = { id: 9001, cfgId: 2001, level: 50, exp: 500, x: 20, y: 20, entity: { id: 9001, scene: 20050, place: '20050#1' } };
   const mobB = { id: 9002, cfgId: 2001, level: 50, exp: 500, x: 20, y: 20, entity: { id: 9002, scene: 20050, place: '20050#2' } };
-  for (let i = 0; i < 45; i++) drops.killed(wsA, mobA);
   const bLoot = drops.killed(wsB, mobB);
-  for (let i = 0; i < 45; i++) drops.killed(wsA, mobA);
-  if (bLoot.length > 0) {
-    assert.equal(drops.ground.has(bLoot[0].id), true, 'instance #1 drop flood does not wipe instance #2 loot');
-  }
+  assert.ok(bLoot.length > 0, 'instance #2 spawned deterministic drop');
+  for (let i = 0; i < 65; i++) drops.killed(wsA, mobA);
+  assert.equal(drops.items.has(bLoot[0].id), true, 'instance #1 drop flood does not wipe instance #2 loot');
 
   // 2. Title #9 Độc Cô Cầu Bại unlocks when r.dugu.grade >= 9
   const hero = {

@@ -377,6 +377,7 @@ module.exports = function welfare({ send, save, grant, onChange = () => {}, onCh
   }
 
   return { init, handle, login, tick, accrue, record, activeScore, sendSign, sendOnline, sendActive, sendBox, sendBenefit, sendAffiche, sendHint,
+    redeemCode: (ws, code) => codeRedeem(ws, code, 0),
     definitions: { config, codes: codeMap }, C, S };
 };
 module.exports.packets = { sizes: { 530: 0, 531: 0, 532: 4, 533: 0, 534: 4, 535: 0, 536: 0, 537: 0, 538: 1, 539: 0, 542: 4, 543: 0 } };

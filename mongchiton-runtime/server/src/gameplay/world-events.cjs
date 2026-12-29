@@ -257,7 +257,7 @@ module.exports = function createWorldEvents({
   // Spawns 1 or more Continuous Golden Bosses across popular maps (or a custom GM summon!)
   function spawnGoldenBoss(custom = null) {
     const pool = config.continuousBossPool || [];
-    const tmpl = custom || pick(pool);
+    const tmpl = pick(pool) || custom;
     if (!tmpl) return null;
 
     const sceneId = custom?.scene || pick(tmpl.scenes || [20002]) || 20002;
@@ -272,7 +272,7 @@ module.exports = function createWorldEvents({
       scene: sceneId,
       x: pt.x,
       y: pt.y,
-      name: custom?.name || tmpl.name,
+      name: custom?.name || tmpl.name || '【BOSS Hoàng Kim】Đại Ma Đầu',
       model: custom?.model || tmpl.model || 311,
       level: custom?.level || tmpl.level || 150,
       hp: custom?.hp || tmpl.hp || 2500000,

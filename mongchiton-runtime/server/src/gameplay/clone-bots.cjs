@@ -16,6 +16,12 @@ const { Writer } = require('../network/codec.cjs');
 const botCatalog = require('../../data/clone-bots.json');
 const { maxMeridian, growMount, learnable } = require('../admin/vip.cjs');
 const { gearSets } = require('../admin/actions.cjs');
+const skillDefs = require('../../data/skills.json');
+const { attackSkill, support: supportSkills } = require('./skill-rules.cjs');
+const ZERO_DMG_UTILITY = new Set([52002, 52003, 52004, 52005]);
+const attackDefById = new Map(
+  skillDefs.filter(d => attackSkill(d) && !supportSkills[d.id] && !ZERO_DMG_UTILITY.has(d.id)).map(d => [d.id, d]),
+);
 
 const DX = [-1, 0, 1, 1, 1, 0, -1, -1];
 const DY = [-1, -1, -1, 0, 1, 1, 1, 0];
@@ -915,16 +921,27 @@ module.exports = function createCloneBots({
   }
 
   // Casts a learned sect attack skill on an opponent (for 1v1 Tỷ Võ sparring!).
-  function castSectSkillAt(ws, targetId) {
+  function castSectSkillAt(ws, opp) {
     const r = ws.role;
-    const skills = Object.entries(r.known || {})
-      .filter(([id, k]) => k?.level > 0 && Number(id) !== 58007 && Number(id) !== 90001)
-      .map(([id]) => Number(id));
-    const chosen = pick(skills.filter(id => id !== 50000)) || 50000;
+    const targetId = opp.role.id;
+    const dist = Math.max(Math.abs(opp.role.x - r.x), Math.abs(opp.role.y - r.y));
+    const candidates = Object.entries(r.known || {})
+      .filter(([id, k]) => k?.level > 0 && attackDefById.has(Number(id)))
+      .map(([id]) => attackDefById.get(Number(id)))
+      .filter(d => (!d.party || d.party === r.party) && dist <= (d.range || 1) + 1);
+    if (!candidates.length) {
+      walkToward(ws, opp.role.x, opp.role.y, 6);
+      return false;
+    }
+    const sectHits = candidates.filter(d => d.id !== 50000);
+    const chosen = (pick(sectHits) || candidates[0]).id;
+    r.combat.castUntil = 0;
+    if (r.combat.cooldowns) delete r.combat.cooldowns[chosen];
     const buf = Buffer.alloc(8);
     buf.writeInt32BE(chosen, 0);
     buf.writeUInt32BE(targetId, 4);
     try { gameplay.handle(ws, 200, buf); } catch {}
+    return true;
   }
 
   function maybeChat(t) {
@@ -1037,15 +1054,15 @@ module.exports = function createCloneBots({
       }
     }
 
-    // 3. Active 1v1 Tỷ Võ Sparring Match!
+    // 3. Active 1v1 Tỷ Võ Sparring Match (vs another Clone AI OR vs a Human Player via /tyvo)!
     if (ws.duel) {
-      const opp = activeBots.get(ws.duel.oppId)?.ws;
-      if (opp && opp.ready && opp.role.scene === r.scene) {
+      const opp = activeBots.get(ws.duel.oppId)?.ws || owners.get(ws.duel.oppId);
+      if (opp && opp.ready && opp.role?.scene === r.scene) {
         const dist = Math.max(Math.abs(opp.role.x - r.x), Math.abs(opp.role.y - r.y));
-        if (dist > 5) {
+        if (dist > 3) {
           walkToward(ws, opp.role.x, opp.role.y, 6);
         } else {
-          castSectSkillAt(ws, opp.role.id);
+          castSectSkillAt(ws, opp);
         }
         bot.nextThinkAt = t + randInt(900, 1500);
         return;
