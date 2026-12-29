@@ -583,6 +583,18 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
       vipMallRevision++;
       return true;
     },
+    exportConfig: () => ({ items: customVipRows.map(r => ({ ...r })) }),
+    importConfig: cfg => {
+      if (!cfg || !Array.isArray(cfg.items)) return false;
+      customVipRows.length = 0;
+      for (const raw of cfg.items) {
+        const row = hydrateVipRow(raw);
+        if (row) customVipRows.push(row);
+      }
+      nextVipRowId = Math.max(890001, ...customVipRows.map(r => (r.id || 0) + 1));
+      vipMallRevision++;
+      return true;
+    },
   };
   return {init,login,qualities,held,prepushEventDefs:ws=>held(ws,EVENT_PREPUSH),handle,snapshot,body,wallet,bonuses,writeItem,mountGear,mountBonuses,take,receive,vipMall:vipMallApi,grant(r,id,count){init(r);const d=defById.get(id);return !!d&&Number.isSafeInteger(count)&&count>0&&add(r,d,count);}};
 };

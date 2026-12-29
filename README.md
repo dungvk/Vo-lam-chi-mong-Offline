@@ -40,6 +40,7 @@ Khi server lên, màn hình in ra:
 ```
 [vlcm] Đăng ký:   http://localhost:3100/dang-ky/
 [vlcm] Đăng nhập: http://localhost:3100/
+[vlcm] Nạp VIP:   http://localhost:3100/nap-tien/  (Cổng Nạp VNG Pay miễn phí)
 [vlcm] Quản trị:  http://localhost:3100/admin/  (không cần mã trên máy này)
 [vlcm] Nhấn Ctrl+C để dừng.
 ```
@@ -48,7 +49,8 @@ Khi server lên, màn hình in ra:
 |---|---|
 | `http://localhost:3100/dang-ky/` | Đăng ký tài khoản (tên 4–32 ký tự `a-z 0-9 _`, mật khẩu từ 6 ký tự) |
 | `http://localhost:3100/` | Đăng nhập, chọn server rồi vào game |
-| `http://localhost:3100/admin/` | Trang quản trị nhân vật: cấp, tiền, điểm tiềm năng, ngoại hình, vật phẩm và vật phẩm nâng cấp, mặc nguyên bộ trang bị, kỹ năng (phái / Giang Hồ / khác), thú cưỡi kèm trang bị và ảo hóa, kinh mạch, rèn luyện, 14 danh hiệu, **thành tựu** (mở khóa tất cả / trao từng mã), nhiệm vụ (giao, hoàn thành, **hoàn thành tất cả / hoàn thành chuỗi**), bang hội, buff, tài khoản (khoá, tạo/xoá nhân vật), gói VIP. Không cần mã khi chạy bằng `run` trên máy mình |
+| `http://localhost:3100/nap-tien/` | Cổng Nạp VNG Pay Offline miễn phí 100%: nạp TPoint, mở đặc quyền VIP 1–12, kích hoạt **Thẻ Tuần** (7 ngày) & **Thẻ Tháng** (30 ngày) nhận lương hằng ngày qua Thư |
+| `http://localhost:3100/admin/` | Trung tâm quản trị máy chủ: chỉ số, đổi môn phái tự chuyển đổi kỹ năng, **Lò Rèn Trang Bị trực quan** (+15 sao, thiên sinh, thăng cấp, khảm 5 đá quý, 5 dòng tẩy luyện), thú cưỡi, kinh mạch, công pháp, Hộ Thân Phù, Bế Quan, Yến Tiệc, danh hiệu, thành tựu, nhiệm vụ, bang hội, điều khiển Quần Hùng Clone AI, Sự kiện VNG, Cửa hàng VIP/Trân phẩm (tự lưu cấu hình qua các lần khởi động lại) và **Sao lưu & Khôi phục Snapshot JSON** 1-click |
 
 Dừng server bằng **Ctrl+C**. Lần chạy sau dùng lại đúng lệnh `run.bat` / `./run.sh`, nhân vật vẫn còn.
 
@@ -96,7 +98,11 @@ Thêm vào sau lệnh chạy, ví dụ `.\run.bat -Port 3200 -OpenLogin` hoặc 
 - **Thành tựu & danh hiệu:** hệ Thành tựu 5 nhóm (đăng nhập/online, hướng dẫn, cấp & tu luyện, nâng cấp trang bị/thú, PvP) — cộng điểm thành tựu, trao danh hiệu và vật phẩm thưởng; dùng chung bảng với hệ danh hiệu trên đầu.
 - **Công pháp** đủ 3 tab (Độc Cô Cửu Kiếm, Dịch Cân Kinh, Giáng Long Thập Bát Chưởng); **Binh khí** (Ám khí, Cung, Ống Tiêu); **Hộ Phù**, **Yến tiệc**, **Bùa May Mắn**.
 - **Rèn trang bị:** cường hóa (+15), khảm ngọc, tẩy luyện dòng thuộc tính, thiên sinh, thăng cấp — chỉ số cộng thật vào chiến đấu; cấp càng cao càng khó.
-- **Chơi một mình:** đấu trường có bot, kết hôn/sư đồ/kết bạn với nhân vật offline hoặc nhân vật thay thế.
+- **Chơi một mình & Quần hùng Clone AI:** lên tới 600 nhân vật AI Clone trên 24 bản đồ với 10 hoạt động (luyện công, bày sạp chợ, ngồi thiền, song tu, khinh công, tỷ võ 1v1, săn BOSS Hoàng Kim, cưỡi thú, chạy nhiệm vụ), tự động phản hồi chat tiếng Việt ngữ cảnh, lập tổ đội trợ chiến (khi Clone đồng đội kết liễu quái hoặc BOSS Hoàng Kim, đội trưởng người chơi vẫn nhận trọn EXP, vật phẩm rơi và rương BOSS).
+- **Hệ thống lệnh Chat nhanh trong game:** gõ trực tiếp ở khung chat:
+  - Người chơi: `/help`, `/tyvo [tên]` (thách đấu Tỷ Võ 1v1 với người chơi hoặc Clone), `/chapnhan`, `/tuchoi`, `/boss` (tọa độ BOSS Hoàng Kim & Thế Giới), `/vip` (tiến độ VIP & thời hạn Thẻ Tuần/Tháng), `/code <mã>`, `/unstuck` (thoát kẹt địa hình về Tương Dương), `/donetui`.
+  - GM / Localhost: `/gm`, `/nap <tp>`, `/item <id|tên> [sl]`, `/level <1..200>`, `/tp <id|tên_map> [x] [y]`, `/x2 [phút]`, `/clone <sl|gather|off>`, `/summonboss [sl]`.
+- **Chuỗi sự kiện VNG & Cổng Nạp Offline:** Nạp Tích Lũy, Tích Tiêu, Đua Top (ưu tiên xếp hạng công bằng cho người chơi thật), Trân Phẩm Giờ Vàng, Sóc Báu & Thiên Chùy, Túi Như Ý Bát Quái, Thích Khách Mật Lệnh, Nồi Bánh Chưng Tết, Sự kiện Biến đổi Bản đồ & BOSS Hoàng Kim liên tục.
 - **Lời thoại quái** trên mọi map (`server/data/mobtalk-extra.json` chỉnh được).
 - **Bản H5 mới `29ee050459b0`:** thêm 15 bản đồ và 7 chức năng (Hiệu ứng bay, Đổi phái, Hồn Hoàn, Lục Long, Thiên Phú, Bàn Quay, Vạn Bảo) — đều không đổi giao thức, client đang dùng vẫn là `7c1bebf98598`.
 - Mọi chức năng từng khoá sau nhiệm vụ (Ám khí, Công pháp, ...) đều đã mở; chỉ còn giới hạn theo cấp.
@@ -126,7 +132,7 @@ Cần Node.js 20 trở lên:
 cd mongchiton-runtime
 npm ci
 OPEN_LOGIN=1 npm start        # http://127.0.0.1:3100/choi/  (vào bằng tên, không cần tài khoản)
-npm test                      # 574 test (node:test)
+npm test                      # 759 test (node:test)
 ```
 
 Không có `OPEN_LOGIN=1` thì người chơi đăng ký ở `/dang-ky/` và đăng nhập bằng mật khẩu ở `/`. Khi chạy thủ công như trên, dữ liệu được ghi vào `server/storage/state.json` của repo. Muốn tách riêng thì đặt `STATE_FILE`, giống cách script làm.

@@ -2263,6 +2263,22 @@ module.exports = function createVngEvents({
     return serverOpenDays(t);
   }
 
+  function exportConfig() {
+    return { ...runtime };
+  }
+
+  function importConfig(cfg) {
+    if (!cfg || typeof cfg !== 'object') return false;
+    if (['auto', 'Q1', 'Q2', 'Q3', 'Q4'].includes(cfg.seasonMode)) runtime.seasonMode = cfg.seasonMode;
+    if (cfg.monthMode === 'auto' || (Number.isInteger(Number(cfg.monthMode)) && Number(cfg.monthMode) >= 1 && Number(cfg.monthMode) <= 12)) {
+      runtime.monthMode = cfg.monthMode === 'auto' ? 'auto' : Number(cfg.monthMode);
+    }
+    if (cfg.offlineBonusEnabled !== undefined) runtime.offlineBonusEnabled = !!cfg.offlineBonusEnabled;
+    if (cfg.humanPriorityTop !== undefined) runtime.humanPriorityTop = !!cfg.humanPriorityTop;
+    if (Number.isFinite(cfg.serverOpenedAt) && cfg.serverOpenedAt > 0) runtime.serverOpenedAt = Number(cfg.serverOpenedAt);
+    return true;
+  }
+
   function passSummary(r, t = now()) {
     const p = r?.passes || {};
     const todayKey = fmtDateKey(new Date(t));
@@ -2439,6 +2455,8 @@ module.exports = function createVngEvents({
     setOfflineBonus,
     setHumanPriorityTop,
     setServerOpenDays,
+    exportConfig,
+    importConfig,
     sendTopupInfo,
     sendTopupHud,
     sendSpendInfo,

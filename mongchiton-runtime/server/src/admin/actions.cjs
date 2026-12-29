@@ -50,7 +50,7 @@ const TRAINING_STANCES = [6, 7, 8, 9, 10, 11, 12];
 const POINT_NAMES = ['tấn công', 'phòng thủ', 'chí mạng và né tránh', 'sinh lực, nội lực và thể lực'];
 const HEAD_MIN = 10, HEAD_MAX = 39; // packet 1200 accepts exactly this range
 const GUILD_RANKS = ['Bang chúng', 'Bang chủ', 'Phó bang chủ', 'Đường chủ', 'Hộ pháp', 'Tinh anh'];
-const GUILD_MAX_MEMBERS = 50;
+const GUILD_MAX_MEMBERS = 60;
 const GUILD_NAME = /^[\p{L}\p{N} ]{2,6}$/u;
 const taskDefinitions = (() => {
   try { return require('../../data/tasks.json'); } catch { return []; }
@@ -848,14 +848,49 @@ function feast(r, b) {
   return 'Yến tiệc: ' + done.join(', ') + '.';
 }
 
-// Đổi phái (newer build m-doi-phai): set the character's môn phái. The sect skill conversion is the
-// same the in-game change does; refresh() re-pushes the skill sheet so a running client updates.
+// Đổi phái: set the character's môn phái (1..4) and convert learned sect skills by (needLevel, mode) slot.
+const PARTY_SKILLS = (() => {
+  const byParty = new Map();
+  for (const s of skills) {
+    if (!s.party) continue;
+    if (!byParty.has(s.party)) byParty.set(s.party, []);
+    byParty.get(s.party).push(s);
+  }
+  for (const list of byParty.values()) {
+    list.sort((a, b) => a.needLevel - b.needLevel || a.mode - b.mode);
+  }
+  return byParty;
+})();
 function sect(r, b) {
   const party = int(b.party, 1, 6, 'Môn phái');
   const rule = partyChangeRules.parties.find((p) => p.party === party);
-  if (!rule) throw new AdminError('Không có môn phái này.');
+  if (!rule || !rule.open) throw new AdminError('Môn phái này chưa mở trên phiên bản hiện tại (chỉ hỗ trợ phái 1–4).');
+  const oldParty = r.party | 0;
   r.party = party;
-  return `Đã đổi môn phái → ${rule.name} (${party}).`;
+  let converted = 0;
+  if (oldParty !== party) {
+    r.known ||= {};
+    const src = PARTY_SKILLS.get(oldParty) || [];
+    const dst = PARTY_SKILLS.get(party) || [];
+    for (let i = 0; i < src.length; i++) {
+      const owned = r.known[src[i].id];
+      if (!owned) continue;
+      delete r.known[src[i].id];
+      if (dst[i]) {
+        r.known[dst[i].id] = { level: owned.level, slot: owned.slot };
+        converted++;
+      }
+    }
+    for (const id of Object.keys(r.known)) {
+      const def = skills.find(s => s.id === Number(id));
+      if (def && def.party && def.party !== party) delete r.known[id];
+    }
+    if (dst[0] && !r.known[dst[0].id]) {
+      r.known[dst[0].id] = { level: 1, slot: 1 };
+      converted++;
+    }
+  }
+  return `Đã đổi môn phái → ${rule.name} (${party})` + (oldParty !== party ? `, chuyển đổi ${converted} kỹ năng môn phái.` : '.');
 }
 // Hồn Hoàn (newer build m-hon-hoan): set the level (broken milestones follow it) or clear the progress.
 function honHoan(r, b) {
