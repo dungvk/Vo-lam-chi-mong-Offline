@@ -72,14 +72,18 @@ async function bootServer(stateFile, extraEnv = {}) {
   return { port, child, adminApi, stop };
 }
 
-test('Admin sect action converts learned sect skills to target sect and rejects closed sects 5..6', () => {
+test('Admin sect action converts learned sect skills across all 6 sects (including Bạch Đà & Minh Giáo) and rejects invalid sects', () => {
   const p1 = skills.filter(s => s.party === 1).sort((a, b) => a.needLevel - b.needLevel || a.mode - b.mode);
   const p3 = skills.filter(s => s.party === 3).sort((a, b) => a.needLevel - b.needLevel || a.mode - b.mode);
+  const p5 = skills.filter(s => s.party === 5).sort((a, b) => a.needLevel - b.needLevel || a.mode - b.mode);
+  const p6 = skills.filter(s => s.party === 6).sort((a, b) => a.needLevel - b.needLevel || a.mode - b.mode);
 
   const role = {
     id: 1,
     name: 'ChuyểnPháiTest',
     party: 1,
+    sex: 0,
+    head: 12,
     known: {
       [p1[0].id]: { level: 85, slot: 1 },
       [p1[2].id]: { level: 60, slot: 3 },
@@ -87,17 +91,32 @@ test('Admin sect action converts learned sect skills to target sect and rejects 
     },
   };
 
-  assert.throws(() => ACTIONS.sect.run(role, { party: 5 }), AdminError, 'closed sect 5 must be rejected');
-  assert.throws(() => ACTIONS.sect.run(role, { party: 6 }), AdminError, 'closed sect 6 must be rejected');
+  assert.throws(() => ACTIONS.sect.run(role, { party: 0 }), AdminError, 'invalid sect 0 must be rejected');
+  assert.throws(() => ACTIONS.sect.run(role, { party: 7 }), AdminError, 'invalid sect 7 must be rejected');
   assert.equal(role.party, 1);
 
   const msg = ACTIONS.sect.run(role, { party: 3 });
   assert.match(msg, /Cổ Mộ/);
   assert.equal(role.party, 3);
+  assert.equal(role.sex, 1);
   assert.equal(role.known[p1[0].id], undefined, 'old Thiếu Lâm skill removed');
   assert.deepEqual(role.known[p3[0].id], { level: 85, slot: 1 }, 'mapped to Cổ Mộ slot 0 skill');
   assert.deepEqual(role.known[p3[2].id], { level: 60, slot: 3 }, 'mapped to Cổ Mộ slot 2 skill');
   assert.equal(role.known[50000].level, 1, 'shared skill preserved');
+
+  const msg5 = ACTIONS.sect.run(role, { party: 5 });
+  assert.match(msg5, /Bạch Đà/);
+  assert.equal(role.party, 5);
+  assert.equal(role.sex, 1);
+  assert.deepEqual(role.known[p5[0].id], { level: 85, slot: 1 }, 'mapped to Bạch Đà Linh Xà Phiến Pháp');
+  assert.deepEqual(role.known[p5[2].id], { level: 60, slot: 3 }, 'mapped to Bạch Đà Vạn Xà Phệ Hồn');
+
+  const msg6 = ACTIONS.sect.run(role, { party: 6 });
+  assert.match(msg6, /Minh Giáo/);
+  assert.equal(role.party, 6);
+  assert.equal(role.sex, 0);
+  assert.deepEqual(role.known[p6[0].id], { level: 85, slot: 1 }, 'mapped to Minh Giáo Thánh Hỏa Đao Pháp');
+  assert.deepEqual(role.known[p6[2].id], { level: 60, slot: 3 }, 'mapped to Minh Giáo Quang Minh Thánh Hỏa Trận');
 });
 
 test('Admin Forge, Amulet/Biguan/Passes, Server Config Persistence across restart & Snapshot Backup/Restore', { timeout: 30000 }, async () => {

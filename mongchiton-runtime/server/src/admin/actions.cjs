@@ -32,6 +32,7 @@ const curiosState = require('../gameplay/curios.cjs');
 const wardrobeState = require('../gameplay/wardrobe.cjs');
 const reincarnationState = require('../gameplay/reincarnation.cjs');
 const partyChangeRules = require('../../data/party-change.json');
+const doiPhaiState = require('../gameplay/doi-phai.cjs');
 const kungfuTable = require('../../../resolved-data/client-data/kungfu.json');
 const itemBuffRules = require('../gameplay/item-buffs.cjs');
 const { definitions: titleDefinitions } = require('../gameplay/titles.cjs');
@@ -853,7 +854,7 @@ function feast(r, b) {
   return 'Yến tiệc: ' + done.join(', ') + '.';
 }
 
-// Đổi phái: set the character's môn phái (1..4) and convert learned sect skills by (needLevel, mode) slot.
+// Đổi phái: set the character's môn phái (1..6), sync gender/head, convert learned sect skills and worn sect gear.
 const PARTY_SKILLS = (() => {
   const byParty = new Map();
   for (const s of skills) {
@@ -869,10 +870,12 @@ const PARTY_SKILLS = (() => {
 function sect(r, b) {
   const party = int(b.party, 1, 6, 'Môn phái');
   const rule = partyChangeRules.parties.find((p) => p.party === party);
-  if (!rule || !rule.open) throw new AdminError('Môn phái này chưa mở trên phiên bản hiện tại (chỉ hỗ trợ phái 1–4).');
+  if (!rule || !rule.open) throw new AdminError('Môn phái này chưa mở trên phiên bản hiện tại (hỗ trợ phái 1–6).');
   const oldParty = r.party | 0;
   r.party = party;
+  doiPhaiState.syncGenderAndHead(r, party);
   let converted = 0;
+  let gearConverted = 0;
   if (oldParty !== party) {
     r.known ||= {};
     const src = PARTY_SKILLS.get(oldParty) || [];
@@ -894,8 +897,10 @@ function sect(r, b) {
       r.known[dst[0].id] = { level: 1, slot: 1 };
       converted++;
     }
+    gearConverted = doiPhaiState.convertWornSectGear(r, party);
   }
-  return `Đã đổi môn phái → ${rule.name} (${party})` + (oldParty !== party ? `, chuyển đổi ${converted} kỹ năng môn phái.` : '.');
+  return `Đã đổi môn phái → ${rule.name} (${party})` +
+    (oldParty !== party ? `, chuyển đổi ${converted} kỹ năng môn phái${gearConverted ? ` & ${gearConverted} trang bị đang mặc` : ''}.` : '.');
 }
 // Hồn Hoàn (newer build m-hon-hoan): set the level (broken milestones follow it) or clear the progress.
 function honHoan(r, b) {

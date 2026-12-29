@@ -475,7 +475,7 @@
 <script>
 'use strict';
 const KEY = 'vlcm-admin-token';
-const SECT_NAMES = { 1: 'Thiếu Lâm', 2: 'Toàn Chân', 3: 'Cổ Mộ', 4: 'Đào Hoa' };
+const SECT_NAMES = { 1: 'Thiếu Lâm', 2: 'Toàn Chân', 3: 'Cổ Mộ', 4: 'Đào Hoa', 5: 'Bạch Đà', 6: 'Minh Giáo' };
 const SLOT_NAMES = {
   1: 'Vũ khí', 2: 'Kỳ binh', 3: 'Áo', 4: 'Hộ thủ', 5: 'Đai lưng', 6: 'Giày', 7: 'Mũ',
   8: 'Dây chuyền', 9: 'Nhẫn', 10: 'Vòng tay', 11: 'Ngọc bội', 12: 'Phi phong', 13: 'Bảo phù', 14: 'Thần khí',
@@ -1026,7 +1026,8 @@ function openCreateModal() {
   const pwIn = h('input', { type: 'text', value: '12345678', required: true });
   const nameIn = h('input', { placeholder: 'vd: ĐộcCôCầuBại', required: true });
   const partyIn = h('select', {}, [
-    [1, 'Thiếu Lâm (Nam)'], [2, 'Toàn Chân (Nam)'], [3, 'Cổ Mộ (Nữ)'], [4, 'Đào Hoa (Nữ)'],
+    [1, 'Thiếu Lâm (Nam · Côn)'], [2, 'Toàn Chân (Nam · Kiếm)'], [6, 'Minh Giáo (Nam · Loan Đao)'],
+    [3, 'Cổ Mộ (Nữ · Song Hoàn)'], [4, 'Đào Hoa (Nữ · Song Thích)'], [5, 'Bạch Đà (Nữ · Linh Phiến)'],
   ].map(([v, t]) => h('option', { value: String(v), text: t })));
   const presetIn = h('select', {}, [
     ['vip', 'Max VIP Chí Tôn Cấp 200 (Full đồ Chí Tôn, 5 Thần Thú, 1M TPoint)'],
@@ -1991,10 +1992,10 @@ function renderRoleStatsTab(r) {
       h('button', { type: 'button', text: 'Tẩy điểm về 0', onclick: () => roleAct('points-reset', {}) })),
     h('div', { class: 'divider' }),
     h('h3', { text: `Đổi môn phái trực tiếp (Hiện tại: ${partyName(r.party)})` }),
-    h('p', { class: 'muted', text: 'Tự động ánh xạ toàn bộ cấp kỹ năng môn phái hiện tại sang bộ chiêu thức tương ứng của phái mới.' }),
+    h('p', { class: 'muted', text: 'Tự động đồng bộ giới tính, avatar, chuyển đổi toàn bộ cấp kỹ năng môn phái & trang bị phái đang mặc sang 6 môn phái.' }),
     h('div', { class: 'row', style: 'margin-top:8px' },
-      segControl([[1, 'Thiếu Lâm'], [2, 'Toàn Chân'], [3, 'Cổ Mộ'], [4, 'Đào Hoa']], r.party,
-        p => { if (p !== r.party) roleAct('sect', { party: p }, `Chuyển ${r.name} sang phái ${partyName(p)} và chuyển đổi toàn bộ kỹ năng phái?`); })));
+      segControl([[1, 'Thiếu Lâm'], [2, 'Toàn Chân'], [6, 'Minh Giáo'], [3, 'Cổ Mộ'], [4, 'Đào Hoa'], [5, 'Bạch Đà']], r.party,
+        p => { if (p !== r.party) roleAct('sect', { party: p }, `Chuyển ${r.name} sang phái ${partyName(p)} và chuyển đổi toàn bộ kỹ năng + trang bị phái?`); })));
 
   return h('div', { class: 'split-2' }, basicForm, pointsPanel);
 }

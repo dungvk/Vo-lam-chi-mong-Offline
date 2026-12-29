@@ -26,6 +26,7 @@ const localDefs = [...gear,...vipGear,
   // (luckycard.json #属性打造卡); the id, icon and the general-store price are local (no captured record).
   { id: 900031, name: 'Bùa May Mắn', icon: 4003, kind: 1, stack: 99, drugType: 0, value: 0, buyPrice: 200000, salePrice: 0 },
 ];
+const extraSectDefs = require('../../data/extra-sect-items.json').items;
 const originalIds = new Set(originalMall.items.map(d=>d.id));
 const mountItems=require('../../../resolved-data/mount-items.json');
 // Definitions generated from the captured tables (weapon/wedding/prestige/mentor) plus the ones the
@@ -43,8 +44,9 @@ const base=[...localDefs.filter(d=>!originalIds.has(d.id)),...originalMall.items
 const taken=new Set(base.map(d=>d.id));
 // Visuals and details read out of the client fill what the catalog lacks (src/data/items.cjs).
 const itemAssets=require('../data/items.cjs');
-// The project's own catalog: captured originals + system modules + item-assets visuals + local items.
-const coreDefs=itemAssets.merge([...base,...systemItems.filter(d=>!taken.has(d.id)&&(taken.add(d.id),true))]);
+// The project's own catalog: captured originals + system modules + item-assets visuals + local items + extra sects (party 5/6).
+const coreSys=systemItems.filter(d=>!taken.has(d.id)&&(taken.add(d.id),true));
+const coreDefs=itemAssets.merge([...base,...coreSys,...extraSectDefs.filter(d=>!taken.has(d.id))]);
 // Optional authoritative PUBLISHER layer (docs/PUBLISHER-DATA.md). Precedence: task-items.json >
 // goods.json > existing. A publisher definition overrides the project's fields for that id, and the
 // 4299 ids the project lacked are added. item-assets fills the visual fields (quality/look/ground) the
@@ -57,7 +59,7 @@ const publisher=require('../data/publisher.cjs');
 // from the original server with their own account. It sits above the publisher: captured > publisher >
 // the project's own definitions.
 const captured=require('../data/captured-items.cjs');
-const localIds=new Set(localDefs.map(d=>d.id));
+const localIds=new Set([...localDefs,...extraSectDefs].map(d=>d.id));
 // The publisher's goods.json carries 0 in every stat column and no optMax for all of its 4492 rows (its
 // dump was zeroed), and 0/'' for some icons/models/descs. A zero or empty there is "not supplied", never
 // a real value, so it must not wipe what the project already holds from a capture or a client table
@@ -150,7 +152,7 @@ function writeInstanceTail(w,it){
   const gems=Array.isArray(it.gems)?it.gems:[];w.u8(Math.min(255,gems.length));for(const g of gems.slice(0,255))w.i32(clampI32(g.id)).u8((g.type||0)&0xff).i32(clampI32(g.val));
   w.u8((it.cvType||0)&0x3f).u8((it.cvVal||0)&0xff).u8((it.ascend||0)&0xff);
 }
-module.exports = function inventory({ send, save, stats, mana, self, sheet, useBuff, useMount, useWeapon, transfer, resources, look, publisherShops, onSpend, vipMall = null }) {
+module.exports = function inventory({ send, save, stats, mana, self, sheet, useBuff, useMount, useWeapon, useSkillBook, transfer, resources, look, publisherShops, onSpend, vipMall = null }) {
   const valid = (r, slot) => Number.isInteger(slot) && slot >= 100 && slot < 100 + r.inventory.pages * 30;
   // Ids the local catalog once used and later had to give back to the originals. Each bump remaps
   // what a saved character is carrying, or the item silently becomes whatever now owns that id.
@@ -504,6 +506,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
       const d=defById.get(item.id), count=b.readInt32BE(6);
       if(!d || b.readInt32BE(0)!==item.id || count<1 || count>item.count) return true;
       if(useMount?.(ws,item)){inv.slots=inv.slots.filter(it=>it.count>0);snapshot(ws);return true;}
+      if(useSkillBook?.(ws,item,d,notice)){inv.slots=inv.slots.filter(it=>it.count>0);snapshot(ws);return true;}
       if(useBuff?.(ws,item,d,description(item.id),count,notice)){
         inv.slots=inv.slots.filter(it=>it.count>0);snapshot(ws);return true;
       }

@@ -124,8 +124,8 @@
     { "name": "HoàngDung", "party": 4, "sex": 1, "head": 24, "level": 188, "tier": "vip", "mount": 20071, "fightMount": 20043, "title": 10 },
     { "name": "DươngQuá", "party": 2, "sex": 0, "head": 15, "level": 192, "tier": "vip", "mount": 30006, "fightMount": 20045, "title": 9 },
     { "name": "TiểuLongNữ", "party": 3, "sex": 1, "head": 22, "level": 190, "tier": "vip", "mount": 20076, "fightMount": 20023, "title": 5 },
-    { "name": "VôKỵCaCa", "party": 2, "sex": 0, "head": 14, "level": 175, "tier": "elite", "mount": 20042, "fightMount": 20021, "title": 4 },
-    { "name": "TriệuMẫn", "party": 4, "sex": 1, "head": 26, "level": 172, "tier": "elite", "mount": 20056, "fightMount": 20003, "title": 12 },
+    { "name": "VôKỵCaCa", "party": 6, "sex": 0, "head": 14, "level": 195, "tier": "vip", "mount": 20042, "fightMount": 20021, "title": 14 },
+    { "name": "TriệuMẫn", "party": 5, "sex": 1, "head": 36, "level": 172, "tier": "elite", "mount": 20056, "fightMount": 20003, "title": 12 },
     { "name": "LệnhHồXung", "party": 2, "sex": 0, "head": 18, "level": 168, "tier": "elite", "mount": 20031, "fightMount": 12642, "title": 9 },
     { "name": "NhậmDoanhDoanh", "party": 3, "sex": 1, "head": 28, "level": 165, "tier": "elite", "mount": 20052, "fightMount": 20024, "title": 6 },
     { "name": "HưTrúcTử", "party": 1, "sex": 0, "head": 11, "level": 160, "tier": "elite", "mount": 20022, "fightMount": 12641, "title": 4 },
@@ -153,7 +153,15 @@
     { "name": "KiếmKháchS1", "party": 2, "sex": 0, "head": 18, "level": 85, "tier": "adept", "mount": 12141, "fightMount": 0, "title": 0 },
     { "name": "HoaLạcVôThanh", "party": 4, "sex": 1, "head": 35, "level": 96, "tier": "adept", "mount": 12631, "fightMount": 0, "title": 0 },
     { "name": "ĐạiHiệpSàiGòn", "party": 1, "sex": 0, "head": 19, "level": 125, "tier": "veteran", "mount": 20057, "fightMount": 0, "title": 0 },
-    { "name": "BéHeoĐàoHoa", "party": 4, "sex": 1, "head": 36, "level": 115, "tier": "veteran", "mount": 20060, "fightMount": 0, "title": 0 }
+    { "name": "BéHeoĐàoHoa", "party": 4, "sex": 1, "head": 36, "level": 115, "tier": "veteran", "mount": 20060, "fightMount": 0, "title": 0 },
+    { "name": "BạchĐàThánhNữ", "party": 5, "sex": 1, "head": 30, "level": 196, "tier": "vip", "mount": 20076, "fightMount": 20069, "title": 11 },
+    { "name": "DươngTiêuTảSứ", "party": 6, "sex": 0, "head": 15, "level": 188, "tier": "vip", "mount": 30006, "fightMount": 20041, "title": 13 },
+    { "name": "LinhXàTiênTử", "party": 5, "sex": 1, "head": 33, "level": 168, "tier": "elite", "mount": 20071, "fightMount": 20043, "title": 10 },
+    { "name": "QuangMinhHữuSứ", "party": 6, "sex": 0, "head": 17, "level": 166, "tier": "elite", "mount": 20067, "fightMount": 20044, "title": 9 },
+    { "name": "ÂuDươngTiểuThư", "party": 5, "sex": 1, "head": 35, "level": 146, "tier": "veteran", "mount": 20056, "fightMount": 0, "title": 0 },
+    { "name": "ViNhấtTiếu", "party": 6, "sex": 0, "head": 11, "level": 144, "tier": "veteran", "mount": 20074, "fightMount": 0, "title": 0 },
+    { "name": "HuyễnĐộcYêuCơ", "party": 5, "sex": 1, "head": 38, "level": 110, "tier": "adept", "mount": 12641, "fightMount": 0, "title": 0 },
+    { "name": "ThánhHỏaĐaoKhách", "party": 6, "sex": 0, "head": 13, "level": 108, "tier": "adept", "mount": 12541, "fightMount": 0, "title": 0 }
   ],
   "generatedPrefixes": [
     "Kiếm", "Long", "Phong", "Vân", "Tuyết", "Huyết", "Thiên", "Bạch", "Hắc", "Ngọc", "Minh", "Hạo",
@@ -170,6 +178,7 @@
   ],
   "chatTown": [
     "Tương Dương hôm nay đông vui như hội Võ Lâm VNG ngày xưa!",
+    "Đệ tử Bạch Đà với Minh Giáo mới xuất sơn nhìn bộ Linh Xà Phiến Pháp và Thánh Hỏa Đao Pháp cháy quá anh em ơi!",
     "Vừa mở sạp bày bán ít Long Châu với Đá Huyền Hoàng giá rẻ ở chợ Đông, anh em ghé ủng hộ nhé!",
     "Nhìn mấy cao thủ thi triển Lăng Ba Vi Bộ bay qua mái thành Tương Dương chất quá!",
     "Ai đi Phó Bản kiếm mốc sự kiện VNG pt mình với!",

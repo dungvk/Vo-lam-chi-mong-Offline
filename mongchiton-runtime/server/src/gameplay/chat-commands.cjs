@@ -652,7 +652,7 @@ module.exports = function createChatCommands({
     if (['help', '?', 'lenh'].includes(cmd)) {
       const lines = [
         '🎨 Đồ họa & Ngoại trang: /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] · /tanghoa <tên> [sl] (Mưa Hoa Hồng) · /doiten <tên_mới>',
-        '📜 Cách chơi & Cảnh giới: /luyenthe (8 cảnh giới Rèn Luyện) · /doco [nop|npc] (40 bộ Đồ Cổ) · /chuyensinh · /truyna [tp|doi] · /thiluyen [roi|top]',
+        '☯️ Môn phái & Cảnh giới: /doiphai [1..6|bachda|minhgiao] (6 phái Nam/Nữ) · /luyenthe · /doco [nop|npc] · /chuyensinh · /truyna · /thiluyen',
         '📜 Luyện công & PK: /maxskill · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
       ];
       if (isGm) lines.push('⚡ Máy chủ Local/GM: gõ /gm để xem bộ lệnh GM (/nap, /item, /level, /tp, /x2, /clone, /summonboss).');
@@ -686,6 +686,12 @@ module.exports = function createChatCommands({
         return true;
       }
       gameplay.bagpass?.rename?.(ws, nextName, true);
+      return true;
+    }
+    if (['doiphai', 'chuyenphai', 'monphai', 'sect'].includes(cmd)) {
+      const res = gameplay.doiPhai?.changeByCommand?.(ws, args.join(' '));
+      if (res?.info && Array.isArray(res.lines)) echo(ws, '【Đổi Môn Phái】', res.lines);
+      else if (res?.message) echo(ws, '【Đổi Môn Phái】', res.message);
       return true;
     }
     if (['tanghoa', 'hoa', 'flower'].includes(cmd)) {

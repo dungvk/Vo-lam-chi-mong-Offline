@@ -94,7 +94,7 @@ const itemDefById = new Map(createInventory.itemDefinitions.map(d => [d.id, d]))
 
 const byId = new Map(definitions.map((d) => [d.id, d]));
 const starterByParty = new Map(
-  [1, 2, 3, 4].map((p) => [p, definitions.find((d) => d.party === p && d.needLevel === 1 && d.mode === 1)]),
+  [1, 2, 3, 4, 5, 6].map((p) => [p, definitions.find((d) => d.party === p && d.needLevel === 1 && d.mode === 1)]),
 );
 function hasOwnKey(obj) {
   if (!obj) return false;
@@ -477,6 +477,37 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     // Publisher-authoritative per-scene shop lists when the optional layer is present, plus the LOCAL
     // level 80-120 rows (server/data/local-shop-items.json; docs/PUBLISHER-DATA.md).
     publisherShops: publisherShopsData,
+    useSkillBook: (ws, item, itemDef, noticeFn) => {
+      const r = ws.role;
+      const sk = definitions.find((d) => d.book === item.id || (itemDef?.kind === 5 && d.id === item.id));
+      if (!sk) return false;
+      if (sk.party > 0 && (r.party || 0) !== sk.party) {
+        noticeFn("Bí kíp này không thuộc môn phái của đại hiệp.");
+        return true;
+      }
+      if ((r.level || 1) < (sk.needLevel || 1) && !(r.reincarnation > 0)) {
+        noticeFn(`Cần đạt cấp ${sk.needLevel} mới có thể lĩnh ngộ [${sk.name}].`);
+        return true;
+      }
+      r.known ||= {};
+      if (r.known[sk.id]) {
+        noticeFn(`Đại hiệp đã lĩnh ngộ [${sk.name}] rồi.`);
+        return true;
+      }
+      const usedSlots = new Set(Object.values(r.known).map((v) => v.slot).filter(Boolean));
+      let hotSlot = 0;
+      if (sk.mode !== 2) {
+        for (let s = 1; s <= 10; s++) if (!usedSlots.has(s)) { hotSlot = s; break; }
+      }
+      r.known[sk.id] = { level: 1, slot: hotSlot };
+      item.count--;
+      save();
+      state(ws);
+      sheet(ws);
+      self(ws);
+      noticeFn(`Chúc mừng! Đã lĩnh ngộ tuyệt kỹ [${sk.name}]!`);
+      return true;
+    },
   });
   const meridian = createMeridian({
     send,
@@ -659,7 +690,27 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     },
   });
   const equipSets = createEquipSets({send});
-  const doiPhai = createDoiPhai({send,save,onChange:ws=>{self(ws);sheet(ws);}});
+  const doiPhai = createDoiPhai({
+    send,
+    save,
+    onChange: (ws) => {
+      invalidateRoleCache(ws.role);
+      info(ws);
+      send(ws, 1211, (w) => w.u8(ws.role.head || 10));
+      state(ws);
+      inventory.snapshot(ws);
+      inventory.body(ws);
+      equipSets.sync(ws);
+      sheet(ws);
+      self(ws);
+      if (ws.entity) {
+        for (const peer of world.observers(ws.entity)) {
+          send(peer, 116, (w) => { w.u32(ws.role.id); appearanceModule.write(w, ws.role); });
+        }
+      }
+      shakeScene(ws, { effectId: 2882, amp: 5, durationMs: 380 });
+    },
+  });
   const honHoan = createHonHoan({send,save,onChange:ws=>{self(ws);sheet(ws);}});
   const lucLong = createLucLong({send,save});
   const thienPhu = createThienPhu({send,save});
@@ -1286,7 +1337,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     }
     if (id === 1200) {
       if (b.length !== 1) throw Error("head length");
-      if (b[0] >= 10 && b[0] <= 39) {
+      if ((b[0] >= 10 && b[0] <= 39) || (b[0] >= 110 && b[0] <= 119) || (b[0] >= 130 && b[0] <= 139)) {
         r.head = b[0];
         save();
         send(ws, 1211, (w) => w.u8(r.head));
