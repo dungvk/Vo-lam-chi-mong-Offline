@@ -1,0 +1,73 @@
+{
+  "bgSound": "9924",
+  "h": 88,
+  "id": 20309,
+  "name": "Hoàng Lăng Địa Cung",
+  "npcs": [
+    {
+      "id": 93091,
+      "name": "Thủ Lăng Cổ Nhân",
+      "nickname": "",
+      "sceneId": 20309,
+      "x": 76,
+      "y": 42,
+      "model": 292,
+      "type": 2,
+      "direction": 0,
+      "talk": "Hoàng Lăng Địa Cung phong ấn vạn cổ ma quân — kẻ nào quét sạch tà ma sẽ đắc đại cơ duyên đột phá Cửu Chuyển!",
+      "icon": 2149
+    },
+    {
+      "id": 93092,
+      "name": "Mộ Phủ Khí Tượng",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20309,
+      "x": 71,
+      "y": 47,
+      "model": 144,
+      "type": 3,
+      "direction": 0,
+      "talk": "Cổ binh xuất thổ từ Hoàng Lăng mang sát khí kinh thiên!",
+      "icon": 2176
+    },
+    {
+      "id": 93093,
+      "name": "Thám Lăng Kỳ Nhân",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20309,
+      "x": 81,
+      "y": 47,
+      "model": 138,
+      "type": 3,
+      "direction": 0,
+      "talk": "Đèn cầy, linh dược, bùa đổi phái — thứ gì cần cho chuyến thám lăng ta đều có!",
+      "icon": 2146
+    }
+  ],
+  "pathName": "migong",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94091,
+      "x": 30,
+      "y": 67,
+      "target": 20308,
+      "targetName": "Hoa Sơn Tuyệt Đỉnh"
+    },
+    {
+      "id": 94092,
+      "x": 117,
+      "y": 26,
+      "target": 20310,
+      "targetName": "Thiên Đế Vạn Thần Điện"
+    },
+    {
+      "id": 94093,
+      "x": 34,
+      "y": 26,
+      "target": 20304,
+      "targetName": "Côn Luân Băng Tuyết Cốc"
+    }
+  ],
+  "w": 152
+}

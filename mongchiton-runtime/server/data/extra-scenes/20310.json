@@ -1,0 +1,86 @@
+{
+  "bgSound": "9925",
+  "h": 160,
+  "id": 20310,
+  "name": "Thiên Đế Vạn Thần Điện",
+  "npcs": [
+    {
+      "id": 93101,
+      "name": "Cửu Thiên Huyền Đế Sứ",
+      "nickname": "",
+      "sceneId": 20310,
+      "x": 80,
+      "y": 77,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Thiên Đế Vạn Thần Điện — đỉnh cao tối thượng của lục đại môn phái! Linh khí gấp sáu lần nhân gian, mỗi trận chiến đều chấn động cửu tiêu!",
+      "icon": 2147
+    },
+    {
+      "id": 93102,
+      "name": "Thiên Công Thần Tượng",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20310,
+      "x": 74,
+      "y": 83,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thần khí sáu phái tại Vạn Thần Điện đều là báu vật truyền thế!",
+      "icon": 2163
+    },
+    {
+      "id": 93103,
+      "name": "Thiên Y Tiên Tử",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20310,
+      "x": 86,
+      "y": 83,
+      "model": 135,
+      "type": 3,
+      "direction": 0,
+      "talk": "Tiên giáp Vạn Thần Điện rực rỡ hào quang cửu thiên!",
+      "icon": 2140
+    },
+    {
+      "id": 93104,
+      "name": "Thần Điện Dược Vương",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20310,
+      "x": 80,
+      "y": 86,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Tiên đan ngọc lộ giúp đại hiệp cày cấp và chuyển sinh không giới hạn!",
+      "icon": 2167
+    }
+  ],
+  "pathName": "kuafulunjiantai",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94101,
+      "x": 37,
+      "y": 117,
+      "target": 20309,
+      "targetName": "Hoàng Lăng Địa Cung"
+    },
+    {
+      "id": 94102,
+      "x": 118,
+      "y": 118,
+      "target": 20305,
+      "targetName": "Hoàng Thành Lễ Hội Đài"
+    },
+    {
+      "id": 94103,
+      "x": 80,
+      "y": 32,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 160
+}

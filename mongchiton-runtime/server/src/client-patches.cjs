@@ -13,6 +13,7 @@ const DUGU = 'Độc Cô Cửu Kiếm', GL18 = 'Giáng Long Thập Bát Chưởn
 const STUDIO_CSS = [
   'body,#ui{ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility }',
   '#game{ transition:filter .35s ease }',
+  '#vl-map-atmo{ position:fixed;inset:0;pointer-events:none;z-index:4;transition:background .8s ease,opacity .8s ease;opacity:.85 }',
   '#vl-weather-canvas{ position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5 }',
   '.vl-studio-wrap{ position:absolute;right:8px;top:184px;z-index:28;pointer-events:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none }',
   '.minimap-panel.is-collapsed~.vl-studio-wrap{ top:30px }',
@@ -65,6 +66,11 @@ const STUDIO_CSS = [
   '.vl-ev-act{ height:20px;padding:0 8px;border-radius:10px;border:1px solid rgba(255,222,130,.75);background:linear-gradient(180deg,#966312,#573706);color:#fff8e2;font-size:10.5px;font-weight:800;white-space:nowrap;cursor:pointer }',
   '.vl-ev-act:hover{ filter:brightness(1.15) }',
   '.vl-ev-mini{ width:19px;height:19px;border-radius:50%;border:1px solid rgba(212,168,67,.45);background:rgba(28,18,8,.85);color:#e8cfa0;font-size:11px;line-height:17px;text-align:center;cursor:pointer }',
+  '.vl-map-scroll{ position:absolute;top:42px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:25;min-width:290px;max-width:460px;padding:7px 22px 8px;border-top:1.5px solid rgba(255,219,128,.8);border-bottom:1.5px solid rgba(255,219,128,.8);border-radius:4px;background:linear-gradient(90deg,rgba(12,8,4,0),rgba(22,14,6,.92) 16%,rgba(34,20,8,.95) 50%,rgba(22,14,6,.92) 84%,rgba(12,8,4,0));text-align:center;pointer-events:none;opacity:0;transition:opacity .45s ease,transform .45s ease;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif }',
+  '.vl-map-scroll.is-show{ opacity:1;transform:translateX(-50%) translateY(0) }',
+  '.vl-ms-title{ font-size:15px;font-weight:900;letter-spacing:.08em;color:#ffe79e;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 14px rgba(255,195,70,.45) }',
+  '.vl-ms-meta{ margin-top:2px;font-size:11px;font-weight:800;color:#8ff7d4;text-shadow:0 1px 6px rgba(0,0,0,.95) }',
+  '.vl-ms-sub{ margin-top:1px;font-size:10px;color:#dfd0ad;opacity:.92 }',
 ].join('');
 
 const STUDIO_JS = `
@@ -90,23 +96,48 @@ const STUDIO_JS = `
     return SECT_META[p] ? p : (currentParty || 1);
   }
 
+  const MAP_VISUALS = [
+    { re: /thiên đế|vạn thần điện/, icon: "⚡", title: "THIÊN ĐẾ VẠN THẦN ĐIỆN", meta: "Quái Cấp 235–260 · Đỉnh Phong X6.0 EXP · Linh Thú & Thần Phạt", sub: "Cửu Thiên Thần Lôi · Hào Quang Vạn Thần", weather: "divine_thunder", grade: [1.12, 1.28, 1.05, 0.62], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(255,195,65,.18) 86%,rgba(95,52,10,.34) 100%)" },
+    { re: /hoàng lăng|địa cung/, icon: "🔮", title: "HOÀNG LĂNG ĐỊA CUNG", meta: "Quái Cấp 215–248 · Siêu EXP X5.5 · Linh Thú & Minh Hoàng", sub: "U Minh Thần Lôi · Thượng Cổ Đế Lăng", weather: "divine_thunder", grade: [1.13, 1.22, 1.01, -0.46], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 54%,rgba(148,82,255,.18) 86%,rgba(28,10,56,.38) 100%)" },
+    { re: /hoa sơn tuyệt đỉnh/, icon: "⚔️", title: "HOA SƠN TUYỆT ĐỈNH", meta: "Quái Cấp 196–230 · Siêu EXP X5.0 · Linh Thú & Kiếm Ảnh", sub: "Kiếm Khí Tuyệt Đỉnh · Vân Hải Ngũ Tuyệt", weather: "sword_qi", grade: [1.11, 1.20, 1.03, -0.22], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(165,220,255,.17) 86%,rgba(24,48,78,.32) 100%)" },
+    { re: /tàng long|bích thủy/, icon: "🐉", title: "TÀNG LONG BÍCH THỦY ĐÀM", meta: "Quái Cấp 178–216 · Siêu EXP X4.5 · Ngọc Long Lân", sub: "Sương Rồng Bích Thủy · Nguyệt Chiếu Long Đàm", weather: "dragon_mist", grade: [1.09, 1.24, 1.02, -0.38], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(48,225,210,.17) 86%,rgba(8,48,54,.34) 100%)" },
+    { re: /lưỡng nghi|thái cực/, icon: "☯️", title: "THÁI CỰC LƯỠNG NGHI TRẬN", meta: "Quái Cấp 165–202 · Siêu EXP X4.0 · Thánh Kỳ Lân", sub: "Tinh Hà Bát Quái · Lưỡng Nghi Kiếm Trận", weather: "taiji_stars", grade: [1.10, 1.22, 1.02, -0.26], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(92,195,255,.16) 86%,rgba(18,34,68,.32) 100%)" },
+    { re: /lễ hội đài|hoàng thành/, icon: "🎆", title: "HOÀNG THÀNH LỄ HỘI ĐÀI", meta: "Quái Cấp 155–195 · Linh Khí X3.6 EXP · Đại Hội Lục Phái", sub: "Pháo Hoa Hoàng Cung · Đèn Trời Khổng Minh", weather: "fireworks", grade: [1.11, 1.26, 1.04, 0.58], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,172,56,.16) 88%,rgba(74,28,8,.30) 100%)" },
+    { re: /côn luân|băng tuyết/, icon: "❄️", title: "CÔN LUÂN BĂNG TUYẾT CỐC", meta: "Quái Cấp 140–185 · Linh Khí X3.3 EXP · Cực Quang Tuyết Lộc", sub: "Băng Tuyết Cực Quang · Đỉnh Côn Luân", weather: "snow", grade: [1.10, 1.15, 1.02, -0.52], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(145,225,255,.17) 86%,rgba(16,42,68,.32) 100%)" },
+    { re: /đạt ma viện|thiếu lâm/, icon: "🪷", title: "THIẾU LÂM ĐẠT MA VIỆN", meta: "Quái Cấp 125–168 · Linh Khí X3.0 EXP · Phật Quang Kim Sư", sub: "Phật Quang Kim Liên · Tàng Kinh Cổ Tự", weather: "lotus", grade: [1.09, 1.22, 1.03, 0.50], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,202,80,.15) 88%,rgba(62,38,8,.28) 100%)" },
+    { re: /quang minh đỉnh|minh giáo/, icon: "🔥", title: "QUANG MINH ĐỈNH", meta: "Quái Cấp 108–152 · Linh Khí X2.8 EXP · Tổng Đàn Minh Giáo", sub: "Thánh Hỏa Lưu Tinh · Quang Minh Thánh Hỏa", weather: "sacred_fire", grade: [1.12, 1.27, 1.04, 0.72], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(255,98,36,.17) 86%,rgba(68,16,6,.34) 100%)" },
+    { re: /bạch đà/, icon: "🐍", title: "BẠCH ĐÀ SƠN TRANG", meta: "Quái Cấp 95–138 · Linh Khí X2.5 EXP · Thánh Địa Bạch Đà", sub: "Độc Vụ Lục Bảo · Tây Vực Linh Xà", weather: "venom", grade: [1.09, 1.25, 1.02, -0.32], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(48,232,172,.16) 86%,rgba(6,44,34,.34) 100%)" },
+  ];
+
+  function currentSceneName() {
+    const scEl = uiRoot.querySelector(".minimap-scene-name");
+    return scEl && scEl.textContent ? scEl.textContent.trim() : "";
+  }
+
+  function matchMapVisual(rawName) {
+    const low = String(rawName || "").toLowerCase();
+    if (!low) return null;
+    return MAP_VISUALS.find((m) => m.re.test(low)) || null;
+  }
+
   // GPU WebGL2 GLSL ES 3.00 Color-Grading & Specular Bloom uniforms: [contrast, saturation, brightness, warmTint]
   const GFX_PRESETS = [
     { key: "orig", label: "Nguyên Bản", grade: [1.0, 1.0, 1.0, 0.0], filter: "none" },
     { key: "hd", label: "Kiếm Hiệp HD", grade: [1.07, 1.18, 1.02, 0.22], filter: "contrast(1.06) saturate(1.16) brightness(1.02)" },
+    { key: "map", label: "🗺️ Theo Map", grade: [1.09, 1.22, 1.03, 0.28], filter: "contrast(1.08) saturate(1.2)" },
+    { key: "sect", label: "☯️ Theo Phái", grade: [1.09, 1.22, 1.02, 0.30], filter: "contrast(1.08) saturate(1.2)" },
     { key: "gold", label: "Hoàng Kim", grade: [1.11, 1.26, 1.04, 0.68], filter: "contrast(1.1) saturate(1.24) sepia(0.08) brightness(1.03)" },
     { key: "moon", label: "Ánh Trăng", grade: [1.12, 1.10, 0.98, -0.62], filter: "contrast(1.12) saturate(1.1) hue-rotate(-8deg) brightness(0.97)" },
-    { key: "sect", label: "☯️ Theo Phái", grade: [1.09, 1.22, 1.02, 0.30], filter: "contrast(1.08) saturate(1.2)" },
   ];
   const WEATHER_MODES = [
     { key: "auto", label: "Tự Động" },
     { key: "fireworks", label: "🎆 Pháo Hoa" },
-    { key: "peach", label: "Hoa Đào" },
-    { key: "rose", label: "Mưa Hoa" },
+    { key: "divine_thunder", label: "⚡ Thần Lôi" },
+    { key: "sword_qi", label: "⚔️ Kiếm Khí" },
+    { key: "dragon_mist", label: "🐉 Long Đàm" },
+    { key: "taiji_stars", label: "☯️ Tinh Hà" },
     { key: "venom", label: "🐍 Linh Xà" },
     { key: "sacred_fire", label: "🔥 Thánh Hỏa" },
-    { key: "snow", label: "Tuyết Rơi" },
-    { key: "firefly", label: "Đom Đóm" },
     { key: "off", label: "Tắt" },
   ];
 
@@ -176,18 +207,20 @@ const STUDIO_JS = `
       ],
     },
     {
-      key: "bando", label: "🗺️ Map Mới",
+      key: "bando", label: "🗺️ 10 Map Mới",
       items: [
-        { idx: 1, icon: "🐍", name: "Bạch Đà Sơn Trang (Map Mới)", req: "Cấp 80–150 · Thánh Địa Nữ", cmd: "/bando 1", actionLabel: "Bay Tới" },
-        { idx: 2, icon: "🔥", name: "Quang Minh Đỉnh (Map Mới)", req: "Cấp 90–160 · Tổng Đàn Nam", cmd: "/bando 2", actionLabel: "Bay Tới" },
-        { idx: 3, icon: "🪷", name: "Thiếu Lâm Đạt Ma Viện (Map Mới)", req: "Cấp 100–170 · Cổ Tự", cmd: "/bando 3", actionLabel: "Bay Tới" },
-        { idx: 4, icon: "❄️", name: "Côn Luân Băng Tuyết Cốc (Map Mới)", req: "Cấp 130–190 · Bí Cảnh", cmd: "/bando 4", actionLabel: "Bay Tới" },
-        { idx: 5, icon: "🎆", name: "Hoàng Thành Lễ Hội Đài (Map Mới)", req: "Cấp 140–200 · Đại Hội 6 Phái", cmd: "/bando 5", actionLabel: "Bay Tới" },
-        { idx: 6, icon: "⚔️", name: "Trùng Dương Cung-Điện", req: "Thánh Địa Toàn Chân", cmd: "/bando 6", actionLabel: "Bay Tới" },
-        { idx: 7, icon: "🌙", name: "Cổ Mộ U Lâm", req: "Thánh Địa Cổ Mộ", cmd: "/bando 7", actionLabel: "Bay Tới" },
-        { idx: 8, icon: "🌸", name: "Đào Hoa Đảo", req: "Thánh Địa Đào Hoa", cmd: "/bando 8", actionLabel: "Bay Tới" },
-        { idx: 9, icon: "🏰", name: "Kinh Thành Tương Dương", req: "Trung Tâm Giao Thương", cmd: "/bando 9", actionLabel: "Bay Tới" },
-        { idx: 10, icon: "⚡", name: "Tâm Điểm Sự Kiện / BOSS Hoàng Kim", req: "Truyền tống tức thì", cmd: "/sukien tp", actionLabel: "Tham Chiến" },
+        { idx: 0, icon: "🚀", name: "Bãi Quái Lên Cấp Nhanh Nhất Theo Cấp", req: "Tự chọn bãi tối ưu", cmd: "/lencap bay", actionLabel: "Cày Ngay" },
+        { idx: 10, icon: "⚡", name: "Thiên Đế Vạn Thần Điện (Quái 235–260)", req: "X6.0 EXP · Đỉnh Phong", cmd: "/bando 10", actionLabel: "Bay Tới" },
+        { idx: 9, icon: "🔮", name: "Hoàng Lăng Địa Cung (Quái 215–248)", req: "X5.5 EXP · CS 2–6", cmd: "/bando 9", actionLabel: "Bay Tới" },
+        { idx: 8, icon: "⚔️", name: "Hoa Sơn Tuyệt Đỉnh (Quái 196–230)", req: "X5.0 EXP · CS 1–3", cmd: "/bando 8", actionLabel: "Bay Tới" },
+        { idx: 7, icon: "🐉", name: "Tàng Long Bích Thủy Đàm (Quái 178–216)", req: "X4.5 EXP · Cấp 168+", cmd: "/bando 7", actionLabel: "Bay Tới" },
+        { idx: 6, icon: "☯️", name: "Thái Cực Lưỡng Nghi Trận (Quái 165–202)", req: "X4.0 EXP · Cấp 155+", cmd: "/bando 6", actionLabel: "Bay Tới" },
+        { idx: 5, icon: "🎆", name: "Hoàng Thành Lễ Hội Đài (Quái 155–195)", req: "X3.6 EXP · Đại Hội 6 Phái", cmd: "/bando 5", actionLabel: "Bay Tới" },
+        { idx: 4, icon: "❄️", name: "Côn Luân Băng Tuyết Cốc (Quái 140–185)", req: "X3.3 EXP · Cấp 130+", cmd: "/bando 4", actionLabel: "Bay Tới" },
+        { idx: 3, icon: "🪷", name: "Thiếu Lâm Đạt Ma Viện (Quái 125–168)", req: "X3.0 EXP · Cấp 115+", cmd: "/bando 3", actionLabel: "Bay Tới" },
+        { idx: 2, icon: "🔥", name: "Quang Minh Đỉnh (Quái 108–152)", req: "X2.8 EXP · Minh Giáo", cmd: "/bando 2", actionLabel: "Bay Tới" },
+        { idx: 1, icon: "🐍", name: "Bạch Đà Sơn Trang (Quái 95–138)", req: "X2.5 EXP · Bạch Đà", cmd: "/bando 1", actionLabel: "Bay Tới" },
+        { idx: 14, icon: "🏰", name: "Kinh Thành Tương Dương", req: "Trung Tâm Giao Thương", cmd: "/bando 14", actionLabel: "Bay Tới" },
       ],
     },
   ];
@@ -207,7 +240,8 @@ const STUDIO_JS = `
     gfxKey = p.key;
     writeStore("vlcm_gfx_preset", gfxKey);
     const sm = SECT_META[detectSelfParty()] || SECT_META[1];
-    const grade = p.key === "sect" ? sm.grade : p.grade;
+    const mv = matchMapVisual(currentSceneName());
+    const grade = p.key === "sect" ? sm.grade : (p.key === "map" && mv ? mv.grade : p.grade);
     const filter = p.key === "sect" ? sm.filter : p.filter;
     const glRenderer = window.__vlcmGlRenderer;
     if (glRenderer && typeof glRenderer.setGrade === "function") {
@@ -219,10 +253,13 @@ const STUDIO_JS = `
     syncButtons();
   }
 
-  // Dynamic 60fps Map Weather & Rose Petal Storm Canvas (between #game and #ui)
+  // Per-map Atmospheric Vignette Overlay & Dynamic 60fps Weather Canvas
+  const atmoEl = document.createElement("div");
+  atmoEl.id = "vl-map-atmo";
+  gameCanvas.after(atmoEl);
   const wCanvas = document.createElement("canvas");
   wCanvas.id = "vl-weather-canvas";
-  gameCanvas.after(wCanvas);
+  atmoEl.after(wCanvas);
   const ctx = wCanvas.getContext("2d");
   let vw = 0, vh = 0;
   function resizeWeather() {
@@ -240,16 +277,14 @@ const STUDIO_JS = `
     if (nowMs < fireworkBurstUntil) return "fireworks";
     if (nowMs < roseBurstUntil) return "rose_storm";
     if (weatherMode !== "auto") return weatherMode;
-    const scEl = uiRoot.querySelector(".minimap-scene-name");
-    const name = (scEl && scEl.textContent ? scEl.textContent : "").toLowerCase();
-    if (!name) return "off";
-    if (/lễ hội đài|hoàng thành/.test(name)) return "fireworks";
-    if (/bạch đà/.test(name)) return "venom";
-    if (/quang minh đỉnh|minh giáo/.test(name)) return "sacred_fire";
-    if (/thiếu lâm|đạt ma viện/.test(name)) return "lotus";
-    if (/côn luân|hoa sơn|tuyết|băng|hàn/.test(name)) return "snow";
+    const raw = currentSceneName();
+    if (!raw) return "off";
+    const mv = matchMapVisual(raw);
+    if (mv && mv.weather) return mv.weather;
+    const name = raw.toLowerCase();
+    if (/hoa sơn|tuyết|băng|hàn/.test(name)) return "snow";
     if (/tương dương/.test(name) && (liveEventKey === "bonfire_feast" || liveEventKey === "sect_tournament")) return "fireworks";
-    if (/chiến|lôi đài|thí luyện|hoàng lăng|địa cung|tỷ võ/.test(name)) return "sacred_fire";
+    if (/chiến|lôi đài|thí luyện|tỷ võ/.test(name)) return "sacred_fire";
     if (/chung nam|cổ mộ|tuyệt tình|thần điêu|trúc|rừng/.test(name)) return "firefly";
     if (/đào hoa|tương dương|ngưu gia|biện kinh|lâm an/.test(name)) return "peach";
     return "firefly";
@@ -291,7 +326,7 @@ const STUDIO_JS = `
 
   function seedParticle(p, kind, randomY) {
     p.x = Math.random() * (vw || 1280);
-    const rising = kind === "ember" || kind === "sacred_fire" || kind === "lotus" || kind === "fireworks";
+    const rising = kind === "ember" || kind === "sacred_fire" || kind === "lotus" || kind === "fireworks" || kind === "dragon_mist" || kind === "divine_thunder";
     p.y = randomY ? Math.random() * (vh || 720) : (rising ? (vh || 720) + 14 : -16);
     p.rot = Math.random() * Math.PI * 2;
     p.ph = Math.random() * Math.PI * 2;
@@ -302,6 +337,33 @@ const STUDIO_JS = `
       p.r = 1.6 + Math.random() * 2.2;
       p.a = 0.45 + Math.random() * 0.45;
       p.vr = 0.01;
+    } else if (kind === "sword_qi") {
+      p.x = randomY ? Math.random() * (vw || 1280) : (Math.random() * (vw || 1280) + 160);
+      p.y = randomY ? Math.random() * (vh || 720) : -30;
+      p.vx = -(2.4 + Math.random() * 2.2);
+      p.vy = 1.7 + Math.random() * 1.6;
+      p.r = 14 + Math.random() * 18;
+      p.a = 0.36 + Math.random() * 0.42;
+      p.vr = 0;
+    } else if (kind === "dragon_mist") {
+      p.vx = -0.3 + Math.random() * 0.6;
+      p.vy = -(0.4 + Math.random() * 0.75);
+      p.r = 2.6 + Math.random() * 4.0;
+      p.a = 0.35 + Math.random() * 0.45;
+      p.vr = 0.015;
+    } else if (kind === "taiji_stars") {
+      p.y = Math.random() * (vh || 720);
+      p.vx = -0.35 + Math.random() * 0.7;
+      p.vy = -0.35 + Math.random() * 0.7;
+      p.r = 1.8 + Math.random() * 2.4;
+      p.a = 0.45 + Math.random() * 0.48;
+      p.vr = 0.025;
+    } else if (kind === "divine_thunder") {
+      p.vx = -0.4 + Math.random() * 0.8;
+      p.vy = -(0.75 + Math.random() * 1.35);
+      p.r = 2.2 + Math.random() * 2.8;
+      p.a = 0.5 + Math.random() * 0.45;
+      p.vr = 0.04;
     } else if (kind === "fireworks") {
       // Khổng Minh Sky Lanterns gently floating upward
       p.vx = -0.22 + Math.random() * 0.44;
@@ -413,9 +475,11 @@ const STUDIO_JS = `
       p.x += p.vx + Math.sin(nowMs * 0.002 + p.ph) * (kind === "rose_storm" ? 0.85 : 0.35);
       p.y += p.vy;
       p.rot += p.vr;
-      if (kind === "ember" || kind === "sacred_fire" || kind === "lotus" || kind === "fireworks") {
+      if (kind === "ember" || kind === "sacred_fire" || kind === "lotus" || kind === "fireworks" || kind === "dragon_mist" || kind === "divine_thunder") {
         if (p.y < -18 || p.x < -24 || p.x > vw + 24) seedParticle(p, kind, false);
-      } else if (kind === "firefly" || kind === "venom") {
+      } else if (kind === "sword_qi") {
+        if (p.y > vh + 35 || p.x < -45) seedParticle(p, kind, false);
+      } else if (kind === "firefly" || kind === "venom" || kind === "taiji_stars") {
         if (p.x < -20) p.x = vw + 15;
         if (p.x > vw + 20) p.x = -15;
         if (p.y < -20) p.y = vh + 15;
@@ -425,7 +489,60 @@ const STUDIO_JS = `
       }
       ctx.save();
       ctx.translate(p.x, p.y);
-      if (kind === "rose" || kind === "rose_storm") {
+      if (kind === "sword_qi") {
+        ctx.rotate(Math.atan2(p.vy, p.vx));
+        const grad = ctx.createLinearGradient(-p.r, 0, p.r, 0);
+        grad.addColorStop(0, "rgba(180,235,255,0)");
+        grad.addColorStop(0.65, p.tone === 0 ? "rgba(255,235,150," + p.a.toFixed(2) + ")" : "rgba(185,238,255," + p.a.toFixed(2) + ")");
+        grad.addColorStop(1, "rgba(255,255,255,0.92)");
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(-p.r, 0);
+        ctx.lineTo(p.r, 0);
+        ctx.stroke();
+      } else if (kind === "dragon_mist") {
+        const pulse = p.a * (0.55 + 0.45 * Math.sin(nowMs * 0.004 + p.ph));
+        ctx.strokeStyle = "rgba(84,245,225," + (pulse * 0.7).toFixed(2) + ")";
+        ctx.fillStyle = "rgba(165,255,244," + (pulse * 0.42).toFixed(2) + ")";
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (kind === "taiji_stars") {
+        const pulse = p.a * (0.5 + 0.5 * Math.sin(nowMs * 0.006 + p.ph));
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.tone % 2 === 0
+          ? "rgba(255,222,120," + pulse.toFixed(2) + ")"
+          : "rgba(110,220,255," + pulse.toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.moveTo(0, -p.r * 1.3);
+        ctx.lineTo(p.r * 0.45, -p.r * 0.45);
+        ctx.lineTo(p.r * 1.3, 0);
+        ctx.lineTo(p.r * 0.45, p.r * 0.45);
+        ctx.lineTo(0, p.r * 1.3);
+        ctx.lineTo(-p.r * 0.45, p.r * 0.45);
+        ctx.lineTo(-p.r * 1.3, 0);
+        ctx.lineTo(-p.r * 0.45, -p.r * 0.45);
+        ctx.closePath();
+        ctx.fill();
+      } else if (kind === "divine_thunder") {
+        const pulse = p.a * (0.6 + 0.4 * Math.sin(nowMs * 0.012 + p.ph));
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.tone === 0
+          ? "rgba(255,216,96," + pulse.toFixed(2) + ")"
+          : "rgba(186,128,255," + pulse.toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.moveTo(-p.r * 0.4, -p.r * 1.2);
+        ctx.lineTo(p.r * 0.5, -p.r * 0.15);
+        ctx.lineTo(-p.r * 0.1, -p.r * 0.15);
+        ctx.lineTo(p.r * 0.4, p.r * 1.2);
+        ctx.lineTo(-p.r * 0.5, p.r * 0.15);
+        ctx.lineTo(p.r * 0.1, p.r * 0.15);
+        ctx.closePath();
+        ctx.fill();
+      } else if (kind === "rose" || kind === "rose_storm") {
         ctx.rotate(p.rot);
         const colors = [
           "rgba(235,38,82," + p.a.toFixed(2) + ")",
@@ -703,18 +820,24 @@ const STUDIO_JS = `
   const s3 = makeSec("Tủ Ngoại Trang & Tiện Ích Nhanh");
   const g3 = document.createElement("div");
   g3.className = "vl-studio-grid";
+  const fastLvBtn = document.createElement("button");
+  fastLvBtn.type = "button";
+  fastLvBtn.className = "vl-studio-btn vl-studio-btn-wide";
+  fastLvBtn.textContent = "🚀 Bay Tới Bãi Quái Lên Cấp Nhanh Nhất (/lencap)";
+  fastLvBtn.addEventListener("click", () => sendCmd("/lencap bay"));
+  g3.appendChild(fastLvBtn);
+  const openMapBtn = document.createElement("button");
+  openMapBtn.type = "button";
+  openMapBtn.className = "vl-studio-btn vl-studio-btn-wide";
+  openMapBtn.textContent = "🗺️ 10 Bản Đồ Mới Siêu EXP (Quái Cấp 95–260)";
+  openMapBtn.addEventListener("click", () => toggleWardrobeModal(5));
+  g3.appendChild(openMapBtn);
   const openWBtn = document.createElement("button");
   openWBtn.type = "button";
   openWBtn.className = "vl-studio-btn vl-studio-btn-wide";
   openWBtn.textContent = "👑 Tủ Ngoại Trang & Hào Quang 6 Phái";
   openWBtn.addEventListener("click", () => toggleWardrobeModal(0));
   g3.appendChild(openWBtn);
-  const openMapBtn = document.createElement("button");
-  openMapBtn.type = "button";
-  openMapBtn.className = "vl-studio-btn vl-studio-btn-wide";
-  openMapBtn.textContent = "🗺️ 5 Bản Đồ Mới & Thánh Địa 6 Phái";
-  openMapBtn.addEventListener("click", () => toggleWardrobeModal(5));
-  g3.appendChild(openMapBtn);
   const openSectBtn = document.createElement("button");
   openSectBtn.type = "button";
   openSectBtn.className = "vl-studio-btn vl-studio-btn-wide";
@@ -786,8 +909,47 @@ const STUDIO_JS = `
   sectAuraBtn.textContent = "✨ Hào Quang";
   sectAuraBtn.title = "Bật Hào Quang Bản Mệnh Môn Phái";
   sectAuraBtn.addEventListener("click", () => sendCmd("/haoquang phai"));
-  sectHud.append(sectChip, sectAuraBtn);
+  const fastTrainChip = document.createElement("button");
+  fastTrainChip.type = "button";
+  fastTrainChip.className = "vl-sect-aura-btn";
+  fastTrainChip.textContent = "🚀 Cày Cấp";
+  fastTrainChip.title = "Bay thẳng tới Bãi Quái Siêu EXP phù hợp cấp độ nhất";
+  fastTrainChip.addEventListener("click", () => sendCmd("/lencap bay"));
+  sectHud.append(sectChip, sectAuraBtn, fastTrainChip);
   uiRoot.appendChild(sectHud);
+
+  // Cinematic Wuxia Map Entry Scroll Banner
+  const mapScroll = document.createElement("div");
+  mapScroll.className = "vl-map-scroll";
+  const msTitle = document.createElement("div");
+  msTitle.className = "vl-ms-title";
+  const msMeta = document.createElement("div");
+  msMeta.className = "vl-ms-meta";
+  const msSub = document.createElement("div");
+  msSub.className = "vl-ms-sub";
+  mapScroll.append(msTitle, msMeta, msSub);
+  uiRoot.appendChild(mapScroll);
+
+  let lastAnnouncedMap = "";
+  let mapScrollTimer = 0;
+  function syncMapAtmosphere() {
+    const raw = currentSceneName();
+    if (!raw || raw === lastAnnouncedMap) return;
+    lastAnnouncedMap = raw;
+    const mv = matchMapVisual(raw);
+    atmoEl.style.background = mv && mv.atmo ? mv.atmo : "none";
+    if (gfxKey === "map") applyGfx("map");
+    if (mv) {
+      msTitle.textContent = mv.icon + " " + mv.title + " " + mv.icon;
+      msMeta.textContent = mv.meta;
+      msSub.textContent = mv.sub;
+      mapScroll.classList.add("is-show");
+      if (mapScrollTimer) clearTimeout(mapScrollTimer);
+      mapScrollTimer = setTimeout(() => mapScroll.classList.remove("is-show"), 4400);
+    } else {
+      mapScroll.classList.remove("is-show");
+    }
+  }
 
   function syncSectBadge(partyHint) {
     const p = SECT_META[partyHint] ? partyHint : detectSelfParty();
@@ -881,15 +1043,18 @@ const STUDIO_JS = `
     if (!active) {
       wModal.classList.add("hidden");
       evBanner.classList.add("hidden");
+      mapScroll.classList.remove("is-show");
+      atmoEl.style.background = "none";
     } else {
       syncSectBadge();
+      syncMapAtmosphere();
       if (hasLiveEventData) evBanner.classList.remove("hidden");
       if (window.__vlcmGlRenderer) applyGfx(gfxKey);
     }
   };
   checkHud();
   if (vl.bus && typeof vl.bus.on === "function") {
-    vl.bus.on("scene:enter", () => { checkHud(); pollLiveEvent(); });
+    vl.bus.on("scene:enter", () => { lastAnnouncedMap = ""; setTimeout(syncMapAtmosphere, 120); checkHud(); pollLiveEvent(); });
     vl.bus.on("self:info", (info) => {
       if (info && info.party) syncSectBadge(Number(info.party));
       checkHud();

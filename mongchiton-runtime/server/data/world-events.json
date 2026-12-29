@@ -129,6 +129,27 @@
         { "scene": 20301, "x": 72, "y": 84, "name": "Bạch Đà Huyễn Độc Hộ Pháp", "model": 305, "level": 130, "hp": 480000, "count": 5, "spread": 14, "topup": 25, "locked": 130, "copper": 1200000, "items": [{ "id": 103751, "count": 1 }, { "id": 9150, "count": 5 }] },
         { "scene": 20302, "x": 56, "y": 40, "name": "Minh Giáo Liệt Hỏa Chiến Sứ", "model": 10010, "level": 130, "hp": 480000, "count": 5, "spread": 12, "topup": 25, "locked": 130, "copper": 1200000, "items": [{ "id": 103761, "count": 1 }, { "id": 1213, "count": 6 }] }
       ]
+    },
+    {
+      "key": "celestial_ascent",
+      "name": "Cửu Thiên Luyện Đạo · Vạn Thần Điện Khai Môn (X2.5 EXP)",
+      "badge": "CỬU THIÊN X2.5 EXP",
+      "expBonus": 1.5,
+      "scenes": [20310, 20309, 20308, 20307, 20306],
+      "bonfire": { "scene": 20310, "x": 80, "y": 80, "radius": 42, "lockedGold": 60, "copper": 350000, "zhenqi": 3500 },
+      "desc": "Cửu Thiên Thần Vực khai mở trên 5 bản đồ đỉnh phong (Vạn Thần Điện, Hoàng Lăng, Hoa Sơn Tuyệt Đỉnh, Tàng Long Đàm, Lưỡng Nghi Trận) với linh khí +150% EXP (X2.5 EXP) toàn khu vực, Lửa Trại Thần Điện và đại BOSS Cấp 230–260!",
+      "banners": [
+        { "scene": 20310, "x": 72, "y": 74, "name": "Cửu Thiên Thần Long Bảo Trụ Đông", "model": 10056 },
+        { "scene": 20310, "x": 88, "y": 74, "name": "Cửu Thiên Phượng Hoàng Bảo Trụ Tây", "model": 10057 },
+        { "scene": 20310, "x": 72, "y": 86, "name": "Hiên Viên Thần Phạt Kiếm Đông", "model": 4778 },
+        { "scene": 20310, "x": 88, "y": 86, "name": "Hiên Viên Thần Phạt Kiếm Tây", "model": 4777 }
+      ],
+      "spawns": [
+        { "scene": 20310, "x": 80, "y": 72, "name": "【Thiên Đế】Cửu Tiêu Chân Long Hoàng", "model": 10130, "level": 260, "hp": 4200000, "isBoss": true, "topup": 220, "locked": 950, "copper": 12000000, "talk": "Cửu tiêu thần lôi giáng thế — ai đủ tư cách bước lên Vạn Thần Điện?!", "items": [{ "id": 3015, "count": 2 }, { "id": 9222, "count": 3 }, { "id": 740860, "count": 1 }] },
+        { "scene": 20309, "x": 78, "y": 48, "name": "【Đế Lăng】Thượng Cổ Minh Hoàng Ma Tôn", "model": 777778, "level": 245, "hp": 3600000, "isBoss": true, "topup": 190, "locked": 820, "copper": 10000000, "talk": "Vạn năm ngủ yên nơi Hoàng Lăng, hôm nay trẫm tái xuất giang hồ!", "items": [{ "id": 9222, "count": 2 }, { "id": 40826, "count": 3 }, { "id": 1213, "count": 25 }] },
+        { "scene": 20308, "x": 62, "y": 42, "name": "【Kiếm Thần】Độc Cô Cầu Bại Hư Ảnh", "model": 10089, "level": 235, "hp": 3300000, "isBoss": true, "topup": 180, "locked": 780, "copper": 9500000, "talk": "Tung hoành thiên hạ ba mươi năm, chỉ cầu một lần bại trận nơi Hoa Sơn Tuyệt Đỉnh!", "items": [{ "id": 2042, "count": 5 }, { "id": 9222, "count": 2 }, { "id": 3006, "count": 3 }] },
+        { "scene": 20310, "x": 84, "y": 84, "name": "【Thần Thú EXP】Cửu Thiên Phúc Lộc Linh Thú", "model": 309, "level": 240, "hp": 320000, "count": 6, "spread": 18, "topup": 40, "locked": 220, "copper": 2500000, "items": [{ "id": 3300, "count": 2 }, { "id": 1213, "count": 8 }] }
+      ]
     }
   ],
   "continuousBossPool": [
@@ -139,6 +160,8 @@
     { "name": "【BOSS Hoàng Kim】Huyền Minh Pháp Vương", "model": 10026, "level": 165, "hp": 2900000, "scenes": [20002, 20015, 20009], "topup": 150, "locked": 650, "copper": 8000000, "items": [{ "id": 3015, "count": 1 }, { "id": 9222, "count": 2 }, { "id": 9107, "count": 8 }] },
     { "name": "【BOSS Hoàng Kim】Cửu U Minh Vương", "model": 308, "level": 140, "hp": 1950000, "scenes": [20004, 20014, 20012], "topup": 100, "locked": 400, "copper": 4800000, "items": [{ "id": 9221, "count": 2 }, { "id": 10001, "count": 1 }, { "id": 9106, "count": 10 }] },
     { "name": "【BOSS Hoàng Kim】Côn Luân Tuyết Ma Vương", "model": 10023, "level": 170, "hp": 3100000, "scenes": [20304, 20303, 20002], "topup": 160, "locked": 680, "copper": 8200000, "items": [{ "id": 740860, "count": 1 }, { "id": 9222, "count": 2 }, { "id": 1213, "count": 20 }] },
-    { "name": "【BOSS Hoàng Kim】Hoàng Thành Kim Long Vương", "model": 10130, "level": 175, "hp": 3400000, "scenes": [20305, 20301, 20302], "topup": 180, "locked": 750, "copper": 9000000, "items": [{ "id": 40826, "count": 3 }, { "id": 3015, "count": 1 }, { "id": 9222, "count": 2 }] }
+    { "name": "【BOSS Hoàng Kim】Hoàng Thành Kim Long Vương", "model": 10130, "level": 175, "hp": 3400000, "scenes": [20305, 20301, 20302], "topup": 180, "locked": 750, "copper": 9000000, "items": [{ "id": 40826, "count": 3 }, { "id": 3015, "count": 1 }, { "id": 9222, "count": 2 }] },
+    { "name": "【BOSS Hoàng Kim】Hoa Sơn Tuyệt Đỉnh Kiếm Thánh", "model": 10089, "level": 230, "hp": 3600000, "scenes": [20308, 20306, 20307], "topup": 190, "locked": 820, "copper": 9800000, "items": [{ "id": 2042, "count": 5 }, { "id": 9222, "count": 2 }, { "id": 740860, "count": 1 }] },
+    { "name": "【BOSS Hoàng Kim】Vạn Thần Thiên Đế Long Vương", "model": 10130, "level": 260, "hp": 4200000, "scenes": [20310, 20309, 20305], "topup": 220, "locked": 950, "copper": 12000000, "items": [{ "id": 3015, "count": 2 }, { "id": 9222, "count": 3 }, { "id": 40826, "count": 4 }] }
   ]
 }

@@ -5,8 +5,15 @@ const scenes = new Map(require('../../../resolved-data/world.json').scenes.map(s
 const templates = Object.values(original.scenes).flat();
 const referenceModels = require('../../../resolved-data/volamcm/monster-models.json');
 function rewards(row) {
-  return { ...row, exp: guards.has(row.cfgId) ? 0 : 35 + row.level * 15,
-    copper: guards.has(row.cfgId) ? 0 : 10 + row.level * 5 };
+  if (guards.has(row.cfgId)) return { ...row, exp: 0, copper: 0 };
+  const lv = Math.max(1, row.level || 1);
+  const baseExp = 35 + lv * 15 + (lv >= 25 ? Math.floor((lv - 20) ** 1.62 * 14) : 0);
+  const baseCopper = 10 + lv * 5 + (lv >= 25 ? (lv - 20) * 35 : 0);
+  return {
+    ...row,
+    exp: row.exp > 0 ? Math.max(row.exp, baseExp) : baseExp,
+    copper: row.copper > 0 ? Math.max(row.copper, baseCopper) : baseCopper,
+  };
 }
 // Find reachable ground from an entrance, avoiding portals and existing packs.
 function ground(sceneId, grid) {

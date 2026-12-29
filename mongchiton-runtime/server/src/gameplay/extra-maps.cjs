@@ -1,10 +1,14 @@
-// Hệ thống Bản Đồ Mở Rộng & Thánh Địa 6 Môn Phái (20301..20305).
+// Hệ thống 10 Bản Đồ Thế Giới Mở Cấp Cao & Thánh Địa Lục Phái (20301..20310).
 // Cung cấp:
-//   1. Bãi quái luyện công & tinh anh tự động trải đều trên lưới walkable (.vmap) của 5 bản đồ mới,
-//      giữ khoảng cách an toàn quanh khu vực NPC Chưởng Môn / Thợ Rèn / Cổng Truyền Tống.
-//   2. Danh mục 9 Thánh Địa Môn Phái & Đấu Trường Lễ Hội cho lệnh `/bando` và bảng HUD 1-Click.
+//   1. 10 bản đồ mở rộng offline 100% (Lv 80 -> Lv 200 & Cửu Chuyển Luân Hồi CS 1..9) với quái mới tới Cấp 260,
+//      bao gồm Quái Thường, 【Linh Thú Kinh Nghiệm】 (máu thấp, EXP gấp 2.2 lần) và 【Tinh Anh Thủ Lĩnh】 (+TP Khóa & Chân Khí).
+//   2. Tối ưu tốc độ cày cấp: lượng EXP/quái cân bằng theo đường cong requiredExp(level) = 100 * level^1.6
+//      (chỉ 3–8 quái/cấp, hồi sinh siêu tốc 2.2 giây, cộng thêm Chân Khí mỗi quái và thưởng Vượt Cấp tới +100% EXP).
+//   3. Kiến trúc cảnh quan trang trí bản đồ (Thần Kiếm Trấn Phái & Long Phụng Đại Kỳ quanh đài trung tâm và cổng dịch chuyển).
+//   4. Bộ định tuyến `/bando` (14 điểm đến) và cố vấn cày cấp thông minh `/lencap [bay]`.
 const fs = require('node:fs');
 const path = require('node:path');
+const { requiredExp } = require('./progression.cjs');
 
 const EXTRA_SCENE_DIR = path.join(__dirname, '../../data/extra-scenes');
 
@@ -16,12 +20,17 @@ const EXTRA_MAP_SPECS = Object.freeze([
     name: 'Bạch Đà Sơn Trang',
     sect: 5,
     sectLabel: 'Thánh Địa Bạch Đà (Nữ)',
-    recLevel: '80–150',
+    minRecLv: 80,
+    recLevel: '80–130',
+    expTag: 'Linh Khí X2.5 EXP',
     theme: 'Độc Vụ Lục Bảo · Tây Vực Linh Xà',
+    shrineTitle: 'Linh Xà Trấn Sơn Kiếm',
     monsters: [
-      { cfgId: 930101, name: 'Linh Xà Độc Vệ', model: 185, level: 95, maxHp: 58000, count: 10 },
-      { cfgId: 930102, name: 'Bạch Đà Thị Nữ Kiếm', model: 305, level: 115, maxHp: 92000, count: 9 },
-      { cfgId: 930103, name: 'Tây Vực Kim Xà Tướng', model: 10030, level: 135, maxHp: 145000, count: 7 },
+      { cfgId: 930101, name: 'Linh Xà Độc Vệ', model: 185, level: 95, maxHp: 14000, exp: 26000, copper: 3800, zhenqi: 80, count: 11 },
+      { cfgId: 930102, name: 'Bạch Đà Thị Nữ Kiếm', model: 305, level: 110, maxHp: 19000, exp: 34000, copper: 4800, zhenqi: 100, count: 10 },
+      { cfgId: 930103, name: 'Tây Vực Kim Xà Tướng', model: 10030, level: 125, maxHp: 26000, exp: 45000, copper: 6200, zhenqi: 130, count: 7 },
+      { cfgId: 930104, name: '【Linh Thú EXP】Ngọc Xà Kỳ Lân', model: 345, level: 130, maxHp: 15000, exp: 68000, copper: 9500, zhenqi: 220, locked: 4, count: 3 },
+      { cfgId: 930105, name: '【Tinh Anh】Bạch Đà Huyễn Độc Trưởng Lão', model: 777782, level: 138, maxHp: 42000, exp: 82000, copper: 14000, zhenqi: 280, locked: 6, count: 2 },
     ],
   },
   {
@@ -31,12 +40,17 @@ const EXTRA_MAP_SPECS = Object.freeze([
     name: 'Quang Minh Đỉnh',
     sect: 6,
     sectLabel: 'Tổng Đàn Minh Giáo (Nam)',
-    recLevel: '90–160',
+    minRecLv: 95,
+    recLevel: '95–145',
+    expTag: 'Linh Khí X2.8 EXP',
     theme: 'Thánh Hỏa Lưu Tinh · Quang Minh Đỉnh',
+    shrineTitle: 'Thánh Hỏa Trấn Đỉnh Trụ',
     monsters: [
-      { cfgId: 930201, name: 'Thánh Hỏa Giáo Đồ', model: 162, level: 105, maxHp: 68000, count: 9 },
-      { cfgId: 930202, name: 'Ngũ Hành Liệt Hỏa Sứ', model: 10010, level: 125, maxHp: 110000, count: 8 },
-      { cfgId: 930203, name: 'Quang Minh Hộ Pháp Vương', model: 10026, level: 145, maxHp: 175000, count: 6 },
+      { cfgId: 930201, name: 'Thánh Hỏa Giáo Đồ', model: 162, level: 108, maxHp: 18000, exp: 34000, copper: 4600, zhenqi: 95, count: 10 },
+      { cfgId: 930202, name: 'Ngũ Hành Liệt Hỏa Sứ', model: 10010, level: 125, maxHp: 25000, exp: 46000, copper: 6000, zhenqi: 125, count: 9 },
+      { cfgId: 930203, name: 'Quang Minh Hộ Pháp Vương', model: 10026, level: 140, maxHp: 34000, exp: 60000, copper: 7800, zhenqi: 160, count: 7 },
+      { cfgId: 930204, name: '【Linh Thú EXP】Xích Viêm Thánh Báo', model: 341, level: 145, maxHp: 18000, exp: 88000, copper: 11500, zhenqi: 260, locked: 5, count: 3 },
+      { cfgId: 930205, name: '【Tinh Anh】Quang Minh Thánh Hỏa Pháp Vương', model: 10081, level: 152, maxHp: 52000, exp: 105000, copper: 16500, zhenqi: 320, locked: 7, count: 2 },
     ],
   },
   {
@@ -46,12 +60,17 @@ const EXTRA_MAP_SPECS = Object.freeze([
     name: 'Thiếu Lâm Đạt Ma Viện',
     sect: 1,
     sectLabel: 'Thánh Địa Thiếu Lâm (Nam)',
-    recLevel: '100–170',
+    minRecLv: 115,
+    recLevel: '115–160',
+    expTag: 'Linh Khí X3.0 EXP',
     theme: 'Phật Quang Kim Liên · Tàng Kinh Cổ Tự',
+    shrineTitle: 'Kim Cang Trấn Tự Bảo Kiếm',
     monsters: [
-      { cfgId: 930301, name: 'Thập Bát Đồng Nhân', model: 310, level: 115, maxHp: 88000, count: 9 },
-      { cfgId: 930302, name: 'Đạt Ma Võ Tăng', model: 10009, level: 135, maxHp: 135000, count: 8 },
-      { cfgId: 930303, name: 'Kim Cang Hộ Tự Thiền Sư', model: 311, level: 155, maxHp: 210000, count: 6 },
+      { cfgId: 930301, name: 'Thập Bát Đồng Nhân', model: 310, level: 125, maxHp: 24000, exp: 48000, copper: 5800, zhenqi: 120, count: 10 },
+      { cfgId: 930302, name: 'Đạt Ma Võ Tăng', model: 10009, level: 142, maxHp: 33000, exp: 64000, copper: 7500, zhenqi: 155, count: 9 },
+      { cfgId: 930303, name: 'Kim Cang Hộ Tự Thiền Sư', model: 311, level: 158, maxHp: 44000, exp: 82000, copper: 9800, zhenqi: 195, count: 7 },
+      { cfgId: 930304, name: '【Linh Thú EXP】Phật Quang Kim Sư', model: 348, level: 162, maxHp: 24000, exp: 118000, copper: 14500, zhenqi: 300, locked: 6, count: 3 },
+      { cfgId: 930305, name: '【Tinh Anh】La Hán Thủ Kinh Thần Tăng', model: 10005, level: 168, maxHp: 64000, exp: 140000, copper: 20000, zhenqi: 360, locked: 8, count: 2 },
     ],
   },
   {
@@ -61,12 +80,17 @@ const EXTRA_MAP_SPECS = Object.freeze([
     name: 'Côn Luân Băng Tuyết Cốc',
     sect: 0,
     sectLabel: 'Bí Cảnh Luyện Thể & Săn Cổ Vật',
-    recLevel: '130–190',
+    minRecLv: 130,
+    recLevel: '130–175',
+    expTag: 'Linh Khí X3.3 EXP',
     theme: 'Băng Tuyết Cực Quang · Đỉnh Côn Luân',
+    shrineTitle: 'Hàn Băng Trấn Cốc Thần Kiếm',
     monsters: [
-      { cfgId: 930401, name: 'Tuyết Sơn Bạch Hổ', model: 188, level: 135, maxHp: 130000, count: 10 },
-      { cfgId: 930402, name: 'Côn Luân Hàn Băng Khách', model: 10019, level: 155, maxHp: 195000, count: 9 },
-      { cfgId: 930403, name: 'Huyền Băng Cổ Thú', model: 10023, level: 175, maxHp: 280000, count: 7 },
+      { cfgId: 930401, name: 'Tuyết Sơn Bạch Hổ', model: 188, level: 140, maxHp: 30000, exp: 65000, copper: 7200, zhenqi: 150, count: 11 },
+      { cfgId: 930402, name: 'Côn Luân Hàn Băng Khách', model: 10019, level: 158, maxHp: 40000, exp: 84000, copper: 9500, zhenqi: 190, count: 9 },
+      { cfgId: 930403, name: 'Huyền Băng Cổ Thú', model: 10023, level: 174, maxHp: 52000, exp: 108000, copper: 12500, zhenqi: 230, count: 7 },
+      { cfgId: 930404, name: '【Linh Thú EXP】Cực Quang Tuyết Lộc', model: 309, level: 178, maxHp: 28000, exp: 155000, copper: 18000, zhenqi: 340, locked: 7, count: 3 },
+      { cfgId: 930405, name: '【Tinh Anh】Côn Luân Băng Hà Lĩnh Chủ', model: 303, level: 185, maxHp: 76000, exp: 185000, copper: 24000, zhenqi: 420, locked: 10, count: 2 },
     ],
   },
   {
@@ -76,12 +100,117 @@ const EXTRA_MAP_SPECS = Object.freeze([
     name: 'Hoàng Thành Lễ Hội Đài',
     sect: 0,
     sectLabel: 'Đấu Trường Lục Phái & Đại Yến Pháo Hoa',
-    recLevel: '140–200',
+    minRecLv: 145,
+    recLevel: '145–185',
+    expTag: 'Linh Khí X3.6 EXP',
     theme: 'Pháo Hoa Hoàng Cung · Đèn Trời Lễ Hội',
+    shrineTitle: 'Hoàng Cực Long Phụng Kiếm Đài',
     monsters: [
-      { cfgId: 930501, name: 'Hoàng Cung Cấm Vệ Tinh Anh', model: 10083, level: 150, maxHp: 180000, count: 10 },
-      { cfgId: 930502, name: 'Thần Lộc Phúc Tinh', model: 309, level: 165, maxHp: 240000, count: 8 },
-      { cfgId: 930503, name: 'Kim Giáp Thiên Tướng', model: 10089, level: 185, maxHp: 350000, count: 7 },
+      { cfgId: 930501, name: 'Hoàng Cung Cấm Vệ Tinh Anh', model: 10083, level: 155, maxHp: 36000, exp: 82000, copper: 9000, zhenqi: 180, count: 11 },
+      { cfgId: 930502, name: 'Ngự Tiền Thiết Kỵ Thống Lĩnh', model: 10095, level: 170, maxHp: 48000, exp: 105000, copper: 12000, zhenqi: 220, count: 9 },
+      { cfgId: 930503, name: 'Kim Giáp Thiên Tướng', model: 10089, level: 185, maxHp: 62000, exp: 135000, copper: 15500, zhenqi: 270, count: 7 },
+      { cfgId: 930504, name: '【Linh Thú EXP】Thần Lộc Phát Tài Hoàng Gia', model: 309, level: 188, maxHp: 32000, exp: 195000, copper: 24000, zhenqi: 400, locked: 8, count: 4 },
+      { cfgId: 930505, name: '【Tinh Anh】Hoàng Thành Trấn Quốc Đại Tướng', model: 10080, level: 195, maxHp: 88000, exp: 230000, copper: 30000, zhenqi: 480, locked: 12, count: 2 },
+    ],
+  },
+  {
+    id: 20306,
+    code: 'luongnghi',
+    aliases: ['6', '20306', 'luongnghi', 'thaicuc', 'luongnghitran', 'batquai', 'ln'],
+    name: 'Thái Cực Lưỡng Nghi Trận',
+    sect: 2,
+    sectLabel: 'Bí Cảnh Bát Quái Đạo Tông',
+    minRecLv: 155,
+    recLevel: '155–195',
+    expTag: 'Siêu EXP X4.0',
+    theme: 'Tinh Hà Bát Quái · Lưỡng Nghi Kiếm Trận',
+    shrineTitle: 'Thái Cực Lưỡng Nghi Thần Kiếm',
+    monsters: [
+      { cfgId: 930601, name: 'Bát Quái Cơ Quan Khán Thủ', model: 10033, level: 165, maxHp: 42000, exp: 102000, copper: 11500, zhenqi: 210, count: 11 },
+      { cfgId: 930602, name: 'Lưỡng Nghi Trọng Kiếm Thủ', model: 777787, level: 180, maxHp: 54000, exp: 132000, copper: 14800, zhenqi: 260, count: 9 },
+      { cfgId: 930603, name: 'Huyền Thiên Trận Pháp Sư', model: 10039, level: 192, maxHp: 68000, exp: 168000, copper: 18500, zhenqi: 310, count: 7 },
+      { cfgId: 930604, name: '【Linh Thú EXP】Thái Cực Thánh Kỳ Lân', model: 345, level: 196, maxHp: 36000, exp: 240000, copper: 28000, zhenqi: 450, locked: 9, count: 3 },
+      { cfgId: 930605, name: '【Tinh Anh】Huyền Thiên Bát Quái Tôn Giả', model: 10031, level: 202, maxHp: 96000, exp: 285000, copper: 35000, zhenqi: 540, locked: 13, count: 2 },
+    ],
+  },
+  {
+    id: 20307,
+    code: 'tanglong',
+    aliases: ['7', '20307', 'tanglong', 'bichthuy', 'tanglongdam', 'bichthuydam', 'tld'],
+    name: 'Tàng Long Bích Thủy Đàm',
+    sect: 3,
+    sectLabel: 'Long Mạch Nguyệt Hồ Bí Cảnh',
+    minRecLv: 168,
+    recLevel: '168–200 (CS 1+)',
+    expTag: 'Siêu EXP X4.5',
+    theme: 'Sương Rồng Bích Thủy · Nguyệt Chiếu Long Đàm',
+    shrineTitle: 'Tàng Long Trấn Đàm Bảo Kiếm',
+    monsters: [
+      { cfgId: 930701, name: 'Nguyệt Đàm Sơn Trang Ảnh Vệ', model: 777782, level: 178, maxHp: 48000, exp: 128000, copper: 14000, zhenqi: 250, count: 10 },
+      { cfgId: 930702, name: 'Bích Thủy Giao Long Vệ', model: 10091, level: 194, maxHp: 62000, exp: 165000, copper: 18000, zhenqi: 300, count: 9 },
+      { cfgId: 930703, name: 'Thủy Mặc Huyền Cầm Sứ', model: 10024, level: 206, maxHp: 76000, exp: 205000, copper: 22500, zhenqi: 360, count: 7 },
+      { cfgId: 930704, name: '【Linh Thú EXP】Bích Thủy Ngọc Long Lân', model: 351, level: 210, maxHp: 40000, exp: 295000, copper: 34000, zhenqi: 520, locked: 10, count: 3 },
+      { cfgId: 930705, name: '【Tinh Anh】Tàng Long Thủy Mặc Kiếm Tôn', model: 10035, level: 216, maxHp: 108000, exp: 345000, copper: 42000, zhenqi: 620, locked: 15, count: 2 },
+    ],
+  },
+  {
+    id: 20308,
+    code: 'tuyetdinh',
+    aliases: ['8', '20308', 'tuyetdinh', 'hoasontuyetdinh', 'hstd', 'ngutuyet'],
+    name: 'Hoa Sơn Tuyệt Đỉnh',
+    sect: 4,
+    sectLabel: 'Ngũ Tuyệt Luận Kiếm Vân Đỉnh',
+    minRecLv: 180,
+    recLevel: '180–200 (CS 1–3)',
+    expTag: 'Siêu EXP X5.0',
+    theme: 'Kiếm Khí Tuyệt Đỉnh · Vân Hải Ngũ Tuyệt',
+    shrineTitle: 'Hiên Viên Ngũ Tuyệt Thần Kiếm',
+    monsters: [
+      { cfgId: 930801, name: 'Tuyệt Đỉnh Trọng Kiếm Hộ Vệ', model: 777787, level: 196, maxHp: 56000, exp: 162000, copper: 17500, zhenqi: 300, count: 10 },
+      { cfgId: 930802, name: 'Thiên Sơn Tuyết Báo Vương', model: 777786, level: 210, maxHp: 72000, exp: 210000, copper: 22500, zhenqi: 360, count: 9 },
+      { cfgId: 930803, name: 'Vân Đỉnh Kim Giáp Thần Tướng', model: 10081, level: 222, maxHp: 88000, exp: 255000, copper: 27500, zhenqi: 430, count: 6 },
+      { cfgId: 930804, name: '【Linh Thú EXP】Vân Hải Thánh Bạch Hổ', model: 343, level: 225, maxHp: 45000, exp: 360000, copper: 40000, zhenqi: 600, locked: 12, count: 3 },
+      { cfgId: 930805, name: '【Tinh Anh】Ngũ Tuyệt Độc Cô Kiếm Ảnh', model: 10089, level: 230, maxHp: 122000, exp: 420000, copper: 50000, zhenqi: 720, locked: 16, count: 2 },
+    ],
+  },
+  {
+    id: 20309,
+    code: 'hoanglang',
+    aliases: ['9', '20309', 'hoanglang', 'diacung', 'hoanglangdiacung', 'hldc'],
+    name: 'Hoàng Lăng Địa Cung',
+    sect: 0,
+    sectLabel: 'Thượng Cổ Đế Lăng Huyền Cung',
+    minRecLv: 188,
+    recLevel: '188–200 (CS 2–6)',
+    expTag: 'Siêu EXP X5.5',
+    theme: 'U Minh Thần Lôi · Thượng Cổ Đế Lăng',
+    shrineTitle: 'Trấn Lăng Tịch Tà Thần Kiếm',
+    monsters: [
+      { cfgId: 930901, name: 'Hoàng Lăng Kim Giáp Hộ Vệ', model: 77783335, level: 215, maxHp: 65000, exp: 205000, copper: 22000, zhenqi: 360, count: 11 },
+      { cfgId: 930902, name: 'Thượng Cổ Huyết Thi Vương', model: 777778, level: 228, maxHp: 82000, exp: 260000, copper: 28000, zhenqi: 430, count: 9 },
+      { cfgId: 930903, name: 'U Minh Quỷ Đạo Nhân', model: 777784, level: 240, maxHp: 98000, exp: 315000, copper: 34000, zhenqi: 510, count: 7 },
+      { cfgId: 930904, name: '【Linh Thú EXP】Đế Lăng Hoàng Kim Ngưu', model: 349, level: 242, maxHp: 50000, exp: 440000, copper: 48000, zhenqi: 700, locked: 14, count: 3 },
+      { cfgId: 930905, name: '【Tinh Anh】Cửu U Minh Hoàng Ma Quân', model: 777781, level: 248, maxHp: 138000, exp: 510000, copper: 58000, zhenqi: 840, locked: 18, count: 2 },
+    ],
+  },
+  {
+    id: 20310,
+    code: 'vanthan',
+    aliases: ['10', '20310', 'vanthan', 'thiende', 'vanthandien', 'thiendevanthandien', 'vtd'],
+    name: 'Thiên Đế Vạn Thần Điện',
+    sect: 0,
+    sectLabel: 'Cửu Thiên Thần Vực Đỉnh Phong',
+    minRecLv: 195,
+    recLevel: '195–200 (CS 3–9)',
+    expTag: 'Đỉnh Phong X6.0 EXP',
+    theme: 'Cửu Thiên Thần Lôi · Hào Quang Vạn Thần',
+    shrineTitle: 'Cửu Thiên Huyền Đế Thần Kiếm',
+    monsters: [
+      { cfgId: 931001, name: 'Thiên Vực Long Kỵ Thống Lĩnh', model: 10096, level: 235, maxHp: 75000, exp: 260000, copper: 28000, zhenqi: 440, count: 11 },
+      { cfgId: 931002, name: 'Cửu Thiên Thần Cơ Cự Thú', model: 10023, level: 246, maxHp: 92000, exp: 325000, copper: 35000, zhenqi: 530, count: 9 },
+      { cfgId: 931003, name: 'Vạn Thần Thiên Phạt Chiến Tướng', model: 10080, level: 255, maxHp: 112000, exp: 395000, copper: 42000, zhenqi: 620, count: 7 },
+      { cfgId: 931004, name: '【Linh Thú EXP】Cửu Thiên Thần Lộc Vương', model: 309, level: 258, maxHp: 56000, exp: 520000, copper: 58000, zhenqi: 860, locked: 16, count: 4 },
+      { cfgId: 931005, name: '【Thần Phạt】Cửu Thiên Huyền Đế Chiến Hồn', model: 311, level: 260, maxHp: 155000, exp: 620000, copper: 72000, zhenqi: 1050, locked: 22, count: 3 },
     ],
   },
 ]);
@@ -91,41 +220,45 @@ const SANCTUARY_DESTINATIONS = Object.freeze([
   {
     id: 20026,
     code: 'toanchan',
-    aliases: ['6', '20026', 'toanchan', 'trungduong', 'trungduongcung'],
+    aliases: ['11', '20026', 'toanchan', 'trungduong', 'trungduongcung'],
     name: 'Trùng Dương Cung-Điện',
     sect: 2,
     sectLabel: 'Thánh Địa Toàn Chân (Nam)',
     recLevel: '60–160',
+    expTag: 'Thánh Địa Cổ Điển',
     theme: 'Thái Cực Đạo Cung · Chung Nam Đỉnh',
   },
   {
     id: 20014,
     code: 'como',
-    aliases: ['7', '20014', 'como', 'hoatuminh'],
+    aliases: ['12', '20014', 'como', 'hoatuminh'],
     name: 'Cổ Mộ',
     sect: 3,
     sectLabel: 'Thánh Địa Cổ Mộ (Nữ)',
     recLevel: '50–150',
+    expTag: 'Thánh Địa Cổ Điển',
     theme: 'U Lâm Đom Đóm · Ngọc Nữ Tâm Kinh',
   },
   {
     id: 20009,
     code: 'daohoa',
-    aliases: ['8', '20009', 'daohoa', 'daohoadao'],
+    aliases: ['13', '20009', 'daohoa', 'daohoadao'],
     name: 'Đào Hoa',
     sect: 4,
     sectLabel: 'Thánh Địa Đào Hoa Đảo (Nữ)',
     recLevel: '60–150',
+    expTag: 'Thánh Địa Cổ Điển',
     theme: 'Mưa Hoa Đào · Bích Hải Triều Sinh',
   },
   {
     id: 20002,
     code: 'tuongduong',
-    aliases: ['9', '20002', 'tuongduong', 'kinhthanh', 'td'],
+    aliases: ['14', '20002', 'tuongduong', 'kinhthanh', 'td'],
     name: 'Tương Dương',
     sect: 0,
     sectLabel: 'Kinh Thành Giao Thương Trung Tâm',
     recLevel: '1–200',
+    expTag: 'Trung Tâm Kinh Thành',
     theme: 'Kinh Thành Phồn Hoa',
   },
 ]);
@@ -141,23 +274,44 @@ function getExtraSceneDoc(sceneId) {
   return doc;
 }
 
-function spawns(sceneId, grid, rewardFn = (r) => r) {
-  const spec = specByScene.get(sceneId);
-  if (!spec || !grid) return [];
+function walkNear(grid, tx, ty) {
+  const cx = Math.max(4, Math.min(grid.w - 5, Math.round(tx)));
+  const cy = Math.max(4, Math.min(grid.h - 5, Math.round(ty)));
+  if (!grid.solid(cx, cy)) return { x: cx, y: cy };
+  for (let r = 1; r <= 28; r++) {
+    for (let dx = -r; dx <= r; dx++) {
+      for (let dy = -r; dy <= r; dy++) {
+        if (Math.abs(dx) !== r && Math.abs(dy) !== r) continue;
+        const nx = cx + dx, ny = cy + dy;
+        if (nx >= 4 && ny >= 4 && nx < grid.w - 4 && ny < grid.h - 4 && !grid.solid(nx, ny)) {
+          return { x: nx, y: ny };
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function candidateWalkableTiles(sceneId, grid) {
   const doc = getExtraSceneDoc(sceneId);
   const anchors = [...(doc?.npcs || []), ...(doc?.trans || [])];
   const cx = Math.floor(grid.w / 2), cy = Math.floor(grid.h / 2);
-
-  // Collect deterministic walkable tiles outside a 7-tile safe zone around NPCs & portals
   const candidates = [];
-  for (let y = 8; y < grid.h - 8; y += 3) {
-    for (let x = 8; x < grid.w - 8; x += 3) {
+  for (let y = 7; y < grid.h - 7; y += 3) {
+    for (let x = 7; x < grid.w - 7; x += 3) {
       if (grid.solid(x, y)) continue;
-      if (Math.hypot(x - cx, y - cy) < 8) continue;
-      if (anchors.some((a) => Math.max(Math.abs(a.x - x), Math.abs(a.y - y)) < 6)) continue;
+      if (Math.hypot(x - cx, y - cy) < 7) continue;
+      if (anchors.some((a) => Math.max(Math.abs(a.x - x), Math.abs(a.y - y)) < 5)) continue;
       candidates.push({ x, y });
     }
   }
+  return candidates;
+}
+
+function spawns(sceneId, grid, rewardFn = (r) => r) {
+  const spec = specByScene.get(sceneId);
+  if (!spec || !grid) return [];
+  const candidates = candidateWalkableTiles(sceneId, grid);
   if (!candidates.length) return [];
 
   const out = [];
@@ -177,6 +331,12 @@ function spawns(sceneId, grid, rewardFn = (r) => r) {
           model: m.model,
           level: m.level,
           maxHp: m.maxHp,
+          exp: m.exp,
+          copper: m.copper,
+          zhenqiBonus: m.zhenqi || 0,
+          lockedBonus: m.locked || 0,
+          respawnMs: 2200,
+          extraMap: true,
           x: pt.x,
           y: pt.y,
           direction: (out.length * 3) % 8,
@@ -186,6 +346,94 @@ function spawns(sceneId, grid, rewardFn = (r) => r) {
     }
   }
   return out;
+}
+
+// Decorative in-world visual monuments (Thần Kiếm Trấn Cảnh & Long Phụng Chiến Kỳ) around hubs & portals.
+function decorations(sceneId, grid) {
+  const spec = specByScene.get(sceneId);
+  if (!spec || !grid) return [];
+  const doc = getExtraSceneDoc(sceneId);
+  const cx = doc?.npcs?.[0]?.x ?? Math.floor(grid.w / 2);
+  const cy = doc?.npcs?.[0]?.y ?? Math.floor(grid.h / 2);
+  const rawList = [
+    { x: cx - 5, y: cy - 4, name: `✦ ${spec.shrineTitle} (Đông)`, model: 4778 },
+    { x: cx + 5, y: cy - 4, name: `✦ ${spec.shrineTitle} (Tây)`, model: 4777 },
+  ];
+  const bannerModels = [10056, 10057, 10058, 10059];
+  (doc?.trans || []).slice(0, 4).forEach((tr, idx) => {
+    rawList.push({
+      x: tr.x + (idx % 2 === 0 ? 2 : -2),
+      y: tr.y - 2,
+      name: `⚑ Linh Trụ Truyền Tống → ${tr.targetName}`,
+      model: bannerModels[idx % bannerModels.length],
+    });
+  });
+  const out = [];
+  rawList.forEach((item, i) => {
+    const pt = walkNear(grid, item.x, item.y);
+    if (!pt) return;
+    const id = 74_000_000 + (sceneId - 20300) * 100 + i + 1;
+    out.push({
+      id,
+      scene: sceneId,
+      place: sceneId,
+      x: pt.x,
+      y: pt.y,
+      decorative: true,
+      write: (w) =>
+        w
+          .u32(id)
+          .u8(3)
+          .str(item.name)
+          .i32(0)
+          .i32(item.model)
+          .u8(0)
+          .u16(200)
+          .i16(pt.x)
+          .i16(pt.y)
+          .u8(0)
+          .i32(9999999)
+          .i32(9999999)
+          .u8(0)
+          .u8(0)
+          .u16(0),
+    });
+  });
+  return out;
+}
+
+// Smart leveling advisor for `/lencap`: chooses the highest-efficiency expansion map for the player's level & reincarnation!
+function recommendTrainingMap(role, gridLookup = null) {
+  const lv = Math.max(1, role?.level || 1);
+  const reinc = Math.max(0, role?.reincarnation || 0);
+  const effLv = lv + reinc * 16;
+  let picked = EXTRA_MAP_SPECS[0];
+  for (const sp of EXTRA_MAP_SPECS) {
+    if (effLv >= sp.minRecLv - 15) picked = sp;
+  }
+  const avgExp = Math.round(
+    picked.monsters.reduce((s, m) => s + m.exp * m.count, 0) /
+      Math.max(1, picked.monsters.reduce((s, m) => s + m.count, 0)),
+  );
+  const need = requiredExp(Math.min(199, lv));
+  const overMult = picked.monsters[0].level > lv
+    ? 1 + Math.min(1.0, (picked.monsters[0].level - lv) * 0.015)
+    : 1;
+  const effExpPerMob = Math.round(avgExp * overMult);
+  const killsForLevel = Math.max(1, Math.ceil(need / Math.max(1, effExpPerMob)));
+
+  let trainSpot = null;
+  const grid = typeof gridLookup === 'function' ? gridLookup(picked.id) : null;
+  if (grid) {
+    const cands = candidateWalkableTiles(picked.id, grid);
+    if (cands.length) trainSpot = cands[Math.floor(cands.length * 0.35)];
+  }
+  return {
+    spec: picked,
+    avgExp: effExpPerMob,
+    killsForLevel,
+    trainSpot,
+  };
 }
 
 function normalizeQuery(raw) {
@@ -209,14 +457,14 @@ function resolveDestination(raw) {
 
 function describeMaps(currentSceneId) {
   const lines = [
-    '🗺️ 【Bản Đồ Mở Rộng & Thánh Địa 6 Môn Phái】 (Truyền tống miễn phí 100%):',
+    '🗺️ 【10 Bản Đồ Mở Rộng Siêu EXP (Quái Cấp 95–260) & Thánh Địa Môn Phái】:',
   ];
   SANCTUARY_DESTINATIONS.forEach((d, idx) => {
     const here = d.id === currentSceneId ? ' ★ [Đang đứng]' : '';
-    const tag = d.id >= 20301 ? '🔥 MAP MỚI' : '☯️ Thánh Địa';
-    lines.push(`  ${idx + 1}. [${tag}] ${d.name} (#${d.id} · Cấp ${d.recLevel}) — ${d.sectLabel}${here}`);
+    const tag = d.id >= 20306 ? '⚡ ĐỈNH PHONG' : d.id >= 20301 ? '🔥 MAP MỚI' : '☯️ Thánh Địa';
+    lines.push(`  ${idx + 1}. [${tag}] ${d.name} (#${d.id} · Cấp ${d.recLevel} · ${d.expTag}) — ${d.theme}${here}`);
   });
-  lines.push('👉 Cú pháp: /bando <1..9 | bachda | quangminh | thieulam | conluan | hoangthanh | como | daohoa>');
+  lines.push('👉 Gõ /bando <1..14 | tên_map> để bay ngay, hoặc /lencap bay để tới bãi quái lên cấp nhanh nhất!');
   return lines;
 }
 
@@ -224,6 +472,8 @@ module.exports = {
   EXTRA_MAP_SPECS,
   SANCTUARY_DESTINATIONS,
   spawns,
+  decorations,
+  recommendTrainingMap,
   resolveDestination,
   describeMaps,
 };

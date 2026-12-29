@@ -80,6 +80,20 @@
       "y": 112,
       "target": 20304,
       "targetName": "Côn Luân Băng Tuyết Cốc"
+    },
+    {
+      "id": 94054,
+      "x": 150,
+      "y": 52,
+      "target": 20306,
+      "targetName": "Thái Cực Lưỡng Nghi Trận"
+    },
+    {
+      "id": 94055,
+      "x": 100,
+      "y": 124,
+      "target": 20310,
+      "targetName": "Thiên Đế Vạn Thần Điện"
     }
   ],
   "w": 200

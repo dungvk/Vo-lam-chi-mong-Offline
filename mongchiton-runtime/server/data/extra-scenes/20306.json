@@ -1,0 +1,73 @@
+{
+  "bgSound": "3365",
+  "h": 120,
+  "id": 20306,
+  "name": "Thái Cực Lưỡng Nghi Trận",
+  "npcs": [
+    {
+      "id": 93061,
+      "name": "Thái Cực Huyền Thiên Chân Nhân",
+      "nickname": "",
+      "sceneId": 20306,
+      "x": 75,
+      "y": 63,
+      "model": 293,
+      "type": 2,
+      "direction": 0,
+      "talk": "Lưỡng Nghi sinh Tứ Tượng, Tứ Tượng biến Bát Quái! Luyện công nơi đây linh khí dồi dào, cảnh giới tăng tiến thần tốc!",
+      "icon": 2152
+    },
+    {
+      "id": 93062,
+      "name": "Bát Quái Thần Tượng",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20306,
+      "x": 70,
+      "y": 66,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thần binh lục phái nung bằng chân hỏa Bát Quái, chém sắt như chém bùn!",
+      "icon": 2163
+    },
+    {
+      "id": 93063,
+      "name": "Đạo Cung Đan Dược Sư",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20306,
+      "x": 78,
+      "y": 68,
+      "model": 138,
+      "type": 3,
+      "direction": 0,
+      "talk": "Linh đan diệu dược trợ giúp đại hiệp tu luyện Bát Quái Trận không ngừng nghỉ!",
+      "icon": 2146
+    }
+  ],
+  "pathName": "liangyizhen",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94061,
+      "x": 31,
+      "y": 96,
+      "target": 20026,
+      "targetName": "Trùng Dương Cung-Điện"
+    },
+    {
+      "id": 94062,
+      "x": 124,
+      "y": 28,
+      "target": 20307,
+      "targetName": "Tàng Long Bích Thủy Đàm"
+    },
+    {
+      "id": 94063,
+      "x": 125,
+      "y": 94,
+      "target": 20305,
+      "targetName": "Hoàng Thành Lễ Hội Đài"
+    }
+  ],
+  "w": 160
+}

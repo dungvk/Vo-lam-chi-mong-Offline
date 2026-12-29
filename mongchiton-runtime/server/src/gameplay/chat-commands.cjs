@@ -496,6 +496,55 @@ module.exports = function createChatCommands({
     );
   }
 
+  function handleLenCapCommand(ws, arg) {
+    const r = ws.role;
+    const rec = extraMaps.recommendTrainingMap(r, (id) => collision?.maps?.get(id));
+    const sp = rec.spec;
+    const x2 = gameplay.systemEvents?.expMultiplier?.() || 1;
+    const mapMult = gameplay.worldEvents?.expMultiplierForScene?.(sp.id) || 1;
+    const liveMult = Number((x2 * mapMult).toFixed(2));
+    const effExp = Math.round(rec.avgExp * liveMult);
+    const effKills = Math.max(1, Math.ceil(rec.killsForLevel / Math.max(1, liveMult)));
+    const sub = String(arg || '').trim().toLowerCase();
+
+    if (['bay', 'tp', 'go', 'ngay', 'auto'].includes(sub)) {
+      if (!canSafeTeleport(ws, '【Cố Vấn Luyện Cấp】')) return;
+      if (!transfer || !transfer(ws, sp.id)) {
+        echo(ws, '【Cố Vấn Luyện Cấp】', `Không thể truyền tống tới ${sp.name} lúc này.`);
+        return;
+      }
+      if (rec.trainSpot) {
+        const sc = scenes.get(sp.id);
+        const grid = collision?.maps?.get(sp.id);
+        const tx = Math.max(2, Math.min((sc?.w || 160) - 3, rec.trainSpot.x));
+        const ty = Math.max(2, Math.min((sc?.h || 160) - 3, rec.trainSpot.y));
+        if (!grid || !grid.solid(tx, ty)) {
+          r.x = tx;
+          r.y = ty;
+          if (ws.entity) gameplay.effects?.world?.move?.(ws.entity, tx, ty);
+          send(ws, 102, (w) => w.i32(r.scene).i16(r.x).i16(r.y).u8(0));
+        }
+      }
+      if (r.autoBuyPotion === undefined) r.autoBuyPotion = true;
+      save();
+      send(ws, 117, (w) => w.u32(r.id));
+      echo(ws, '【Cố Vấn Luyện Cấp】', [
+        `⚡ Đã đưa ${r.name} tới tâm bãi quái Siêu EXP 【${sp.name}】 (${r.x}:${r.y}) — ${sp.expTag}!`,
+        `🔥 Trung bình ~${effExp.toLocaleString('vi-VN')} EXP + Chân Khí mỗi quái (chỉ ~${effKills} quái là lên cấp, hồi sinh 2.2s)! Bấm phím Z để Treo Máy ngay!`,
+      ]);
+      return;
+    }
+
+    const reincStr = r.reincarnation ? ` · Chuyển Sinh Tầng ${r.reincarnation}/9` : '';
+    echo(ws, '【Cố Vấn Luyện Cấp】', [
+      `📈 Nhân vật ${r.name} (Cấp ${r.level || 1}${reincStr}): Bãi luyện tối ưu nhất hiện tại là 【${sp.name}】 (#${sp.id} · ${sp.expTag}).`,
+      `⚔ Quái cấp ${sp.monsters[0].level}–${sp.monsters.at(-1).level} (có Linh Thú EXP & Tinh Anh): ~${effExp.toLocaleString('vi-VN')} EXP/quái (Hệ số hiện tại X${liveMult}) → chỉ cần ~${effKills} quái/cấp!`,
+      r.level >= 200
+        ? '🌟 Đại hiệp đã đạt Cấp 200 Đỉnh Phong — hãy gõ /chuyensinh để đột phá Cửu Chuyển Luân Hồi rồi dùng /lencap bay cày vọt lại cấp 200!'
+        : '👉 Gõ /lencap bay (hoặc bấm nút ⚡ Bãi Cày Cấp Nhanh trên HUD) để bay thẳng ra giữa bãi quái!',
+    ]);
+  }
+
   function handleSuKienCommand(ws, arg) {
     const r = ws.role;
     const we = gameplay.worldEvents?.status?.();
@@ -521,6 +570,7 @@ module.exports = function createChatCommands({
         if (!grid || !grid.solid(gx, gy)) {
           r.x = gx;
           r.y = gy;
+          if (ws.entity) gameplay.effects?.world?.move?.(ws.entity, gx, gy);
           send(ws, 102, w => w.i32(r.scene).i16(r.x).i16(r.y).u8(0));
         }
       }
@@ -745,6 +795,7 @@ module.exports = function createChatCommands({
         if (!grid || !grid.solid(cx, cy)) {
           r.x = cx;
           r.y = cy;
+          if (ws.entity) gameplay.effects?.world?.move?.(ws.entity, cx, cy);
           send(ws, 102, w => w.i32(r.scene).i16(r.x).i16(r.y).u8(0));
         }
       }
@@ -807,13 +858,17 @@ module.exports = function createChatCommands({
 
     if (['help', '?', 'lenh'].includes(cmd)) {
       const lines = [
-        '🗺️ Bản đồ mới & Sự kiện: /bando [1..9|bachda|quangminh|thieulam|conluan|hoangthanh] (5 Map Mới) · /sukien [tp] · /haoquang [phai|1..6|tat]',
-        '🎨 Đồ họa & Ngoại trang: /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] · /tanghoa <tên> [sl] (Mưa Hoa Hồng) · /doiten <tên_mới>',
+        '🗺️ 10 Map Mới & Lên Cấp Nhanh: /lencap [bay] (Bãi Siêu EXP tới Cấp 260) · /bando [1..14|vanthan|hoanglang|tuyetdinh|tanglong|luongnghi] · /sukien [tp]',
+        '🎨 Đồ họa & Ngoại trang: /haoquang [phai|1..6|tat] · /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] · /tanghoa <tên> [sl] · /doiten <tên_mới>',
         '☯️ Môn phái & Cảnh giới: /doiphai [1..6|bachda|minhgiao] (6 phái Nam/Nữ) · /luyenthe · /doco [nop|npc] · /chuyensinh · /truyna · /thiluyen',
         '📜 Luyện công & PK: /maxskill · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
       ];
       if (isGm) lines.push('⚡ Máy chủ Local/GM: gõ /gm để xem bộ lệnh GM (/nap, /item, /level, /tp, /x2, /clone, /summonboss).');
       echo(ws, '【Cẩm Nang】', lines);
+      return true;
+    }
+    if (['lencap', 'train', 'bailuyen', 'caycap'].includes(cmd)) {
+      handleLenCapCommand(ws, args[0]);
       return true;
     }
     if (['bando', 'map', 'maps', 'thanhdia', 'dichchuyen'].includes(cmd)) {
