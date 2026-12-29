@@ -53,9 +53,9 @@ test('8 new maps (20311..20318) incl. 4 colossal 320x320 Mega-Continents: 100% t
     path.join(ROOT, 'resolved-data/scene-29ee050459b0'),
     EXTRA_SCENES_DIR,
   ]);
-  assert.equal(scenes.size, 177, '144 base + 15 layer-29ee + 18 expansion maps = 177 scenes');
-  assert.equal(extraMaps.EXTRA_MAP_SPECS.length, 18);
-  assert.equal(extraMaps.SANCTUARY_DESTINATIONS.length, 22);
+  assert.equal(scenes.size, 185, '144 base + 15 layer-29ee + 26 expansion maps = 185 scenes');
+  assert.equal(extraMaps.EXTRA_MAP_SPECS.length, 26);
+  assert.equal(extraMaps.SANCTUARY_DESTINATIONS.length, 30);
 
   const collision = new CollisionMaps(scenes, path.join(ROOT, 'resolved-data/map'), [
     path.join(ROOT, 'resolved-data/map-29ee050459b0'),
@@ -272,7 +272,7 @@ test('Client Zoom / Large World Map Patches & Live HTTP E2E (OFFLINE=1): encrypt
     'readable',
   );
   assert.match(mainOut.text, /p0 = 540,/);
-  assert.match(mainOut.text, /hdt = 14,/);
+  assert.match(mainOut.text, /hdt = 16,/);
   assert.match(mainOut.text, /CỬU CHÂU VÂN MỘNG TIÊN CẢNH/);
   assert.match(mainOut.text, /applyCamZoom/);
 
@@ -329,14 +329,14 @@ test('Client Zoom / Large World Map Patches & Live HTTP E2E (OFFLINE=1): encrypt
     const plainWorldRes = await fetch(`${base}/data/world.json`);
     assert.equal(plainWorldRes.status, 200);
     const plainWorld = await plainWorldRes.json();
-    assert.equal(plainWorld.scenes.length, 162, '144 original + 18 expansion scenes in world.json');
+    assert.equal(plainWorld.scenes.length, 170, '144 original + 26 expansion scenes in world.json');
     assert.ok(plainWorld.scenes.some((s) => s.id === 20318 && s.name === 'Cửu Châu Vân Mộng Tiên Cảnh'));
 
     const encWorldRel = `v/7c1bebf98598/${resenc.fileName(key, 'world.json')}`;
     const encWorldRes = await fetch(`${base}/cdn/${encWorldRel}`);
     assert.equal(encWorldRes.status, 200);
     const decWorld = JSON.parse(resenc.decrypt(key, Buffer.from(await encWorldRes.arrayBuffer())).plain.toString('utf8'));
-    assert.equal(decWorld.scenes.length, 162);
+    assert.equal(decWorld.scenes.length, 170);
 
     // 2. Encrypted @data/scene/20318.json .vres succeeds directly with 200 OK (zero fallback 404!)
     const encSceneRel = `v/7c1bebf98598/${resenc.fileName(key, 'scene/20318.json')}`;

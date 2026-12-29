@@ -21,6 +21,14 @@ const MEGA_MAP_DEFS = Object.freeze({
   custom_mega_conluan: { w: 320, h: 320, custom: true },
   custom_mega_chienquoc: { w: 320, h: 320, custom: true },
   custom_mega_honghoang: { w: 320, h: 320, custom: true },
+  custom_tamgioi_diaphu: { w: 240, h: 240, custom: true },
+  custom_tamgioi_thiendinh: { w: 240, h: 240, custom: true },
+  custom_tamgioi_tulagioi: { w: 320, h: 320, custom: true },
+  custom_vutru_tamthaptamthien: { w: 320, h: 320, custom: true },
+  custom_vutru_tinhha: { w: 320, h: 320, custom: true },
+  custom_honghoang_batchuson: { w: 360, h: 360, custom: true },
+  custom_thiendia_huyenhoang: { w: 320, h: 320, custom: true },
+  custom_khaitien_honduon: { w: 360, h: 360, custom: true },
   mega_tayvuc_dailuc: {
     w: 320,
     h: 320,
@@ -176,17 +184,9 @@ function getMegaVmapBuffer(
 function buildEnrichedWorldJson(baseWorld, scenes, extraMapSpecs = []) {
   const specMap = new Map((extraMapSpecs || []).map((s) => [s.id, s]));
   const existingIds = new Set((baseWorld.scenes || []).map((s) => s.id));
-  const outScenes = (baseWorld.scenes || []).map((s) => {
-    if (s.id !== 20002) return s;
-    const extraTrans = [];
-    let portalId = 99501;
-    for (const [id, sc] of scenes) {
-      if (id < 20301) continue;
-      if ((s.trans || []).some((t) => t.target === id)) continue;
-      extraTrans.push({ id: portalId++, x: 70, y: 72, target: id, targetName: sc.name });
-    }
-    return { ...s, trans: [...(s.trans || []), ...extraTrans] };
-  });
+  // Keep 20002's real physical portals intact (do NOT inject phantom (70,72) portals missing on server,
+  // which previously caused auto-walk to stand at (70,72) and time out). Expansion/Cosmic maps fly free via C2041 or /bando!
+  const outScenes = (baseWorld.scenes || []).map((s) => ({ ...s }));
 
   const extraIds = [...scenes.keys()].filter((id) => id >= 20301 && !existingIds.has(id)).sort((a, b) => a - b);
   for (const id of extraIds) {
@@ -195,7 +195,8 @@ function buildEnrichedWorldJson(baseWorld, scenes, extraMapSpecs = []) {
     const minLv = sp ? Math.min(...sp.monsters.map((m) => m.level)) : 100;
     const maxLv = sp ? Math.max(...sp.monsters.map((m) => m.level)) : 200;
     const elite = sp ? sp.monsters[sp.monsters.length - 1] : null;
-    const sizeTag = sc.w >= 300 ? `Đại Lục ${sc.w}×${sc.h} · ` : '';
+    const sizeTag = sc.w >= 340 ? `Siêu Vũ Trụ ${sc.w}×${sc.h} · ` : sc.w >= 300 ? `Đại Lục ${sc.w}×${sc.h} · ` : sc.w >= 220 ? `Đại Giới ${sc.w}×${sc.h} · ` : '';
+    const realmTag = sp?.realmGroupLabel ? `[${sp.realmGroupLabel}] ` : '';
     outScenes.push({
       id: sc.id,
       name: sc.name,
@@ -207,11 +208,11 @@ function buildEnrichedWorldJson(baseWorld, scenes, extraMapSpecs = []) {
         id: sc.id,
         restrict: 0,
         monst: `${sizeTag}Quái Cấp ${minLv}–${maxLv}`,
-        level: sp ? `Cấp ${sp.recLevel} (${sp.expTag})` : `Cấp ${minLv}–${maxLv}`,
-        desc: sp ? `${sp.expTag} · Cấp ${sp.recLevel}` : `Cấp ${minLv}–${maxLv}`,
+        level: sp ? `${realmTag}Cấp ${sp.recLevel} (${sp.expTag})` : `Cấp ${minLv}–${maxLv}`,
+        desc: sp ? `${realmTag}${sp.expTag} · Cấp ${sp.recLevel}` : `Cấp ${minLv}–${maxLv}`,
         bossId: elite ? elite.cfgId : 0,
         bossName: elite ? elite.name.replace(/^【[^】]+】/, '') : 'Thủ Lĩnh Bí Cảnh',
-        time: 'Liên tục 24/7',
+        time: 'Truyền tống Miễn Phí 24/7',
         expand: 1,
       },
     });

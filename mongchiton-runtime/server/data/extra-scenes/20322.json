@@ -1,0 +1,152 @@
+{
+  "bgSound": "9918",
+  "h": 320,
+  "id": 20322,
+  "name": "Tam Thập Tam Thiên · Đâu Suất Tử Tiêu",
+  "npcs": [
+    {
+      "id": 93221,
+      "name": "Thái Thượng Đạo Tổ Thị Giả",
+      "nickname": "Chưởng Quản 33 Tầng Trời",
+      "sceneId": 20322,
+      "x": 159,
+      "y": 161,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Vượt qua Nam Thiên Môn mới tới Tam Thập Tam Thiên! Tây đài là Lò Bát Quái Đâu Suất luyện Cửu Chuyển Kim Đan, đỉnh Đông Bắc là Tử Tiêu Đạo Cung!",
+      "icon": 2147
+    },
+    {
+      "id": 93222,
+      "name": "Đâu Suất Luyện Khí Tông Sư",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20322,
+      "x": 153,
+      "y": 166,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Lửa Lục Đinh Thần Hỏa trong lò Bát Quái đúc nên tiên kiếm Chư Thiên!",
+      "icon": 2163
+    },
+    {
+      "id": 93223,
+      "name": "Tử Tiêu Tiên Y Các",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20322,
+      "x": 165,
+      "y": 166,
+      "model": 299,
+      "type": 3,
+      "direction": 0,
+      "talk": "Đạo bào tử kim dệt từ mây lành ba mươi ba tầng trời!",
+      "icon": 2173
+    },
+    {
+      "id": 93224,
+      "name": "Kim Đan Dược Đồng",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20322,
+      "x": 157,
+      "y": 168,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Cửu Chuyển Kim Đan mới ra lò từ Đâu Suất Cung đây!",
+      "icon": 2167
+    },
+    {
+      "id": 93225,
+      "name": "Bát Quái Đan Lô Thủ Chân Nhân",
+      "nickname": "Lò Bát Quái Tây Bắc",
+      "sceneId": 20322,
+      "x": 73,
+      "y": 80,
+      "model": 292,
+      "type": 1,
+      "direction": 0,
+      "talk": "Lò Bát Quái cháy suốt vạn kiếp luyện hóa thiên địa linh bảo!",
+      "icon": 2149
+    },
+    {
+      "id": 93226,
+      "name": "Tử Tiêu Cung Truyền Pháp Thiên Tôn",
+      "nickname": "Tử Tiêu Cung Đông Bắc",
+      "sceneId": 20322,
+      "x": 243,
+      "y": 77,
+      "model": 291,
+      "type": 1,
+      "direction": 0,
+      "talk": "Nơi Tử Tiêu Cung ba ngàn Hồng Hoang Khách từng nghe giảng Đại Đạo!",
+      "icon": 2147
+    },
+    {
+      "id": 93227,
+      "name": "Đăng Thiên Ngọc Môn Tiên Quan",
+      "nickname": "Cổng Mây Tây Nam",
+      "sceneId": 20322,
+      "x": 77,
+      "y": 243,
+      "model": 135,
+      "type": 1,
+      "direction": 0,
+      "talk": "Từng bậc cầu ngọc nâng bước chân tu sĩ vượt qua biển sao!",
+      "icon": 2140
+    },
+    {
+      "id": 93228,
+      "name": "Tinh Tuyền Thác Ngọc Tiên Nữ",
+      "nickname": "Thác Sao Đông Nam",
+      "sceneId": 20322,
+      "x": 243,
+      "y": 243,
+      "model": 295,
+      "type": 1,
+      "direction": 0,
+      "talk": "Thác ngân hà từ đảo ngọc đổ thẳng xuống chín tầng tinh vân!",
+      "icon": 2160
+    }
+  ],
+  "pathName": "custom_vutru_tamthaptamthien",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94221,
+      "x": 160,
+      "y": 45,
+      "target": 20323,
+      "targetName": "Cửu Thiên Tinh Hà · Vũ Trụ Tinh Đấu"
+    },
+    {
+      "id": 94222,
+      "x": 160,
+      "y": 275,
+      "target": 20320,
+      "targetName": "Nam Thiên Môn · Linh Tiêu Thiên Đình"
+    },
+    {
+      "id": 94223,
+      "x": 48,
+      "y": 160,
+      "target": 20321,
+      "targetName": "Tu La Huyết Hải · Ma Giới Chiến Trường"
+    },
+    {
+      "id": 94224,
+      "x": 272,
+      "y": 160,
+      "target": 20324,
+      "targetName": "Thái Cổ Hồng Hoang · Bất Chu Sơn"
+    },
+    {
+      "id": 94225,
+      "x": 159,
+      "y": 153,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 320
+}

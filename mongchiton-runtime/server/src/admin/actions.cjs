@@ -31,6 +31,7 @@ const liantiCfg = require('../../data/lianti.json');
 const curiosState = require('../gameplay/curios.cjs');
 const wardrobeState = require('../gameplay/wardrobe.cjs');
 const reincarnationState = require('../gameplay/reincarnation.cjs');
+const ascensionState = require('../gameplay/ascension.cjs');
 const partyChangeRules = require('../../data/party-change.json');
 const doiPhaiState = require('../gameplay/doi-phai.cjs');
 const kungfuTable = require('../../../resolved-data/client-data/kungfu.json');
@@ -1043,6 +1044,19 @@ function reincarnation(r, b) {
     : `Chuyển Sinh → Tầng ${tier}/${maxTier} (${row?.name || ''})${diffPts > 0 ? `, +${diffPts} Điểm Tiềm Năng` : ''}.`;
 }
 
+function ascension(r, b) {
+  const tiers = ascensionState.ASCENSION_TIERS || [];
+  const maxTier = ascensionState.MAX_ASCENSION || 6;
+  const tier = int(b.tier, 0, maxTier, 'Tầng Phi Thăng');
+  r.ascension = tier;
+  r.zhenqi ||= { now: 0, max: 1_000_000 };
+  if (tier > 0) r.zhenqi.max = Math.max(r.zhenqi.max || 1_000_000, 1_500_000 + tier * 1_500_000);
+  const row = tiers.find((x) => x.tier === tier);
+  return tier === 0
+    ? 'Đã đặt lại Phi Thăng Tam Giới về Tầng 0.'
+    : `Phi Thăng → Tầng ${tier}/${maxTier} (${row?.name || ''} · ${row?.realmTag || ''}).`;
+}
+
 function lianti(r, b) {
   if (b.reset === true) {
     r.lianti = { realm: 1, used: 0, lucky: 0, nextActionAt: 0 };
@@ -1128,6 +1142,7 @@ function wardrobe(r, b) {
 const ACTIONS = {
   basic: { run: basic, live: true },
   reincarnation: { run: reincarnation, live: true },
+  ascension: { run: ascension, live: true },
   lianti: { run: lianti, live: true },
   curios: { run: curios, live: true },
   wardrobe: { run: wardrobe, live: true },

@@ -171,6 +171,44 @@
         { "scene": 20316, "x": 160, "y": 150, "name": "【Tiên Giới Thánh Chủ】Chu Tước Cửu Tiêu Tiên Vương", "model": 10120, "level": 270, "hp": 4200000, "isBoss": true, "topup": 220, "locked": 960, "copper": 13500000, "talk": "Lửa thần Chu Tước soi sáng toàn cõi Côn Luân Tiên Giới!", "items": [{ "id": 2042, "count": 6 }, { "id": 9222, "count": 3 }, { "id": 3006, "count": 3 }] },
         { "scene": 20315, "x": 160, "y": 150, "name": "【Tây Vực Thần Tôn】Huyền Vũ Trấn Hải Đế Quân", "model": 10102, "level": 230, "hp": 3800000, "isBoss": true, "topup": 200, "locked": 880, "copper": 12000000, "talk": "Bốn châu Tây Vực Đại Hoang quy tụ một mối!", "items": [{ "id": 740860, "count": 1 }, { "id": 9222, "count": 2 }, { "id": 3300, "count": 4 }] }
       ]
+    },
+    {
+      "key": "tamgioi_chuthien",
+      "name": "Tam Giới Phong Thần · Tam Thập Tam Thiên Đại Hội (X3.5 EXP)",
+      "badge": "TAM GIỚI X3.5 EXP",
+      "expBonus": 2.5,
+      "scenes": [20322, 20321, 20320, 20319],
+      "bonfire": { "scene": 20320, "x": 120, "y": 120, "radius": 52, "lockedGold": 110, "copper": 750000, "zhenqi": 7500 },
+      "desc": "Thiên Đình, Địa Phủ, Tu La Huyết Hải và Tam Thập Tam Thiên đồng loạt chấn động, mở hội Phong Thần +250% EXP (X3.5 EXP)! Tứ Đại Chí Tôn Tam Giới & Đạo Tổ Cấp 310–370 giáng lâm ban thưởng lớn!",
+      "banners": [
+        { "scene": 20320, "x": 114, "y": 114, "name": "Linh Tiêu Thiên Đình Thánh Kỳ", "model": 10052 },
+        { "scene": 20320, "x": 126, "y": 114, "name": "Tam Thập Tam Thiên Đạo Kỳ", "model": 10053 }
+      ],
+      "spawns": [
+        { "scene": 20322, "x": 160, "y": 152, "name": "【Chư Thiên Đạo Tổ】Tử Tiêu Thái Thượng Thánh Tôn", "model": 10005, "level": 370, "hp": 6800000, "isBoss": true, "topup": 340, "locked": 1500, "copper": 24000000, "talk": "Tam Thập Tam Thiên khai mở — ai ngộ được Đại Đạo Tử Tiêu?!", "items": [{ "id": 3015, "count": 4 }, { "id": 9222, "count": 5 }, { "id": 740860, "count": 1 }] },
+        { "scene": 20321, "x": 160, "y": 152, "name": "【Huyết Hải Ma Tổ】Minh Hà Lão Tổ Pháp Thân", "model": 777781, "level": 350, "hp": 6200000, "isBoss": true, "topup": 310, "locked": 1380, "copper": 21000000, "talk": "Huyết Hải bất khô, Tu La bất diệt!", "items": [{ "id": 9222, "count": 4 }, { "id": 40826, "count": 5 }, { "id": 1213, "count": 40 }] },
+        { "scene": 20320, "x": 120, "y": 114, "name": "【Thiên Đình Chí Tôn】Hạo Thiên Ngọc Hoàng Đế Ảnh", "model": 10031, "level": 330, "hp": 5800000, "isBoss": true, "topup": 290, "locked": 1280, "copper": 19000000, "talk": "Nam Thiên Môn rộng mở nghênh đón quần tiên!", "items": [{ "id": 2042, "count": 6 }, { "id": 9222, "count": 4 }, { "id": 3006, "count": 4 }] },
+        { "scene": 20319, "x": 120, "y": 114, "name": "【Địa Phủ Minh Vương】Phong Đô Bắc Âm Đại Đế", "model": 777778, "level": 310, "hp": 5400000, "isBoss": true, "topup": 270, "locked": 1180, "copper": 17500000, "talk": "Qua cầu Nại Hà, sinh tử do Thiên Đạo định đoạt!", "items": [{ "id": 740860, "count": 1 }, { "id": 9222, "count": 3 }, { "id": 3300, "count": 5 }] }
+      ]
+    },
+    {
+      "key": "vutru_khaitien",
+      "name": "Hồng Hoang Vũ Trụ Khai Thiên · Bàn Cổ Sáng Thế Kiếp (X4.0 EXP)",
+      "badge": "KHAI THIÊN X4 EXP",
+      "expBonus": 3.0,
+      "scenes": [20326, 20325, 20324, 20323],
+      "bonfire": { "scene": 20326, "x": 180, "y": 180, "radius": 65, "lockedGold": 160, "copper": 1200000, "zhenqi": 12000 },
+      "desc": "Cửu Thiên Tinh Hà Vũ Trụ, Thái Cổ Bất Chu Sơn (360×360), Thiên Địa Huyền Hoàng và Hỗn Độn Khai Thiên (360×360) cộng hưởng Hồng Mông Tử Khí +300% EXP (X4.0 EXP)! Bàn Cổ Sáng Thế Thần Ma Cấp 400–500 giáng thế!",
+      "banners": [
+        { "scene": 20326, "x": 172, "y": 172, "name": "Hỗn Độn Thanh Liên Sáng Thế Kỳ", "model": 10054 },
+        { "scene": 20326, "x": 188, "y": 172, "name": "Khai Thiên Thần Phủ Đạo Kỳ", "model": 10055 }
+      ],
+      "spawns": [
+        { "scene": 20326, "x": 180, "y": 170, "name": "【Hỗn Độn Sáng Thế】Bàn Cổ Nguyên Thần Chân Thân", "model": 10130, "level": 500, "hp": 9800000, "isBoss": true, "topup": 500, "locked": 2500, "copper": 40000000, "talk": "Một búa Khai Thiên bổ đôi Hỗn Độn — hóa thành Thiên Địa Tinh Hà!", "items": [{ "id": 3015, "count": 6 }, { "id": 9222, "count": 8 }, { "id": 740860, "count": 2 }] },
+        { "scene": 20325, "x": 160, "y": 150, "name": "【Thiên Địa Đạo Chủ】Huyền Hoàng Hồng Quân Đạo Ảnh", "model": 311, "level": 465, "hp": 8600000, "isBoss": true, "topup": 440, "locked": 2100, "copper": 34000000, "talk": "Thiên Địa Huyền Hoàng, Vũ Trụ Hồng Hoang quy nhất đạo!", "items": [{ "id": 9222, "count": 6 }, { "id": 40826, "count": 6 }, { "id": 1213, "count": 50 }] },
+        { "scene": 20324, "x": 180, "y": 170, "name": "【Thái Cổ Tổ Long】Bất Chu Sơn Ch烛 Cửu Âm", "model": 10119, "level": 430, "hp": 7800000, "isBoss": true, "topup": 390, "locked": 1850, "copper": 29000000, "talk": "Mắt mở là ban ngày, mắt nhắm là màn đêm — Thái Cổ Hồng Hoang vĩnh hằng!", "items": [{ "id": 3015, "count": 5 }, { "id": 9222, "count": 5 }, { "id": 3006, "count": 5 }] },
+        { "scene": 20323, "x": 160, "y": 150, "name": "【Vũ Trụ Tinh Hoàng】Ngân Hà Tử Vi Đại Đế", "model": 10089, "level": 395, "hp": 7200000, "isBoss": true, "topup": 360, "locked": 1680, "copper": 26000000, "talk": "Vạn ức vì sao trong Chu Thiên Tinh Hà đều nằm trong bàn tay ta!", "items": [{ "id": 2042, "count": 8 }, { "id": 9222, "count": 5 }, { "id": 740860, "count": 1 }] }
+      ]
     }
   ],
   "continuousBossPool": [
@@ -184,6 +222,8 @@
     { "name": "【BOSS Hoàng Kim】Hoàng Thành Kim Long Vương", "model": 10130, "level": 175, "hp": 3400000, "scenes": [20305, 20301, 20302, 20315], "topup": 180, "locked": 750, "copper": 9000000, "items": [{ "id": 40826, "count": 3 }, { "id": 3015, "count": 1 }, { "id": 9222, "count": 2 }] },
     { "name": "【BOSS Hoàng Kim】Hoa Sơn Tuyệt Đỉnh Kiếm Thánh", "model": 10089, "level": 230, "hp": 3600000, "scenes": [20308, 20312, 20313], "topup": 190, "locked": 820, "copper": 9800000, "items": [{ "id": 2042, "count": 5 }, { "id": 9222, "count": 2 }, { "id": 740860, "count": 1 }] },
     { "name": "【BOSS Hoàng Kim】Vạn Thần Thiên Đế Long Vương", "model": 10130, "level": 260, "hp": 4200000, "scenes": [20310, 20309, 20314], "topup": 220, "locked": 950, "copper": 12000000, "items": [{ "id": 3015, "count": 2 }, { "id": 9222, "count": 3 }, { "id": 40826, "count": 4 }] },
-    { "name": "【BOSS Đại Lục】Hồng Hoang Thanh Long Đế Tôn", "model": 10119, "level": 295, "hp": 5000000, "scenes": [20318, 20317, 20316, 20315], "topup": 260, "locked": 1150, "copper": 16000000, "items": [{ "id": 3015, "count": 3 }, { "id": 9222, "count": 3 }, { "id": 740860, "count": 1 }] }
+    { "name": "【BOSS Đại Lục】Hồng Hoang Thanh Long Đế Tôn", "model": 10119, "level": 295, "hp": 5000000, "scenes": [20318, 20317, 20316, 20315], "topup": 260, "locked": 1150, "copper": 16000000, "items": [{ "id": 3015, "count": 3 }, { "id": 9222, "count": 3 }, { "id": 740860, "count": 1 }] },
+    { "name": "【BOSS Tam Giới】Tam Thập Tam Thiên Tử Tiêu Thần Vương", "model": 10031, "level": 365, "hp": 6600000, "scenes": [20319, 20320, 20321, 20322], "topup": 340, "locked": 1500, "copper": 23000000, "items": [{ "id": 3015, "count": 4 }, { "id": 9222, "count": 5 }, { "id": 740860, "count": 1 }] },
+    { "name": "【BOSS Vũ Trụ】Hỗn Độn Khai Thiên Tổ Long Hoàng", "model": 10130, "level": 495, "hp": 9200000, "scenes": [20323, 20324, 20325, 20326], "topup": 480, "locked": 2300, "copper": 36000000, "items": [{ "id": 3015, "count": 6 }, { "id": 9222, "count": 7 }, { "id": 740860, "count": 2 }] }
   ]
 }

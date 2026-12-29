@@ -1,0 +1,152 @@
+{
+  "bgSound": "9918",
+  "h": 320,
+  "id": 20323,
+  "name": "Cửu Thiên Tinh Hà · Vũ Trụ Tinh Đấu",
+  "npcs": [
+    {
+      "id": 93231,
+      "name": "Chu Thiên Tinh Chủ Tử Vi Đế",
+      "nickname": "Chưởng Khống Vũ Trụ Tinh Hà",
+      "sceneId": 20323,
+      "x": 160,
+      "y": 160,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Chào mừng đạo hữu bước ra ngoài Cửu Thiên Tinh Hà Vũ Trụ! Dưới chân là dải Ngân Hà Tinh Lộ nối liền Hỗn Thiên Nghi và Bắc Đẩu Thất Tinh Đài!",
+      "icon": 2147
+    },
+    {
+      "id": 93232,
+      "name": "Thiên Thạch Tinh Thiết Chú Sư",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20323,
+      "x": 154,
+      "y": 165,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thần binh rèn từ lõi thiên thạch băng qua vạn ức năm ánh sáng!",
+      "icon": 2163
+    },
+    {
+      "id": 93233,
+      "name": "Ngân Hà Tinh Sa Phường",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20323,
+      "x": 165,
+      "y": 166,
+      "model": 299,
+      "type": 3,
+      "direction": 0,
+      "talk": "Tinh bào dệt bằng ánh sao Bắc Đẩu lấp lánh giữa vũ trụ!",
+      "icon": 2173
+    },
+    {
+      "id": 93234,
+      "name": "Tinh Thần Linh Lộ Các",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20323,
+      "x": 159,
+      "y": 168,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Tinh lộ ngưng tụ từ tinh vân vũ trụ bồi bổ nguyên thần cực mạnh!",
+      "icon": 2167
+    },
+    {
+      "id": 93235,
+      "name": "Hỗn Thiên Nghi Tư Thiên Giám",
+      "nickname": "Hỗn Thiên Nghi Tây Bắc",
+      "sceneId": 20323,
+      "x": 77,
+      "y": 77,
+      "model": 292,
+      "type": 1,
+      "direction": 0,
+      "talk": "Cổ khí Hỗn Thiên Nghi xoay chuyển vận mệnh của cả triệu vì sao!",
+      "icon": 2149
+    },
+    {
+      "id": 93236,
+      "name": "Bắc Đẩu Thất Tinh Trận Sư",
+      "nickname": "Thất Tinh Đài Đông Bắc",
+      "sceneId": 20323,
+      "x": 243,
+      "y": 77,
+      "model": 291,
+      "type": 1,
+      "direction": 0,
+      "talk": "Bảy cột đá chòm Bắc Đẩu mở lối không gian sang Thái Cổ Hồng Hoang!",
+      "icon": 2147
+    },
+    {
+      "id": 93237,
+      "name": "Ngân Hà Tinh Kiều Thủ Vệ",
+      "nickname": "Cầu Ngân Hà Tây Nam",
+      "sceneId": 20323,
+      "x": 77,
+      "y": 243,
+      "model": 135,
+      "type": 1,
+      "direction": 0,
+      "talk": "Cầu ánh sao Ngân Hà nâng đỡ bước chân người phi thăng giữa tinh không!",
+      "icon": 2140
+    },
+    {
+      "id": 93238,
+      "name": "Lưu Tinh Tinh Tinh Cốc Chủ",
+      "nickname": "Hồ Tinh Thạch Đông Nam",
+      "sceneId": 20323,
+      "x": 241,
+      "y": 241,
+      "model": 295,
+      "type": 1,
+      "direction": 0,
+      "talk": "Hồ tinh thạch Đông Nam kết tinh linh lực của muôn ngàn sao băng!",
+      "icon": 2160
+    }
+  ],
+  "pathName": "custom_vutru_tinhha",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94231,
+      "x": 171,
+      "y": 56,
+      "target": 20324,
+      "targetName": "Thái Cổ Hồng Hoang · Bất Chu Sơn"
+    },
+    {
+      "id": 94232,
+      "x": 157,
+      "y": 278,
+      "target": 20322,
+      "targetName": "Tam Thập Tam Thiên · Đâu Suất Tử Tiêu"
+    },
+    {
+      "id": 94233,
+      "x": 272,
+      "y": 160,
+      "target": 20325,
+      "targetName": "Thiên Địa Huyền Hoàng · Càn Khôn Giới"
+    },
+    {
+      "id": 94234,
+      "x": 50,
+      "y": 161,
+      "target": 20326,
+      "targetName": "Hỗn Độn Khai Thiên · Bàn Cổ Thánh Vực"
+    },
+    {
+      "id": 94235,
+      "x": 160,
+      "y": 152,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 320
+}

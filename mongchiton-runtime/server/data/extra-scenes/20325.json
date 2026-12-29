@@ -1,0 +1,152 @@
+{
+  "bgSound": "9918",
+  "h": 320,
+  "id": 20325,
+  "name": "Thiên Địa Huyền Hoàng · Càn Khôn Giới",
+  "npcs": [
+    {
+      "id": 93251,
+      "name": "Huyền Hoàng Đạo Chủ Chân Nhân",
+      "nickname": "Chưởng Quản Thiên Địa Càn Khôn",
+      "sceneId": 20325,
+      "x": 160,
+      "y": 160,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Thiên Địa Huyền Hoàng, Vũ Trụ Hồng Hoang! Thác Huyền Hoàng Mẫu Khí từ chín tầng trời đổ xuống hội tụ Âm Dương Càn Khôn!",
+      "icon": 2147
+    },
+    {
+      "id": 93252,
+      "name": "Huyền Hoàng Mẫu Khí Chú Sư",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20325,
+      "x": 154,
+      "y": 165,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Một sợi Huyền Hoàng Mẫu Khí nặng tựa vạn cân, đúc thành chí bảo trấn thiên địa!",
+      "icon": 2163
+    },
+    {
+      "id": 93253,
+      "name": "Càn Khôn Cẩm Bào Tiên Tử",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20325,
+      "x": 166,
+      "y": 165,
+      "model": 299,
+      "type": 3,
+      "direction": 0,
+      "talk": "Áo bào Lưỡng Giới thêu cả nhật nguyệt sơn hà!",
+      "icon": 2173
+    },
+    {
+      "id": 93254,
+      "name": "Tạo Hóa Linh Đan Các",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20325,
+      "x": 160,
+      "y": 169,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Tạo Hóa Thần Đan tụ khí Thiên Địa Huyền Hoàng!",
+      "icon": 2167
+    },
+    {
+      "id": 93255,
+      "name": "Kim Dương Hoàng Thổ Đạo Tôn",
+      "nickname": "Đài Hoàng Kim Tây Bắc",
+      "sceneId": 20325,
+      "x": 77,
+      "y": 77,
+      "model": 292,
+      "type": 1,
+      "direction": 0,
+      "talk": "Vách đá Hoàng Kim phía Tây Bắc tắm trong ánh thác Huyền Hoàng rực rỡ!",
+      "icon": 2149
+    },
+    {
+      "id": 93256,
+      "name": "Bích Ngọc Thanh Vân Tiên Ông",
+      "nickname": "Thung Lũng Ngọc Đông Bắc",
+      "sceneId": 20325,
+      "x": 243,
+      "y": 77,
+      "model": 291,
+      "type": 1,
+      "direction": 0,
+      "talk": "Phương Đông Bắc mây ngọc thanh u, trúc biếc suối trong giao hòa cùng trời đất!",
+      "icon": 2147
+    },
+    {
+      "id": 93257,
+      "name": "Thái Sơ Bia Đá Thủ Đạo Nhân",
+      "nickname": "Cổ Bi Tây Nam",
+      "sceneId": 20325,
+      "x": 77,
+      "y": 243,
+      "model": 135,
+      "type": 1,
+      "direction": 0,
+      "talk": "Bia đá Thái Sơ ghi lại khoảnh khắc thanh khí bay lên làm Trời, trọc khí lắng xuống làm Đất!",
+      "icon": 2140
+    },
+    {
+      "id": 93258,
+      "name": "Lưỡng Giới Thạch Kiều Tiên Sứ",
+      "nickname": "Cầu Đá Đông Nam",
+      "sceneId": 20325,
+      "x": 243,
+      "y": 243,
+      "model": 295,
+      "type": 1,
+      "direction": 0,
+      "talk": "Cầu đá Càn Khôn nối liền hai bờ Âm Dương Thiên Địa!",
+      "icon": 2160
+    }
+  ],
+  "pathName": "custom_thiendia_huyenhoang",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94251,
+      "x": 160,
+      "y": 45,
+      "target": 20326,
+      "targetName": "Hỗn Độn Khai Thiên · Bàn Cổ Thánh Vực"
+    },
+    {
+      "id": 94252,
+      "x": 48,
+      "y": 160,
+      "target": 20324,
+      "targetName": "Thái Cổ Hồng Hoang · Bất Chu Sơn"
+    },
+    {
+      "id": 94253,
+      "x": 160,
+      "y": 275,
+      "target": 20323,
+      "targetName": "Cửu Thiên Tinh Hà · Vũ Trụ Tinh Đấu"
+    },
+    {
+      "id": 94254,
+      "x": 272,
+      "y": 160,
+      "target": 20322,
+      "targetName": "Tam Thập Tam Thiên · Đâu Suất Tử Tiêu"
+    },
+    {
+      "id": 94255,
+      "x": 160,
+      "y": 152,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 320
+}

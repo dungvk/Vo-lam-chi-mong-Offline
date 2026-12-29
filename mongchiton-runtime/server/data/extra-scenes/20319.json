@@ -1,0 +1,152 @@
+{
+  "bgSound": "9915",
+  "h": 240,
+  "id": 20319,
+  "name": "U Minh Địa Phủ · Hoàng Tuyền",
+  "npcs": [
+    {
+      "id": 93191,
+      "name": "Thập Điện Diêm La Phán Quan",
+      "nickname": "Chưởng Quản Minh Giới",
+      "sceneId": 20319,
+      "x": 117,
+      "y": 117,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Qua sông Hoàng Tuyền, bước lên cầu Nại Hà, soi gương Tam Sinh Thạch — thiện ác Tam Giới đều ghi trong Sổ Sinh Tử!",
+      "icon": 2147
+    },
+    {
+      "id": 93192,
+      "name": "U Minh Chú Binh Sư",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20319,
+      "x": 111,
+      "y": 122,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thần binh rèn bằng lửa U Minh Hoàng Tuyền chém đứt mọi tà chướng!",
+      "icon": 2163
+    },
+    {
+      "id": 93193,
+      "name": "Bỉ Ngạn Chức Cẩm Tiên",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20319,
+      "x": 124,
+      "y": 119,
+      "model": 299,
+      "type": 3,
+      "direction": 0,
+      "talk": "Tơ hoa Bỉ Ngạn đỏ thẫm bên bờ Vong Xuyên dệt nên chiến bào Minh Giới!",
+      "icon": 2173
+    },
+    {
+      "id": 93194,
+      "name": "Mạnh Bà Nại Hà Đình",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20319,
+      "x": 112,
+      "y": 121,
+      "model": 295,
+      "type": 3,
+      "direction": 0,
+      "talk": "Một bát canh Mạnh Bà bên cầu Nại Hà — đại hiệp muốn đổi thần dược hay bí kíp?",
+      "icon": 2160
+    },
+    {
+      "id": 93195,
+      "name": "Hoàng Tuyền Độ Khẩu Sứ",
+      "nickname": "Bến Vong Xuyên Tây Bắc",
+      "sceneId": 20319,
+      "x": 51,
+      "y": 57,
+      "model": 292,
+      "type": 1,
+      "direction": 0,
+      "talk": "Dòng Hoàng Tuyền xanh biếc cuộn chảy từ Tây Bắc xuống Đông Nam!",
+      "icon": 2149
+    },
+    {
+      "id": 93196,
+      "name": "Diêm La Điện Hộ Pháp",
+      "nickname": "Minh Điện Đông Bắc",
+      "sceneId": 20319,
+      "x": 182,
+      "y": 58,
+      "model": 233,
+      "type": 1,
+      "direction": 0,
+      "talk": "Phía trước là đại điện Diêm La — nơi trấn áp vạn quỷ U Minh!",
+      "icon": 2163
+    },
+    {
+      "id": 93197,
+      "name": "Tam Sinh Thạch Thủ Linh",
+      "nickname": "Đài Tam Sinh Tây Nam",
+      "sceneId": 20319,
+      "x": 58,
+      "y": 182,
+      "model": 135,
+      "type": 1,
+      "direction": 0,
+      "talk": "Tam Sinh Thạch khắc ghi kiếp trước, kiếp này và đại đạo phi thăng!",
+      "icon": 2140
+    },
+    {
+      "id": 93198,
+      "name": "Bỉ Ngạn Hoa Linh Sứ",
+      "nickname": "Bờ Hoa Đông Nam",
+      "sceneId": 20319,
+      "x": 178,
+      "y": 173,
+      "model": 143,
+      "type": 1,
+      "direction": 0,
+      "talk": "Hoa Bỉ Ngạn nở ngàn năm bên lối đá cổ dẫn sang Tu La Giới!",
+      "icon": 2167
+    }
+  ],
+  "pathName": "custom_tamgioi_diaphu",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94191,
+      "x": 120,
+      "y": 34,
+      "target": 20320,
+      "targetName": "Nam Thiên Môn · Linh Tiêu Thiên Đình"
+    },
+    {
+      "id": 94192,
+      "x": 205,
+      "y": 121,
+      "target": 20321,
+      "targetName": "Tu La Huyết Hải · Ma Giới Chiến Trường"
+    },
+    {
+      "id": 94193,
+      "x": 36,
+      "y": 120,
+      "target": 20309,
+      "targetName": "Hoàng Lăng Địa Cung"
+    },
+    {
+      "id": 94194,
+      "x": 120,
+      "y": 206,
+      "target": 20318,
+      "targetName": "Cửu Châu Vân Mộng Tiên Cảnh"
+    },
+    {
+      "id": 94195,
+      "x": 117,
+      "y": 109,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 240
+}

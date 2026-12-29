@@ -1,0 +1,152 @@
+{
+  "bgSound": "9919",
+  "h": 320,
+  "id": 20321,
+  "name": "Tu La Huyết Hải · Ma Giới Chiến Trường",
+  "npcs": [
+    {
+      "id": 93211,
+      "name": "Tu La Chiến Thần Tổng Soái",
+      "nickname": "Bá Chủ Chiến Trường Ma Giới",
+      "sceneId": 20321,
+      "x": 160,
+      "y": 160,
+      "model": 292,
+      "type": 2,
+      "direction": 0,
+      "talk": "Tu La Huyết Hải rộng 320×320 dặm — vòm xương Cổ Long phía tây bắc, thành Hắc Thiết phía đông bắc, sông dung nham cuộn chảy phía đông!",
+      "icon": 2149
+    },
+    {
+      "id": 93212,
+      "name": "Hắc Thiết Ma Chú Sư",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20321,
+      "x": 154,
+      "y": 165,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Ma đao tôi luyện trong dung nham Huyết Hải sắc bén vô song!",
+      "icon": 2163
+    },
+    {
+      "id": 93213,
+      "name": "La Sát Huyết Giáp Phường",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20321,
+      "x": 166,
+      "y": 165,
+      "model": 135,
+      "type": 3,
+      "direction": 0,
+      "talk": "Chiến giáp hắc thiết chống chịu nghiệp hỏa Tam Giới!",
+      "icon": 2140
+    },
+    {
+      "id": 93214,
+      "name": "Tử Tinh Linh Dược Sư",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20321,
+      "x": 160,
+      "y": 169,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Tinh thể Tử Tinh kết tụ linh dược đại bổ cho người tu luyện!",
+      "icon": 2167
+    },
+    {
+      "id": 93215,
+      "name": "Long Cốt Kiếm Trủng Thủ Vệ",
+      "nickname": "Cốt Long Tây Bắc",
+      "sceneId": 20321,
+      "x": 77,
+      "y": 77,
+      "model": 291,
+      "type": 1,
+      "direction": 0,
+      "talk": "Bộ xương Cổ Long vạn trượng cùng ba thanh thần kiếm cổ trấn giữ Tây Bắc!",
+      "icon": 2147
+    },
+    {
+      "id": 93216,
+      "name": "Hắc Thiết Ma Thành Đô Thống",
+      "nickname": "Ma Thành Đông Bắc",
+      "sceneId": 20321,
+      "x": 243,
+      "y": 77,
+      "model": 233,
+      "type": 1,
+      "direction": 0,
+      "talk": "Pháo đài Hắc Thiết rực lửa chiến hỏa suốt vạn năm không tắt!",
+      "icon": 2163
+    },
+    {
+      "id": 93217,
+      "name": "Tử Tinh Khoáng Mạch Trưởng Lão",
+      "nickname": "Rừng Tử Tinh Tây Nam",
+      "sceneId": 20321,
+      "x": 77,
+      "y": 243,
+      "model": 295,
+      "type": 1,
+      "direction": 0,
+      "talk": "Tinh mạch Tử Tinh Tây Nam ẩn chứa ma nguyên thuần khiết!",
+      "icon": 2160
+    },
+    {
+      "id": 93218,
+      "name": "Nghiệp Hỏa Cốt Kiều Trấn Sứ",
+      "nickname": "Cầu Dung Nham Đông Nam",
+      "sceneId": 20321,
+      "x": 243,
+      "y": 243,
+      "model": 299,
+      "type": 1,
+      "direction": 0,
+      "talk": "Cầu xương rồng bắc ngang sông dung nham dẫn thẳng tới đại quân Tu La!",
+      "icon": 2173
+    }
+  ],
+  "pathName": "custom_tamgioi_tulagioi",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94211,
+      "x": 160,
+      "y": 45,
+      "target": 20322,
+      "targetName": "Tam Thập Tam Thiên · Đâu Suất Tử Tiêu"
+    },
+    {
+      "id": 94212,
+      "x": 48,
+      "y": 160,
+      "target": 20319,
+      "targetName": "U Minh Địa Phủ · Hoàng Tuyền"
+    },
+    {
+      "id": 94213,
+      "x": 270,
+      "y": 158,
+      "target": 20320,
+      "targetName": "Nam Thiên Môn · Linh Tiêu Thiên Đình"
+    },
+    {
+      "id": 94214,
+      "x": 160,
+      "y": 275,
+      "target": 20323,
+      "targetName": "Cửu Thiên Tinh Hà · Vũ Trụ Tinh Đấu"
+    },
+    {
+      "id": 94215,
+      "x": 160,
+      "y": 152,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 320
+}
