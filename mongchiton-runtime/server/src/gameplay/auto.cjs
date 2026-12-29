@@ -224,21 +224,33 @@ function createAuto({
       a.next = t + timing.actionDelay(r);
       return;
     }
-    let list = targets(ws)
+    const blocked = (a.blocked ||= new Map());
+    for (const [bid, until] of blocked) if (t >= until) blocked.delete(bid);
+    let allInRange = targets(ws)
       .filter(
         (d) => d.hp > 0 && distance(a.x, a.y, d.x, d.y) <= c.afkRangeCount,
       )
       .sort(
         (d, e) => distance(r.x, r.y, d.x, d.y) - distance(r.x, r.y, e.x, e.y),
       );
+    let list = allInRange.filter((d) => !blocked.has(d.id));
     let target = list.find((d) => d.id === a.target) || list[0];
     if (!target) {
+      if (allInRange.length > 0 && blocked.size > 0) {
+        stop(ws);
+        send(ws, 112, (w) =>
+          w.u8(1).str("Không tìm được đường tới mục tiêu tự đánh."),
+        );
+        return;
+      }
       a.target = 0;
       a.next = t + 500;
       return;
     }
     if (a.target !== target.id) {
       a.target = target.id;
+      a.moves = 0;
+      a.moveUntil = 0;
       send(ws, 1134, (w) => w.u32(target.id));
     }
     let skills = c.charSkill
@@ -277,6 +289,19 @@ function createAuto({
     if (distance(r.x, r.y, target.x, target.y) > range) {
       if (t < (a.moveUntil || 0)) return;
       if (a.moves >= 5) {
+        blocked.set(target.id, t + 15000);
+        a.moves = 0;
+        a.moveUntil = 0;
+        const alt = list.find((d) => d.id !== target.id && !blocked.has(d.id));
+        if (alt) {
+          a.target = alt.id;
+          send(ws, 1134, (w) => w.u32(alt.id));
+          send(ws, 1135, (w) => w.i16(alt.x).i16(alt.y));
+          a.moves = 1;
+          a.moveUntil =
+            t + Math.min(10000, 500 + distance(r.x, r.y, alt.x, alt.y) * 170);
+          return;
+        }
         stop(ws);
         send(ws, 112, (w) =>
           w.u8(1).str("Không tìm được đường tới mục tiêu tự đánh."),

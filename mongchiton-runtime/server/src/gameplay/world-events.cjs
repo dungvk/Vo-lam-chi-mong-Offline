@@ -184,12 +184,13 @@ module.exports = function createWorldEvents({
     return slice.length;
   }
 
-  // S825 MonsterSay: floating speech bubble above active event bosses!
+  // S108 Scene Chat (channel 1): nearby battle-cry shout from active Event / Golden Bosses!
+  // Never write .str(text) into S825 (MonsterSay reads u32 entityId + u8 tableIndex only).
   function broadcastBossTalk(actor, text) {
     if (!actor?.entity || !text || !world?.observers) return;
     for (const peer of world.observers(actor.entity)) {
       if (!peer.isBot && peer.ready) {
-        send(peer, 825, w => w.u32(actor.id).str(text));
+        send(peer, 108, w => w.u8(1).u32(actor.id).str(actor.name || 'BOSS Hoàng Kim').str(String(text)));
       }
     }
   }

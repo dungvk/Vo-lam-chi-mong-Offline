@@ -128,6 +128,15 @@ module.exports = function createTetEvents({
     send(ws, S.CakeState, w => w.u8(1).u16(COOK_SECONDS).i32(rec.item).i16(count));
   }
 
+  function stageBag(r) {
+    return {
+      ...r,
+      inventory: r.inventory
+        ? { ...r.inventory, slots: (r.inventory.slots || []).map(it => ({ ...it })) }
+        : undefined,
+    };
+  }
+
   function finishCook(ws) {
     const job = ws._tetCook;
     delete ws._tetCook;
@@ -138,7 +147,7 @@ module.exports = function createTetEvents({
     const rec = RECIPES[job.recipeIdx];
     if (!rec) return;
     const r = ws.role;
-    const staged = JSON.parse(JSON.stringify(r));
+    const staged = stageBag(r);
     for (const n of rec.need) {
       if (!consume(staged, n.item, n.count * job.count)) {
         notice(ws, 'Nguyên liệu trong túi đã thay đổi, nấu thất bại.');

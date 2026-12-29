@@ -293,6 +293,14 @@ module.exports = function welfare({ send, save, grant, onChange = () => {}, onCh
     if (r.welfare?.codes?.[code]) return true;
     return roles().some(x => x.account && x.account === r.account && x.welfare?.codes?.[code]);
   }
+  function stageBag(r) {
+    return {
+      ...r,
+      inventory: r.inventory
+        ? { ...r.inventory, slots: (r.inventory.slots || []).map(it => ({ ...it })) }
+        : undefined,
+    };
+  }
   function codeRedeem(ws, raw, eventId) {
     const r = ws.role, w = init(r), code = String(raw || '').trim().toUpperCase();
     if (!code) { notice(ws, 'Hãy nhập mã thẻ quà tặng.'); return; }
@@ -302,7 +310,7 @@ module.exports = function welfare({ send, save, grant, onChange = () => {}, onCh
     const copper = def.copper || 0, gold = def.gold || 0, items = def.items || [];
     if (copper && !Number.isSafeInteger((r.copper || 0) + copper)) { notice(ws, 'Vượt giới hạn tiền đồng.'); return; }
     // Stage items so a full bag refuses atomically.
-    const staged = JSON.parse(JSON.stringify(r));
+    const staged = stageBag(r);
     for (const it of items) if (!grant(staged, it.id, it.count)) { notice(ws, 'Túi đồ đã đầy, hãy dọn bớt rồi nhập lại mã.'); return; }
     if (staged.inventory) r.inventory = staged.inventory;
     if (copper) r.copper = (r.copper || 0) + copper;
@@ -332,7 +340,7 @@ module.exports = function welfare({ send, save, grant, onChange = () => {}, onCh
   function sendHint(ws) { send(ws, S.Hint, w => w.u8(hintFlags(ws))); }
 
   function grantAll(ws, rewards) {
-    const r = ws.role, staged = JSON.parse(JSON.stringify(r));
+    const r = ws.role, staged = stageBag(r);
     for (const rw of rewards) if (!grant(staged, rw.id, rw.count)) return false;
     if (staged.inventory) r.inventory = staged.inventory;
     return true;

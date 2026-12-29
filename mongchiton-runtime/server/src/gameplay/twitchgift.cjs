@@ -192,6 +192,15 @@ module.exports = function createTwitchGift({
     });
   }
 
+  function stageBag(r) {
+    return {
+      ...r,
+      inventory: r.inventory
+        ? { ...r.inventory, slots: (r.inventory.slots || []).map(it => ({ ...it })) }
+        : undefined,
+    };
+  }
+
   function claimGoldPinecones(ws) {
     const r = ws.role, s = init(r);
     const thresholds = config.goldThresholds || [];
@@ -204,7 +213,7 @@ module.exports = function createTwitchGift({
       sendFriend(ws);
       return;
     }
-    const staged = JSON.parse(JSON.stringify(r));
+    const staged = stageBag(r);
     for (const g of toGive) {
       if (!inventory.grant(staged, g.item, 1)) {
         notice(ws, 'Túi đồ đã đầy, hãy dọn bớt trước khi nhận Thông Vàng!');
@@ -328,7 +337,7 @@ module.exports = function createTwitchGift({
       notice(ws, `Cần đạt cấp ${spec.level} mới có thể mở Túi Quà này.`);
       return;
     }
-    const staged = JSON.parse(JSON.stringify(r));
+    const staged = stageBag(r);
     if (!consumeOneFromBag(staged, boxId, slot)) {
       notice(ws, 'Không tìm thấy Túi Quà Cấp Độ trong túi.');
       return;
@@ -358,7 +367,7 @@ module.exports = function createTwitchGift({
       return;
     }
     const chosen = choices[pickIndex];
-    const staged = JSON.parse(JSON.stringify(r));
+    const staged = stageBag(r);
     if (!consumeOneFromBag(staged, boxId, slot)) {
       notice(ws, 'Không tìm thấy Hòm Tự Chọn trong túi.');
       return;

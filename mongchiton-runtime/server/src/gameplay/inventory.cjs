@@ -121,8 +121,13 @@ function presetTail(d){
 // still sends C261): too high a limitGrade fails; a sect-bound piece (party > 0) needs the same sect,
 // and a role without a sect falls back to at(): parties 1, 2, 6, 7, 8 are wearable when sex !== 1.
 const MALE_PARTIES=new Set([1,2,6,7,8]);
+function canMeetLevel(d,role){
+  const req=d.limitGrade||0;
+  if((role.reincarnation||0)>0 && req<=200) return true;
+  return req<=(role.level||1);
+}
 function fits(d,role){
-  if((d.limitGrade||0)>(role.level||1)) return false;
+  if(!canMeetLevel(d,role)) return false;
   if(!(d.party>0)) return true;
   return (role.party||0)>0?d.party===role.party:MALE_PARTIES.has(d.party)===(role.sex!==1);
 }
@@ -459,7 +464,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
         // Level: notice-table 508 (volamcm-licensed, the closest original source; the Mộng Chí Tôn
         // client defines no refusal text, it only greys the piece out). Sect/gender: refused silently,
         // because no original text exists for it.
-        if((d.limitGrade||0)>(r.level||1)){notice('Trang bị này chỉ dùng cho cấp '+d.limitGrade+' trở lên.');return true;}
+        if(!canMeetLevel(d,r)){notice('Trang bị này chỉ dùng cho cấp '+d.limitGrade+' trở lên.');return true;}
         if(!fits(d,r)) return true;
         const old=slots.find(it=>it.slot===d.position);
         if(old)old.slot=slot;item.slot=d.position;
@@ -537,7 +542,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     const r=ws.role;init(r);const inv=r.inventory;
     if(equip){const it=inv.slots.find(v=>v.slot===slot&&slot>=100),d=defById.get(it?.id);
       if(!it||it.count!==1||d?.kind!==2||d.position<21||d.position>31)return 'Cần chọn đúng trang bị thú cưỡi trong túi.';
-      if((d.limitGrade||1)>(r.level||1))return 'Chưa đủ cấp mặc trang bị.';
+      if(!canMeetLevel(d,r))return 'Chưa đủ cấp mặc trang bị.';
       const old=m.gear.find(v=>v.slot===d.position);m.gear=m.gear.filter(v=>v!==old);inv.slots=inv.slots.filter(v=>v!==it);m.gear.push({...it,slot:d.position});if(old)inv.slots.push({...old,slot});
     }else{const it=m.gear.find(v=>v.slot===slot);if(!it)return 'Không tìm thấy trang bị thú.';let target;for(let i=100;i<100+inv.pages*30;i++)if(!inv.slots.some(v=>v.slot===i)){target=i;break;}if(target===undefined)return 'Túi đồ đã đầy.';m.gear=m.gear.filter(v=>v!==it);inv.slots.push({...it,slot:target});}
     return null;

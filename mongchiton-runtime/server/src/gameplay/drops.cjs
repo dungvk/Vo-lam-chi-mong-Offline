@@ -24,6 +24,7 @@
 // pools layered on top. Both are documented as local in their own `source` string.
 const rules = require('../../data/drop-rules.json');
 const tables = require('../../data/drop-tables.json');
+const itemAssets = require('../data/items.cjs');
 const MONEY = -1, FIRST_ID = 1_900_000_000, LAST_ID = 2_100_000_000;
 const bossIds = (() => {
   const ids = new Set(require('../../../resolved-data/client-data/mobs.json').types?.['2'] || []);
@@ -38,7 +39,7 @@ const excluded = new Set(rules.excludeCfgIds);
 
 module.exports = function drops({ send, world, save, collision, notice, changed = () => {},
   members = ws => [ws.role.id], random = Math.random, now = Date.now,
-  itemDefs = require('./inventory.cjs').itemDefinitions, grant, questDrops = [] }) {
+  itemDefs = require('./inventory.cjs').itemDefinitions, grant, onBagFull = null, questDrops = [] }) {
   const defs = new Map(itemDefs.map(d => [d.id, d]));
   // Publisher quest drops (resolved-data/publisher/quest-drops.json, wired in gameplay.cjs): a monster
   // cfgId on a scene drops a specific quest item. It reuses this pipeline — the item spawns as a normal
@@ -51,7 +52,8 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
     (m.get(q.cfgId) || m.set(q.cfgId, []).get(q.cfgId)).push(q.item);
   }
   const ground = new Map();
-  let nextId = FIRST_ID, lastSweep = 0;
+  const groundByPlace = new Map(); // place -> Set<item>
+  let nextId = FIRST_ID, lastSweep = 0, lastKilledSweep = 0;
   const distance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
   const isBoss = d => bossIds.has(d.cfgId);
 
@@ -64,7 +66,7 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
   // (server/data/item-assets.json `ground`), else the local default (label only).
   function groundAvatar(itemId) {
     if (itemId === MONEY) return 0;
-    return defs.get(itemId)?.ground || require('../data/items.cjs').groundAvatar(itemId) || rules.itemAvatar;
+    return defs.get(itemId)?.ground || itemAssets.groundAvatar(itemId) || rules.itemAvatar;
   }
   function category(itemId, entryCategory) {
     if (itemId === MONEY) return 'money';
@@ -105,7 +107,9 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
 
   // Tiles around the corpse, nearest first, that are walkable and free of other drops.
   function places(scene, x, y, n, place = scene) {
-    const grid = collision?.maps?.get(scene), taken = new Set([...ground.values()].filter(i => i.place === place).map(i => i.x + ':' + i.y));
+    const grid = collision?.maps?.get(scene), placeSet = groundByPlace.get(place);
+    const taken = new Set();
+    if (placeSet) for (const i of placeSet) taken.add(i.x + ':' + i.y);
     const out = [];
     for (let r = 0; r <= 3 && out.length < n; r++)
       for (let dy = -r; dy <= r && out.length < n; dy++)
@@ -132,6 +136,9 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
       show: peer => { if (now() < item.expires) send(peer, 250, w => { w.u16(1); write(w, item, item.fresh); }); },
       hide: peer => send(peer, 251, w => w.u16(1).u32(id)) };
     ground.set(id, item);
+    let pSet = groundByPlace.get(place);
+    if (!pSet) groundByPlace.set(place, pSet = new Set());
+    pSet.add(item);
     world.add(item.entity);
     item.fresh = false;
     return item;
@@ -139,22 +146,38 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
 
   function remove(item) {
     if (!ground.delete(item.id)) return;
+    const pSet = groundByPlace.get(item.place ?? item.scene);
+    if (pSet) {
+      pSet.delete(item);
+      if (!pSet.size) groundByPlace.delete(item.place ?? item.scene);
+    }
     world.remove(item.entity);
   }
 
   function sweep(t = now()) {
-    for (const item of ground.values()) if (t >= item.expires) remove(item);
-    for (const place of new Set([...ground.values()].map(i => i.place ?? i.scene))) {
-      const list = [...ground.values()].filter(i => (i.place ?? i.scene) === place);
-      for (const item of list.slice(0, Math.max(0, list.length - rules.maxPerScene))) remove(item);
+    for (const item of [...ground.values()]) if (t >= item.expires) remove(item);
+    for (const [, pSet] of [...groundByPlace.entries()]) {
+      if (pSet.size > rules.maxPerScene) {
+        const overflow = pSet.size - rules.maxPerScene;
+        let n = 0;
+        for (const item of [...pSet]) {
+          remove(item);
+          if (++n >= overflow) break;
+        }
+      }
     }
   }
 
   // Called from gameplay.killed() for the player who landed the kill, after EXP and copper.
   function killed(ws, d) {
     if (!ws?.role || !d?.entity || !d.exp || excluded.has(d.cfgId) || d.id === 500001) return [];
-    sweep();
-    const scene = d.entity.scene, place = d.entity.place ?? scene;
+    const t = now();
+    const place = d.entity.place ?? d.entity.scene;
+    if (t - lastKilledSweep >= 1000 || (groundByPlace.get(place)?.size || 0) >= rules.maxPerScene) {
+      lastKilledSweep = t;
+      sweep(t);
+    }
+    const scene = d.entity.scene;
     const list = roll(d, ws.role);
     // Publisher quest items this monster drops on this scene (guaranteed), added to the rolled loot.
     for (const itemId of questByScene.get(scene)?.get(d.cfgId) || [])
@@ -183,7 +206,11 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
     if (item.itemId === MONEY) {
       if (!Number.isSafeInteger((r.copper || 0) + item.count)) return 'Không thể nhận thêm đồng.';
       r.copper = (r.copper || 0) + item.count;
-    } else if (!grant(r, item.itemId, item.count)) return 'Túi đồ đã đầy, không thể nhặt thêm.';
+    } else if (!grant(r, item.itemId, item.count)) {
+      if (!onBagFull || !onBagFull(ws, item) || !grant(r, item.itemId, item.count)) {
+        return 'Túi đồ đã đầy, không thể nhặt thêm.';
+      }
+    }
     remove(item);
     send(ws, 244, w => w.i32(item.itemId).i32(item.count).u8(1));
     if (item.itemId === MONEY) notice(ws, `Nhặt được ${item.count} đồng.`);
@@ -223,9 +250,18 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
     const r = ws.role;
     const skip = ws.lootSkip ||= new Set();
     for (const id of skip) if (!ground.has(id)) skip.delete(id);
-    const list = [...ground.values()].filter(item => item.place === (ws.entity?.place ?? r.scene) && t < item.expires && !skip.has(item.id)
-      && !protectedFor(ws, item, t) && (!ws.entity?.visible || ws.entity.visible.has(item.entity))
-      && distance(a, item) <= c.afkRangeCount && wanted(c, item, r))
+    const myPlace = ws.entity?.place ?? r.scene;
+    const candidates = [];
+    if (ws.entity?.visible) {
+      for (const ent of ws.entity.visible) {
+        const item = ent.ground;
+        if (item && ground.has(item.id)) candidates.push(item);
+      }
+    } else {
+      for (const item of groundByPlace.get(myPlace) || []) candidates.push(item);
+    }
+    const list = candidates.filter(item => item.place === myPlace && t < item.expires && !skip.has(item.id)
+      && !protectedFor(ws, item, t) && distance(a, item) <= c.afkRangeCount && wanted(c, item, r))
       .sort((x, y) => distance(r, x) - distance(r, y));
     const item = list[0];
     if (!item) { ws.loot = null; return false; }
@@ -250,7 +286,7 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
 
   function tick() {
     const t = now();
-    if (t - lastSweep < 500) return;
+    if (t - lastSweep < 1000) return;
     lastSweep = t; sweep(t);
   }
 

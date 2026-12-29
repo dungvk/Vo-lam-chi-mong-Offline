@@ -151,8 +151,10 @@ module.exports = function createChatCommands({
       passes.weeklyDaysLeft > 0 ? `Thẻ Tuần còn ${passes.weeklyDaysLeft} ngày` : 'Thẻ Tuần: Chưa mở',
       passes.monthlyDaysLeft > 0 ? `Thẻ Tháng còn ${passes.monthlyDaysLeft} ngày` : 'Thẻ Tháng: Chưa mở',
     ].join(' · ');
+    const reincTag = r.reincarnation ? ` · Chuyển Sinh Tầng ${r.reincarnation}/9` : '';
+    const trialTag = r.waveTrialBest ? ` · Thí Luyện Đợt ${r.waveTrialBest}/10` : '';
     echo(ws, '【Đặc Quyền VIP】', [
-      `Nhân vật ${r.name}: VIP ${vipLv} (Tổng nạp: ${totalPaid.toLocaleString('vi-VN')} TPoint${nextNeed > 0 ? ` · Còn ${nextNeed.toLocaleString('vi-VN')} TP lên VIP ${vipLv + 1}` : ' · Đạt Đỉnh Phong VIP 12'})`,
+      `Nhân vật ${r.name}: VIP ${vipLv}${reincTag}${trialTag} (Tổng nạp: ${totalPaid.toLocaleString('vi-VN')} TPoint${nextNeed > 0 ? ` · Còn ${nextNeed.toLocaleString('vi-VN')} TP lên VIP ${vipLv + 1}` : ' · Đạt Đỉnh Phong VIP 12'})`,
       `Ví hiện có: ${(r.wallet?.gold || 0).toLocaleString('vi-VN')} TPoint · ${(r.wallet?.locked || 0).toLocaleString('vi-VN')} TP Khóa · Hệ số EXP bản đồ: X${totalMult}`,
       `Đặc quyền thẻ: ${passText} (Nạp miễn phí tại /nap-tien/)`,
     ]);
@@ -167,6 +169,10 @@ module.exports = function createChatCommands({
     }
     if ((r.combat?.pvpUntil || 0) > t && !gameplay.duel.inDuel(ws)) {
       echo(ws, '【Hỗ Trợ】', 'Đang trong giao tranh PK, không thể dùng /unstuck lúc này.');
+      return;
+    }
+    if (gameplay.waveTrial?.inTrial?.(ws)) {
+      gameplay.waveTrial.leave(ws, { reason: 'Đã rời Thí Luyện Sinh Tử và đưa đại hiệp về bản đồ cũ an toàn!' });
       return;
     }
     if (gameplay.duel.inDuel(ws)) gameplay.duel.logout(ws);
@@ -196,6 +202,157 @@ module.exports = function createChatCommands({
     } else {
       echo(ws, '【Hành Trang】', 'Trong túi không có trang bị trắng/thường rác nào cần dọn.');
     }
+  }
+
+  function handleNewbieMailCommand(ws) {
+    const r = ws.role;
+    if (r.welcomeMailDelivered) {
+      echo(ws, '【Phúc Lợi Tân Thủ】', 'Đại hiệp đã nhận Thư Lễ Bao Tân Thủ qua Phi Cáp Truyền Thư rồi! Hãy mở Hộp Thư (phím H) để kiểm tra.');
+      return;
+    }
+    r.welcomeMailDelivered = true;
+    gameplay.economy.mail.deliver(r, {
+      from: 'Võ Lâm Minh Chủ',
+      title: 'Đại Lễ Bao Tân Thủ Giang Hồ',
+      body: 'Chào mừng đại hiệp bước chân vào Võ Lâm Chí Mộng! Các lệnh cẩm nang đặc sắc: /truyna (Truy Nã 10 vòng), /thiluyen (Lôi Đài 10 đợt), /chuyensinh (Cửu Chuyển Luân Hồi), /maxskill, /automua, /autodon!',
+      copper: 500000,
+      locked: 500,
+      items: [
+        { id: 900001, count: 99, bind: true },
+        { id: 900002, count: 99, bind: true },
+        { id: 1213, count: 10, bind: true },
+      ],
+    });
+    save();
+    echo(ws, '【Phúc Lợi Tân Thủ】', 'Đã gửi 【Đại Lễ Bao Tân Thủ Giang Hồ】 (+500.000 Đồng, +500 TP Khóa, Thuốc & Long Châu) vào Phi Cáp Truyền Thư (phím H)!');
+  }
+
+  function handleMaxSkillCommand(ws) {
+    const r = ws.role;
+    gameplay.init(r);
+    const maxLv = Math.max(1, r.level || 1);
+    const chuongSkills = new Set([88001, 88002, 88003]);
+    let totalUpgrades = 0;
+    let totalCost = 0;
+    for (const [idStr, k] of Object.entries(r.known || {})) {
+      const sid = Number(idStr);
+      if (!k || sid === 50000 || chuongSkills.has(sid)) continue;
+      while ((k.level || 1) < maxLv) {
+        const stepCost = 100 * (k.level || 1);
+        if ((r.copper || 0) < stepCost) break;
+        r.copper -= stepCost;
+        k.level = (k.level || 1) + 1;
+        totalCost += stepCost;
+        totalUpgrades++;
+      }
+    }
+    if (totalUpgrades > 0) {
+      gameplay.invalidateRoleCache?.(r);
+      gameplay.state(ws);
+      gameplay.self(ws);
+      gameplay.sheet(ws);
+      save();
+      echo(ws, '【Võ Học】', `Đã lĩnh ngộ nhanh +${totalUpgrades} tầng kỹ năng lên tối đa Cấp ${maxLv} (-${totalCost.toLocaleString('vi-VN')} Đồng)!`);
+    } else {
+      const needMoreCopper = Object.entries(r.known || {}).some(
+        ([idStr, k]) => Number(idStr) !== 50000 && !chuongSkills.has(Number(idStr)) && (k?.level || 1) < maxLv,
+      );
+      echo(ws, '【Võ Học】', needMoreCopper
+        ? `Không đủ Đồng để tiếp tục nâng kỹ năng lên Cấp ${maxLv} (hiện có ${(r.copper || 0).toLocaleString('vi-VN')} Đồng).`
+        : `Toàn bộ kỹ năng đã học đều đã đạt đỉnh phong theo Cấp ${maxLv}!`);
+    }
+  }
+
+  function handleAutoBuyCommand(ws, arg) {
+    const r = ws.role;
+    const sub = String(arg || '').toLowerCase();
+    if (sub === 'on' || sub === 'bat' || sub === '1') r.autoBuyPotion = true;
+    else if (sub === 'off' || sub === 'tat' || sub === '0') r.autoBuyPotion = false;
+    else r.autoBuyPotion = r.autoBuyPotion === false;
+    save();
+    echo(
+      ws,
+      '【Treo Máy】',
+      r.autoBuyPotion !== false
+        ? 'Đã BẬT 【Tự Mua Thuốc Thông Minh】: khi treo máy cạn bình máu/mana sẽ tự dùng Đồng mua tiếp 20 bình và bơm ngay!'
+        : 'Đã TẮT 【Tự Mua Thuốc Thông Minh】.',
+    );
+  }
+
+  function handleAutoRecycleCommand(ws, arg) {
+    const r = ws.role;
+    const sub = String(arg || '').toLowerCase();
+    if (sub === 'on' || sub === 'bat' || sub === '1') r.autoRecycleJunk = true;
+    else if (sub === 'off' || sub === 'tat' || sub === '0') r.autoRecycleJunk = false;
+    else r.autoRecycleJunk = !r.autoRecycleJunk;
+    save();
+    if (r.autoRecycleJunk && gameplay.recycleJunkGear) {
+      const res = gameplay.recycleJunkGear(ws, { notify: false });
+      echo(
+        ws,
+        '【Treo Máy】',
+        `Đã BẬT 【Tự Thu Hồi Đồ Trắng Rác】 khi treo máy nhặt đồ!` +
+          (res.sold > 0 ? ` (Vừa bán nhanh ${res.sold} món rác thu về +${res.copper.toLocaleString('vi-VN')} Đồng)` : ''),
+      );
+    } else {
+      echo(ws, '【Treo Máy】', r.autoRecycleJunk ? 'Đã BẬT 【Tự Thu Hồi Đồ Trắng Rác】!' : 'Đã TẮT 【Tự Thu Hồi Đồ Trắng Rác】.');
+    }
+  }
+
+  function handleReincarnationCommand(ws, arg) {
+    if (!gameplay.reincarnation) {
+      echo(ws, '【Chuyển Sinh】', 'Hệ thống Chuyển Sinh chưa được kích hoạt.');
+      return;
+    }
+    const sub = String(arg || '').toLowerCase();
+    if (sub === 'info' || sub === 'xem') {
+      echo(ws, '【Cửu Chuyển Luân Hồi】', gameplay.reincarnation.infoLines(ws.role));
+      return;
+    }
+    const cur = gameplay.reincarnation.tierOf(ws.role);
+    const next = gameplay.reincarnation.specOf(cur + 1);
+    // Nếu gõ /chuyensinh (không tham số): nếu đủ điều kiện đột phá thì đột phá luôn, chưa đủ thì hiển thị bảng tiến độ chi tiết!
+    if (!sub && (!next || (ws.role.level || 1) < next.needLevel || (ws.role.copper || 0) < next.copper || (ws.role.zhenqi?.now || 0) < next.zhenqi)) {
+      echo(ws, '【Cửu Chuyển Luân Hồi】', gameplay.reincarnation.infoLines(ws.role));
+      return;
+    }
+    const res = gameplay.reincarnation.attemptBreakthrough(ws);
+    if (res.ok) titles?.sync?.();
+    echo(ws, '【Cửu Chuyển Luân Hồi】', res.lines);
+  }
+
+  function handleBountyCommand(ws, arg) {
+    if (!gameplay.bounty) {
+      echo(ws, '【Truy Nã】', 'Hệ thống Truy Nã chưa khả dụng.');
+      return;
+    }
+    const sub = String(arg || '').toLowerCase();
+    if (sub === 'tp' || sub === 'go' || sub === 'bay') {
+      echo(ws, '【Lục Phiến Môn】', gameplay.bounty.teleportToTarget(ws));
+    } else if (sub === 'doi' || sub === 'reroll' || sub === 'new') {
+      echo(ws, '【Lục Phiến Môn】', gameplay.bounty.rerollTarget(ws));
+    } else {
+      echo(ws, '【Lục Phiến Môn】', gameplay.bounty.statusLines(ws));
+    }
+  }
+
+  function handleWaveTrialCommand(ws, arg) {
+    if (!gameplay.waveTrial) {
+      echo(ws, '【Thí Luyện】', 'Hệ thống Thí Luyện Sinh Tử chưa khả dụng.');
+      return;
+    }
+    const sub = String(arg || '').toLowerCase();
+    if (['roi', 'leave', 'exit', 'thoat'].includes(sub)) {
+      if (!gameplay.waveTrial.leave(ws)) {
+        echo(ws, '【Thí Luyện】', 'Đại hiệp hiện không ở trong Lôi Đài Thí Luyện Sinh Tử.');
+      }
+      return;
+    }
+    if (['top', 'rank', 'bxh'].includes(sub)) {
+      echo(ws, '【Thí Luyện Sinh Tử】', gameplay.waveTrial.topLines());
+      return;
+    }
+    echo(ws, '【Thí Luyện Sinh Tử】', gameplay.waveTrial.start(ws));
   }
 
   function findItemByArg(arg) {
@@ -401,11 +558,40 @@ module.exports = function createChatCommands({
 
     if (['help', '?', 'lenh'].includes(cmd)) {
       const lines = [
-        '📜 Lệnh Giang Hồ: /tyvo [tên] (Tỷ võ 1v1 với người chơi/Clone AI) · /chapnhan · /tuchoi',
-        '📜 Tiện ích: /boss (Tọa độ BOSS) · /vip (Mốc VIP & Thẻ Tuần/Tháng) · /code <mã> · /donetui · /unstuck',
+        '📜 Cách chơi mới: /chuyensinh (Cửu Chuyển Luân Hồi) · /truyna [tp|doi] (Truy Nã 10 vòng) · /thiluyen [roi|top] (Lôi Đài 10 đợt)',
+        '📜 Luyện công & PK: /maxskill (Nâng max chiêu) · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi',
+        '📜 Tiện ích: /tanthu (Thư quà tân thủ) · /boss · /vip · /code <mã> · /unstuck',
       ];
       if (isGm) lines.push('⚡ Máy chủ Local/GM: gõ /gm để xem bộ lệnh GM (/nap, /item, /level, /tp, /x2, /clone, /summonboss).');
       echo(ws, '【Cẩm Nang】', lines);
+      return true;
+    }
+    if (['tanthu', 'quatanthu', 'newbie'].includes(cmd)) {
+      handleNewbieMailCommand(ws);
+      return true;
+    }
+    if (['maxskill', 'nangchieu'].includes(cmd)) {
+      handleMaxSkillCommand(ws);
+      return true;
+    }
+    if (['automua', 'autobuy'].includes(cmd)) {
+      handleAutoBuyCommand(ws, args[0]);
+      return true;
+    }
+    if (['autodon', 'autorecycle'].includes(cmd)) {
+      handleAutoRecycleCommand(ws, args[0]);
+      return true;
+    }
+    if (['chuyensinh', 'cs', 'reborn'].includes(cmd)) {
+      handleReincarnationCommand(ws, args[0]);
+      return true;
+    }
+    if (['truyna', 'bounty', 'santhuong'].includes(cmd)) {
+      handleBountyCommand(ws, args[0]);
+      return true;
+    }
+    if (['thiluyen', 'loidai', 'trial'].includes(cmd)) {
+      handleWaveTrialCommand(ws, args[0]);
       return true;
     }
     if (['tyvo', 'duel', 'pk'].includes(cmd)) {

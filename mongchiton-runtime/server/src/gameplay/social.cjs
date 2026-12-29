@@ -1,6 +1,12 @@
 // Wire layouts follow the original team and social client readers.
 module.exports = function ({send,clients,roles,save,scenes,stats,solo=null}) {
-  const teams=new Map(), invites=new Map(), requests=new Map();let revision=0;
+  const teams=new Map(), invites=new Map(), requests=new Map();let revision=0,lastSweepAt=0;
+  function sweepExpired(t=Date.now()){
+    if(t-lastSweepAt<15000)return;
+    lastSweepAt=t;
+    for(const [k,v]of invites)if(v.until<t)invites.delete(k);
+    for(const [k,u]of requests)if(u<t)requests.delete(k);
+  }
   const online=id=>[...clients].find(p=>p.ready&&p.role?.id===id);
   const team=ws=>[...teams.values()].find(t=>t.members.includes(ws.role.id));
   const role=id=>roles().find(r=>r.id===id);
@@ -40,5 +46,5 @@ module.exports = function ({send,clients,roles,save,scenes,stats,solo=null}) {
     for(const t of [...teams.values()]){if(t.members.includes(roleId)){t.members=t.members.filter(id=>id!==roleId);if(!t.members.length)teams.delete(t.id);else{if(t.leader===roleId)t.leader=t.members[0];sync(t);}}}
     for(const r of roles())if(Array.isArray(r.friends)&&r.friends.includes(roleId))r.friends=r.friends.filter(id=>id!==roleId);
   }
-  return {handle,info,members,team,removeRole,login:ws=>{info(ws);presence(ws,true);},tick:ws=>{if(team(ws)&&Date.now()-(ws.socialUpdated||0)>2000){ws.socialUpdated=Date.now();info(ws);}},logout:ws=>{leave(ws);presence(ws,false);}};
+  return {handle,info,members,team,removeRole,invites,requests,sweep:sweepExpired,login:ws=>{info(ws);presence(ws,true);},tick:ws=>{const t=Date.now();sweepExpired(t);if(team(ws)&&t-(ws.socialUpdated||0)>2000){ws.socialUpdated=t;info(ws);}},logout:ws=>{leave(ws);presence(ws,false);}};
 };

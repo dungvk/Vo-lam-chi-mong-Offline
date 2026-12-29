@@ -270,7 +270,12 @@ module.exports = function createTuiNhuY({
       }
       notice(ws, 'Đã bỏ phần thưởng ván này và nhận lại 5 Đá Huyền Hoàng!');
     } else if (rd.mode === MODE_ALLIN) {
-      const staged = JSON.parse(JSON.stringify(r));
+      const staged = {
+        ...r,
+        inventory: r.inventory
+          ? { ...r.inventory, slots: (r.inventory.slots || []).map(it => ({ ...it })) }
+          : undefined,
+      };
       for (const it of rd.picked) {
         if (!inventory.grant(staged, it.id, it.count)) {
           notice(ws, 'Túi đồ cần đủ chỗ trống để nhận cả 4 bảo vật Càn Khôn Nhất Trịch!');
