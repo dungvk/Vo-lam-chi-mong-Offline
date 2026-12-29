@@ -22,8 +22,8 @@
       "name": "Danh Kiếm Đại Sư",
       "nickname": "Thợ Rèn",
       "sceneId": 20313,
-      "x": 69,
-      "y": 86,
+      "x": 74,
+      "y": 81,
       "model": 233,
       "type": 3,
       "direction": 0,
@@ -35,8 +35,8 @@
       "name": "Bạch Ngọc Y Sứ",
       "nickname": "Gấm Vóc",
       "sceneId": 20313,
-      "x": 88,
-      "y": 85,
+      "x": 86,
+      "y": 81,
       "model": 135,
       "type": 3,
       "direction": 0,
@@ -48,8 +48,8 @@
       "name": "Luận Kiếm Dược Tôn",
       "nickname": "Tạp Hóa",
       "sceneId": 20313,
-      "x": 82,
-      "y": 89,
+      "x": 80,
+      "y": 85,
       "model": 143,
       "type": 3,
       "direction": 0,
@@ -57,7 +57,7 @@
       "icon": 2167
     }
   ],
-  "pathName": "biwuleitai01",
+  "pathName": "custom_vosong",
   "permitPvp": true,
   "trans": [
     {

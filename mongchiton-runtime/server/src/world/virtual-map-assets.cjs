@@ -1,7 +1,10 @@
-// Hệ thống Ghép Đại Bản Đồ 320x320 (Mega-Continent Stitcher) & Máy Chủ Tài Nguyên .vres Động.
-// Cho phép mở rộng các đại lục khổng lồ 320x320 ô (8000x8000 px, gấp 4 lần bản đồ chuẩn 160x160)
-// và làm giàu bảng bản đồ thế giới (@data/world.json) hoàn toàn từ bộ nhớ mà KHÔNG chạm vào bất kỳ
-// tệp nào trong thư mục client/, client-readable/ hay resolved-data/.
+// Hệ thống Tài Nguyên Bản Đồ Mới Độc Quyền (.mappak) & Đại Lục Khổng Lồ 320x320 (.vres Động).
+// Phục vụ trực tiếp từ bộ nhớ/gói .mappak cho:
+//   - 8 bộ đồ họa bản đồ kiếm hiệp 2.5D vẽ mới hoàn toàn (custom_viennguyet, custom_vannguyet,
+//     custom_vosong, custom_lientram, custom_mega_tayvuc, custom_mega_conluan, custom_mega_chienquoc,
+//     custom_mega_honghoang) với đầy đủ lưới va chạm VMAP, smallMap và tới 40x40 = 1600 ô tile 200x200 .vres.
+//   - Bảng bản đồ thế giới (@data/world.json) mở rộng đủ 18 vùng đất mới mà KHÔNG sửa bất kỳ tệp nào
+//     trong client/, client-readable/ hay resolved-data/.
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
@@ -9,12 +12,15 @@ const resenc = require('../assets/resenc.cjs');
 
 const ROOT = path.resolve(__dirname, '../../..');
 const BUILD_DIR = 'v/7c1bebf98598/';
+const DEFAULT_CUSTOM_ART_DIR = path.join(ROOT, 'server/data/custom-map-art');
 const QUAD_TILES = 160;
-const QUAD_ZONES = 20; // 160 * 25px / 200px = 20 zone tiles per quadrant side
+const QUAD_ZONES = 20;
 
-// 4 Đại Lục Khổng Lồ 320x320 (ghép liền mạch 2x2 từ 4 bản đồ 160x160 sạch 100% tile offline):
-// quads = [Tây Bắc (NW), Đông Bắc (NE), Tây Nam (SW), Đông Nam (SE)]
 const MEGA_MAP_DEFS = Object.freeze({
+  custom_mega_tayvuc: { w: 320, h: 320, custom: true },
+  custom_mega_conluan: { w: 320, h: 320, custom: true },
+  custom_mega_chienquoc: { w: 320, h: 320, custom: true },
+  custom_mega_honghoang: { w: 320, h: 320, custom: true },
   mega_tayvuc_dailuc: {
     w: 320,
     h: 320,
@@ -37,6 +43,7 @@ const MEGA_MAP_DEFS = Object.freeze({
   },
 });
 
+const packHeaderCache = new Map();
 const vmapCache = new Map();
 
 const sha = (...parts) =>
@@ -45,7 +52,6 @@ const sha = (...parts) =>
     .update(Buffer.concat(parts.map((p) => Buffer.from(p))))
     .digest();
 
-// Đường dẫn .vres cho tài nguyên ảnh bản đồ (không có tiền tố "@data/" và không nằm dưới v/<build>/)
 function resAssetFileName(key, logicalPath) {
   const name = String(logicalPath).replace(/\\/g, '/').toLowerCase();
   const h = sha(key.raw, 'n', name).subarray(0, 16).toString('hex');
@@ -54,6 +60,46 @@ function resAssetFileName(key, logicalPath) {
 
 function makeEtag(tag, buf) {
   return `"vlcm-${tag}-${crypto.createHash('sha1').update(buf).digest('hex').slice(0, 20)}"`;
+}
+
+// Đọc chỉ mục JSON gọn nhẹ từ đầu file .mappak (không nạp toàn bộ ảnh vào RAM)
+function loadCustomMapPack(pathName, customDir = DEFAULT_CUSTOM_ART_DIR) {
+  if (!pathName || !/^[a-z0-9_]+$/i.test(pathName)) return null;
+  const pakFile = path.join(customDir, `${pathName}.mappak`);
+  if (!fs.existsSync(pakFile)) return null;
+  const st = fs.statSync(pakFile);
+  const stamp = `${pakFile}|${st.mtimeMs}|${st.size}`;
+  if (packHeaderCache.has(stamp)) return packHeaderCache.get(stamp);
+
+  const fd = fs.openSync(pakFile, 'r');
+  try {
+    const head = Buffer.alloc(8);
+    if (fs.readSync(fd, head, 0, 8, 0) !== 8 || head.toString('ascii', 0, 4) !== 'MPAK') return null;
+    const jsonLen = head.readUInt32BE(4);
+    if (jsonLen <= 0 || jsonLen > 2 * 1024 * 1024) return null;
+    const jsonBuf = Buffer.alloc(jsonLen);
+    if (fs.readSync(fd, jsonBuf, 0, jsonLen, 8) !== jsonLen) return null;
+    const meta = JSON.parse(jsonBuf.toString('utf8'));
+    const pack = { pathName, pakFile, dataStart: 8 + jsonLen, meta };
+    packHeaderCache.set(stamp, pack);
+    return pack;
+  } finally {
+    fs.closeSync(fd);
+  }
+}
+
+function readPackSlice(pack, range) {
+  if (!pack || !Array.isArray(range) || range.length < 2) return null;
+  const [off, len] = range;
+  if (!(len > 0)) return null;
+  const out = Buffer.alloc(len);
+  const fd = fs.openSync(pack.pakFile, 'r');
+  try {
+    const got = fs.readSync(fd, out, 0, len, pack.dataStart + off);
+    return got === len ? out : null;
+  } finally {
+    fs.closeSync(fd);
+  }
 }
 
 function carveRect(cells, w, h, x0, y0, x1, y1, val = 0) {
@@ -65,13 +111,27 @@ function carveRect(cells, w, h, x0, y0, x1, y1, val = 0) {
   }
 }
 
-// Dựng lưới va chạm VMAP 320x320 từ 4 góc phần tư 160x160 và mở Đại Quảng Trường Giao Lộ Trung Tâm
-// (160,160) cùng hệ thống Đại Lộ Hoàng Gia nối thông 100% cả 4 vùng đất.
-function getMegaVmapBuffer(pathName, mapDir = path.join(ROOT, 'resolved-data/map')) {
-  const def = MEGA_MAP_DEFS[pathName];
-  if (!def) return null;
-  const cacheKey = path.resolve(mapDir) + '|' + pathName;
+function getMegaVmapBuffer(
+  pathName,
+  mapDir = path.join(ROOT, 'resolved-data/map'),
+  customDir = DEFAULT_CUSTOM_ART_DIR,
+) {
+  const cacheKey = `${path.resolve(mapDir)}|${path.resolve(customDir)}|${pathName}`;
   if (vmapCache.has(cacheKey)) return vmapCache.get(cacheKey);
+
+  // 1. Ưu tiên đọc lưới VMAP từ gói đồ họa mới .mappak (cho cả 160x160 & 320x320 custom_*)
+  const pack = loadCustomMapPack(pathName, customDir);
+  if (pack && pack.meta && pack.meta.vmap) {
+    const vbuf = readPackSlice(pack, pack.meta.vmap);
+    if (vbuf) {
+      vmapCache.set(cacheKey, vbuf);
+      return vbuf;
+    }
+  }
+
+  // 2. Fallback ghép 2x2 từ 4 bản đồ 160x160 gốc
+  const def = MEGA_MAP_DEFS[pathName];
+  if (!def || !Array.isArray(def.quads)) return null;
 
   const W = def.w, H = def.h;
   const out = Buffer.alloc(10 + W * H);
@@ -97,17 +157,13 @@ function getMegaVmapBuffer(pathName, mapDir = path.join(ROOT, 'resolved-data/map
     }
   }
 
-  // 1. Quảng Trường Giao Lộ Trung Tâm Đại Lục (148..172 x 148..172)
   carveRect(cells, W, H, 148, 148, 172, 172, 0);
-  // 2. Trục Đại Lộ Chữ Thập Trung Tâm (rộng 9 ô nối thẳng Bắc-Nam & Đông-Tây)
   carveRect(cells, W, H, 156, 74, 164, 246, 0);
   carveRect(cells, W, H, 74, 156, 246, 164, 0);
-  // 3. Vành Đai Đại Lộ Tứ Phương (rộng 7 ô nối trực tiếp tâm 4 quần đảo (80,80), (240,80), (80,240), (240,240))
   carveRect(cells, W, H, 65, 77, 255, 83, 0);
   carveRect(cells, W, H, 65, 237, 255, 243, 0);
   carveRect(cells, W, H, 77, 65, 83, 255, 0);
   carveRect(cells, W, H, 237, 65, 243, 255, 0);
-  // 4. Hàng rào viền biên giới ngoài cùng của đại lục 320x320
   carveRect(cells, W, H, 0, 0, W - 1, 2, 1);
   carveRect(cells, W, H, 0, H - 3, W - 1, H - 1, 1);
   carveRect(cells, W, H, 0, 0, 2, H - 1, 1);
@@ -122,8 +178,6 @@ function buildEnrichedWorldJson(baseWorld, scenes, extraMapSpecs = []) {
   const existingIds = new Set((baseWorld.scenes || []).map((s) => s.id));
   const outScenes = (baseWorld.scenes || []).map((s) => {
     if (s.id !== 20002) return s;
-    // Bổ sung liên kết truyền tống ảo từ Tương Dương (20002) sang các bản đồ mở rộng trong đồ thị Thế Giới
-    // để giao diện Bản Đồ Thế Giới (phím M) hiển thị đầy đủ kết nối chặng và thông tin vùng.
     const extraTrans = [];
     let portalId = 99501;
     for (const [id, sc] of scenes) {
@@ -172,21 +226,22 @@ function createVirtualMapAssets({
   root = ROOT,
   cdn = path.join(root, 'client/cdn-mct.tepaylink.vn/h5'),
   mapDir = path.join(root, 'resolved-data/map'),
+  customArtDir = DEFAULT_CUSTOM_ART_DIR,
   keyFile = path.join(root, 'server/config/resources.json'),
   maxTileCache = 600,
   warn = console.warn,
 } = {}) {
-  const staticRel = new Map(); // cdn-rel path -> { data, etag, contentType, immutable }
-  const staticPath = new Map(); // http pathname -> { data, etag, contentType, immutable }
-  const tileLookup = new Map(); // cdn-rel .vres path -> { quadPath, logical }
-  const tileLru = new Map(); // cdn-rel .vres path -> { data, etag, contentType, immutable }
+  const staticRel = new Map();
+  const staticPath = new Map();
+  const tileLookup = new Map();
+  const tileLru = new Map();
   const virtualLogicalSet = new Set();
   let key = null;
 
   try {
     key = resenc.loadKey(keyFile);
 
-    // 1. Bảng @data/world.json (cả bản trần /data/world.json và bản mã hoá .vres)
+    // 1. Bảng @data/world.json
     const worldRel = BUILD_DIR + resenc.fileName(key, 'world.json');
     const worldDisk = path.join(cdn, worldRel);
     if (enabled && fs.existsSync(worldDisk)) {
@@ -212,9 +267,11 @@ function createVirtualMapAssets({
       virtualLogicalSet.add('@data/world.json');
     }
 
-    // 2. Các cảnh mở rộng @data/scene/203xx.json dưới dạng .vres để trình duyệt nạp trực tiếp 0-404
+    // 2. Các cảnh mở rộng @data/scene/203xx.json
+    const customPathNames = new Set();
     for (const [id, sc] of scenes) {
       if (id < 20301) continue;
+      if (loadCustomMapPack(sc.pathName, customArtDir)) customPathNames.add(sc.pathName);
       const plainScene = Buffer.from(JSON.stringify(sc));
       const encScene = resenc.encrypt(key, plainScene, { rounds: 20, gzip: true });
       const entry = {
@@ -229,9 +286,69 @@ function createVirtualMapAssets({
       virtualLogicalSet.add(`@data/scene/${id}.json`);
     }
 
-    // 3. Đại Bản Đồ 320x320: .vmap (trần & .vres), smallMap .vres và 40x40 = 1600 ô tile .vres mỗi đại lục
+    // Quét thêm mọi gói .mappak có trong thư mục custom-map-art
+    if (fs.existsSync(customArtDir)) {
+      for (const f of fs.readdirSync(customArtDir)) {
+        if (f.endsWith('.mappak')) customPathNames.add(f.slice(0, -7));
+      }
+    }
+
+    // 3. Đăng ký toàn bộ gói đồ họa bản đồ mới .mappak (160x160 & 320x320 vẽ mới 100%)
+    for (const customName of customPathNames) {
+      const pack = loadCustomMapPack(customName, customArtDir);
+      if (!pack) continue;
+      const vmapBuf = readPackSlice(pack, pack.meta.vmap);
+      if (vmapBuf) {
+        staticPath.set(`/data/map/${customName}.vmap`, {
+          data: vmapBuf,
+          etag: makeEtag('vmap-' + customName, vmapBuf),
+          contentType: 'application/octet-stream',
+          immutable: true,
+        });
+        const encVmap = resenc.encrypt(key, vmapBuf, { rounds: 20, gzip: true });
+        const vmapEntry = {
+          data: encVmap,
+          etag: makeEtag('vmap-vres-' + customName, encVmap),
+          contentType: 'application/octet-stream',
+          immutable: true,
+        };
+        const vmapRel = resenc.fileName(key, `map/${customName}.vmap`);
+        staticRel.set(BUILD_DIR + vmapRel, vmapEntry);
+        staticRel.set(vmapRel, vmapEntry);
+        virtualLogicalSet.add(`@data/map/${customName}.vmap`);
+      }
+
+      const smallPlain = readPackSlice(pack, pack.meta.smallmap);
+      if (smallPlain) {
+        const encSmall = resenc.encrypt(key, smallPlain, { rounds: 20, gzip: false });
+        const smallLogical = `smallmap/${customName}.jpg`;
+        const smallRel = resAssetFileName(key, smallLogical);
+        const smallEntry = {
+          data: encSmall,
+          etag: makeEtag('smap-' + customName, encSmall),
+          contentType: 'application/octet-stream',
+          immutable: true,
+        };
+        staticRel.set(smallRel, smallEntry);
+        staticRel.set(BUILD_DIR + smallRel, smallEntry);
+        virtualLogicalSet.add(smallLogical);
+      }
+
+      const tiles = pack.meta.tiles || {};
+      for (const [coordKey, range] of Object.entries(tiles)) {
+        const logical = `data/map1/${customName}/${coordKey}.jpg`;
+        const tileRel = resAssetFileName(key, logical);
+        const rec = { pack, range, logical };
+        tileLookup.set(tileRel, rec);
+        tileLookup.set(BUILD_DIR + tileRel, rec);
+        virtualLogicalSet.add(logical);
+      }
+    }
+
+    // 4. Hỗ trợ thêm các đại lục ghép 2x2 dự phòng nếu không dùng .mappak
     for (const [megaName, def] of Object.entries(MEGA_MAP_DEFS)) {
-      const vmapBuf = getMegaVmapBuffer(megaName, mapDir);
+      if (!Array.isArray(def.quads) || customPathNames.has(megaName)) continue;
+      const vmapBuf = getMegaVmapBuffer(megaName, mapDir, customArtDir);
       if (!vmapBuf) continue;
 
       staticPath.set(`/data/map/${megaName}.vmap`, {
@@ -253,7 +370,6 @@ function createVirtualMapAssets({
       staticRel.set(vmapRel, vmapEntry);
       virtualLogicalSet.add(`@data/map/${megaName}.vmap`);
 
-      // smallmap/<megaName>.jpg .vres (lấy ảnh JPEG chuẩn từ góc phần tư chủ đạo, mã hoá nguyên khối không nén gzip)
       const baseSmallRel = resAssetFileName(key, `smallmap/${def.quads[0]}.jpg`);
       const baseSmallFile = path.join(cdn, baseSmallRel);
       if (fs.existsSync(baseSmallFile)) {
@@ -272,7 +388,6 @@ function createVirtualMapAssets({
         virtualLogicalSet.add(smallLogical);
       }
 
-      // Đăng ký bảng tra nhanh 40x40 = 1600 zone tiles (200x200 px) cho từng đại lục 320x320
       const maxZx = Math.ceil((def.w * 25) / 200);
       const maxZy = Math.ceil((def.h * 25) / 200);
       for (let zy = 0; zy < maxZy; zy++) {
@@ -304,9 +419,20 @@ function createVirtualMapAssets({
     }
     const spec = tileLookup.get(relKey);
     if (!spec || !key) return null;
-    const srcFile = path.join(cdn, spec.srcRel);
-    if (!fs.existsSync(srcFile)) return null;
-    const { rounds, plain } = resenc.decrypt(key, fs.readFileSync(srcFile));
+
+    let plain = null;
+    let rounds = 20;
+    if (spec.pack && spec.range) {
+      plain = readPackSlice(spec.pack, spec.range);
+    } else if (spec.srcRel) {
+      const srcFile = path.join(cdn, spec.srcRel);
+      if (!fs.existsSync(srcFile)) return null;
+      const dec = resenc.decrypt(key, fs.readFileSync(srcFile));
+      plain = dec.plain;
+      rounds = dec.rounds;
+    }
+    if (!plain) return null;
+
     const enc = resenc.encrypt(key, plain, { rounds, gzip: false });
     const entry = {
       data: enc,
@@ -347,6 +473,7 @@ module.exports = {
   QUAD_TILES,
   QUAD_ZONES,
   resAssetFileName,
+  loadCustomMapPack,
   getMegaVmapBuffer,
   buildEnrichedWorldJson,
   createVirtualMapAssets,

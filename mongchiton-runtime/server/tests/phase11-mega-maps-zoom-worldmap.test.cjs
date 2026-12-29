@@ -345,30 +345,41 @@ test('Client Zoom / Large World Map Patches & Live HTTP E2E (OFFLINE=1): encrypt
     assert.equal(decScene.w, 320);
     assert.equal(decScene.h, 320);
 
-    // 3. Plain & encrypted @data/map/mega_cuuthien_thanhvuc.vmap return valid 320x320 VMAP
-    const vmapRes = await fetch(`${base}/data/map/mega_cuuthien_thanhvuc.vmap`);
+    // 3. Plain & encrypted @data/map/custom_mega_honghoang.vmap return valid 320x320 VMAP
+    const vmapRes = await fetch(`${base}/data/map/custom_mega_honghoang.vmap`);
     assert.equal(vmapRes.status, 200);
     const vmapBuf = Buffer.from(await vmapRes.arrayBuffer());
     assert.equal(vmapBuf.toString('ascii', 0, 4), 'VMAP');
     assert.equal(vmapBuf.readUInt16BE(6), 320);
     assert.equal(vmapBuf.readUInt16BE(8), 320);
 
-    const encVmapRel = `v/7c1bebf98598/${resenc.fileName(key, 'map/mega_cuuthien_thanhvuc.vmap')}`;
+    const encVmapRel = `v/7c1bebf98598/${resenc.fileName(key, 'map/custom_mega_honghoang.vmap')}`;
     const encVmapRes = await fetch(`${base}/cdn/${encVmapRel}`);
     assert.equal(encVmapRes.status, 200);
     const decVmap = resenc.decrypt(key, Buffer.from(await encVmapRes.arrayBuffer())).plain;
     assert.equal(decVmap.readUInt16BE(6), 320);
 
-    // 4. smallMap & 4-quadrant zone tiles (NW 0_0, NE 25_8, SW 7_28, SE 39_39) return 200 OK encrypted JPEGs!
+    // 4. Brand-new AI Wuxia .mappak smallMaps & zone tiles (both 160x160 and 320x320) return 200 OK encrypted JPEGs!
     for (const logical of [
-      'smallmap/mega_cuuthien_thanhvuc.jpg',
-      'data/map1/mega_cuuthien_thanhvuc/0_0.jpg',
-      'data/map1/mega_cuuthien_thanhvuc/25_8.jpg',
-      'data/map1/mega_cuuthien_thanhvuc/7_28.jpg',
-      'data/map1/mega_cuuthien_thanhvuc/39_39.jpg',
-      'data/map1/mega_tayvuc_dailuc/31_33.jpg',
-      'data/map1/mega_conluan_tienvuc/22_24.jpg',
-      'data/map1/mega_chienquoc_binhnguyen/35_19.jpg',
+      'smallmap/custom_viennguyet.jpg',
+      'smallmap/custom_vannguyet.jpg',
+      'smallmap/custom_vosong.jpg',
+      'smallmap/custom_lientram.jpg',
+      'smallmap/custom_mega_honghoang.jpg',
+      'smallmap/custom_mega_tayvuc.jpg',
+      'smallmap/custom_mega_conluan.jpg',
+      'smallmap/custom_mega_chienquoc.jpg',
+      'data/map1/custom_viennguyet/0_0.jpg',
+      'data/map1/custom_vannguyet/19_19.jpg',
+      'data/map1/custom_vosong/10_10.jpg',
+      'data/map1/custom_lientram/15_8.jpg',
+      'data/map1/custom_mega_honghoang/0_0.jpg',
+      'data/map1/custom_mega_honghoang/25_8.jpg',
+      'data/map1/custom_mega_honghoang/7_28.jpg',
+      'data/map1/custom_mega_honghoang/39_39.jpg',
+      'data/map1/custom_mega_tayvuc/31_33.jpg',
+      'data/map1/custom_mega_conluan/22_24.jpg',
+      'data/map1/custom_mega_chienquoc/35_19.jpg',
     ]) {
       const rel = resAssetFileName(key, logical);
       const r = await fetch(`${base}/cdn/${rel}`);

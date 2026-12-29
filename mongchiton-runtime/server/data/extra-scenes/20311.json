@@ -22,8 +22,8 @@
       "name": "Viên Nguyệt Chú Kiếm Sư",
       "nickname": "Thợ Rèn",
       "sceneId": 20311,
-      "x": 69,
-      "y": 78,
+      "x": 74,
+      "y": 81,
       "model": 233,
       "type": 3,
       "direction": 0,
@@ -57,7 +57,7 @@
       "icon": 2167
     }
   ],
-  "pathName": "yuanyueshanzhuangdiyiceng",
+  "pathName": "custom_viennguyet",
   "permitPvp": true,
   "trans": [
     {
