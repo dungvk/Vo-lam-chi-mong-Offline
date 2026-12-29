@@ -649,26 +649,7 @@ const STUDIO_JS = `
         ctx.lineTo(p.r * 0.1, p.r * 0.15);
         ctx.closePath();
         ctx.fill();
-      } else if (kind === "cosmic_nebula") {
-      p.y = randomY ? Math.random() * (vh || 720) : (p.tone === 2 ? -24 : Math.random() * (vh || 720));
-      p.vx = p.tone === 2 ? -(3.2 + Math.random() * 2.6) : (-0.28 + Math.random() * 0.56);
-      p.vy = p.tone === 2 ? (1.9 + Math.random() * 1.6) : (-0.25 + Math.random() * 0.5);
-      p.r = p.tone === 2 ? (16 + Math.random() * 20) : (1.8 + Math.random() * 2.8);
-      p.a = 0.48 + Math.random() * 0.46;
-      p.vr = 0.022;
-    } else if (kind === "primordial_chaos") {
-      p.vx = -0.45 + Math.random() * 0.9;
-      p.vy = -(0.65 + Math.random() * 1.25);
-      p.r = 2.4 + Math.random() * 3.2;
-      p.a = 0.52 + Math.random() * 0.42;
-      p.vr = 0.032;
-    } else if (kind === "underworld_soul") {
-      p.vx = -0.4 + Math.random() * 0.8;
-      p.vy = -(0.5 + Math.random() * 0.95);
-      p.r = 2.2 + Math.random() * 3.0;
-      p.a = 0.46 + Math.random() * 0.46;
-      p.vr = 0.026;
-    } else if (kind === "rose" || kind === "rose_storm") {
+      } else if (kind === "rose" || kind === "rose_storm") {
         ctx.rotate(p.rot);
         const colors = [
           "rgba(235,38,82," + p.a.toFixed(2) + ")",
@@ -1371,13 +1352,10 @@ const PATCHES = Object.freeze([
   // --- 6 Sects Expansion: Bạch Đà (party 5, Nữ) & Minh Giáo (party 6, Nam) ---
   { id: 'sect-login-defs', file: BUILD + 'chunk-DIDV7LM4.js', variant: 'readable',
     find: '    { id: 3, key: "gumu", name: "Cổ Mộ", headSet: 3, effect: 15, wenzi: { x: 304, y: 100 } },\n    { id: 4, key: "taohua", name: "Đào Hoa", headSet: 3, effect: 15, wenzi: { x: 304, y: 100 } },\n  ];',
-    replace: '    { id: 3, key: "gumu", name: "Cổ Mộ", headSet: 3, effect: 15, wenzi: { x: 304, y: 100 } },\n    { id: 4, key: "taohua", name: "Đào Hoa", headSet: 3, effect: 15, wenzi: { x: 304, y: 100 } },\n    { id: 5, key: "baituoshan", name: "Bạch Đà", headSet: 3, effect: 15, wenzi: { x: 304, y: 100 } },\n    { id: 6, key: "mingjiao", name: "Minh Giáo", headSet: 1, effect: 15, wenzi: { x: 464, y: 340 } },\n  ];' },
-  { id: 'sect-login-assets', file: BUILD + 'chunk-DIDV7LM4.js', variant: 'readable',
-    find: 'function E(a3) {\n  return a("ui.login.role." + a3);\n}',
-    replace: 'function E(a3) {\n  if (a3 === "mingjiao") {\n    let mk = (bd, bg1, bg2, fg) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="8" fill="url(#g)" stroke="${bd}" stroke-width="2"/><text x="130" y="34" text-anchor="middle" fill="${fg}" font-family="serif" font-weight="700" font-size="22">MINH GIÁO</text><text x="130" y="52" text-anchor="middle" fill="#ffd89b" font-family="sans-serif" font-size="11">NAM · THÁNH HỎA ĐAO</text></svg>`);\n    return { up: mk("#c68b38", "#3d120c", "#1b0705", "#f5d487"), over: mk("#ffd875", "#5a1b10", "#290a06", "#fff1c2"), down: mk("#ffe699", "#6e2213", "#320c07", "#ffffff") };\n  }\n  return a("ui.login.role." + a3);\n}' },
+    replace: '    { id: 3, key: "gumu", name: "Cổ Mộ", headSet: 3, effect: 15, wenzi: { x: 304, y: 100 } },\n    { id: 4, key: "taohua", name: "Đào Hoa", headSet: 3, effect: 15, wenzi: { x: 304, y: 100 } },\n    { id: 5, key: "baituoshan", name: "Bạch Đà", headSet: 3, effect: 15, wenzi: { x: 304, y: 100 } },\n    { id: 6, key: "mingjiao", name: "Minh Giáo", headSet: 1, effect: 15, wenzi: { x: 304, y: 100 } },\n  ];' },
   { id: 'sect-login-preview', file: BUILD + 'chunk-DIDV7LM4.js', variant: 'readable',
     find: 'function K(a3) {\n  return a2("/res/ui/xingxiang_" + a3 + ".png");\n}\nfunction W(a3) {\n  return a2("/res/ui/wenzi_" + a3 + ".png");\n}\nfunction Y(a3, a4) {\n  return a0("res/data/mc/denglu2/" + a3 + ".swf", a4 * 2 + 1);\n}',
-    replace: 'function K(a3) {\n  let fk = a3 === "baituoshan" ? "taohua" : a3 === "mingjiao" ? "quanzhen" : a3;\n  return a2("/res/ui/xingxiang_" + fk + ".png");\n}\nfunction W(a3) {\n  if (a3 === "baituoshan" || a3 === "mingjiao") {\n    let t1 = a3 === "baituoshan" ? "BẠCH" : "MINH", t2 = a3 === "baituoshan" ? "ĐÀ" : "GIÁO", c = a3 === "baituoshan" ? "#9ff5d1" : "#ffb978";\n    return "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="35" height="90" viewBox="0 0 35 90"><rect x="2" y="2" width="31" height="86" rx="6" fill="rgba(18,12,8,0.78)" stroke="${c}" stroke-width="1.4"/><text x="17.5" y="38" text-anchor="middle" fill="${c}" font-family="serif" font-weight="700" font-size="11">${t1}</text><text x="17.5" y="64" text-anchor="middle" fill="#fff2c6" font-family="serif" font-weight="700" font-size="12">${t2}</text></svg>`);\n  }\n  return a2("/res/ui/wenzi_" + a3 + ".png");\n}\nfunction Y(a3, a4) {\n  let fk = a3 === "baituoshan" ? "taohua" : a3 === "mingjiao" ? "quanzhen" : a3;\n  return a0("res/data/mc/denglu2/" + fk + ".swf", a4 * 2 + 1);\n}' },
+    replace: 'function K(a3) {\n  return a2("/res/ui/xingxiang_" + a3 + ".png");\n}\nfunction W(a3) {\n  return a2("/res/ui/wenzi_" + a3 + ".png");\n}\nfunction Y(a3, a4) {\n  let fk = a3 === "baituoshan" ? "taohua" : a3 === "mingjiao" ? "quanzhen" : a3;\n  return a0("res/data/mc/denglu2/" + fk + ".swf", a4 * 2 + 1);\n}' },
   { id: 'sect-login-classic-rows', file: BUILD + 'chunk-DIDV7LM4.js', variant: 'readable',
     find: 'list: { x: 700, y: 39, rowH: 70, w: 260, h: 66 },',
     replace: 'list: { x: 700, y: 34, rowH: 58, w: 260, h: 56 },' },
@@ -1390,10 +1368,10 @@ const PATCHES = Object.freeze([
   { id: 'sect-create-css', file: 'v/7c1bebf98598/css/m/nhan-vat.css',
     find: '.mv-phai--gumu.is-chon{background-image:var(--mk-i-nv-ps-gumu)}',
     replace: '.mv-phai--gumu.is-chon{background-image:var(--mk-i-nv-ps-gumu)}' +
-      `.mv-phai--baituoshan{background-image:url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f3430"/><stop offset="100%" stop-color="#081a18"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="7" fill="url(#bg)" stroke="#53b89e" stroke-width="2"/><rect x="7" y="7" width="246" height="52" rx="5" fill="none" stroke="rgba(167,243,208,0.28)" stroke-width="1"/><text x="130" y="34" text-anchor="middle" fill="#c9fff0" font-family="serif" font-weight="700" font-size="22" letter-spacing="1.5">BẠCH ĐÀ</text><text x="130" y="51" text-anchor="middle" fill="#8de3c7" font-family="sans-serif" font-weight="600" font-size="11">NỮ · LINH XÀ PHIẾN</text></svg>')}")}` +
-      `.mv-phai--baituoshan.is-chon{background-image:url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#19594f"/><stop offset="100%" stop-color="#0d2c28"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="7" fill="url(#bg)" stroke="#ffd978" stroke-width="2.5"/><rect x="7" y="7" width="246" height="52" rx="5" fill="none" stroke="rgba(255,230,150,0.55)" stroke-width="1.2"/><text x="130" y="34" text-anchor="middle" fill="#fff5cc" font-family="serif" font-weight="800" font-size="22" letter-spacing="1.5">BẠCH ĐÀ</text><text x="130" y="51" text-anchor="middle" fill="#ffe18c" font-family="sans-serif" font-weight="700" font-size="11">★ NỮ · LINH XÀ PHIẾN ★</text></svg>')}")}` +
-      `.mv-phai--mingjiao{background-image:url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#45150d"/><stop offset="100%" stop-color="#1e0805"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="7" fill="url(#bg)" stroke="#cf7838" stroke-width="2"/><rect x="7" y="7" width="246" height="52" rx="5" fill="none" stroke="rgba(255,190,120,0.28)" stroke-width="1"/><text x="130" y="34" text-anchor="middle" fill="#ffe0b2" font-family="serif" font-weight="700" font-size="22" letter-spacing="1.5">MINH GIÁO</text><text x="130" y="51" text-anchor="middle" fill="#ffb870" font-family="sans-serif" font-weight="600" font-size="11">NAM · THÁNH HỎA ĐAO</text></svg>')}")}` +
-      `.mv-phai--mingjiao.is-chon{background-image:url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#702212"/><stop offset="100%" stop-color="#330d07"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="7" fill="url(#bg)" stroke="#ffe07d" stroke-width="2.5"/><rect x="7" y="7" width="246" height="52" rx="5" fill="none" stroke="rgba(255,232,155,0.6)" stroke-width="1.2"/><text x="130" y="34" text-anchor="middle" fill="#fff7d6" font-family="serif" font-weight="800" font-size="22" letter-spacing="1.5">MINH GIÁO</text><text x="130" y="51" text-anchor="middle" fill="#ffe38e" font-family="sans-serif" font-weight="700" font-size="11">★ NAM · THÁNH HỎA ĐAO ★</text></svg>')}")}` +
+      '.mv-phai--baituoshan{background-image:url("/cdn/art/program526/skin/loginui.tse/ui.login.role.baituoshan.up.png");background-size:100% 100%}' +
+      '.mv-phai--baituoshan.is-chon,.mv-phai--baituoshan:hover{background-image:url("/cdn/art/program526/skin/loginui.tse/ui.login.role.baituoshan.over.png");background-size:100% 100%}' +
+      '.mv-phai--mingjiao{background-image:url("/cdn/art/program526/skin/loginui.tse/ui.login.role.mingjiao.up.png");background-size:100% 100%}' +
+      '.mv-phai--mingjiao.is-chon,.mv-phai--mingjiao:hover{background-image:url("/cdn/art/program526/skin/loginui.tse/ui.login.role.mingjiao.over.png");background-size:100% 100%}' +
       '.lg-fig-body{transition:filter .25s ease}.lg-fig-effect{transition:filter .25s ease}' +
       '.lg-fig-body[data-sect="shaolin"]{filter:drop-shadow(0 0 18px rgba(255,196,64,.55))}' +
       '.lg-fig-body[data-sect="quanzhen"]{filter:drop-shadow(0 0 18px rgba(96,215,255,.55))}' +
@@ -1418,7 +1396,7 @@ const PATCHES = Object.freeze([
     replace: 'Kt = ["", "Thiếu Lâm", "Toàn Chân", "Cổ Mộ", "Đào Hoa", "Bạch Đà", "Minh Giáo"],' },
   { id: 'sect-team-hud', file: BUILD + 'chunk-TTMNW7ZS.js', variant: 'readable',
     find: '    3: "ui.login.select.char.ico.gumu",\n    4: "ui.login.select.char.ico.taohua",\n  }),\n  h = Object.freeze({ 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa" });',
-    replace: '    3: "ui.login.select.char.ico.gumu",\n    4: "ui.login.select.char.ico.taohua",\n    5: "ui.login.select.char.ico.baituoshan",\n  }),\n  h = Object.freeze({ 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa", 5: "Bạch Đà", 6: "Minh Giáo" });' },
+    replace: '    3: "ui.login.select.char.ico.gumu",\n    4: "ui.login.select.char.ico.taohua",\n    5: "ui.login.select.char.ico.baituoshan",\n    6: "ui.login.select.char.ico.mingjiao",\n  }),\n  h = Object.freeze({ 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa", 5: "Bạch Đà", 6: "Minh Giáo" });' },
   { id: 'sect-power-dict', file: BUILD + 'chunk-E7IVD3HZ.js', variant: 'readable',
     find: '    古墓: "Cổ Mộ",\n    桃花: "Đào Hoa",',
     replace: '    古墓: "Cổ Mộ",\n    桃花: "Đào Hoa",\n    白驼: "Bạch Đà",\n    明教: "Minh Giáo",' },
