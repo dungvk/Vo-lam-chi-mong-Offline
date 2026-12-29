@@ -22,8 +22,8 @@
       "name": "Vân Cung Thần Tượng",
       "nickname": "Thợ Rèn",
       "sceneId": 20312,
-      "x": 69,
-      "y": 84,
+      "x": 74,
+      "y": 81,
       "model": 233,
       "type": 3,
       "direction": 0,
@@ -35,8 +35,8 @@
       "name": "Vân Thường Tiên Nữ",
       "nickname": "Gấm Vóc",
       "sceneId": 20312,
-      "x": 90,
-      "y": 78,
+      "x": 86,
+      "y": 81,
       "model": 135,
       "type": 3,
       "direction": 0,
@@ -48,8 +48,8 @@
       "name": "Thiên Cung Đan Tôn",
       "nickname": "Tạp Hóa",
       "sceneId": 20312,
-      "x": 88,
-      "y": 95,
+      "x": 80,
+      "y": 85,
       "model": 143,
       "type": 3,
       "direction": 0,
@@ -57,7 +57,7 @@
       "icon": 2167
     }
   ],
-  "pathName": "yuanyueshanzhuangdierceng",
+  "pathName": "custom_vannguyet",
   "permitPvp": true,
   "trans": [
     {
