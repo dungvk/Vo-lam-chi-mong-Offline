@@ -46,7 +46,23 @@ const ORB_PRESETS = Object.freeze([
   { index: 3, key: 'tam_tai', orbs: [10610, 10610, 10610], aura: 0, name: 'Tam Tài Thần Châu (3 Châu xoay 360°)', minLevel: 150, minReinc: 1, costLocked: 300 },
   { index: 4, key: 'chan_long', orbs: [10610, 2880, 10610], aura: 2882, name: 'Tam Châu + Hào Quang Chân Long', minLevel: 180, minReinc: 2, costLocked: 600 },
   { index: 5, key: 'tran_phap', orbs: [10610, 10610, 10610], aura: 2879, name: 'Tam Châu + Quang Hoàn Trận Pháp', minLevel: 200, minReinc: 4, costLocked: 900 },
+  { index: 6, key: 'mon_phai', sectDynamic: true, orbs: [10610, 2880], aura: 2879, name: 'Hào Quang Bản Mệnh 6 Phái (Tự đổi theo Phái)', minLevel: 1, minReinc: 0, costLocked: 0 },
+  { index: 7, key: 'phat_quang', orbs: [2880, 10610, 2880], aura: 2882, name: 'Phật Quang Kim Cang Trận (Thiếu Lâm)', minLevel: 30, minReinc: 0, costLocked: 0 },
+  { index: 8, key: 'thai_cuc', orbs: [10610, 10610, 10610], aura: 2879, name: 'Thái Cực Bát Quái Kiếm Trận (Toàn Chân)', minLevel: 30, minReinc: 0, costLocked: 0 },
+  { index: 9, key: 'han_bang', orbs: [10610, 2881], aura: 10309, name: 'Ngọc Nữ Hàn Băng Quang (Cổ Mộ)', minLevel: 30, minReinc: 0, costLocked: 0 },
+  { index: 10, key: 'lac_anh', orbs: [2880, 2881], aura: 10314, name: 'Bích Hải Lạc Anh Trận (Đào Hoa)', minLevel: 30, minReinc: 0, costLocked: 0 },
+  { index: 11, key: 'linh_xa', orbs: [2881, 10610, 2881], aura: 10170, name: 'Tây Vực Linh Xà Huyễn Trận (Bạch Đà)', minLevel: 1, minReinc: 0, costLocked: 0 },
+  { index: 12, key: 'thanh_hoa', orbs: [2880, 2880, 10610], aura: 10313, name: 'Quang Minh Thánh Hỏa Trận (Minh Giáo)', minLevel: 1, minReinc: 0, costLocked: 0 },
 ]);
+
+const SECT_AURAS = Object.freeze({
+  1: { party: 1, sectName: 'Thiếu Lâm', name: 'Phật Quang Kim Cang Trận', aura: 2882, orbs: [2880, 10610, 2880], presetIndex: 7 },
+  2: { party: 2, sectName: 'Toàn Chân', name: 'Thái Cực Bát Quái Kiếm Trận', aura: 2879, orbs: [10610, 10610, 10610], presetIndex: 8 },
+  3: { party: 3, sectName: 'Cổ Mộ', name: 'Ngọc Nữ Hàn Băng Quang', aura: 10309, orbs: [10610, 2881], presetIndex: 9 },
+  4: { party: 4, sectName: 'Đào Hoa', name: 'Bích Hải Lạc Anh Trận', aura: 10314, orbs: [2880, 2881], presetIndex: 10 },
+  5: { party: 5, sectName: 'Bạch Đà', name: 'Tây Vực Linh Xà Huyễn Trận', aura: 10170, orbs: [2881, 10610, 2881], presetIndex: 11 },
+  6: { party: 6, sectName: 'Minh Giáo', name: 'Quang Minh Thánh Hỏa Trận', aura: 10313, orbs: [2880, 2880, 10610], presetIndex: 12 },
+});
 
 const CATEGORIES = Object.freeze({
   costume: { field: 'costume', label: 'Cẩm Y Thời Trang', cmd: 'ao', list: COSTUMES },
@@ -113,9 +129,19 @@ function applyLooks(role, look) {
   const orbMode = w && typeof w.orbs === 'number' ? w.orbs : -1;
   let orbs = [];
   let aura = 0;
+  let forceAuraOverride = false;
   if (orbMode > 0 && ORB_PRESETS[orbMode]) {
-    orbs = ORB_PRESETS[orbMode].orbs;
-    aura = ORB_PRESETS[orbMode].aura;
+    const preset = ORB_PRESETS[orbMode];
+    if (preset.sectDynamic) {
+      const sa = SECT_AURAS[role.party | 0] || SECT_AURAS[1];
+      orbs = sa.orbs;
+      aura = sa.aura;
+      forceAuraOverride = true;
+    } else {
+      orbs = preset.orbs;
+      aura = preset.aura;
+      forceAuraOverride = orbMode >= 6;
+    }
   } else if (orbMode === -1 && (role.reincarnation | 0) > 0) {
     const rc = role.reincarnation | 0;
     if (rc >= 6) {
@@ -132,7 +158,7 @@ function applyLooks(role, look) {
   for (let i = 0; i < orbs.length && i < 3; i++) {
     setLook(look, orbKinds[i], orbs[i]);
   }
-  if (aura > 0 && !look.some(e => e.kind === 6)) {
+  if (aura > 0 && (forceAuraOverride || !look.some(e => e.kind === 6))) {
     setLook(look, 6, aura);
   }
   return look;
@@ -237,7 +263,7 @@ function describeSummary(role) {
     ` • Áo Cẩm Y (/ngoaitrang ao <0..8>): ${fmtList('costume', COSTUMES, w.costume)}`,
     ` • Thần Binh (/ngoaitrang vk <0..5>): ${fmtList('weapon', WEAPONS, w.weapon)}`,
     ` • Đeo Lưng (/ngoaitrang lung <0..5>): ${fmtList('back', BACKS, w.back)}`,
-    ` • Linh Châu 360° (/ngoaitrang chau <0..5>, đang bật: ${orbActive}): ${fmtList('orbs', ORB_PRESETS, w.orbs)}`,
+    ` • Linh Châu & Hào Quang Phái (/ngoaitrang chau <0..12> hoặc /haoquang [phai|1..6|tat], đang bật: ${orbActive}): ${fmtList('orbs', ORB_PRESETS, w.orbs)}`,
     ` • Phối nhanh: /ngoaitrang ngau (Phối ngẫu nhiên cực phẩm) · /ngoaitrang macdinh (Về trang bị gốc)`,
   ];
 }
@@ -247,6 +273,7 @@ module.exports = {
   WEAPONS,
   BACKS,
   ORB_PRESETS,
+  SECT_AURAS,
   CATEGORIES,
   HOA_SON_CARRIER_MODELS,
   ensureWardrobe,

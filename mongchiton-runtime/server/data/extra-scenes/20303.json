@@ -1,0 +1,73 @@
+{
+  "bgSound": "9908",
+  "h": 88,
+  "id": 20303,
+  "name": "Thiếu Lâm Đạt Ma Viện",
+  "npcs": [
+    {
+      "id": 93031,
+      "name": "Phương Trượng Huyền Từ",
+      "nickname": "",
+      "sceneId": 20303,
+      "x": 69,
+      "y": 40,
+      "model": 288,
+      "type": 2,
+      "direction": 0,
+      "talk": "Thiên hạ võ công xuất Thiếu Lâm! Đạt Ma Viện là nơi rèn luyện Dịch Cân Kinh và Phật Quang Kim Cang!",
+      "icon": 2124
+    },
+    {
+      "id": 93032,
+      "name": "Thủ Tọa La Hán Đường",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20303,
+      "x": 72,
+      "y": 40,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thừa Thiền Côn và Phục Ma Giáp của Thiếu Lâm đều lưu giữ tại binh khí viện này!",
+      "icon": 2163
+    },
+    {
+      "id": 93033,
+      "name": "Tàng Kinh Các Tăng Nhân",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20303,
+      "x": 62,
+      "y": 45,
+      "model": 293,
+      "type": 3,
+      "direction": 0,
+      "talk": "Kinh thư võ học 6 đại môn phái và linh đan diệu dược đều được trân tàng nơi đây!",
+      "icon": 2152
+    }
+  ],
+  "pathName": "cangjinggeshangceng",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94031,
+      "x": 37,
+      "y": 62,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    },
+    {
+      "id": 94032,
+      "x": 101,
+      "y": 33,
+      "target": 20302,
+      "targetName": "Quang Minh Đỉnh"
+    },
+    {
+      "id": 94033,
+      "x": 108,
+      "y": 62,
+      "target": 20305,
+      "targetName": "Hoàng Thành Lễ Hội Đài"
+    }
+  ],
+  "w": 144
+}

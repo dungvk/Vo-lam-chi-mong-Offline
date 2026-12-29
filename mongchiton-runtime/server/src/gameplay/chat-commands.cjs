@@ -6,6 +6,7 @@ const { itemDefinitions, qualityOf } = require('./inventory.cjs');
 const { fold } = require('./economy-wire.cjs');
 const wardrobe = require('./wardrobe.cjs');
 const appearance = require('./appearance.cjs');
+const extraMaps = require('./extra-maps.cjs');
 
 const DUEL_GREETINGS = [
   'Hảo hán có nhã hứng tỷ thí, tại hạ xin lĩnh giáo cao chiêu!',
@@ -397,6 +398,161 @@ module.exports = function createChatCommands({
     echo(ws, '【Tủ Ngoại Trang】', res.message);
   }
 
+  function canSafeTeleport(ws, tag = '【Truyền Tống】') {
+    const r = ws.role;
+    const t = now();
+    if ((r.combat?.hp ?? 1) <= 0) {
+      echo(ws, tag, 'Nhân vật đang tử vong — hãy Hồi sinh trước khi truyền tống bản đồ.');
+      return false;
+    }
+    if ((r.combat?.pvpUntil || 0) > t && !gameplay.duel.inDuel(ws)) {
+      echo(ws, tag, 'Đang trong giao tranh PK, không thể truyền tống bản đồ lúc này.');
+      return false;
+    }
+    if (gameplay.waveTrial?.inTrial?.(ws)) gameplay.waveTrial.leave(ws, { silent: true });
+    if (gameplay.duel.inDuel(ws)) gameplay.duel.logout(ws);
+    gameplay.meditation.stop(ws);
+    gameplay.auto.stop(ws);
+    gameplay.jump.stop(ws);
+    return true;
+  }
+
+  function handleBandoCommand(ws, arg) {
+    const r = ws.role;
+    const raw = String(arg || '').trim();
+    if (!raw || ['list', 'xem', 'info', 'ds'].includes(raw.toLowerCase())) {
+      echo(ws, '【Bản Đồ & Thánh Địa】', extraMaps.describeMaps(r.scene));
+      return;
+    }
+    const dest = extraMaps.resolveDestination(raw);
+    const sc = dest ? scenes.get(dest.id) : findSceneByArg(raw);
+    if (!sc) {
+      echo(ws, '【Bản Đồ & Thánh Địa】', [
+        `Không tìm thấy thánh địa hoặc bản đồ "${raw}".`,
+        ...extraMaps.describeMaps(r.scene),
+      ]);
+      return;
+    }
+    if (!canSafeTeleport(ws, '【Bản Đồ & Thánh Địa】')) return;
+    if (!transfer || !transfer(ws, sc.id)) {
+      echo(ws, '【Bản Đồ & Thánh Địa】', `Không thể truyền tống tới ${sc.name} lúc này.`);
+      return;
+    }
+    save();
+    send(ws, 117, w => w.u32(r.id));
+    echo(
+      ws,
+      '【Bản Đồ & Thánh Địa】',
+      dest
+        ? `⚡ Đã phi thân tới 【${dest.name}】 (${dest.sectLabel} · Cấp ${dest.recLevel} · ${dest.theme})!`
+        : `⚡ Đã truyền tống tới bản đồ 【${sc.name}】 (#${sc.id})!`,
+    );
+  }
+
+  function handleHaoQuangCommand(ws, args) {
+    const r = ws.role;
+    const sub = fold(String(args.join(' ') || '').trim()).replace(/\s+/g, '');
+    let targetIdx = 6; // Mặc định: Hào Quang Bản Mệnh 6 Phái (tự đổi theo môn phái hiện tại)
+    if (['tat', 'off', '0', 'macdinh', 'reset'].includes(sub)) {
+      targetIdx = 0;
+    } else if (!sub || ['phai', 'monphai', 'banmenh', 'bat', 'on', 'auto'].includes(sub)) {
+      targetIdx = 6;
+    } else if (['1', 'thieulam', 'tl', 'phatquang'].includes(sub)) {
+      targetIdx = 7;
+    } else if (['2', 'toanchan', 'tc', 'thaicuc'].includes(sub)) {
+      targetIdx = 8;
+    } else if (['3', 'como', 'cm', 'hanbang'].includes(sub)) {
+      targetIdx = 9;
+    } else if (['4', 'daohoa', 'dh', 'lacanh'].includes(sub)) {
+      targetIdx = 10;
+    } else if (['5', 'bachda', 'bd', 'linhxa'].includes(sub)) {
+      targetIdx = 11;
+    } else if (['6', 'minhgiao', 'mg', 'thanhhoa'].includes(sub)) {
+      targetIdx = 12;
+    } else {
+      const direct = wardrobe.selectOption(r, 'orbs', args.join(' '));
+      if (direct.ok) {
+        if (direct.unlockedNow) gameplay.inventory.wallet(ws);
+        save();
+        broadcastLook(ws);
+        send(ws, 117, w => w.u32(r.id));
+      }
+      echo(ws, '【Hào Quang Môn Phái】', direct.message);
+      return;
+    }
+    const res = wardrobe.selectOption(r, 'orbs', String(targetIdx));
+    if (res.ok) {
+      save();
+      broadcastLook(ws);
+      if (targetIdx > 0) send(ws, 117, w => w.u32(r.id));
+    }
+    const sa = wardrobe.SECT_AURAS[r.party | 0] || wardrobe.SECT_AURAS[1];
+    echo(
+      ws,
+      '【Hào Quang Môn Phái】',
+      targetIdx === 6
+        ? `☯️ Đã kích hoạt 【Hào Quang Bản Mệnh — ${sa.name}】 (${sa.sectName})! Khi đổi phái hào quang sẽ tự động biến hóa theo môn phái mới.`
+        : res.message,
+    );
+  }
+
+  function handleSuKienCommand(ws, arg) {
+    const r = ws.role;
+    const we = gameplay.worldEvents?.status?.();
+    const sub = String(arg || '').trim().toLowerCase();
+    const ev = we?.activeEvent;
+    const golden = we?.goldenBosses || [];
+    if (['tp', 'go', 'bay', 'thamchien', 'join'].includes(sub)) {
+      const targetScene = ev?.primaryScene || golden[0]?.sceneId || 20305;
+      const sc = scenes.get(targetScene);
+      if (!sc) {
+        echo(ws, '【Sự Kiện Giang Hồ】', 'Hiện chưa xác định được tọa độ chiến trường sự kiện.');
+        return;
+      }
+      if (!canSafeTeleport(ws, '【Sự Kiện Giang Hồ】')) return;
+      if (!transfer || !transfer(ws, sc.id)) {
+        echo(ws, '【Sự Kiện Giang Hồ】', `Không thể dịch chuyển tới ${sc.name} lúc này.`);
+        return;
+      }
+      if (golden.length > 0 && !ev && golden[0].sceneId === sc.id) {
+        const grid = collision?.maps?.get(sc.id);
+        const gx = Math.max(2, Math.min(sc.w - 3, golden[0].x + 2));
+        const gy = Math.max(2, Math.min(sc.h - 3, golden[0].y + 2));
+        if (!grid || !grid.solid(gx, gy)) {
+          r.x = gx;
+          r.y = gy;
+          send(ws, 102, w => w.i32(r.scene).i16(r.x).i16(r.y).u8(0));
+        }
+      }
+      save();
+      send(ws, 117, w => w.u32(r.id));
+      echo(
+        ws,
+        '【Sự Kiện Giang Hồ】',
+        ev
+          ? `🎆 Đã phi thân tham chiến 【${ev.name}】 tại [${sc.name}] (+${Math.round((ev.expBonus || 0) * 100)}% EXP · còn ${Math.ceil((ev.secondsLeft || 0) / 60)} phút)!`
+          : `🔥 Đã phi thân săn BOSS Hoàng Kim tại [${sc.name}]!`,
+      );
+      return;
+    }
+
+    const lines = [];
+    if (ev) {
+      const mins = Math.max(1, Math.ceil((ev.secondsLeft || 0) / 60));
+      const mapList = (ev.scenes || []).map(s => s.name).join(', ') || ev.primaryMap;
+      lines.push(`🎆 【${ev.badge}】 ${ev.name} — Bản đồ: ${mapList} · +${Math.round((ev.expBonus || 0) * 100)}% EXP · Còn ${mins} phút (${ev.aliveCount} mục tiêu).`);
+      lines.push(`   ${ev.desc}`);
+    } else {
+      lines.push('🎆 Hiện đang giữa hai đợt Sự Kiện Thế Giới — gõ /bando 5 để tới Hoàng Thành Lễ Hội Đài ngắm pháo hoa!');
+    }
+    if (golden.length > 0) {
+      lines.push(`🔥 BOSS Hoàng Kim đang giáng thế (${golden.length}): ` +
+        golden.slice(0, 4).map(b => `${b.name} tại ${b.map || '#' + b.sceneId} (${b.x}:${b.y})`).join(' · '));
+    }
+    lines.push('👉 Gõ /sukien tp để truyền tống tức thì tới tâm điểm Sự Kiện / BOSS Hoàng Kim!');
+    echo(ws, '【Sự Kiện Giang Hồ】', lines);
+  }
+
   function handleLiantiCommand(ws) {
     if (!gameplay.lianti) {
       echo(ws, '【Rèn Luyện】', 'Hệ thống Rèn Luyện Nhục Thân chưa khả dụng.');
@@ -651,12 +807,25 @@ module.exports = function createChatCommands({
 
     if (['help', '?', 'lenh'].includes(cmd)) {
       const lines = [
+        '🗺️ Bản đồ mới & Sự kiện: /bando [1..9|bachda|quangminh|thieulam|conluan|hoangthanh] (5 Map Mới) · /sukien [tp] · /haoquang [phai|1..6|tat]',
         '🎨 Đồ họa & Ngoại trang: /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] · /tanghoa <tên> [sl] (Mưa Hoa Hồng) · /doiten <tên_mới>',
         '☯️ Môn phái & Cảnh giới: /doiphai [1..6|bachda|minhgiao] (6 phái Nam/Nữ) · /luyenthe · /doco [nop|npc] · /chuyensinh · /truyna · /thiluyen',
         '📜 Luyện công & PK: /maxskill · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
       ];
       if (isGm) lines.push('⚡ Máy chủ Local/GM: gõ /gm để xem bộ lệnh GM (/nap, /item, /level, /tp, /x2, /clone, /summonboss).');
       echo(ws, '【Cẩm Nang】', lines);
+      return true;
+    }
+    if (['bando', 'map', 'maps', 'thanhdia', 'dichchuyen'].includes(cmd)) {
+      handleBandoCommand(ws, args.join(' '));
+      return true;
+    }
+    if (['haoquang', 'quanghoan', 'aura'].includes(cmd)) {
+      handleHaoQuangCommand(ws, args);
+      return true;
+    }
+    if (['sukien', 'event', 'lehoi'].includes(cmd)) {
+      handleSuKienCommand(ws, args[0]);
       return true;
     }
     if (['tanthu', 'quatanthu', 'newbie'].includes(cmd)) {

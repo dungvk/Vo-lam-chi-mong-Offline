@@ -1,0 +1,99 @@
+{
+  "bgSound": "9915",
+  "h": 160,
+  "id": 20301,
+  "name": "Bạch Đà Sơn Trang",
+  "npcs": [
+    {
+      "id": 93011,
+      "name": "Bạch Đà Sơn Chủ",
+      "nickname": "",
+      "sceneId": 20301,
+      "x": 80,
+      "y": 77,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Linh xà xuất động, vạn độc quy tâm! Đệ tử Bạch Đà Sơn tuy là nữ nhi nhưng phiến pháp uy chấn Tây Vực!",
+      "icon": 2825
+    },
+    {
+      "id": 93012,
+      "name": "Âu Dương Thiếu Chủ",
+      "nickname": "",
+      "sceneId": 20301,
+      "x": 85,
+      "y": 80,
+      "model": 292,
+      "type": 2,
+      "direction": 0,
+      "talk": "Huyễn Cổ Phiến và Vạn Xà Phệ Hồn chính là tuyệt học trấn phái của Bạch Đà Sơn Trang!",
+      "icon": 2149
+    },
+    {
+      "id": 93013,
+      "name": "Thiết Tượng Tây Vực",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20301,
+      "x": 74,
+      "y": 83,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thần phiến Bạch Đà từ cấp 1 đến cấp 120 đều do chính tay ta rèn đúc!",
+      "icon": 2163
+    },
+    {
+      "id": 93014,
+      "name": "Cẩm Y Phường Bạch Đà",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20301,
+      "x": 77,
+      "y": 86,
+      "model": 299,
+      "type": 3,
+      "direction": 0,
+      "talk": "Lụa trắng Tây Vực dệt nên Thiên Xà Cẩm Y vừa thanh thoát vừa bất xâm vạn độc!",
+      "icon": 2173
+    },
+    {
+      "id": 93015,
+      "name": "Độc Dược Các",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20301,
+      "x": 86,
+      "y": 85,
+      "model": 295,
+      "type": 3,
+      "direction": 0,
+      "talk": "Bí kíp Bạch Đà, Bùa Đổi Môn Phái và linh dược Tây Vực đều có đủ tại đây!",
+      "icon": 2160
+    }
+  ],
+  "pathName": "wanshoushanzhuang",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94011,
+      "x": 40,
+      "y": 112,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    },
+    {
+      "id": 94012,
+      "x": 119,
+      "y": 51,
+      "target": 20302,
+      "targetName": "Quang Minh Đỉnh"
+    },
+    {
+      "id": 94013,
+      "x": 132,
+      "y": 99,
+      "target": 20304,
+      "targetName": "Côn Luân Băng Tuyết Cốc"
+    }
+  ],
+  "w": 160
+}

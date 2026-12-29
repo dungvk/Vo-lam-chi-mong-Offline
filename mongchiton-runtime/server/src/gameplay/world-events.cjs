@@ -43,8 +43,21 @@ module.exports = function createWorldEvents({
   let lastBonfireTickAt = 0;
   let lastGuardKneelAt = 0;
   let lastTalkTickAt = 0;
+  let spectacleSeq = 1;
+  let lastSpectacleLabel = '';
 
   const continuousBosses = new Map(); // entityId -> actor
+
+  function emitSceneSpectacle(sceneIds, label = '') {
+    spectacleSeq++;
+    if (label) lastSpectacleLabel = label;
+    const set = Array.isArray(sceneIds) && sceneIds.length ? new Set(sceneIds) : null;
+    for (const peer of clients || []) {
+      if (peer.isBot || !peer.ready || !peer.role?.id) continue;
+      if (set && !set.has(peer.role.scene)) continue;
+      send(peer, 117, w => w.u32(peer.role.id));
+    }
+  }
 
   function randInt(min, max) {
     return min + Math.floor(Math.random() * (max - min + 1));
@@ -249,9 +262,10 @@ module.exports = function createWorldEvents({
 
     if (spec.key === 'mongol_siege') {
       triggerGuardKneel('Khẩn cấp! Đại quân Mông Cổ công thành, thỉnh cầu quần hùng bảo vệ Tương Dương!', 8000);
-    } else if (spec.key === 'bonfire_feast') {
-      triggerGuardKneel('Cung nghênh chư vị Anh Hùng Chí Tôn dự Đại Yến Tiệc Tương Dương!', 8000);
+    } else if (spec.key === 'bonfire_feast' || spec.key === 'sect_tournament') {
+      triggerGuardKneel('Cung nghênh chư vị Anh Hùng Chí Tôn dự Đại Hội Võ Lâm & Đại Yến Hoàng Gia!', 8000);
     }
+    emitSceneSpectacle(spec.scenes || [20002], spec.name);
     return status();
   }
 
@@ -354,6 +368,7 @@ module.exports = function createWorldEvents({
     if (d.isBoss && killerWs?.role) {
       const mapName = scenes.get(d.entity?.scene)?.name || '';
       broadcast(`【Uy Chấn Giang Hồ】Đại hiệp [${killerWs.role.name}] tại [${mapName}] đã kết liễu ${d.name}, đoạt đại lễ bao Hoàng Kim!`);
+      emitSceneSpectacle([d.entity?.scene || killerWs.role.scene], `Chiến tích hạ ${d.name}`);
     }
 
     // If all combat mobs of the active map event were cleared before timer ends (except bonfire), spawn a reinforcement wave!
@@ -484,11 +499,17 @@ module.exports = function createWorldEvents({
         level: b.level,
         hp: b.hp,
       })),
+      spectacleSeq,
+      lastSpectacleLabel,
       activeEvent: activeEvent ? {
         key: activeEvent.spec.key,
         name: activeEvent.spec.name,
         badge: activeEvent.spec.badge,
         desc: activeEvent.spec.desc,
+        expBonus: activeEvent.spec.expBonus || 0,
+        primaryScene: (activeEvent.spec.scenes || [])[0] || 20002,
+        primaryMap: scenes.get((activeEvent.spec.scenes || [])[0] || 20002)?.name || 'Tương Dương',
+        scenes: (activeEvent.spec.scenes || []).map(id => ({ id, name: scenes.get(id)?.name || `#${id}` })),
         aliveCount: activeEvent.entities.size,
         secondsLeft: Math.max(0, Math.ceil((activeEvent.endsAt - t) / 1000)),
       } : null,

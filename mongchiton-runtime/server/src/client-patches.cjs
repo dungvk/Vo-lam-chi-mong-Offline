@@ -35,8 +35,8 @@ const STUDIO_CSS = [
   '.vl-wm-title{ font-size:13px;font-weight:800;color:#ffe294;letter-spacing:.03em }',
   '.vl-wm-close{ width:24px;height:24px;border:1px solid rgba(212,168,67,.45);border-radius:6px;background:rgba(45,28,12,.85);color:#f5d680;font-size:13px;font-weight:700;cursor:pointer }',
   '.vl-wm-close:hover{ background:#7a3b18;color:#fff }',
-  '.vl-wm-tabs{ display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px 12px 6px }',
-  '.vl-wm-tab{ height:27px;border:1px solid rgba(190,148,58,.4);border-radius:6px;background:rgba(34,23,10,.85);color:#d8c7a0;font-size:11px;font-weight:700;cursor:pointer }',
+  '.vl-wm-tabs{ display:grid;grid-template-columns:repeat(6,1fr);gap:4px;padding:8px 12px 6px }',
+  '.vl-wm-tab{ height:27px;padding:0 3px;border:1px solid rgba(190,148,58,.4);border-radius:6px;background:rgba(34,23,10,.85);color:#d8c7a0;font-size:10.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer }',
   '.vl-wm-tab.is-on{ background:linear-gradient(180deg,#8c5e12,#523507);border-color:#ffe49c;color:#fff8e0;box-shadow:0 0 10px rgba(245,214,128,.25) }',
   '.vl-wm-grid{ display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:6px 12px 10px;overflow-y:auto;max-height:52vh }',
   '.vl-wm-card{ display:flex;flex-direction:column;justify-content:space-between;gap:5px;padding:8px 9px;border:1px solid rgba(190,148,58,.32);border-radius:8px;background:rgba(32,22,11,.78);transition:border-color .15s,background .15s,transform .12s }',
@@ -47,6 +47,24 @@ const STUDIO_CSS = [
   '.vl-wm-wear{ height:22px;padding:0 9px;border:1px solid rgba(235,190,92,.6);border-radius:5px;background:linear-gradient(180deg,#7a5310,#492f06);color:#fff5d6;font-size:11px;font-weight:700;cursor:pointer }',
   '.vl-wm-wear:hover{ background:linear-gradient(180deg,#9c6b16,#613f09);border-color:#fff0b3 }',
   '.vl-wm-foot{ display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px 10px;border-top:1px solid rgba(212,168,67,.25);background:rgba(16,11,5,.7) }',
+  '.vl-sect-hud{ position:absolute;left:4px;top:74px;z-index:26;display:flex;align-items:center;gap:3px;pointer-events:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif }',
+  '.vl-sect-chip{ display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:10px;border:1px solid rgba(245,214,128,.65);background:linear-gradient(180deg,rgba(28,18,8,.92),rgba(12,8,4,.95));color:#ffe8a3;font-size:10.5px;font-weight:800;letter-spacing:.02em;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.65);transition:transform .14s,filter .14s }',
+  '.vl-sect-chip:hover{ transform:translateY(-1px);filter:brightness(1.12) }',
+  '.vl-sect-chip[data-p="1"]{ border-color:#f5c249;color:#ffe699;box-shadow:0 0 10px rgba(245,194,73,.32) }',
+  '.vl-sect-chip[data-p="2"]{ border-color:#5cc8ff;color:#ccf0ff;box-shadow:0 0 10px rgba(92,200,255,.32) }',
+  '.vl-sect-chip[data-p="3"]{ border-color:#b8d8ff;color:#eef6ff;box-shadow:0 0 10px rgba(184,216,255,.34) }',
+  '.vl-sect-chip[data-p="4"]{ border-color:#ff85b3;color:#ffd6e6;box-shadow:0 0 10px rgba(255,133,179,.34) }',
+  '.vl-sect-chip[data-p="5"]{ border-color:#42e3b4;background:linear-gradient(180deg,rgba(10,44,38,.94),rgba(5,22,19,.96));color:#bfffe9;box-shadow:0 0 11px rgba(66,227,180,.38) }',
+  '.vl-sect-chip[data-p="6"]{ border-color:#ff7b39;background:linear-gradient(180deg,rgba(62,16,8,.94),rgba(26,6,3,.96));color:#ffd7b8;box-shadow:0 0 11px rgba(255,110,42,.42) }',
+  '.vl-sect-aura-btn{ height:20px;padding:0 6px;border-radius:10px;border:1px solid rgba(245,214,128,.5);background:rgba(30,20,9,.9);color:#ffd97d;font-size:10px;font-weight:700;cursor:pointer }',
+  '.vl-sect-aura-btn:hover{ border-color:#ffe8a3;color:#fff }',
+  '.vl-event-banner{ position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:27;display:flex;align-items:center;gap:7px;max-width:min(640px,calc(100vw - 440px));padding:4px 10px;border:1px solid rgba(255,210,102,.72);border-radius:16px;background:linear-gradient(90deg,rgba(46,16,8,.92),rgba(26,17,7,.94),rgba(46,16,8,.92));box-shadow:0 4px 16px rgba(0,0,0,.72),0 0 14px rgba(255,180,60,.22);color:#fff1c7;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:11px;pointer-events:auto }',
+  '.vl-event-banner.hidden{ display:none }',
+  '.vl-ev-tag{ padding:1px 7px;border-radius:9px;background:linear-gradient(180deg,#c94b16,#7d2408);border:1px solid rgba(255,216,130,.65);color:#fff7dc;font-size:9.5px;font-weight:800;white-space:nowrap;letter-spacing:.03em }',
+  '.vl-ev-text{ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#ffeab3 }',
+  '.vl-ev-act{ height:20px;padding:0 8px;border-radius:10px;border:1px solid rgba(255,222,130,.75);background:linear-gradient(180deg,#966312,#573706);color:#fff8e2;font-size:10.5px;font-weight:800;white-space:nowrap;cursor:pointer }',
+  '.vl-ev-act:hover{ filter:brightness(1.15) }',
+  '.vl-ev-mini{ width:19px;height:19px;border-radius:50%;border:1px solid rgba(212,168,67,.45);background:rgba(28,18,8,.85);color:#e8cfa0;font-size:11px;line-height:17px;text-align:center;cursor:pointer }',
 ].join('');
 
 const STUDIO_JS = `
@@ -58,26 +76,43 @@ const STUDIO_JS = `
   const uiRoot = document.getElementById("ui");
   if (!gameCanvas || !uiRoot) return;
 
+  const SECT_META = {
+    1: { id: 1, icon: "🪷", name: "Thiếu Lâm", weapon: "Thiền Côn", aura: "Phật Quang Kim Cang", grade: [1.09, 1.22, 1.03, 0.56], filter: "contrast(1.08) saturate(1.2) sepia(0.06)" },
+    2: { id: 2, icon: "⚔️", name: "Toàn Chân", weapon: "Trường Kiếm", aura: "Thái Cực Bát Quái", grade: [1.09, 1.18, 1.01, -0.42], filter: "contrast(1.08) saturate(1.16) hue-rotate(-6deg)" },
+    3: { id: 3, icon: "🌙", name: "Cổ Mộ", weapon: "Song Hoàn", aura: "Ngọc Nữ Hàn Băng", grade: [1.11, 1.12, 1.00, -0.58], filter: "contrast(1.1) saturate(1.12) hue-rotate(-10deg)" },
+    4: { id: 4, icon: "🌸", name: "Đào Hoa", weapon: "Song Thích", aura: "Bích Hải Lạc Anh", grade: [1.08, 1.24, 1.03, 0.34], filter: "contrast(1.07) saturate(1.22)" },
+    5: { id: 5, icon: "🐍", name: "Bạch Đà", weapon: "Linh Phiến", aura: "Tây Vực Linh Xà", grade: [1.09, 1.25, 1.02, -0.32], filter: "contrast(1.08) saturate(1.22) hue-rotate(6deg)" },
+    6: { id: 6, icon: "🔥", name: "Minh Giáo", weapon: "Thánh Hỏa Đao", aura: "Quang Minh Thánh Hỏa", grade: [1.12, 1.28, 1.04, 0.76], filter: "contrast(1.11) saturate(1.26) sepia(0.08)" },
+  };
+
+  function detectSelfParty() {
+    const p = Number(vl.game && vl.game.self && vl.game.self.party);
+    return SECT_META[p] ? p : (currentParty || 1);
+  }
+
   // GPU WebGL2 GLSL ES 3.00 Color-Grading & Specular Bloom uniforms: [contrast, saturation, brightness, warmTint]
   const GFX_PRESETS = [
     { key: "orig", label: "Nguyên Bản", grade: [1.0, 1.0, 1.0, 0.0], filter: "none" },
     { key: "hd", label: "Kiếm Hiệp HD", grade: [1.07, 1.18, 1.02, 0.22], filter: "contrast(1.06) saturate(1.16) brightness(1.02)" },
     { key: "gold", label: "Hoàng Kim", grade: [1.11, 1.26, 1.04, 0.68], filter: "contrast(1.1) saturate(1.24) sepia(0.08) brightness(1.03)" },
     { key: "moon", label: "Ánh Trăng", grade: [1.12, 1.10, 0.98, -0.62], filter: "contrast(1.12) saturate(1.1) hue-rotate(-8deg) brightness(0.97)" },
+    { key: "sect", label: "☯️ Theo Phái", grade: [1.09, 1.22, 1.02, 0.30], filter: "contrast(1.08) saturate(1.2)" },
   ];
   const WEATHER_MODES = [
     { key: "auto", label: "Tự Động" },
+    { key: "fireworks", label: "🎆 Pháo Hoa" },
     { key: "peach", label: "Hoa Đào" },
     { key: "rose", label: "Mưa Hoa" },
+    { key: "venom", label: "🐍 Linh Xà" },
+    { key: "sacred_fire", label: "🔥 Thánh Hỏa" },
     { key: "snow", label: "Tuyết Rơi" },
     { key: "firefly", label: "Đom Đóm" },
-    { key: "ember", label: "Lửa Chiến" },
     { key: "off", label: "Tắt" },
   ];
 
   const WARDROBE_CATS = [
     {
-      key: "ao", label: "👘 Áo Cẩm Y",
+      key: "ao", label: "👘 Cẩm Y",
       items: [
         { idx: 0, icon: "🛡️", name: "Mặc theo Giáp trang bị", req: "Mặc định" },
         { idx: 1, icon: "👑", name: "Hoàng Kim Chiến Bào", req: "Miễn phí" },
@@ -91,7 +126,7 @@ const STUDIO_JS = `
       ],
     },
     {
-      key: "vk", label: "⚔️ Thần Binh",
+      key: "vk", label: "⚔️ Vũ Khí",
       items: [
         { idx: 0, icon: "🗡️", name: "Mặc theo Vũ Khí trang bị", req: "Mặc định" },
         { idx: 1, icon: "🔪", name: "Du Long Bảo Đao", req: "Miễn phí" },
@@ -113,25 +148,46 @@ const STUDIO_JS = `
       ],
     },
     {
-      key: "chau", label: "💫 Châu 360°",
+      key: "chau", label: "💫 Hào Quang",
       items: [
-        { idx: 0, icon: "⭕", name: "Tắt Linh Châu xoay 360°", req: "Mặc định" },
-        { idx: 1, icon: "💫", name: "Đơn Châu Hộ Thể (1 Châu)", req: "Cấp 50+" },
-        { idx: 2, icon: "☯️", name: "Song Châu Nhật Nguyệt (2 Châu)", req: "Cấp 100+" },
-        { idx: 3, icon: "☄️", name: "Tam Tài Thần Châu (3 Châu)", req: "CS 1 / 300 TP" },
+        { idx: 0, icon: "⭕", name: "Tắt Linh Châu & Hào Quang", req: "Mặc định" },
+        { idx: 6, icon: "☯️", name: "Hào Quang Bản Mệnh 6 Phái (Tự đổi)", req: "Miễn phí · Hot", cmd: "/haoquang phai" },
+        { idx: 7, icon: "🪷", name: "Phật Quang Kim Cang Trận (Thiếu Lâm)", req: "Phái Thiếu Lâm", cmd: "/haoquang 1" },
+        { idx: 8, icon: "⚔️", name: "Thái Cực Bát Quái Kiếm Trận (Toàn Chân)", req: "Phái Toàn Chân", cmd: "/haoquang 2" },
+        { idx: 9, icon: "🌙", name: "Ngọc Nữ Hàn Băng Quang (Cổ Mộ)", req: "Phái Cổ Mộ", cmd: "/haoquang 3" },
+        { idx: 10, icon: "🌸", name: "Bích Hải Lạc Anh Trận (Đào Hoa)", req: "Phái Đào Hoa", cmd: "/haoquang 4" },
+        { idx: 11, icon: "🐍", name: "Tây Vực Linh Xà Huyễn Trận (Bạch Đà)", req: "Phái Bạch Đà", cmd: "/haoquang 5" },
+        { idx: 12, icon: "🔥", name: "Quang Minh Thánh Hỏa Trận (Minh Giáo)", req: "Phái Minh Giáo", cmd: "/haoquang 6" },
+        { idx: 1, icon: "💫", name: "Đơn Châu Hộ Thể (1 Châu 360°)", req: "Cấp 50+" },
+        { idx: 2, icon: "🌓", name: "Song Châu Nhật Nguyệt (2 Châu)", req: "Cấp 100+" },
         { idx: 4, icon: "🐉", name: "Tam Châu + Chân Long Quang", req: "CS 2 / 600 TP" },
         { idx: 5, icon: "✨", name: "Tam Châu + Trận Pháp Hoàng Kim", req: "CS 4 / 900 TP" },
       ],
     },
     {
-      key: "phai", label: "☯️ Đổi 6 Phái",
+      key: "phai", label: "☯️ 6 Phái",
       items: [
-        { idx: 1, icon: "🪷", name: "Thiếu Lâm (Nam · Côn Pháp)", req: "Phái Nam · Côn", cmd: "/doiphai 1" },
-        { idx: 2, icon: "⚔️", name: "Toàn Chân (Nam · Kiếm Quyết)", req: "Phái Nam · Kiếm", cmd: "/doiphai 2" },
-        { idx: 6, icon: "🔥", name: "Minh Giáo (Nam · Thánh Hỏa Đao)", req: "Phái Mới · Nam", cmd: "/doiphai 6" },
-        { idx: 3, icon: "🌙", name: "Cổ Mộ (Nữ · Song Hoàn)", req: "Phái Nữ · Hoàn", cmd: "/doiphai 3" },
-        { idx: 4, icon: "🌸", name: "Đào Hoa (Nữ · Song Thích)", req: "Phái Nữ · Thích", cmd: "/doiphai 4" },
-        { idx: 5, icon: "🐍", name: "Bạch Đà (Nữ · Linh Xà Phiến)", req: "Phái Mới · Nữ", cmd: "/doiphai 5" },
+        { idx: 1, icon: "🪷", name: "Thiếu Lâm (Nam · Côn Pháp)", req: "Phái Nam · Côn", cmd: "/doiphai 1", actionLabel: "Chuyển Phái" },
+        { idx: 2, icon: "⚔️", name: "Toàn Chân (Nam · Kiếm Quyết)", req: "Phái Nam · Kiếm", cmd: "/doiphai 2", actionLabel: "Chuyển Phái" },
+        { idx: 6, icon: "🔥", name: "Minh Giáo (Nam · Thánh Hỏa Đao)", req: "Phái Mới · Nam", cmd: "/doiphai 6", actionLabel: "Chuyển Phái" },
+        { idx: 3, icon: "🌙", name: "Cổ Mộ (Nữ · Song Hoàn)", req: "Phái Nữ · Hoàn", cmd: "/doiphai 3", actionLabel: "Chuyển Phái" },
+        { idx: 4, icon: "🌸", name: "Đào Hoa (Nữ · Song Thích)", req: "Phái Nữ · Thích", cmd: "/doiphai 4", actionLabel: "Chuyển Phái" },
+        { idx: 5, icon: "🐍", name: "Bạch Đà (Nữ · Linh Xà Phiến)", req: "Phái Mới · Nữ", cmd: "/doiphai 5", actionLabel: "Chuyển Phái" },
+      ],
+    },
+    {
+      key: "bando", label: "🗺️ Map Mới",
+      items: [
+        { idx: 1, icon: "🐍", name: "Bạch Đà Sơn Trang (Map Mới)", req: "Cấp 80–150 · Thánh Địa Nữ", cmd: "/bando 1", actionLabel: "Bay Tới" },
+        { idx: 2, icon: "🔥", name: "Quang Minh Đỉnh (Map Mới)", req: "Cấp 90–160 · Tổng Đàn Nam", cmd: "/bando 2", actionLabel: "Bay Tới" },
+        { idx: 3, icon: "🪷", name: "Thiếu Lâm Đạt Ma Viện (Map Mới)", req: "Cấp 100–170 · Cổ Tự", cmd: "/bando 3", actionLabel: "Bay Tới" },
+        { idx: 4, icon: "❄️", name: "Côn Luân Băng Tuyết Cốc (Map Mới)", req: "Cấp 130–190 · Bí Cảnh", cmd: "/bando 4", actionLabel: "Bay Tới" },
+        { idx: 5, icon: "🎆", name: "Hoàng Thành Lễ Hội Đài (Map Mới)", req: "Cấp 140–200 · Đại Hội 6 Phái", cmd: "/bando 5", actionLabel: "Bay Tới" },
+        { idx: 6, icon: "⚔️", name: "Trùng Dương Cung-Điện", req: "Thánh Địa Toàn Chân", cmd: "/bando 6", actionLabel: "Bay Tới" },
+        { idx: 7, icon: "🌙", name: "Cổ Mộ U Lâm", req: "Thánh Địa Cổ Mộ", cmd: "/bando 7", actionLabel: "Bay Tới" },
+        { idx: 8, icon: "🌸", name: "Đào Hoa Đảo", req: "Thánh Địa Đào Hoa", cmd: "/bando 8", actionLabel: "Bay Tới" },
+        { idx: 9, icon: "🏰", name: "Kinh Thành Tương Dương", req: "Trung Tâm Giao Thương", cmd: "/bando 9", actionLabel: "Bay Tới" },
+        { idx: 10, icon: "⚡", name: "Tâm Điểm Sự Kiện / BOSS Hoàng Kim", req: "Truyền tống tức thì", cmd: "/sukien tp", actionLabel: "Tham Chiến" },
       ],
     },
   ];
@@ -139,20 +195,26 @@ const STUDIO_JS = `
   const readStore = (k, def) => { try { return localStorage.getItem(k) || def; } catch { return def; } };
   const writeStore = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 
+  let currentParty = 1;
   let gfxKey = readStore("vlcm_gfx_preset", "hd");
   let weatherMode = readStore("vlcm_weather_mode", "auto");
   let roseBurstUntil = 0;
+  let fireworkBurstUntil = 0;
+  let liveEventKey = "";
 
   function applyGfx(key) {
     const p = GFX_PRESETS.find((x) => x.key === key) || GFX_PRESETS[1];
     gfxKey = p.key;
     writeStore("vlcm_gfx_preset", gfxKey);
+    const sm = SECT_META[detectSelfParty()] || SECT_META[1];
+    const grade = p.key === "sect" ? sm.grade : p.grade;
+    const filter = p.key === "sect" ? sm.filter : p.filter;
     const glRenderer = window.__vlcmGlRenderer;
     if (glRenderer && typeof glRenderer.setGrade === "function") {
-      glRenderer.setGrade(p.grade[0], p.grade[1], p.grade[2], p.grade[3]);
+      glRenderer.setGrade(grade[0], grade[1], grade[2], grade[3]);
       gameCanvas.style.filter = "";
     } else {
-      gameCanvas.style.filter = p.filter === "none" ? "" : p.filter;
+      gameCanvas.style.filter = filter === "none" ? "" : filter;
     }
     syncButtons();
   }
@@ -175,13 +237,19 @@ const STUDIO_JS = `
   window.addEventListener("resize", resizeWeather, { passive: true });
 
   function resolveWeatherKind(nowMs) {
+    if (nowMs < fireworkBurstUntil) return "fireworks";
     if (nowMs < roseBurstUntil) return "rose_storm";
     if (weatherMode !== "auto") return weatherMode;
     const scEl = uiRoot.querySelector(".minimap-scene-name");
     const name = (scEl && scEl.textContent ? scEl.textContent : "").toLowerCase();
     if (!name) return "off";
-    if (/hoa sơn|tuyết|băng|hàn/.test(name)) return "snow";
-    if (/chiến|lôi đài|thí luyện|hoàng lăng|địa cung|tỷ võ/.test(name)) return "ember";
+    if (/lễ hội đài|hoàng thành/.test(name)) return "fireworks";
+    if (/bạch đà/.test(name)) return "venom";
+    if (/quang minh đỉnh|minh giáo/.test(name)) return "sacred_fire";
+    if (/thiếu lâm|đạt ma viện/.test(name)) return "lotus";
+    if (/côn luân|hoa sơn|tuyết|băng|hàn/.test(name)) return "snow";
+    if (/tương dương/.test(name) && (liveEventKey === "bonfire_feast" || liveEventKey === "sect_tournament")) return "fireworks";
+    if (/chiến|lôi đài|thí luyện|hoàng lăng|địa cung|tỷ võ/.test(name)) return "sacred_fire";
     if (/chung nam|cổ mộ|tuyệt tình|thần điêu|trúc|rừng/.test(name)) return "firefly";
     if (/đào hoa|tương dương|ngưu gia|biện kinh|lâm an/.test(name)) return "peach";
     return "firefly";
@@ -189,9 +257,42 @@ const STUDIO_JS = `
 
   const MAX_P = 68;
   const parts = Array.from({ length: MAX_P }, () => ({ x: 0, y: 0, vx: 0, vy: 0, r: 3, a: 0.6, rot: 0, vr: 0, ph: 0, tone: 0 }));
+  const fwSparks = [];
+  let nextFwLaunchAt = 0;
+
+  function spawnFireworkBurst() {
+    const cx = (0.14 + Math.random() * 0.72) * (vw || 1280);
+    const cy = (0.10 + Math.random() * 0.36) * (vh || 720);
+    const palette = [
+      "255,214,92",
+      "255,94,126",
+      "72,240,188",
+      "125,198,255",
+      "255,148,56",
+    ];
+    const col = palette[Math.floor(Math.random() * palette.length)];
+    const count = 22;
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.18;
+      const spd = 1.4 + Math.random() * 2.6;
+      fwSparks.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        life: 1.0,
+        decay: 0.014 + Math.random() * 0.012,
+        r: 1.8 + Math.random() * 1.8,
+        col,
+      });
+    }
+    if (fwSparks.length > 180) fwSparks.splice(0, fwSparks.length - 180);
+  }
+
   function seedParticle(p, kind, randomY) {
     p.x = Math.random() * (vw || 1280);
-    p.y = randomY ? Math.random() * (vh || 720) : (kind === "ember" ? (vh || 720) + 10 : -16);
+    const rising = kind === "ember" || kind === "sacred_fire" || kind === "lotus" || kind === "fireworks";
+    p.y = randomY ? Math.random() * (vh || 720) : (rising ? (vh || 720) + 14 : -16);
     p.rot = Math.random() * Math.PI * 2;
     p.ph = Math.random() * Math.PI * 2;
     p.tone = Math.floor(Math.random() * 3);
@@ -201,12 +302,32 @@ const STUDIO_JS = `
       p.r = 1.6 + Math.random() * 2.2;
       p.a = 0.45 + Math.random() * 0.45;
       p.vr = 0.01;
-    } else if (kind === "ember") {
-      p.vx = -0.5 + Math.random() * 1.0;
-      p.vy = -(0.9 + Math.random() * 1.5);
-      p.r = 1.4 + Math.random() * 2.0;
-      p.a = 0.5 + Math.random() * 0.45;
+    } else if (kind === "fireworks") {
+      // Khổng Minh Sky Lanterns gently floating upward
+      p.vx = -0.22 + Math.random() * 0.44;
+      p.vy = -(0.45 + Math.random() * 0.75);
+      p.r = 3.8 + Math.random() * 3.4;
+      p.a = 0.55 + Math.random() * 0.38;
+      p.vr = -0.008 + Math.random() * 0.016;
+    } else if (kind === "sacred_fire" || kind === "ember") {
+      p.vx = -0.55 + Math.random() * 1.1;
+      p.vy = -(1.1 + Math.random() * 1.85);
+      p.r = 1.8 + Math.random() * 2.6;
+      p.a = 0.55 + Math.random() * 0.42;
+      p.vr = 0.03;
+    } else if (kind === "lotus") {
+      p.vx = -0.3 + Math.random() * 0.6;
+      p.vy = -(0.55 + Math.random() * 0.9);
+      p.r = 2.4 + Math.random() * 2.4;
+      p.a = 0.5 + Math.random() * 0.42;
       p.vr = 0.02;
+    } else if (kind === "venom") {
+      p.y = Math.random() * (vh || 720);
+      p.vx = -0.45 + Math.random() * 0.9;
+      p.vy = -0.45 + Math.random() * 0.7;
+      p.r = 2.2 + Math.random() * 2.8;
+      p.a = 0.38 + Math.random() * 0.5;
+      p.vr = 0.035;
     } else if (kind === "firefly") {
       p.y = Math.random() * (vh || 720);
       p.vx = -0.35 + Math.random() * 0.7;
@@ -235,12 +356,20 @@ const STUDIO_JS = `
     for (let i = 0; i < MAX_P; i++) seedParticle(parts[i], "rose_storm", true);
   }
 
+  function triggerFireworks(durationMs = 14000) {
+    fireworkBurstUntil = performance.now() + durationMs;
+    curKind = "fireworks";
+    for (let i = 0; i < 26; i++) seedParticle(parts[i], "fireworks", true);
+    spawnFireworkBurst();
+    spawnFireworkBurst();
+  }
+
   let curKind = "";
   function tickWeather(nowMs) {
     requestAnimationFrame(tickWeather);
     if (!ctx || document.visibilityState === "hidden") return;
     const cpuSoft = document.documentElement.classList.contains("cpu-soft");
-    const kind = cpuSoft && nowMs >= roseBurstUntil ? "off" : resolveWeatherKind(nowMs);
+    const kind = cpuSoft && nowMs >= roseBurstUntil && nowMs >= fireworkBurstUntil ? "off" : resolveWeatherKind(nowMs);
     if (kind === "off") {
       if (curKind !== "off") {
         ctx.clearRect(0, 0, vw, vh);
@@ -250,19 +379,43 @@ const STUDIO_JS = `
     }
     if (kind !== curKind) {
       curKind = kind;
-      const limit = kind === "rose_storm" ? MAX_P : 38;
+      const limit = kind === "rose_storm" ? MAX_P : (kind === "fireworks" ? 24 : 38);
       for (let i = 0; i < limit; i++) seedParticle(parts[i], kind, true);
     }
-    const activeCount = kind === "rose_storm" ? MAX_P : (kind === "rose" ? 48 : 38);
+    const activeCount = kind === "rose_storm" ? MAX_P : (kind === "rose" ? 48 : (kind === "fireworks" ? 24 : 38));
     ctx.clearRect(0, 0, vw, vh);
+
+    if (kind === "fireworks") {
+      if (nowMs >= nextFwLaunchAt) {
+        nextFwLaunchAt = nowMs + 650 + Math.random() * 850;
+        spawnFireworkBurst();
+      }
+      for (let s = fwSparks.length - 1; s >= 0; s--) {
+        const sp = fwSparks[s];
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        sp.vy += 0.032;
+        sp.vx *= 0.985;
+        sp.life -= sp.decay;
+        if (sp.life <= 0) {
+          fwSparks.splice(s, 1);
+          continue;
+        }
+        ctx.fillStyle = "rgba(" + sp.col + "," + Math.max(0, sp.life).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.r * (0.5 + 0.5 * sp.life), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     for (let i = 0; i < activeCount; i++) {
       const p = parts[i];
       p.x += p.vx + Math.sin(nowMs * 0.002 + p.ph) * (kind === "rose_storm" ? 0.85 : 0.35);
       p.y += p.vy;
       p.rot += p.vr;
-      if (kind === "ember") {
-        if (p.y < -15 || p.x < -20 || p.x > vw + 20) seedParticle(p, kind, false);
-      } else if (kind === "firefly") {
+      if (kind === "ember" || kind === "sacred_fire" || kind === "lotus" || kind === "fireworks") {
+        if (p.y < -18 || p.x < -24 || p.x > vw + 24) seedParticle(p, kind, false);
+      } else if (kind === "firefly" || kind === "venom") {
         if (p.x < -20) p.x = vw + 15;
         if (p.x > vw + 20) p.x = -15;
         if (p.y < -20) p.y = vh + 15;
@@ -284,6 +437,50 @@ const STUDIO_JS = `
         ctx.moveTo(0, -p.r * 0.8);
         ctx.bezierCurveTo(p.r, -p.r * 0.9, p.r * 1.05, p.r * 0.5, 0, p.r);
         ctx.bezierCurveTo(-p.r * 1.05, p.r * 0.5, -p.r, -p.r * 0.9, 0, -p.r * 0.8);
+        ctx.fill();
+      } else if (kind === "fireworks") {
+        // Warm glowing Khổng Minh sky lantern
+        const glow = p.a * (0.78 + 0.22 * Math.sin(nowMs * 0.005 + p.ph));
+        ctx.rotate(p.rot * 0.25);
+        ctx.fillStyle = "rgba(255,168,58," + (glow * 0.88).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(-p.r * 0.65, -p.r * 0.85, p.r * 1.3, p.r * 1.7, 2.5) : ctx.rect(-p.r * 0.65, -p.r * 0.85, p.r * 1.3, p.r * 1.7);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,244,185," + glow.toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(0, p.r * 0.25, p.r * 0.36, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (kind === "sacred_fire") {
+        const pulse = p.a * (0.68 + 0.32 * Math.sin(nowMs * 0.01 + p.ph));
+        const fCols = [
+          "rgba(255,96,28," + pulse.toFixed(2) + ")",
+          "rgba(255,182,56," + pulse.toFixed(2) + ")",
+          "rgba(255,58,36," + pulse.toFixed(2) + ")",
+        ];
+        ctx.fillStyle = fCols[p.tone] || fCols[0];
+        ctx.beginPath();
+        ctx.moveTo(0, -p.r * 1.45);
+        ctx.quadraticCurveTo(p.r, 0, 0, p.r);
+        ctx.quadraticCurveTo(-p.r, 0, 0, -p.r * 1.45);
+        ctx.fill();
+      } else if (kind === "venom") {
+        const pulse = p.a * (0.5 + 0.5 * Math.sin(nowMs * 0.005 + p.ph));
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.tone === 0
+          ? "rgba(52,238,178," + pulse.toFixed(2) + ")"
+          : "rgba(148,255,216," + (pulse * 0.85).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.moveTo(0, -p.r);
+        ctx.lineTo(p.r * 0.75, 0);
+        ctx.lineTo(0, p.r);
+        ctx.lineTo(-p.r * 0.75, 0);
+        ctx.closePath();
+        ctx.fill();
+      } else if (kind === "lotus") {
+        const pulse = p.a * (0.65 + 0.35 * Math.sin(nowMs * 0.006 + p.ph));
+        ctx.fillStyle = "rgba(255,218,110," + pulse.toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r, 0, Math.PI * 2);
         ctx.fill();
       } else if (kind === "peach") {
         ctx.rotate(p.rot);
@@ -400,7 +597,7 @@ const STUDIO_JS = `
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "vl-wm-wear";
-      btn.textContent = item.cmd ? "Chuyển Phái" : (item.idx === 0 ? "Mặc Định" : "Khoác Ngay");
+      btn.textContent = item.actionLabel || (item.cmd ? "Kích Hoạt" : (item.idx === 0 ? "Mặc Định" : "Khoác Ngay"));
       btn.addEventListener("click", () => sendCmd(item.cmd || ("/ngoaitrang " + curCat.key + " " + item.idx)));
       meta.append(tag, btn);
       card.append(top, meta);
@@ -509,9 +706,15 @@ const STUDIO_JS = `
   const openWBtn = document.createElement("button");
   openWBtn.type = "button";
   openWBtn.className = "vl-studio-btn vl-studio-btn-wide";
-  openWBtn.textContent = "👑 Mở Tủ Ngoại Trang & Linh Châu 360°";
-  openWBtn.addEventListener("click", () => toggleWardrobeModal());
+  openWBtn.textContent = "👑 Tủ Ngoại Trang & Hào Quang 6 Phái";
+  openWBtn.addEventListener("click", () => toggleWardrobeModal(0));
   g3.appendChild(openWBtn);
+  const openMapBtn = document.createElement("button");
+  openMapBtn.type = "button";
+  openMapBtn.className = "vl-studio-btn vl-studio-btn-wide";
+  openMapBtn.textContent = "🗺️ 5 Bản Đồ Mới & Thánh Địa 6 Phái";
+  openMapBtn.addEventListener("click", () => toggleWardrobeModal(5));
+  g3.appendChild(openMapBtn);
   const openSectBtn = document.createElement("button");
   openSectBtn.type = "button";
   openSectBtn.className = "vl-studio-btn vl-studio-btn-wide";
@@ -519,6 +722,8 @@ const STUDIO_JS = `
   openSectBtn.addEventListener("click", () => toggleWardrobeModal(4));
   g3.appendChild(openSectBtn);
   [
+    ["✨ Hào Quang Phái", () => sendCmd("/haoquang phai")],
+    ["🎆 Bắn Pháo Hoa", () => triggerFireworks(14000)],
     ["💎 Hợp & Khảm Đá", () => emitNpcFunc(19)],
     ["⚒️ Ghép Đồ & Hộp KN", () => emitNpcFunc(5)],
     ["🔥 Cường Hóa Rèn", () => emitNpcFunc(6)],
@@ -566,24 +771,136 @@ const STUDIO_JS = `
 
   wrap.append(pill, panel);
   uiRoot.appendChild(wrap);
+
+  // 6-Sect HUD Emblem Badge under top-left character portrait
+  const sectHud = document.createElement("div");
+  sectHud.className = "vl-sect-hud hidden";
+  const sectChip = document.createElement("button");
+  sectChip.type = "button";
+  sectChip.className = "vl-sect-chip";
+  sectChip.title = "Mở bảng 6 Môn Phái & Đổi Phái";
+  sectChip.addEventListener("click", () => toggleWardrobeModal(4));
+  const sectAuraBtn = document.createElement("button");
+  sectAuraBtn.type = "button";
+  sectAuraBtn.className = "vl-sect-aura-btn";
+  sectAuraBtn.textContent = "✨ Hào Quang";
+  sectAuraBtn.title = "Bật Hào Quang Bản Mệnh Môn Phái";
+  sectAuraBtn.addEventListener("click", () => sendCmd("/haoquang phai"));
+  sectHud.append(sectChip, sectAuraBtn);
+  uiRoot.appendChild(sectHud);
+
+  function syncSectBadge(partyHint) {
+    const p = SECT_META[partyHint] ? partyHint : detectSelfParty();
+    const changed = p !== currentParty;
+    currentParty = p;
+    const sm = SECT_META[p] || SECT_META[1];
+    sectChip.dataset.p = String(p);
+    sectChip.textContent = sm.icon + " " + sm.name + " · " + sm.weapon;
+    if (changed && gfxKey === "sect") applyGfx("sect");
+  }
+
+  // Live World Event & Golden Boss Top HUD Banner
+  const evBanner = document.createElement("div");
+  evBanner.className = "vl-event-banner hidden";
+  const evTag = document.createElement("span");
+  evTag.className = "vl-ev-tag";
+  const evText = document.createElement("span");
+  evText.className = "vl-ev-text";
+  const evJoinBtn = document.createElement("button");
+  evJoinBtn.type = "button";
+  evJoinBtn.className = "vl-ev-act";
+  evJoinBtn.textContent = "⚡ Tham Chiến";
+  evJoinBtn.addEventListener("click", () => sendCmd("/sukien tp"));
+  const evFwBtn = document.createElement("button");
+  evFwBtn.type = "button";
+  evFwBtn.className = "vl-ev-act";
+  evFwBtn.textContent = "🎆";
+  evFwBtn.title = "Bắn Pháo Hoa & Đèn Trời Lễ Hội";
+  evFwBtn.addEventListener("click", () => triggerFireworks(14000));
+  const evMiniBtn = document.createElement("button");
+  evMiniBtn.type = "button";
+  evMiniBtn.className = "vl-ev-mini";
+  evMiniBtn.textContent = "–";
+  evMiniBtn.title = "Thu gọn / Mở rộng thanh Sự Kiện";
+  let evCollapsed = false;
+  evMiniBtn.addEventListener("click", () => {
+    evCollapsed = !evCollapsed;
+    evText.style.display = evCollapsed ? "none" : "";
+    evFwBtn.style.display = evCollapsed ? "none" : "";
+    evMiniBtn.textContent = evCollapsed ? "+" : "–";
+  });
+  evBanner.append(evTag, evText, evJoinBtn, evFwBtn, evMiniBtn);
+  uiRoot.appendChild(evBanner);
+
+  let lastSpectacleSeq = 0;
+  let hasLiveEventData = false;
+  async function pollLiveEvent() {
+    if (document.visibilityState === "hidden") return;
+    const hud = uiRoot.querySelector(".hud");
+    if (!hud || hud.classList.contains("hidden")) return;
+    try {
+      const res = await fetch("/api/live-event", { cache: "no-store" });
+      if (!res.ok) return;
+      const d = await res.json();
+      if (!d || !d.ok) return;
+      if (d.spectacleSeq && lastSpectacleSeq > 0 && d.spectacleSeq !== lastSpectacleSeq) {
+        triggerFireworks(13000);
+      }
+      if (d.spectacleSeq) lastSpectacleSeq = d.spectacleSeq;
+      const ev = d.activeEvent;
+      const bosses = d.goldenBosses || [];
+      liveEventKey = ev ? ev.key : "";
+      if (ev) {
+        hasLiveEventData = true;
+        const mins = Math.max(1, Math.ceil((ev.secondsLeft || 0) / 60));
+        const bonus = ev.expBonus ? " · +" + Math.round(ev.expBonus * 100) + "% EXP" : "";
+        evTag.textContent = "🎆 " + (ev.badge || "SỰ KIỆN");
+        evText.textContent = ev.name + " [" + (ev.primaryMap || "Giang Hồ") + "]" + bonus + " · " + mins + "p";
+        evBanner.classList.remove("hidden");
+      } else if (bosses.length > 0) {
+        hasLiveEventData = true;
+        const b0 = bosses[0];
+        evTag.textContent = "🔥 BOSS HOÀNG KIM (" + bosses.length + ")";
+        evText.textContent = b0.name + " tại " + (b0.map || "#" + b0.sceneId) + " (" + b0.x + ":" + b0.y + ")";
+        evBanner.classList.remove("hidden");
+      } else {
+        hasLiveEventData = false;
+        evBanner.classList.add("hidden");
+      }
+    } catch {}
+  }
+
   applyGfx(gfxKey);
 
-  // Only reveal the Studio pill once the in-game HUD is active
+  // Only reveal the Studio pill & Sect HUD once the in-game HUD is active
   const checkHud = () => {
     const hud = uiRoot.querySelector(".hud");
     const active = !!(hud && !hud.classList.contains("hidden"));
     wrap.classList.toggle("hidden", !active);
-    if (!active) wModal.classList.add("hidden");
-    if (active && window.__vlcmGlRenderer) applyGfx(gfxKey);
+    sectHud.classList.toggle("hidden", !active);
+    if (!active) {
+      wModal.classList.add("hidden");
+      evBanner.classList.add("hidden");
+    } else {
+      syncSectBadge();
+      if (hasLiveEventData) evBanner.classList.remove("hidden");
+      if (window.__vlcmGlRenderer) applyGfx(gfxKey);
+    }
   };
   checkHud();
   if (vl.bus && typeof vl.bus.on === "function") {
-    vl.bus.on("scene:enter", checkHud);
-    vl.bus.on("self:info", checkHud);
+    vl.bus.on("scene:enter", () => { checkHud(); pollLiveEvent(); });
+    vl.bus.on("self:info", (info) => {
+      if (info && info.party) syncSectBadge(Number(info.party));
+      checkHud();
+      pollLiveEvent();
+    });
     // Automatic full-screen Rose Petal Rain whenever flowers are sent or received!
     vl.bus.on("social:flower", () => triggerRoseRain(12000));
   }
   setInterval(checkHud, 1500);
+  setInterval(pollLiveEvent, 12000);
+  setTimeout(pollLiveEvent, 1800);
 })();`;
 
 const GLSL_FRAG_GRADE = [
@@ -669,7 +986,20 @@ const PATCHES = Object.freeze([
       `.mv-phai--baituoshan{background-image:url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f3430"/><stop offset="100%" stop-color="#081a18"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="7" fill="url(#bg)" stroke="#53b89e" stroke-width="2"/><rect x="7" y="7" width="246" height="52" rx="5" fill="none" stroke="rgba(167,243,208,0.28)" stroke-width="1"/><text x="130" y="34" text-anchor="middle" fill="#c9fff0" font-family="serif" font-weight="700" font-size="22" letter-spacing="1.5">BẠCH ĐÀ</text><text x="130" y="51" text-anchor="middle" fill="#8de3c7" font-family="sans-serif" font-weight="600" font-size="11">NỮ · LINH XÀ PHIẾN</text></svg>')}")}` +
       `.mv-phai--baituoshan.is-chon{background-image:url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#19594f"/><stop offset="100%" stop-color="#0d2c28"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="7" fill="url(#bg)" stroke="#ffd978" stroke-width="2.5"/><rect x="7" y="7" width="246" height="52" rx="5" fill="none" stroke="rgba(255,230,150,0.55)" stroke-width="1.2"/><text x="130" y="34" text-anchor="middle" fill="#fff5cc" font-family="serif" font-weight="800" font-size="22" letter-spacing="1.5">BẠCH ĐÀ</text><text x="130" y="51" text-anchor="middle" fill="#ffe18c" font-family="sans-serif" font-weight="700" font-size="11">★ NỮ · LINH XÀ PHIẾN ★</text></svg>')}")}` +
       `.mv-phai--mingjiao{background-image:url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#45150d"/><stop offset="100%" stop-color="#1e0805"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="7" fill="url(#bg)" stroke="#cf7838" stroke-width="2"/><rect x="7" y="7" width="246" height="52" rx="5" fill="none" stroke="rgba(255,190,120,0.28)" stroke-width="1"/><text x="130" y="34" text-anchor="middle" fill="#ffe0b2" font-family="serif" font-weight="700" font-size="22" letter-spacing="1.5">MINH GIÁO</text><text x="130" y="51" text-anchor="middle" fill="#ffb870" font-family="sans-serif" font-weight="600" font-size="11">NAM · THÁNH HỎA ĐAO</text></svg>')}")}` +
-      `.mv-phai--mingjiao.is-chon{background-image:url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#702212"/><stop offset="100%" stop-color="#330d07"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="7" fill="url(#bg)" stroke="#ffe07d" stroke-width="2.5"/><rect x="7" y="7" width="246" height="52" rx="5" fill="none" stroke="rgba(255,232,155,0.6)" stroke-width="1.2"/><text x="130" y="34" text-anchor="middle" fill="#fff7d6" font-family="serif" font-weight="800" font-size="22" letter-spacing="1.5">MINH GIÁO</text><text x="130" y="51" text-anchor="middle" fill="#ffe38e" font-family="sans-serif" font-weight="700" font-size="11">★ NAM · THÁNH HỎA ĐAO ★</text></svg>')}")}` },
+      `.mv-phai--mingjiao.is-chon{background-image:url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#702212"/><stop offset="100%" stop-color="#330d07"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="7" fill="url(#bg)" stroke="#ffe07d" stroke-width="2.5"/><rect x="7" y="7" width="246" height="52" rx="5" fill="none" stroke="rgba(255,232,155,0.6)" stroke-width="1.2"/><text x="130" y="34" text-anchor="middle" fill="#fff7d6" font-family="serif" font-weight="800" font-size="22" letter-spacing="1.5">MINH GIÁO</text><text x="130" y="51" text-anchor="middle" fill="#ffe38e" font-family="sans-serif" font-weight="700" font-size="11">★ NAM · THÁNH HỎA ĐAO ★</text></svg>')}")}` +
+      '.lg-fig-body{transition:filter .25s ease}.lg-fig-effect{transition:filter .25s ease}' +
+      '.lg-fig-body[data-sect="shaolin"]{filter:drop-shadow(0 0 18px rgba(255,196,64,.55))}' +
+      '.lg-fig-body[data-sect="quanzhen"]{filter:drop-shadow(0 0 18px rgba(96,215,255,.55))}' +
+      '.lg-fig-body[data-sect="gumu"]{filter:drop-shadow(0 0 18px rgba(185,225,255,.62))}' +
+      '.lg-fig-body[data-sect="taohua"]{filter:drop-shadow(0 0 18px rgba(255,128,178,.58))}' +
+      '.lg-fig-body[data-sect="baituoshan"]{filter:hue-rotate(128deg) saturate(1.32) brightness(1.04) drop-shadow(0 0 22px rgba(52,235,178,.75))}' +
+      '.lg-fig-effect[data-sect="baituoshan"]{filter:hue-rotate(135deg) saturate(1.5) brightness(1.1)}' +
+      '.lg-fig-body[data-sect="mingjiao"]{filter:hue-rotate(-148deg) saturate(1.52) contrast(1.06) drop-shadow(0 0 24px rgba(255,96,32,.8))}' +
+      '.lg-fig-effect[data-sect="mingjiao"]{filter:hue-rotate(-150deg) saturate(1.75) brightness(1.12)}' +
+      '.lg-sect-crest{position:absolute;left:365px;top:495px;width:430px;padding:6px 14px;border-radius:14px;border:1px solid rgba(245,214,128,.65);background:linear-gradient(90deg,rgba(18,12,6,.82),rgba(42,26,10,.92),rgba(18,12,6,.82));color:#ffeab5;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;font-weight:700;text-align:center;letter-spacing:.03em;box-shadow:0 4px 18px rgba(0,0,0,.75);pointer-events:none}' },
+  { id: 'sect-figure-aura', file: BUILD + 'chunk-RHQ63NIH.js', variant: 'readable',
+    find: '      (this.effect.src = v(ae.key, 0)),\n      this.effect.classList.remove("hidden"),\n      this.play());',
+    replace: '      (this.body.dataset.sect = ae.key),\n      (this.effect.dataset.sect = ae.key),\n      (this.crest || ((this.crest = f("div", "lg-sect-crest", this.body.parentNode)))),\n      (this.crest.textContent = ({ shaolin: "🪷 THIẾU LÂM · Thiền Côn · Kim Cang Phục Ma", quanzhen: "⚔️ TOÀN CHÂN · Trường Kiếm · Vạn Kiếm Quy Tông", gumu: "🌙 CỔ MỘ · Song Hoàn · Ngọc Nữ Tố Tâm", taohua: "🌸 ĐÀO HOA · Song Thích · Bích Hải Triều Sinh", baituoshan: "🐍 BẠCH ĐÀ SƠN · Linh Xà Phiến · Vạn Xà Phệ Hồn", mingjiao: "🔥 MINH GIÁO · Thánh Hỏa Loan Đao · Quang Minh Thánh Hỏa" })[ae.key] || ae.name),\n      (this.effect.src = v(ae.key, 0)),\n      this.effect.classList.remove("hidden"),\n      this.play());' },
   { id: 'sect-main-names', file: BUILD + 'main.js', variant: 'readable',
     find: 'fj = { 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa" };',
     replace: 'fj = { 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa", 5: "Bạch Đà", 6: "Minh Giáo" };' },

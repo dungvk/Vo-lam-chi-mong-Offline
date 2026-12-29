@@ -509,7 +509,7 @@ module.exports = function createCloneBots({
         costume: (index % 8) + 1,
         weapon: index % 4 === 0 ? 0 : ((index % 5) + 1),
         back: index % 3 === 0 ? ((index % 5) + 1) : 0,
-        orbs: index % 3 === 0 ? 4 : index % 2 === 0 ? 3 : 2,
+        orbs: index % 2 === 0 ? 6 : (index % 3 === 0 ? 4 : 3),
         unlocked: [],
       };
     } else if (tier === 'elite') {
@@ -521,7 +521,7 @@ module.exports = function createCloneBots({
           costume: (index % 5) + 1,
           weapon: index % 3 === 0 ? ((index % 3) + 1) : 0,
           back: index % 2 === 0 ? ((index % 4) + 1) : 0,
-          orbs: index % 3 === 0 ? 1 : 0,
+          orbs: index % 2 === 0 ? 6 : 1,
           unlocked: [],
         };
       }

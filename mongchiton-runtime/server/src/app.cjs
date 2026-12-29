@@ -142,11 +142,15 @@ const { loadScenes } = require("./world/scene-layers.cjs");
 const SCENE_LAYER_DIR =
   process.env.SCENE_LAYER_DIR ??
   path.join(ROOT, "resolved-data/scene-29ee050459b0");
+const EXTRA_SCENE_LAYER_DIR =
+  process.env.EXTRA_SCENE_LAYER_DIR ??
+  path.join(__dirname, "../data/extra-scenes");
 const SCENE_MAP_LAYER_DIR =
   process.env.SCENE_MAP_LAYER_DIR ??
   path.join(ROOT, "resolved-data/map-29ee050459b0");
-const sceneLayerDirs =
-  SCENE_LAYER_DIR && fs.existsSync(SCENE_LAYER_DIR) ? [SCENE_LAYER_DIR] : [];
+const sceneLayerDirs = [SCENE_LAYER_DIR, EXTRA_SCENE_LAYER_DIR].filter(
+  (d) => d && fs.existsSync(d),
+);
 const sceneMapLayerDirs =
   SCENE_MAP_LAYER_DIR && fs.existsSync(SCENE_MAP_LAYER_DIR)
     ? [SCENE_MAP_LAYER_DIR]
@@ -393,6 +397,16 @@ const server = http.createServer(async (req, res) => {
         message: `Kích hoạt [${pkg.name}] thành công cho ${role.name}: +${gainTp.toLocaleString("vi-VN")} TPoint${pkg.lockedBonus ? ` +${pkg.lockedBonus.toLocaleString("vi-VN")} TP Khóa` : ""}${extraNotes}!`,
       });
     }
+    if (p === "/api/live-event" && req.method === "GET") {
+      const st = gameplay.worldEvents.status();
+      return json({
+        ok: true,
+        spectacleSeq: st.spectacleSeq || 1,
+        lastSpectacleLabel: st.lastSpectacleLabel || "",
+        activeEvent: st.activeEvent,
+        goldenBosses: (st.goldenBosses || []).slice(0, 6),
+      });
+    }
     if (p.startsWith("/api/") || p.startsWith("/lapi/")) {
       let raw = "";
       for await (const c of req) {
@@ -494,6 +508,16 @@ const server = http.createServer(async (req, res) => {
     }
     if (!fs.existsSync(file) && p.startsWith("/data/"))
       file = path.join(CDN, p);
+    if (!fs.existsSync(file) && p.startsWith("/data/map/") && p.endsWith(".vmap")) {
+      const vmapName = path.basename(p);
+      for (const mDir of [path.join(ROOT, "resolved-data/map"), ...sceneMapLayerDirs]) {
+        const candidate = path.resolve(mDir, vmapName);
+        if (candidate.startsWith(path.resolve(mDir) + path.sep) && fs.existsSync(candidate)) {
+          file = candidate;
+          break;
+        }
+      }
+    }
     if (!fs.existsSync(file) && rel?.startsWith("rese/")) {
       const versioned = path.join(CDN, "v/7c1bebf98598", rel);
       if (fs.existsSync(versioned)) file = versioned;

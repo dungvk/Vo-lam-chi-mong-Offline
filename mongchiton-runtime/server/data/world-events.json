@@ -88,6 +88,47 @@
         { "scene": 20003, "x": 80, "y": 82, "name": "【Quỷ Vương】Huyết Thi Vương", "model": 10036, "level": 135, "hp": 2000000, "isBoss": true, "topup": 100, "locked": 400, "copper": 5000000, "items": [{ "id": 3300, "count": 4 }, { "id": 1213, "count": 15 }] },
         { "scene": 20001, "x": 85, "y": 88, "name": "【Ác Bá】Tây Vực Doãn Khắc Tây", "model": 10030, "level": 130, "hp": 1800000, "isBoss": true, "topup": 100, "locked": 400, "copper": 4500000, "items": [{ "id": 7006, "count": 2 }, { "id": 9221, "count": 2 }] }
       ]
+    },
+    {
+      "key": "sect_tournament",
+      "name": "Lục Phái Tranh Hùng · Đại Hội Võ Lâm Hoàng Thành",
+      "badge": "ĐẠI HỘI LỤC PHÁI",
+      "expBonus": 0.8,
+      "scenes": [20305, 20002],
+      "bonfire": { "scene": 20305, "x": 100, "y": 80, "radius": 38, "lockedGold": 40, "copper": 200000, "zhenqi": 2000 },
+      "desc": "Hoàng Thành Lễ Hội Đài bắn pháo hoa rực trời, khai mở Đại Hội Lục Phái Tranh Hùng! Hóa thân Chưởng Môn 6 đại phái Thiếu Lâm, Toàn Chân, Cổ Mộ, Đào Hoa, Bạch Đà, Minh Giáo cùng hội tụ chờ quần hùng luận kiếm (+80% EXP + Lửa Trại Lễ Hội)!",
+      "banners": [
+        { "scene": 20305, "x": 92, "y": 74, "name": "Thánh Kỳ Chính Đạo Trung Nguyên", "model": 10056 },
+        { "scene": 20305, "x": 108, "y": 74, "name": "Thánh Kỳ Tây Vực Bạch Đà & Minh Giáo", "model": 10057 },
+        { "scene": 20305, "x": 92, "y": 88, "name": "Thần Kiếm Lục Phái Luận Võ Đông", "model": 4778 },
+        { "scene": 20305, "x": 108, "y": 88, "name": "Thần Kiếm Lục Phái Luận Võ Tây", "model": 4777 }
+      ],
+      "spawns": [
+        { "scene": 20305, "x": 94, "y": 72, "name": "【Thiếu Lâm】Đạt Ma Kim Cang Tôn Giả", "model": 311, "level": 155, "hp": 2600000, "isBoss": true, "topup": 130, "locked": 550, "copper": 6500000, "talk": "A Di Đà Phật! Kim Cang Phục Ma Quyền xin thỉnh giáo anh hùng thiên hạ!", "items": [{ "id": 51013, "count": 1 }, { "id": 9221, "count": 2 }, { "id": 1213, "count": 18 }] },
+        { "scene": 20305, "x": 106, "y": 72, "name": "【Toàn Chân】Thái Cực Chưởng Giáo Chân Nhân", "model": 10009, "level": 155, "hp": 2600000, "isBoss": true, "topup": 130, "locked": 550, "copper": 6500000, "talk": "Thái Cực sinh Lưỡng Nghi, Vạn Kiếm Quy Tông trấn giữ đạo môn!", "items": [{ "id": 51023, "count": 1 }, { "id": 9221, "count": 2 }, { "id": 3300, "count": 3 }] },
+        { "scene": 20305, "x": 90, "y": 82, "name": "【Cổ Mộ】Ngọc Nữ Hàn Băng Tiên Tử", "model": 305, "level": 155, "hp": 2500000, "isBoss": true, "topup": 130, "locked": 550, "copper": 6500000, "talk": "Ngọc Nữ Tố Tâm Kiếm — băng tuyết ngàn năm chẳng phai!", "items": [{ "id": 51033, "count": 1 }, { "id": 740860, "count": 1 }, { "id": 1213, "count": 18 }] },
+        { "scene": 20305, "x": 110, "y": 82, "name": "【Đào Hoa】Đông Tà Bích Hải Đảo Chủ", "model": 10019, "level": 155, "hp": 2500000, "isBoss": true, "topup": 130, "locked": 550, "copper": 6500000, "talk": "Bích Hải Triều Sinh Khúc vang lên, ai người trụ vững?!", "items": [{ "id": 51043, "count": 1 }, { "id": 40826, "count": 2 }, { "id": 7012, "count": 2 }] },
+        { "scene": 20305, "x": 96, "y": 90, "name": "【Bạch Đà】Tây Vực Linh Xà Thánh Nữ", "model": 10017, "level": 160, "hp": 2900000, "isBoss": true, "topup": 150, "locked": 650, "copper": 7500000, "talk": "Huyễn Cổ Linh Phiến xoay vần, Vạn Xà Phệ Hồn xuất kích!", "items": [{ "id": 51053, "count": 1 }, { "id": 740860, "count": 1 }, { "id": 9222, "count": 2 }] },
+        { "scene": 20305, "x": 104, "y": 90, "name": "【Minh Giáo】Quang Minh Thánh Hỏa Giáo Chủ", "model": 10089, "level": 160, "hp": 2900000, "isBoss": true, "topup": 150, "locked": 650, "copper": 7500000, "talk": "Thánh Hỏa Lệnh xuất thế, thiêu rụi mọi tà ma ngoại đạo!", "items": [{ "id": 51063, "count": 1 }, { "id": 40826, "count": 3 }, { "id": 9222, "count": 2 }] }
+      ]
+    },
+    {
+      "key": "western_expedition",
+      "name": "Tây Vực Phong Vân · Thánh Hỏa Chiến Linh Xà (X2 EXP)",
+      "badge": "TÂY VỰC PHONG VÂN",
+      "expBonus": 1.0,
+      "scenes": [20301, 20302],
+      "desc": "Phong vân dậy sóng khắp Bạch Đà Sơn Trang và Quang Minh Đỉnh! Hóa thân Tây Độc và Thánh Hỏa Pháp Vương xuất thế cùng hiệu ứng X2 EXP toàn bản đồ Tây Vực — rơi Thần Binh Cấp 120 & Bùa Đổi Môn Phái!",
+      "banners": [
+        { "scene": 20301, "x": 75, "y": 74, "name": "Linh Xà Thánh Trụ Bạch Đà", "model": 10058 },
+        { "scene": 20302, "x": 60, "y": 33, "name": "Thánh Hỏa Minh Tôn Bảo Trụ", "model": 10059 }
+      ],
+      "spawns": [
+        { "scene": 20301, "x": 82, "y": 83, "name": "【Tây Độc】Âu Dương Phong Hóa Thân", "model": 10030, "level": 165, "hp": 3200000, "isBoss": true, "topup": 160, "locked": 700, "copper": 8500000, "talk": "Cáp Mô Thần Công cùng Linh Xà Độc Chưởng của lão phu thiên hạ vô song!", "items": [{ "id": 101751, "count": 1 }, { "id": 740860, "count": 1 }, { "id": 9222, "count": 2 }] },
+        { "scene": 20302, "x": 68, "y": 38, "name": "【Minh Tôn】Thánh Hỏa Pháp Vương", "model": 10026, "level": 165, "hp": 3200000, "isBoss": true, "topup": 160, "locked": 700, "copper": 8500000, "talk": "Ngọn lửa Quang Minh Đỉnh vĩnh viễn bất diệt!", "items": [{ "id": 101761, "count": 1 }, { "id": 40826, "count": 3 }, { "id": 9222, "count": 2 }] },
+        { "scene": 20301, "x": 72, "y": 84, "name": "Bạch Đà Huyễn Độc Hộ Pháp", "model": 305, "level": 130, "hp": 480000, "count": 5, "spread": 14, "topup": 25, "locked": 130, "copper": 1200000, "items": [{ "id": 103751, "count": 1 }, { "id": 9150, "count": 5 }] },
+        { "scene": 20302, "x": 56, "y": 40, "name": "Minh Giáo Liệt Hỏa Chiến Sứ", "model": 10010, "level": 130, "hp": 480000, "count": 5, "spread": 12, "topup": 25, "locked": 130, "copper": 1200000, "items": [{ "id": 103761, "count": 1 }, { "id": 1213, "count": 6 }] }
+      ]
     }
   ],
   "continuousBossPool": [
@@ -96,6 +137,8 @@
     { "name": "【BOSS Hoàng Kim】Thiên Sơn Bạch Hổ", "model": 188, "level": 145, "hp": 2100000, "scenes": [20002, 20005, 20011], "topup": 100, "locked": 450, "copper": 5000000, "items": [{ "id": 9221, "count": 2 }, { "id": 9120, "count": 8 }, { "id": 9150, "count": 10 }] },
     { "name": "【BOSS Hoàng Kim】Thiết Phù Đồ Thống Lĩnh", "model": 311, "level": 150, "hp": 2300000, "scenes": [20002, 20003, 20010], "topup": 110, "locked": 480, "copper": 5500000, "items": [{ "id": 7006, "count": 2 }, { "id": 1215, "count": 3 }, { "id": 1213, "count": 15 }] },
     { "name": "【BOSS Hoàng Kim】Huyền Minh Pháp Vương", "model": 10026, "level": 165, "hp": 2900000, "scenes": [20002, 20015, 20009], "topup": 150, "locked": 650, "copper": 8000000, "items": [{ "id": 3015, "count": 1 }, { "id": 9222, "count": 2 }, { "id": 9107, "count": 8 }] },
-    { "name": "【BOSS Hoàng Kim】Cửu U Minh Vương", "model": 308, "level": 140, "hp": 1950000, "scenes": [20004, 20014, 20012], "topup": 100, "locked": 400, "copper": 4800000, "items": [{ "id": 9221, "count": 2 }, { "id": 10001, "count": 1 }, { "id": 9106, "count": 10 }] }
+    { "name": "【BOSS Hoàng Kim】Cửu U Minh Vương", "model": 308, "level": 140, "hp": 1950000, "scenes": [20004, 20014, 20012], "topup": 100, "locked": 400, "copper": 4800000, "items": [{ "id": 9221, "count": 2 }, { "id": 10001, "count": 1 }, { "id": 9106, "count": 10 }] },
+    { "name": "【BOSS Hoàng Kim】Côn Luân Tuyết Ma Vương", "model": 10023, "level": 170, "hp": 3100000, "scenes": [20304, 20303, 20002], "topup": 160, "locked": 680, "copper": 8200000, "items": [{ "id": 740860, "count": 1 }, { "id": 9222, "count": 2 }, { "id": 1213, "count": 20 }] },
+    { "name": "【BOSS Hoàng Kim】Hoàng Thành Kim Long Vương", "model": 10130, "level": 175, "hp": 3400000, "scenes": [20305, 20301, 20302], "topup": 180, "locked": 750, "copper": 9000000, "items": [{ "id": 40826, "count": 3 }, { "id": 3015, "count": 1 }, { "id": 9222, "count": 2 }] }
   ]
 }
