@@ -827,7 +827,7 @@ const admin = require("./admin/http.cjs")({
       gameplay.tuteng, gameplay.prestige, gameplay.mentor, gameplay.wedding,
       gameplay.arena, gameplay.huashan, gameplay.flying, gameplay.amulet, gameplay.feast, gameplay.luckycard,
       gameplay.doiPhai, gameplay.honHoan, gameplay.lucLong, gameplay.thienPhu, gameplay.yuanpan, gameplay.vanBao,
-      gameplay.welfare, gameplay.systemEvents, gameplay.vngEvents, gameplay.flashshop, gameplay.twitchgift, gameplay.cisha, gameplay.tenmau, gameplay.achievements]) m.login(ws);
+      gameplay.welfare, gameplay.systemEvents, gameplay.vngEvents, gameplay.flashshop, gameplay.twitchgift, gameplay.cisha, gameplay.tenmau, gameplay.bagpass, gameplay.achievements]) m.login(ws);
     const look = w => { w.u32(r.id); appearance.write(w, r); };
     if (ws.entity) for (const peer of world.observers(ws.entity)) send(peer, 116, look);
     else send(ws, 116, look);
@@ -1103,6 +1103,7 @@ wss.on("connection", (ws, req) => {
           gameplay.twitchgift.login(ws);                 // Tầm Bảo Sóc Báu & nhắc quà chưa nhận (S1306)
           gameplay.cisha.login(ws);                      // Thích Khách Mật Lệnh & Tiền Trang Ngầm (S1962)
           gameplay.tenmau.login(ws);                     // Thẻ Sắc Danh 8 màu VIP (S2770)
+          gameplay.bagpass.login(ws);                    // Khóa Rương An Toàn (S2260 khi có mật khẩu)
           // Once per socket, not per scene: enter() clears ws.ready on every transfer, so C2 comes again.
           if (!ws.loginDone) {
             ws.loginDone = true;

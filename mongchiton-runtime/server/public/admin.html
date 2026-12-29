@@ -2313,7 +2313,82 @@ function renderRoleCultivationTab(r) {
       ['kungfu', 'Tuyệt học Công pháp'],
       ['weapon', 'Ám khí · Thần cung · Đan điền'],
       ['extra', 'Hộ Thân Phù · Bế Quan · Yến Tiệc'],
+      ['ascension', 'Chuyển Sinh · Nhục Thân · Đồ Cổ · Ngoại Trang'],
     ], roleCultSub, v => { roleCultSub = v; renderAll(); }));
+
+  if (roleCultSub === 'ascension') {
+    const reinc = r.reincarnation || 0;
+    const lt = r.lianti || { realm: 1, maxRealm: 8, name: '', used: 0, foodCount: 0 };
+    const cu = r.curios || { completed: 0, total: catalog.curioTotalSets || 40, totalPoints: 0 };
+    const wd = r.wardrobe || { costume: 0, weapon: 0, back: 0, orbs: -1, unlockedCount: 0 };
+    const wCat = catalog.wardrobe || { costumes: [], weapons: [], backs: [], orbs: [] };
+
+    const reincSel = h('select', {}, [
+      h('option', { value: '0', text: 'Tầng 0 — Phàm Thân (Chưa Chuyển Sinh)', selected: reinc === 0 }),
+      ...(catalog.reincarnationTiers || []).map(t => h('option', {
+        value: String(t.tier),
+        text: `Tầng ${t.tier} — ${t.name} (+${t.bonusPct}% toàn thuộc tính)`,
+        selected: t.tier === reinc,
+      })),
+    ]);
+    const ltSel = h('select', {}, (catalog.liantiRealms || []).map(l => h('option', {
+      value: String(l.realm),
+      text: `Cảnh giới ${l.realm} — ${l.name} (${l.foodCount} dược liệu)`,
+      selected: l.realm === lt.realm,
+    })));
+    const cosSel = h('select', {}, wCat.costumes.map(x => h('option', { value: String(x.index), text: `${x.index}. ${x.name}`, selected: x.index === wd.costume })));
+    const wepSel = h('select', {}, wCat.weapons.map(x => h('option', { value: String(x.index), text: `${x.index}. ${x.name}`, selected: x.index === wd.weapon })));
+    const bckSel = h('select', {}, wCat.backs.map(x => h('option', { value: String(x.index), text: `${x.index}. ${x.name}`, selected: x.index === wd.back })));
+    const orbSel = h('select', {}, [
+      h('option', { value: '-1', text: 'Tự động theo tầng Chuyển Sinh', selected: wd.orbs === -1 }),
+      ...wCat.orbs.map(x => h('option', { value: String(x.index), text: `${x.index}. ${x.name}`, selected: x.index === wd.orbs })),
+    ]);
+
+    return h('div', { class: 'panel' },
+      bar,
+      h('div', { class: 'metrics' },
+        metric('Chuyển Sinh', reinc > 0 ? `Tầng ${reinc} / 9` : 'Chưa chuyển sinh'),
+        metric('Rèn Luyện Nhục Thân', `Cảnh giới ${lt.realm}/${lt.maxRealm} (${lt.used}/${lt.foodCount})`),
+        metric('Sưu Tầm Đồ Cổ', `${cu.completed} / ${cu.total} bộ (+${fmt(cu.totalPoints)} TN)`),
+        metric('Khóa Rương An Toàn', r.bagLocked ? '🔒 Đang bật PIN' : 'Mở tự do')),
+      h('h3', { text: 'Cửu Chuyển Luân Hồi & Rèn Luyện Nhục Thân 8 Cảnh Giới' }),
+      h('div', { class: 'row', style: 'margin-top:6px' },
+        h('span', { class: 'muted', text: 'Chuyển Sinh:' }), reincSel,
+        h('button', { type: 'button', class: 'primary', text: 'Lưu Chuyển Sinh', onclick: () => roleAct('reincarnation', { tier: Number(reincSel.value) }) }),
+        h('button', { type: 'button', class: 'accent', text: '⚡ Max Cửu Chuyển Tầng 9', onclick: () => roleAct('reincarnation', { tier: 9 }) })),
+      h('div', { class: 'row', style: 'margin-top:6px' },
+        h('span', { class: 'muted', text: 'Nhục Thân:' }), ltSel,
+        h('button', { type: 'button', class: 'primary', text: 'Đặt Cảnh Giới (Đầy dược liệu)', onclick: () => roleAct('lianti', { realm: Number(ltSel.value), maxFood: true }) }),
+        h('button', { type: 'button', class: 'accent', text: '⚡ Max Nhục Thân Cảnh Giới 8', onclick: () => roleAct('lianti', { realm: lt.maxRealm || 8, maxFood: true }) }),
+        h('button', { type: 'button', class: 'danger', text: 'Reset Nhục Thân', onclick: () => roleAct('lianti', { reset: true }) })),
+      h('div', { class: 'divider' }),
+      h('h3', { text: 'Sưu Tầm Đồ Cổ 40 Bộ & Khóa Rương An Toàn' }),
+      h('div', { class: 'row', style: 'margin-top:6px' },
+        h('button', { type: 'button', class: 'accent', text: `🏺 Hoàn tất toàn bộ ${cu.total} bộ Đồ Cổ & nhận Tiềm Năng`, onclick: () => roleAct('curios', { completeAll: true }) }),
+        h('button', { type: 'button', class: 'danger', text: 'Reset Đồ Cổ', onclick: () => roleAct('curios', { reset: true }) }),
+        r.bagLocked ? h('button', { type: 'button', class: 'danger', text: '🔓 Gỡ Khóa Rương An Toàn', onclick: () => roleAct('wardrobe', { clearBagLock: true }) }) : null),
+      h('div', { class: 'divider' }),
+      h('h3', { text: 'Tủ Ngoại Trang Cẩm Y & Linh Châu Hộ Thể Xoay 360°' }),
+      h('div', { class: 'row', style: 'margin-top:6px' },
+        h('span', { class: 'muted', text: 'Áo Cẩm Y:' }), cosSel,
+        h('span', { class: 'muted', text: 'Thần Binh:' }), wepSel),
+      h('div', { class: 'row', style: 'margin-top:6px' },
+        h('span', { class: 'muted', text: 'Đeo Lưng:' }), bckSel,
+        h('span', { class: 'muted', text: 'Linh Châu 360°:' }), orbSel),
+      h('div', { class: 'row', style: 'margin-top:6px' },
+        h('button', {
+          type: 'button', class: 'primary', text: 'Khoác Ngoại Trang đã chọn',
+          onclick: () => roleAct('wardrobe', {
+            costume: Number(cosSel.value), weapon: Number(wepSel.value),
+            back: Number(bckSel.value), orbs: Number(orbSel.value), unlockAll: true,
+          }),
+        }),
+        h('button', {
+          type: 'button', class: 'accent', text: '👑 Mở khóa & Khoác Bộ Đế Vương + Tam Châu Chân Long',
+          onclick: () => roleAct('wardrobe', { costume: 8, weapon: 5, back: 5, orbs: 4, unlockAll: true }),
+        }),
+        h('button', { type: 'button', text: 'Về trang bị gốc', onclick: () => roleAct('wardrobe', { reset: true }) })));
+  }
 
   if (roleCultSub === 'extra') {
     const am = r.amulet || { grade: 0, max: 8, legend: false, relics: 0 };

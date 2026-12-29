@@ -1,5 +1,5 @@
 {
-  "_comment": "LOCAL balance for the equipment-upgrade systems (Cường hóa / Khảm ngọc / Tẩy luyện / Thiên sinh / Thăng cấp). The original server-side formulas were NOT captured (the client carries only the panel text and the opcode tables; see docs/PROTOCOL-REN-TRANG-BI.md). Every curve below is this server's own, flagged LOCAL exactly like the EXP, respawn and Đồ Đằng engrave rules. Design intent (from the task): difficulty rises with level (more materials, more copper, lower success at higher levels) and the stat gain per level rises too (higher levels give larger bonuses). Success rates are per ten-thousand, the unit the captured weapon.json upgrade rows use. Material and gem item ids are REAL catalog ids; where the exact captured id is absent from the local catalog a substitute is used and named in materialNote.",
+  "_comment": "LOCAL balance for the equipment-upgrade systems (Cường hóa / Khảm ngọc / Hợp thành đá quý / Đá quý đỉnh cấp / Tẩy luyện / Thiên sinh / Thăng cấp / Ghép trang bị & nguyên liệu & hộp KN / Thẻ thuộc tính cực đại). Material, gem, exp-box and card item ids are REAL catalog ids.",
 
   "optTypes": {
     "_comment": "opts / gems carry a 1-byte attribute type. The client's opt reader (chunk-LTSCT4IL) numbers them; types 1-7 are the stats this server models.",
@@ -7,7 +7,7 @@
   },
 
   "strengthen": {
-    "_comment": "Cường hóa (op 1, start packet C701). Raises the item's enhancement level, stored in the instance `stars` array (LOCAL: the level is encoded as an array of that many 1-bytes, so a client that counts stars and one that sums them both read the same level). Material = Đá Thăng Cấp (1004). Optional Đá May Mắn (1011) crystals raise the success rate (C701 `extra` byte = how many to spend). At/above safeLevel a failure drops one level unless a Hồn Phù (1006) is held (then it is consumed to hold the level). Arrays are indexed by the CURRENT level (0 = unenhanced); index L governs the L -> L+1 attempt.",
+    "_comment": "Cường hóa (op 1, start packet C701). Raises the item's enhancement level, stored in the instance `stars` array. Material = Đá Thăng Cấp (1004). Optional Đá May Mắn (1011) crystals raise the success rate. At/above safeLevel a failure drops one level unless a Hồn Phù (1006) is held.",
     "op": 1, "infoPacket": 700, "startPacket": 701, "maxLevel": 15,
     "material": 1004, "materialName": "Đá Thăng Cấp",
     "luckyItem": 1011, "luckyName": "Đá May Mắn", "luckyBoost": 500, "luckyMax": 10,
@@ -21,7 +21,7 @@
   },
 
   "reroll": {
-    "_comment": "Tẩy luyện (op 3, start packet C703, confirm C708). Re-rolls the item's random attribute lines (`opts`). A roll makes a fresh set of lines; the client shows old vs new through S723 Confirm and the player keeps the new set with C708 yes or the old set with C708 no (materials spent either way, as with Đồ Đằng engrave). Material = Đá Tinh Luyện (1003) — the captured reroll material Tẩy Luyện Thạch (x.Wash 1002) is NOT in the local catalog, so 1003 substitutes. Each line's value scales with the item's limitGrade. 100% produces a result; there is no destroy.",
+    "_comment": "Tẩy luyện (op 3, start packet C703, confirm C708). Re-rolls the item's random attribute lines (`opts`). Material = Đá Tinh Luyện (1003).",
     "op": 3, "infoPacket": 700, "startPacket": 703, "agreePacket": 708,
     "material": 1003, "materialName": "Đá Tinh Luyện",
     "materialNote": "thay cho Tẩy Luyện Thạch (x.Wash 1002) không có trong catalog local",
@@ -36,20 +36,108 @@
   },
 
   "gems": {
-    "_comment": "Khảm ngọc (gem socketing): inlay C710, remove C711. The captured panel text (m-da-quy) states socketing/removing costs no copper or Chân khí and is 100%. maxSockets is LOCAL (the client shows up to 6 socket cells; the achievement is at 5, so 5 sockets are offered here). Inlay consumes one gem from the bag and writes {id,type,val} into the next free socket (C710 `extra` picks a socket when empty, else the first free one). Remove (C711 `extra` = socket index) returns the gem to the bag. Gem -> stat is LOCAL. Gems 6101-6106 are real catalog ids.",
+    "_comment": "Khảm ngọc (gem socketing): inlay C710, remove C711. Gems 6101-6706 (loại 1..7) and 6801-6806 (Cấp 10) are real catalog ids.",
     "infoPacket": 700, "inlayPacket": 710, "removePacket": 711, "maxSockets": 5,
     "catalog": {
-      "6101": { "type": 1, "val": 30, "name": "Hồng Ngọc" },
-      "6102": { "type": 5, "val": 200, "name": "Mã Não" },
-      "6103": { "type": 6, "val": 100, "name": "Lam Thủy Tinh" },
-      "6104": { "type": 2, "val": 25, "name": "Phỉ Thúy" },
-      "6105": { "type": 4, "val": 18, "name": "Trân Châu" },
-      "6106": { "type": 3, "val": 18, "name": "Hắc Noãn" }
+      "6101": { "type": 1, "val": 30, "name": "Hồng Ngọc (loại 1)" },
+      "6102": { "type": 5, "val": 200, "name": "Mã Não (loại 1)" },
+      "6103": { "type": 6, "val": 100, "name": "Lam Thủy Tinh (loại 1)" },
+      "6104": { "type": 2, "val": 25, "name": "Phỉ Thúy (loại 1)" },
+      "6105": { "type": 4, "val": 18, "name": "Trân Châu (loại 1)" },
+      "6106": { "type": 3, "val": 18, "name": "Hắc Noãn (loại 1)" },
+
+      "6201": { "type": 1, "val": 75, "name": "Hồng Ngọc (loại 2)" },
+      "6202": { "type": 5, "val": 500, "name": "Mã Não (loại 2)" },
+      "6203": { "type": 6, "val": 250, "name": "Lam Thủy Tinh (loại 2)" },
+      "6204": { "type": 2, "val": 65, "name": "Phỉ Thúy (loại 2)" },
+      "6205": { "type": 4, "val": 45, "name": "Trân Châu (loại 2)" },
+      "6206": { "type": 3, "val": 45, "name": "Hắc Noãn (loại 2)" },
+
+      "6301": { "type": 1, "val": 160, "name": "Hồng Ngọc (loại 3)" },
+      "6302": { "type": 5, "val": 1100, "name": "Mã Não (loại 3)" },
+      "6303": { "type": 6, "val": 550, "name": "Lam Thủy Tinh (loại 3)" },
+      "6304": { "type": 2, "val": 140, "name": "Phỉ Thúy (loại 3)" },
+      "6305": { "type": 4, "val": 95, "name": "Trân Châu (loại 3)" },
+      "6306": { "type": 3, "val": 95, "name": "Hắc Noãn (loại 3)" },
+
+      "6401": { "type": 1, "val": 320, "name": "Hồng Ngọc (loại 4)" },
+      "6402": { "type": 5, "val": 2200, "name": "Mã Não (loại 4)" },
+      "6403": { "type": 6, "val": 1100, "name": "Lam Thủy Tinh (loại 4)" },
+      "6404": { "type": 2, "val": 280, "name": "Phỉ Thúy (loại 4)" },
+      "6405": { "type": 4, "val": 190, "name": "Trân Châu (loại 4)" },
+      "6406": { "type": 3, "val": 190, "name": "Hắc Noãn (loại 4)" },
+
+      "6501": { "type": 1, "val": 650, "name": "Hồng Ngọc (loại 5)" },
+      "6502": { "type": 5, "val": 4500, "name": "Mã Não (loại 5)" },
+      "6503": { "type": 6, "val": 2200, "name": "Lam Thủy Tinh (loại 5)" },
+      "6504": { "type": 2, "val": 560, "name": "Phỉ Thúy (loại 5)" },
+      "6505": { "type": 4, "val": 380, "name": "Trân Châu (loại 5)" },
+      "6506": { "type": 3, "val": 380, "name": "Hắc Noãn (loại 5)" },
+
+      "6601": { "type": 1, "val": 1300, "name": "Hồng Ngọc (loại 6)" },
+      "6602": { "type": 5, "val": 9000, "name": "Mã Não (loại 6)" },
+      "6603": { "type": 6, "val": 4500, "name": "Lam Thủy Tinh (loại 6)" },
+      "6604": { "type": 2, "val": 1120, "name": "Phỉ Thúy (loại 6)" },
+      "6605": { "type": 4, "val": 760, "name": "Trân Châu (loại 6)" },
+      "6606": { "type": 3, "val": 760, "name": "Hắc Noãn (loại 6)" },
+
+      "6701": { "type": 1, "val": 2600, "name": "Hồng Ngọc (loại 7)" },
+      "6702": { "type": 5, "val": 18000, "name": "Mã Não (loại 7)" },
+      "6703": { "type": 6, "val": 9000, "name": "Lam Thủy Tinh (loại 7)" },
+      "6704": { "type": 2, "val": 2250, "name": "Phỉ Thúy (loại 7)" },
+      "6705": { "type": 4, "val": 1500, "name": "Trân Châu (loại 7)" },
+      "6706": { "type": 3, "val": 1500, "name": "Hắc Noãn (loại 7)" },
+
+      "6801": { "type": 1, "val": 5000, "name": "Hồng Ngọc (Cấp 10)" },
+      "6802": { "type": 5, "val": 36000, "name": "Mã Não (Cấp 10)" },
+      "6804": { "type": 2, "val": 4500, "name": "Phỉ Thúy (Cấp 10)" },
+      "6806": { "type": 3, "val": 3000, "name": "Hắc Noãn (Cấp 10)" }
     }
   },
 
+  "gemMerge": {
+    "_comment": "Hợp thành đá quý (op 8 / allOp 16, C709 -> S724): 3 viên cấp T -> 1 viên cấp T+1 (610x..660x -> 620x..670x). Tỷ lệ là % (0..100), tiêu hao Chân Khí.",
+    "op": 8, "allOp": 16, "startPacket": 709, "batchSize": 3,
+    "rate":   [100, 95, 90, 85, 80, 75],
+    "zhenqi": [100, 250, 600, 1200, 2500, 5000]
+  },
+
+  "gemAdvance": {
+    "_comment": "Đá quý đỉnh cấp (op 18, C712 -> S722): 1 viên Loại 6 (6601..6606) + 1 Ngọc Tỉ Thuần (9119) -> 1 viên Loại 7 (6701..6706), 100% thành công.",
+    "op": 18, "startPacket": 712, "jadeItem": 9119, "jadeName": "Ngọc Tỉ Thuần",
+    "rate": 100, "zhenqi": 5000
+  },
+
+  "synth": {
+    "_comment": "Ghép trang bị tiến bậc (op 5, C713 -> S722): nâng trang bị lên bậc kế tiếp cùng vị trí & môn phái. Tinh Phù (1005) giữ nguyên sao/ngọc/thuộc tính; Hồn Phù (1006) đảm bảo 100% thành công.",
+    "op": 5, "startPacket": 713,
+    "material": 1004, "materialName": "Đá Thăng Cấp",
+    "starCharm": 1005, "starCharmName": "Tinh Phù",
+    "soulCharm": 1006, "soulCharmName": "Hồn Phù",
+    "rate": 80, "soulRate": 100, "baseCopper": 20000, "copperPerGrade": 1500
+  },
+
+  "materialMerge": {
+    "_comment": "Ghép NL & Bí Kíp (C2202/2203, op 6/17) và Ghép Hộp Kinh Nghiệm (C2202/2204, op 19).",
+    "bookOp": 6, "arrowOp": 17, "expBoxOp": 19,
+    "luckyItem": 1011, "luckyBoost": 10, "luckyMax": 9,
+    "bookRate": 85, "bookZhenqi": 800, "bookNeed": 5,
+    "arrowRate": 90, "arrowZhenqi": 300, "arrowNeed": 3,
+    "expBoxIds": [2035, 2036, 2037, 2038, 2039],
+    "expBoxRate": [95, 90, 85, 80],
+    "expBoxCopper": [10000, 30000, 80000, 200000],
+    "expBoxValues": {
+      "2035": 100000, "2036": 500000, "2037": 2000000, "2038": 5000000, "2039": 60000000
+    }
+  },
+
+  "maxCard": {
+    "_comment": "Thẻ Thuộc Tính Cực Đại (1228, C2205/2206, op 24): nâng 1 dòng thuộc tính phụ của trang bị lên giá trị cực đại (100%).",
+    "op": 24, "cardItem": 1228, "cardName": "Thẻ Thuộc Tính"
+  },
+
   "innate": {
-    "_comment": "Thiên sinh (op 15, start packet C704). Raises the instance `innate` byte. Material = Đá Dưỡng Thiên (1021). LOCAL: innate gives crit, dodge and hp per level. A failure keeps the level (no drop); materials are spent. Arrays indexed by current level.",
+    "_comment": "Thiên sinh (op 15, start packet C704). Raises the instance `innate` byte. Material = Đá Dưỡng Thiên (1021).",
     "op": 15, "infoPacket": 700, "startPacket": 704, "maxLevel": 10,
     "material": 1021, "materialName": "Đá Dưỡng Thiên",
     "rate":          [10000, 9000, 8000, 7000, 6000, 5000, 4200, 3400, 2600, 1800],
@@ -61,7 +149,7 @@
   },
 
   "ascend": {
-    "_comment": "Thăng cấp (op 17, start packet C717). Raises the instance `ascend` byte. Material = Đá Huyền Tinh (9109) — the captured ascend irons Thượng Cổ Huyền Thiết (9354) and Thần Thiết (9356) are NOT in the local catalog, so 9109 substitutes. The client shows a '<120 cấp' warning before sending; this server does not gate on level (same stance as the Đồ Đằng white-quality refusal). LOCAL: ascend is a large flat bonus per level; a failure keeps the level. Arrays indexed by current level.",
+    "_comment": "Thăng cấp (op 17, start packet C717). Raises the instance `ascend` byte. Material = Đá Huyền Tinh (9109).",
     "op": 17, "infoPacket": 700, "startPacket": 717, "maxLevel": 5,
     "material": 9109, "materialName": "Đá Huyền Tinh",
     "materialNote": "thay cho Thượng Cổ Huyền Thiết (9354)/Thần Thiết (9356) không có trong catalog local",

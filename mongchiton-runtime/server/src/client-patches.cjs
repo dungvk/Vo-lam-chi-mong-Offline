@@ -5,23 +5,6 @@
 // `find` must occur exactly once in that file. If any patch of a file does not (another client
 // build, a re-mirrored chunk), the whole file is served unpatched and a warning is logged once,
 // rather than serving a half-patched chunk. CLIENT_PATCHES=0 turns the layer off.
-//
-// A patch sees the text actually served: by default the readable client (client-readable/, plain
-// string literals, prettier-formatted), or the obfuscated mirror with CLIENT_READABLE=0, where strings
-// sit in an encoded table and a patch has to replace the decoder call at the use site (`d(0x424)`).
-// Give such a patch `variant: 'readable'` or `'original'`; a patch without one applies to both. The
-// key is always the mirror path. docs/CLIENT-CHUNKS.md.
-//
-// The five patches that rewrote the quest-gate copy (Ám khí, Cung tên, the Ám khí inspect text, the
-// Đan điền tab tooltip and its guide step) were removed when those systems went back to the original
-// Trưởng Lão quests (508, 509, 510), so the client shows its own text again (docs/FEATURE-UNLOCKS.md).
-//
-// Full kungfu names (user decision, 2026-12-11): the Mộng Chí Tôn client abbreviates Độc Cô Cửu Kiếm
-// and Giáng Long Thập Bát Chưởng as "Độc Cô 9 Kiếm" / "GL 18 Chưởng" on the Công pháp tab buttons, the
-// GL18 panel title and the two lực chiến lines; its own tips and notices use the full names. The tab
-// buttons are 80 px wide with nowrap, which is why the client shortened them, so kungfu.css lets a
-// button wrap to two lines (one-line buttons keep their 20 px height). Readable form only for the JS:
-// with CLIENT_READABLE=0 the encoded strings are left as they are.
 const crypto = require('crypto');
 
 const BUILD = 'v/7c1bebf98598/src/';
@@ -35,15 +18,35 @@ const STUDIO_CSS = [
   '.minimap-panel.is-collapsed~.vl-studio-wrap{ top:30px }',
   '.vl-studio-pill{ display:flex;align-items:center;gap:5px;height:24px;padding:0 10px;border:1px solid rgba(245,214,128,.65);border-radius:12px;background:linear-gradient(180deg,rgba(32,20,8,.92),rgba(14,9,4,.95));color:#f5d680;font-size:11px;font-weight:700;letter-spacing:.02em;box-shadow:0 2px 10px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,235,170,.25);cursor:pointer;transition:transform .15s ease,border-color .15s ease }',
   '.vl-studio-pill:hover{ border-color:#ffe799;transform:translateY(-1px);color:#fff3c4 }',
-  '.vl-studio-panel{ margin-top:5px;width:236px;padding:9px 10px;border:1px solid rgba(212,168,67,.6);border-radius:9px;background:linear-gradient(180deg,rgba(20,14,7,.95),rgba(10,7,4,.96));box-shadow:0 10px 28px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,220,130,.18);color:#e8dcc0;font-size:11px }',
+  '.vl-studio-panel{ margin-top:5px;width:248px;max-height:calc(100vh - 220px);overflow-y:auto;padding:9px 10px;border:1px solid rgba(212,168,67,.6);border-radius:9px;background:linear-gradient(180deg,rgba(20,14,7,.96),rgba(10,7,4,.97));box-shadow:0 10px 28px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,220,130,.18);color:#e8dcc0;font-size:11px }',
   '.vl-studio-sec{ margin-top:7px;padding-top:6px;border-top:1px solid rgba(212,168,67,.2) }',
   '.vl-studio-sec:first-child{ margin-top:0;padding-top:0;border-top:0 }',
   '.vl-studio-lbl{ display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;color:#f5d680;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em }',
+  '.vl-studio-badge{ padding:1px 5px;border-radius:4px;background:rgba(245,214,128,.16);color:#ffe799;font-size:9px;font-weight:700 }',
   '.vl-studio-grid{ display:grid;grid-template-columns:1fr 1fr;gap:4px }',
   '.vl-studio-grid3{ display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px }',
   '.vl-studio-btn{ height:23px;padding:0 5px;border:1px solid rgba(190,148,58,.38);border-radius:5px;background:rgba(38,26,11,.85);color:#e8dcc0;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:background .15s,border-color .15s,color .15s }',
   '.vl-studio-btn:hover{ background:rgba(82,55,18,.92);border-color:#f5d680;color:#fff }',
   '.vl-studio-btn.is-on{ background:linear-gradient(180deg,#7a5310,#4a3006);border-color:#ffe08a;color:#fff6d6;box-shadow:0 0 8px rgba(245,214,128,.28) }',
+  '.vl-studio-btn-wide{ grid-column:1/-1;height:25px;background:linear-gradient(180deg,rgba(110,68,14,.92),rgba(58,34,6,.95));border-color:rgba(255,215,120,.65);color:#fff2c2 }',
+  '.vl-wardrobe-modal{ position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,94vw);max-height:86vh;display:flex;flex-direction:column;z-index:88;pointer-events:auto;border:1px solid rgba(235,190,92,.75);border-radius:11px;background:linear-gradient(180deg,rgba(24,16,8,.97),rgba(11,8,4,.98));box-shadow:0 18px 48px rgba(0,0,0,.88),inset 0 1px 0 rgba(255,230,155,.25);color:#efe3c6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif }',
+  '.vl-wardrobe-modal.hidden{ display:none }',
+  '.vl-wm-head{ display:flex;align-items:center;justify-content:space-between;padding:9px 13px;border-bottom:1px solid rgba(212,168,67,.3);background:linear-gradient(90deg,rgba(82,52,14,.55),rgba(28,18,8,.3)) }',
+  '.vl-wm-title{ font-size:13px;font-weight:800;color:#ffe294;letter-spacing:.03em }',
+  '.vl-wm-close{ width:24px;height:24px;border:1px solid rgba(212,168,67,.45);border-radius:6px;background:rgba(45,28,12,.85);color:#f5d680;font-size:13px;font-weight:700;cursor:pointer }',
+  '.vl-wm-close:hover{ background:#7a3b18;color:#fff }',
+  '.vl-wm-tabs{ display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px 12px 6px }',
+  '.vl-wm-tab{ height:27px;border:1px solid rgba(190,148,58,.4);border-radius:6px;background:rgba(34,23,10,.85);color:#d8c7a0;font-size:11px;font-weight:700;cursor:pointer }',
+  '.vl-wm-tab.is-on{ background:linear-gradient(180deg,#8c5e12,#523507);border-color:#ffe49c;color:#fff8e0;box-shadow:0 0 10px rgba(245,214,128,.25) }',
+  '.vl-wm-grid{ display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:6px 12px 10px;overflow-y:auto;max-height:52vh }',
+  '.vl-wm-card{ display:flex;flex-direction:column;justify-content:space-between;gap:5px;padding:8px 9px;border:1px solid rgba(190,148,58,.32);border-radius:8px;background:rgba(32,22,11,.78);transition:border-color .15s,background .15s,transform .12s }',
+  '.vl-wm-card:hover{ border-color:#f5d680;background:rgba(58,39,16,.88);transform:translateY(-1px) }',
+  '.vl-wm-cname{ font-size:12px;font-weight:700;color:#fff0c4 }',
+  '.vl-wm-cmeta{ display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:10px;color:#cbb88d }',
+  '.vl-wm-tag{ padding:1px 6px;border-radius:4px;background:rgba(245,214,128,.14);color:#ffd97d;font-weight:600 }',
+  '.vl-wm-wear{ height:22px;padding:0 9px;border:1px solid rgba(235,190,92,.6);border-radius:5px;background:linear-gradient(180deg,#7a5310,#492f06);color:#fff5d6;font-size:11px;font-weight:700;cursor:pointer }',
+  '.vl-wm-wear:hover{ background:linear-gradient(180deg,#9c6b16,#613f09);border-color:#fff0b3 }',
+  '.vl-wm-foot{ display:flex;align-items:center;justify-content:space-between;gap:6px;padding:8px 12px 10px;border-top:1px solid rgba(212,168,67,.25);background:rgba(16,11,5,.7) }',
 ].join('');
 
 const STUDIO_JS = `
@@ -55,19 +58,71 @@ const STUDIO_JS = `
   const uiRoot = document.getElementById("ui");
   if (!gameCanvas || !uiRoot) return;
 
+  // GPU WebGL2 GLSL ES 3.00 Color-Grading & Specular Bloom uniforms: [contrast, saturation, brightness, warmTint]
   const GFX_PRESETS = [
-    { key: "orig", label: "Nguyên Bản", filter: "none" },
-    { key: "hd", label: "Kiếm Hiệp HD", filter: "contrast(1.06) saturate(1.16) brightness(1.02)" },
-    { key: "gold", label: "Hoàng Kim", filter: "contrast(1.1) saturate(1.24) sepia(0.08) brightness(1.03)" },
-    { key: "moon", label: "Ánh Trăng", filter: "contrast(1.12) saturate(1.1) hue-rotate(-8deg) brightness(0.97)" },
+    { key: "orig", label: "Nguyên Bản", grade: [1.0, 1.0, 1.0, 0.0], filter: "none" },
+    { key: "hd", label: "Kiếm Hiệp HD", grade: [1.07, 1.18, 1.02, 0.22], filter: "contrast(1.06) saturate(1.16) brightness(1.02)" },
+    { key: "gold", label: "Hoàng Kim", grade: [1.11, 1.26, 1.04, 0.68], filter: "contrast(1.1) saturate(1.24) sepia(0.08) brightness(1.03)" },
+    { key: "moon", label: "Ánh Trăng", grade: [1.12, 1.10, 0.98, -0.62], filter: "contrast(1.12) saturate(1.1) hue-rotate(-8deg) brightness(0.97)" },
   ];
   const WEATHER_MODES = [
     { key: "auto", label: "Tự Động" },
     { key: "peach", label: "Hoa Đào" },
+    { key: "rose", label: "Mưa Hoa" },
     { key: "snow", label: "Tuyết Rơi" },
     { key: "firefly", label: "Đom Đóm" },
     { key: "ember", label: "Lửa Chiến" },
     { key: "off", label: "Tắt" },
+  ];
+
+  const WARDROBE_CATS = [
+    {
+      key: "ao", label: "👘 Áo Cẩm Y",
+      items: [
+        { idx: 0, icon: "🛡️", name: "Mặc theo Giáp trang bị", req: "Mặc định" },
+        { idx: 1, icon: "👑", name: "Hoàng Kim Chiến Bào", req: "Miễn phí" },
+        { idx: 2, icon: "🤍", name: "Bạch Ngọc Cẩm Y", req: "Cấp 60+" },
+        { idx: 3, icon: "🐉", name: "Huyết Long Thánh Giáp", req: "Cấp 100+" },
+        { idx: 4, icon: "🔮", name: "Tử Hà Tiên Y", req: "Cấp 120+" },
+        { idx: 5, icon: "🦚", name: "Phượng Vũ Nghê Thường", req: "Cấp 150+" },
+        { idx: 6, icon: "🔥", name: "Thiên Ma Bá Vương Giáp", req: "CS 1 / 300 TP" },
+        { idx: 7, icon: "⚡", name: "Chí Tôn Thần Long Y", req: "CS 3 / 500 TP" },
+        { idx: 8, icon: "🌟", name: "Cửu Thiên Đế Vương Bào", req: "CS 5 / 1000 TP" },
+      ],
+    },
+    {
+      key: "vk", label: "⚔️ Thần Binh",
+      items: [
+        { idx: 0, icon: "🗡️", name: "Mặc theo Vũ Khí trang bị", req: "Mặc định" },
+        { idx: 1, icon: "🔪", name: "Du Long Bảo Đao", req: "Miễn phí" },
+        { idx: 2, icon: "🐯", name: "Hổ Dực Thần Khí", req: "Cấp 80+" },
+        { idx: 3, icon: "🐺", name: "Thần Khuyển Chiến Binh", req: "Cấp 120+" },
+        { idx: 4, icon: "🐲", name: "Long Nha Tuyệt Kiếm", req: "CS 1 / 400 TP" },
+        { idx: 5, icon: "⚜️", name: "Bá Vương Thần Binh", req: "CS 3 / 800 TP" },
+      ],
+    },
+    {
+      key: "lung", label: "🏹 Đeo Lưng",
+      items: [
+        { idx: 0, icon: "🎯", name: "Mặc theo Cung/Tiêu đeo", req: "Mặc định" },
+        { idx: 1, icon: "🏹", name: "Vạn Thạch Bảo Cung", req: "Miễn phí" },
+        { idx: 2, icon: "⚡", name: "Hiên Viên Thần Cung", req: "Cấp 90+" },
+        { idx: 3, icon: "🪈", name: "Bạch Kim Trường Tiêu", req: "Cấp 100+" },
+        { idx: 4, icon: "☀️", name: "Hậu Nghệ Thần Cung", req: "CS 1 / 300 TP" },
+        { idx: 5, icon: "🔥", name: "Phượng Hoàng Ngọc Tiêu", req: "CS 2 / 500 TP" },
+      ],
+    },
+    {
+      key: "chau", label: "💫 Châu 360°",
+      items: [
+        { idx: 0, icon: "⭕", name: "Tắt Linh Châu xoay 360°", req: "Mặc định" },
+        { idx: 1, icon: "💫", name: "Đơn Châu Hộ Thể (1 Châu)", req: "Cấp 50+" },
+        { idx: 2, icon: "☯️", name: "Song Châu Nhật Nguyệt (2 Châu)", req: "Cấp 100+" },
+        { idx: 3, icon: "☄️", name: "Tam Tài Thần Châu (3 Châu)", req: "CS 1 / 300 TP" },
+        { idx: 4, icon: "🐉", name: "Tam Châu + Chân Long Quang", req: "CS 2 / 600 TP" },
+        { idx: 5, icon: "✨", name: "Tam Châu + Trận Pháp Hoàng Kim", req: "CS 4 / 900 TP" },
+      ],
+    },
   ];
 
   const readStore = (k, def) => { try { return localStorage.getItem(k) || def; } catch { return def; } };
@@ -75,17 +130,23 @@ const STUDIO_JS = `
 
   let gfxKey = readStore("vlcm_gfx_preset", "hd");
   let weatherMode = readStore("vlcm_weather_mode", "auto");
-  let orbCycle = 1;
+  let roseBurstUntil = 0;
 
   function applyGfx(key) {
     const p = GFX_PRESETS.find((x) => x.key === key) || GFX_PRESETS[1];
     gfxKey = p.key;
     writeStore("vlcm_gfx_preset", gfxKey);
-    gameCanvas.style.filter = p.filter === "none" ? "" : p.filter;
+    const glRenderer = window.__vlcmGlRenderer;
+    if (glRenderer && typeof glRenderer.setGrade === "function") {
+      glRenderer.setGrade(p.grade[0], p.grade[1], p.grade[2], p.grade[3]);
+      gameCanvas.style.filter = "";
+    } else {
+      gameCanvas.style.filter = p.filter === "none" ? "" : p.filter;
+    }
     syncButtons();
   }
 
-  // Dynamic 60fps Map Weather Canvas (between #game and #ui)
+  // Dynamic 60fps Map Weather & Rose Petal Storm Canvas (between #game and #ui)
   const wCanvas = document.createElement("canvas");
   wCanvas.id = "vl-weather-canvas";
   gameCanvas.after(wCanvas);
@@ -102,7 +163,8 @@ const STUDIO_JS = `
   resizeWeather();
   window.addEventListener("resize", resizeWeather, { passive: true });
 
-  function resolveWeatherKind() {
+  function resolveWeatherKind(nowMs) {
+    if (nowMs < roseBurstUntil) return "rose_storm";
     if (weatherMode !== "auto") return weatherMode;
     const scEl = uiRoot.querySelector(".minimap-scene-name");
     const name = (scEl && scEl.textContent ? scEl.textContent : "").toLowerCase();
@@ -114,13 +176,14 @@ const STUDIO_JS = `
     return "firefly";
   }
 
-  const MAX_P = 38;
-  const parts = Array.from({ length: MAX_P }, () => ({ x: 0, y: 0, vx: 0, vy: 0, r: 3, a: 0.6, rot: 0, vr: 0, ph: 0 }));
+  const MAX_P = 68;
+  const parts = Array.from({ length: MAX_P }, () => ({ x: 0, y: 0, vx: 0, vy: 0, r: 3, a: 0.6, rot: 0, vr: 0, ph: 0, tone: 0 }));
   function seedParticle(p, kind, randomY) {
     p.x = Math.random() * (vw || 1280);
-    p.y = randomY ? Math.random() * (vh || 720) : (kind === "ember" ? (vh || 720) + 10 : -12);
+    p.y = randomY ? Math.random() * (vh || 720) : (kind === "ember" ? (vh || 720) + 10 : -16);
     p.rot = Math.random() * Math.PI * 2;
     p.ph = Math.random() * Math.PI * 2;
+    p.tone = Math.floor(Math.random() * 3);
     if (kind === "snow") {
       p.vx = -0.35 + Math.random() * 0.7;
       p.vy = 0.7 + Math.random() * 1.1;
@@ -140,6 +203,12 @@ const STUDIO_JS = `
       p.r = 1.8 + Math.random() * 1.8;
       p.a = 0.35 + Math.random() * 0.55;
       p.vr = 0.03;
+    } else if (kind === "rose" || kind === "rose_storm") {
+      p.vx = -1.1 + Math.random() * 1.4;
+      p.vy = 1.15 + Math.random() * 1.65;
+      p.r = 4.5 + Math.random() * 3.8;
+      p.a = 0.72 + Math.random() * 0.26;
+      p.vr = -0.045 + Math.random() * 0.09;
     } else {
       p.vx = -0.8 - Math.random() * 0.8;
       p.vy = 0.75 + Math.random() * 0.95;
@@ -148,12 +217,19 @@ const STUDIO_JS = `
       p.vr = -0.03 + Math.random() * 0.06;
     }
   }
+
+  function triggerRoseRain(durationMs = 11000) {
+    roseBurstUntil = performance.now() + durationMs;
+    curKind = "rose_storm";
+    for (let i = 0; i < MAX_P; i++) seedParticle(parts[i], "rose_storm", true);
+  }
+
   let curKind = "";
   function tickWeather(nowMs) {
     requestAnimationFrame(tickWeather);
     if (!ctx || document.visibilityState === "hidden") return;
     const cpuSoft = document.documentElement.classList.contains("cpu-soft");
-    const kind = cpuSoft ? "off" : resolveWeatherKind();
+    const kind = cpuSoft && nowMs >= roseBurstUntil ? "off" : resolveWeatherKind(nowMs);
     if (kind === "off") {
       if (curKind !== "off") {
         ctx.clearRect(0, 0, vw, vh);
@@ -163,12 +239,14 @@ const STUDIO_JS = `
     }
     if (kind !== curKind) {
       curKind = kind;
-      for (let i = 0; i < MAX_P; i++) seedParticle(parts[i], kind, true);
+      const limit = kind === "rose_storm" ? MAX_P : 38;
+      for (let i = 0; i < limit; i++) seedParticle(parts[i], kind, true);
     }
+    const activeCount = kind === "rose_storm" ? MAX_P : (kind === "rose" ? 48 : 38);
     ctx.clearRect(0, 0, vw, vh);
-    for (let i = 0; i < MAX_P; i++) {
+    for (let i = 0; i < activeCount; i++) {
       const p = parts[i];
-      p.x += p.vx + Math.sin(nowMs * 0.0015 + p.ph) * 0.3;
+      p.x += p.vx + Math.sin(nowMs * 0.002 + p.ph) * (kind === "rose_storm" ? 0.85 : 0.35);
       p.y += p.vy;
       p.rot += p.vr;
       if (kind === "ember") {
@@ -178,12 +256,25 @@ const STUDIO_JS = `
         if (p.x > vw + 20) p.x = -15;
         if (p.y < -20) p.y = vh + 15;
         if (p.y > vh + 20) p.y = -15;
-      } else if (p.y > vh + 15 || p.x < -25 || p.x > vw + 25) {
+      } else if (p.y > vh + 18 || p.x < -28 || p.x > vw + 28) {
         seedParticle(p, kind, false);
       }
       ctx.save();
       ctx.translate(p.x, p.y);
-      if (kind === "peach") {
+      if (kind === "rose" || kind === "rose_storm") {
+        ctx.rotate(p.rot);
+        const colors = [
+          "rgba(235,38,82," + p.a.toFixed(2) + ")",
+          "rgba(255,105,155," + p.a.toFixed(2) + ")",
+          "rgba(255,205,112," + (p.a * 0.9).toFixed(2) + ")",
+        ];
+        ctx.fillStyle = colors[p.tone] || colors[0];
+        ctx.beginPath();
+        ctx.moveTo(0, -p.r * 0.8);
+        ctx.bezierCurveTo(p.r, -p.r * 0.9, p.r * 1.05, p.r * 0.5, 0, p.r);
+        ctx.bezierCurveTo(-p.r * 1.05, p.r * 0.5, -p.r, -p.r * 0.9, 0, -p.r * 0.8);
+        ctx.fill();
+      } else if (kind === "peach") {
         ctx.rotate(p.rot);
         ctx.fillStyle = "rgba(255,182,205," + p.a.toFixed(2) + ")";
         ctx.beginPath();
@@ -218,6 +309,15 @@ const STUDIO_JS = `
     }
   }
 
+  function emitNpcFunc(funcId, fallbackCmd) {
+    if (vl.bus && typeof vl.bus.emit === "function") {
+      const ev = { func: funcId, npcId: 0, handled: false };
+      vl.bus.emit("npc:function", ev);
+      if (ev.handled) return;
+    }
+    if (fallbackCmd) sendCmd(fallbackCmd);
+  }
+
   function openLiantiTab() {
     const charBtn = uiRoot.querySelector(".hud-fn-char");
     const cp = uiRoot.querySelector(".cp-char");
@@ -228,13 +328,97 @@ const STUDIO_JS = `
     }, 60);
   }
 
-  function openCurioWindow() {
+  function openResetAttrWindow() {
     if (vl.bus && typeof vl.bus.emit === "function") {
-      const ev = { func: 17, handled: false };
-      vl.bus.emit("npc:function", ev);
-      if (ev.handled) return;
+      vl.bus.emit("attr:reset-open");
     }
-    sendCmd("/doco");
+  }
+
+  function openBagLockWindow() {
+    if (vl.bus && typeof vl.bus.emit === "function") {
+      vl.bus.emit("bagpass:open");
+    }
+  }
+
+  // Interactive Visual Wardrobe Modal (4 Tabs: Áo Cẩm Y, Thần Binh, Đeo Lưng, Linh Châu 360°)
+  const wModal = document.createElement("div");
+  wModal.className = "vl-wardrobe-modal hidden";
+  let activeWTab = 0;
+  const wmHead = document.createElement("div");
+  wmHead.className = "vl-wm-head";
+  const wmTitle = document.createElement("div");
+  wmTitle.className = "vl-wm-title";
+  wmTitle.textContent = "👑 Tủ Ngoại Trang Cẩm Y & Linh Châu 360°";
+  const wmClose = document.createElement("button");
+  wmClose.type = "button";
+  wmClose.className = "vl-wm-close";
+  wmClose.textContent = "✕";
+  wmClose.addEventListener("click", () => wModal.classList.add("hidden"));
+  wmHead.append(wmTitle, wmClose);
+
+  const wmTabs = document.createElement("div");
+  wmTabs.className = "vl-wm-tabs";
+  const wmGrid = document.createElement("div");
+  wmGrid.className = "vl-wm-grid";
+  const wmFoot = document.createElement("div");
+  wmFoot.className = "vl-wm-foot";
+
+  function renderWardrobeModal() {
+    wmTabs.replaceChildren();
+    WARDROBE_CATS.forEach((cat, idx) => {
+      const tb = document.createElement("button");
+      tb.type = "button";
+      tb.className = "vl-wm-tab" + (idx === activeWTab ? " is-on" : "");
+      tb.textContent = cat.label;
+      tb.addEventListener("click", () => { activeWTab = idx; renderWardrobeModal(); });
+      wmTabs.appendChild(tb);
+    });
+    wmGrid.replaceChildren();
+    const curCat = WARDROBE_CATS[activeWTab] || WARDROBE_CATS[0];
+    for (const item of curCat.items) {
+      const card = document.createElement("div");
+      card.className = "vl-wm-card";
+      const top = document.createElement("div");
+      top.className = "vl-wm-cname";
+      top.textContent = item.icon + " " + item.name;
+      const meta = document.createElement("div");
+      meta.className = "vl-wm-cmeta";
+      const tag = document.createElement("span");
+      tag.className = "vl-wm-tag";
+      tag.textContent = item.req;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "vl-wm-wear";
+      btn.textContent = item.idx === 0 ? "Mặc Định" : "Khoác Ngay";
+      btn.addEventListener("click", () => sendCmd("/ngoaitrang " + curCat.key + " " + item.idx));
+      meta.append(tag, btn);
+      card.append(top, meta);
+      wmGrid.appendChild(card);
+    }
+  }
+
+  const randBtn = document.createElement("button");
+  randBtn.type = "button";
+  randBtn.className = "vl-studio-btn";
+  randBtn.style.padding = "0 10px";
+  randBtn.textContent = "🎲 Phối Ngẫu Nhiên Cực Phẩm";
+  randBtn.addEventListener("click", () => sendCmd("/ngoaitrang ngau"));
+
+  const resetWBtn = document.createElement("button");
+  resetWBtn.type = "button";
+  resetWBtn.className = "vl-studio-btn";
+  resetWBtn.style.padding = "0 10px";
+  resetWBtn.textContent = "↺ Về Trang Bị Gốc";
+  resetWBtn.addEventListener("click", () => sendCmd("/ngoaitrang macdinh"));
+
+  wmFoot.append(randBtn, resetWBtn);
+  wModal.append(wmHead, wmTabs, wmGrid, wmFoot);
+  uiRoot.appendChild(wModal);
+  renderWardrobeModal();
+
+  function toggleWardrobeModal() {
+    wModal.classList.toggle("hidden");
+    if (!wModal.classList.contains("hidden")) renderWardrobeModal();
   }
 
   // Build Collapsible Studio HUD below Minimap
@@ -251,18 +435,26 @@ const STUDIO_JS = `
   const gfxBtns = new Map();
   const weatherBtns = new Map();
 
-  function makeSec(title) {
+  function makeSec(title, badgeText) {
     const sec = document.createElement("div");
     sec.className = "vl-studio-sec";
     const lbl = document.createElement("div");
     lbl.className = "vl-studio-lbl";
-    lbl.textContent = title;
+    const tSpan = document.createElement("span");
+    tSpan.textContent = title;
+    lbl.appendChild(tSpan);
+    if (badgeText) {
+      const bSpan = document.createElement("span");
+      bSpan.className = "vl-studio-badge";
+      bSpan.textContent = badgeText;
+      lbl.appendChild(bSpan);
+    }
     sec.appendChild(lbl);
     panel.appendChild(sec);
     return sec;
   }
 
-  const s1 = makeSec("Đồ Họa WebGL2 Ultra-HD");
+  const s1 = makeSec("Shader WebGL2 Ultra-HD", "GPU GLSL");
   const g1 = document.createElement("div");
   g1.className = "vl-studio-grid";
   for (const p of GFX_PRESETS) {
@@ -276,7 +468,7 @@ const STUDIO_JS = `
   }
   s1.appendChild(g1);
 
-  const s2 = makeSec("Thời Tiết Động Theo Map");
+  const s2 = makeSec("Thời Tiết Động & Mưa Hoa");
   const g2 = document.createElement("div");
   g2.className = "vl-studio-grid3";
   for (const m of WEATHER_MODES) {
@@ -294,13 +486,24 @@ const STUDIO_JS = `
   }
   s2.appendChild(g2);
 
-  const s3 = makeSec("Tủ Ngoại Trang & Linh Châu 360°");
+  const s3 = makeSec("Tủ Ngoại Trang & Tiện Ích Nhanh");
   const g3 = document.createElement("div");
-  g3.className = "vl-studio-grid3";
+  g3.className = "vl-studio-grid";
+  const openWBtn = document.createElement("button");
+  openWBtn.type = "button";
+  openWBtn.className = "vl-studio-btn vl-studio-btn-wide";
+  openWBtn.textContent = "👑 Mở Tủ Ngoại Trang & Linh Châu 360°";
+  openWBtn.addEventListener("click", toggleWardrobeModal);
+  g3.appendChild(openWBtn);
   [
-    ["👑 Phối Đẹp", () => sendCmd("/ngoaitrang ngau")],
-    ["💫 Châu 360°", () => { sendCmd("/ngoaitrang chau " + orbCycle); orbCycle = (orbCycle % 5) + 1; }],
-    ["📋 Tủ Đồ", () => sendCmd("/ngoaitrang")],
+    ["💎 Hợp & Khảm Đá", () => emitNpcFunc(19)],
+    ["⚒️ Ghép Đồ & Hộp KN", () => emitNpcFunc(5)],
+    ["🔥 Cường Hóa Rèn", () => emitNpcFunc(6)],
+    ["📿 Xá Lợi Hộ Phù", () => emitNpcFunc(20)],
+    ["🧘 Tẩy Điểm TN", openResetAttrWindow],
+    ["✏️ Đổi Tên NV", () => emitNpcFunc(1007)],
+    ["🔒 Khóa Rương", openBagLockWindow],
+    ["🌸 Thử Mưa Hoa", () => triggerRoseRain(9000)],
   ].forEach(([txt, fn]) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -316,7 +519,7 @@ const STUDIO_JS = `
   g4.className = "vl-studio-grid";
   [
     ["🐉 Rèn Luyện Thể", openLiantiTab],
-    ["🏺 Sưu Tầm Đồ Cổ", openCurioWindow],
+    ["🏺 Sưu Tầm Đồ Cổ", () => emitNpcFunc(17, "/doco")],
     ["🔥 Chuyển Sinh", () => sendCmd("/chuyensinh")],
     ["🎯 Truy Nã Ngày", () => sendCmd("/truyna")],
     ["⚔ Lôi Đài 10 Đợt", () => sendCmd("/thiluyen")],
@@ -347,14 +550,34 @@ const STUDIO_JS = `
     const hud = uiRoot.querySelector(".hud");
     const active = !!(hud && !hud.classList.contains("hidden"));
     wrap.classList.toggle("hidden", !active);
+    if (!active) wModal.classList.add("hidden");
+    if (active && window.__vlcmGlRenderer) applyGfx(gfxKey);
   };
   checkHud();
   if (vl.bus && typeof vl.bus.on === "function") {
     vl.bus.on("scene:enter", checkHud);
     vl.bus.on("self:info", checkHud);
+    // Automatic full-screen Rose Petal Rain whenever flowers are sent or received!
+    vl.bus.on("social:flower", () => triggerRoseRain(12000));
   }
   setInterval(checkHud, 1500);
 })();`;
+
+const GLSL_FRAG_GRADE = [
+  'float a = s.a * v_color.a;',
+  'vec3 col = s.rgb * v_color.rgb;',
+  'if (a > 0.0001) {',
+  '  float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));',
+  '  col = mix(vec3(luma), col, u_grade.y);',
+  '  col = (col - 0.5 * a) * u_grade.x + 0.5 * a;',
+  '  col *= u_grade.z;',
+  '  float hi = smoothstep(0.52 * a, 0.96 * a, luma);',
+  '  vec3 tint = u_grade.w >= 0.0 ? vec3(1.06, 0.97, 0.84) : vec3(0.86, 0.95, 1.10);',
+  '  col = mix(col, col * tint, abs(u_grade.w) * 0.42) + hi * abs(u_grade.w) * 0.075 * a * tint;',
+  '  col = clamp(col, vec3(0.0), vec3(max(a, 1.0)));',
+  '}',
+  'fragColor = vec4(col, a);',
+].join('\\n');
 
 // Each entry: { id, file: BUILD + '<chunk>.js', find: "<exact text>", replace: "<text>", variant? }.
 const PATCHES = Object.freeze([
@@ -376,7 +599,22 @@ const PATCHES = Object.freeze([
     replace: '{ name: "Cổng Nạp TPoint & Gói VIP VNG", host: "Cổng Nạp Trực Tiếp", url: "/nap-tien/" },\n    { name: "Trung Tâm GM Studio & Phát Quà", host: "Quản Trị Máy Chủ", url: "/admin/" },' },
   { id: 'webgl2-ultra-hd', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
     find: '(this.maxDpr = 2),',
-    replace: '(this.maxDpr = 3),' },
+    replace: '(this.maxDpr = 3), (this._grade = [1, 1, 1, 0]), (typeof window < "u" && (window.__vlcmGlRenderer = this)),' },
+  { id: 'webgl2-glsl-shader', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
+    find: '"];\\nflat in int  v_texIdx;',
+    replace: '"];\\nuniform vec4 u_grade;\\nflat in int  v_texIdx;' },
+  { id: 'webgl2-glsl-grade', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
+    find: '"\\nfragColor = vec4(s.rgb * v_color.rgb, s.a * v_color.a);\\n}\\n"',
+    replace: `"\\n${GLSL_FRAG_GRADE}\\n}\\n"` },
+  { id: 'webgl2-glsl-uniform', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
+    find: 'this._uScale = c.getUniformLocation(this._prog, "u_scale");',
+    replace: '(this._uScale = c.getUniformLocation(this._prog, "u_scale")), (this._uGrade = c.getUniformLocation(this._prog, "u_grade"));' },
+  { id: 'webgl2-glsl-bind', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
+    find: '(g.uniform2f(this._uScale, 2 / (h / this.dpr), 2 / (i / this.dpr)),',
+    replace: '(this._uGrade !== null && g.uniform4fv(this._uGrade, this._grade || [1, 1, 1, 0]), g.uniform2f(this._uScale, 2 / (h / this.dpr), 2 / (i / this.dpr)),' },
+  { id: 'webgl2-glsl-api', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
+    find: '  ["setCamera"](c, d) {\n    ((this._camX = c), (this._camY = d));\n  }',
+    replace: '  ["setCamera"](c, d) {\n    ((this._camX = c), (this._camY = d));\n  }\n  ["setGrade"](c, d, f, g) {\n    this._grade = [c, d, f, g];\n  }' },
   { id: 'hud-hd-css', file: 'v/7c1bebf98598/css/game.css',
     find: '.hud-exp>.hud-bar-num{display:none}',
     replace: '.hud-exp>.hud-bar-num{display:none}' + STUDIO_CSS },
@@ -400,11 +638,8 @@ function createPatcher({ enabled = process.env.CLIENT_PATCHES !== '0', patches =
     byFile.get(p.file).push(p);
   }
   const warned = new Set();
-  // file -> {key, text, etag}: the last result, so a 1.9 MB main.js is patched once per content.
   const cache = new Map();
 
-  // Returns { text, applied: [ids], etag } where etag is set only when the file was patched.
-  // `variant` ('readable' | 'original') selects the patches written for that form of the file.
   function apply(file, text, variant) {
     const all = enabled ? byFile.get(file) : undefined;
     const list = all && variant ? all.filter((p) => !p.variant || p.variant === variant) : all;

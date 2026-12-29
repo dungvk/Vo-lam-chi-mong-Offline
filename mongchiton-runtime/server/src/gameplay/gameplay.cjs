@@ -87,6 +87,7 @@ const createUnlocks = require("./unlocks.cjs");
 const createReincarnation = require("./reincarnation.cjs");
 const createBounty = require("./bounty.cjs");
 const createWaveTrial = require("./wave-trial.cjs");
+const createBagpass = require("./bagpass.cjs");
 const wildMountsPath = path.join(__dirname, "../../data/wild-mounts.json");
 const localWildMounts = fs.existsSync(wildMountsPath) ? JSON.parse(fs.readFileSync(wildMountsPath)) : [];
 const itemDefById = new Map(createInventory.itemDefinitions.map(d => [d.id, d]));
@@ -432,7 +433,12 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const guild = createGuild({send,clients,roles,save,changed:ws=>{self(ws);inventory.snapshot(ws);}});
   // Solo play: offline consent, stand-ins and arena bots. Every rule is in data/solo-rules.json (LOCAL).
   const solo = createSolo({clients,roles,save,createRole,init:r=>init(r)});
-  const social = createSocial({send,clients,roles,save,scenes,stats,solo});
+  let equipUpgrade = null, bagpass = null;
+  const social = createSocial({
+    send,clients,roles,save,scenes,stats,solo,
+    inventory:{ snapshot: ws => inventory?.snapshot?.(ws) },
+    broadcast: text => systemEvents?.broadcast?.(text),
+  });
   // Tỷ võ (1v1 consent duel): server-driven, no real death (death-notice mode 3 then revive in place).
   const duel = createDuel({send,clients,world,save,notice,now,hp:r=>currentHp(r),maxHp:r=>stats(r).hp,
     placeKey:ws=>where(ws),revive:ws=>death.revive(ws,0,true),
@@ -463,7 +469,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item),
     // A bow / Động Tiêu (kind 2, position 19) activated from the bag arrives as C261 equip.
     useWeapon:(ws,item)=>weapon.use(ws,item),
-    useBuff: (ws,item,def,desc,count,notice) => jumpAppearanceModule.use(ws,item,count,{notify:notice,save,changed:syncJumpAppearance}) || itemBuffs.use(ws,item,def,desc,count,notice),
+    useBuff: (ws,item,def,desc,count,notice) => equipUpgrade?.use(ws,item,count) || jumpAppearanceModule.use(ws,item,count,{notify:notice,save,changed:syncJumpAppearance}) || itemBuffs.use(ws,item,def,desc,count,notice),
     transfer,
     resources,
     // Gear with a known model changes the S116 look (appearance.cjs gearLooks).
@@ -635,7 +641,23 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const feast = createFeast({send,save,roles,wedding,reward,onChange:ws=>{sheet(ws);self(ws);},onZhenqi:ws=>meridian.qi(ws)});
   const depot = createDepot({send,save,inventory,defs:itemDefById,onChange:ws=>{sheet(ws);self(ws);}});
   const luckycard = createLuckycard({send,save,inventory,onChange:ws=>inventory.snapshot(ws)});
-  const equipUpgrade = createEquipUpgrade({send,save,inventory,self,sheet,resources});
+  equipUpgrade = createEquipUpgrade({
+    send,save,inventory,self,sheet,resources,
+    onZhenqi: ws => { meridian.qi(ws); info(ws); },
+    rewardExp: (ws, gain) => {
+      const levels = reward(ws.role, gain, 0);
+      if (levels) { ws.role.combat.hp = stats(ws.role).hp; ws.role.combat.mp = stats(ws.role).mp; state(ws); }
+    },
+  });
+  bagpass = createBagpass({
+    send,save,roles,world,inventory,self,sheet,
+    broadcast: text => systemEvents?.broadcast?.(text),
+    onRenamed: (ws, _oldName, newName) => {
+      for (const g of Object.values(guild?.state?.guilds || {})) {
+        if (g?.leaderId === ws.role.id) g.leaderName = newName;
+      }
+    },
+  });
   const equipSets = createEquipSets({send});
   const doiPhai = createDoiPhai({send,save,onChange:ws=>{self(ws);sheet(ws);}});
   const honHoan = createHonHoan({send,save,onChange:ws=>{self(ws);sheet(ws);}});
@@ -1036,9 +1058,35 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
         .u8(0),
     );
   }
+  function emitBreakthroughVfx(ws) {
+    if (!ws?.ready || !ws.role?.id || ws.isBot) return;
+    const t = Date.now();
+    if (t - (ws._lastShakeVfxAt || 0) < 350) return;
+    ws._lastShakeVfxAt = t;
+    const write = (w) => w.u32(ws.role.id);
+    if (ws.entity) {
+      for (const peer of world.observers(ws.entity)) if (!peer.isBot) send(peer, 117, write);
+    } else {
+      send(ws, 117, write);
+    }
+  }
   function self(ws) {
     let r = ws.role,
       s = stats(r);
+    const curLv = r.level || 1,
+      curReinc = r.reincarnation || 0,
+      curLianti = r.lianti?.realm || 1,
+      curJingjie = r.jingjie?.level || 0,
+      curDantian = r.dantian?.level || 0;
+    const hadSnap = ws._vfxSnap !== undefined;
+    const brokeThrough = hadSnap && ws.ready && !ws.isBot && (
+      curLv > ws._vfxSnap.lv ||
+      curReinc > ws._vfxSnap.reinc ||
+      curLianti > ws._vfxSnap.lianti ||
+      curJingjie > ws._vfxSnap.jingjie ||
+      curDantian > ws._vfxSnap.dantian
+    );
+    ws._vfxSnap = { lv: curLv, reinc: curReinc, lianti: curLianti, jingjie: curJingjie, dantian: curDantian };
     send(ws, 113, (w) =>
       w
         .u16(r.level)
@@ -1050,6 +1098,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
         .i32(s.def)
         .f64(r.copper),
     );
+    if (brokeThrough) emitBreakthroughVfx(ws);
   }
   function catalog(ws) {
     send(ws, 210, (w) => {
@@ -1201,6 +1250,11 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     if (tuinhuy.handle(ws, id, b)) return true;
     if (tetEvents.handle(ws, id, b)) return true;
     if (tenmau.handle(ws, id, b)) return true;
+    if (bagpass.handle(ws, id, b)) return true;
+    if (id === 262 && bagpass.isLocked(ws)) {
+      notice(ws, "Rương đang khóa an toàn! Hãy mở khóa rương trước khi hủy vật phẩm.");
+      return true;
+    }
     if (achievements.handle(ws, id, b)) return true;
     if (inventory.handle(ws, id, b)) return true;
     if (auto.handle(ws, id, b)) return true;
@@ -1467,6 +1521,8 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     unlocks,
     equipUpgrade,
     equipSets,
+    bagpass,
+    emitBreakthroughVfx,
     biguan, voice,
     welfare,
     vngEvents,
