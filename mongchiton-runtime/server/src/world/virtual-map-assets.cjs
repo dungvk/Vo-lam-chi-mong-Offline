@@ -294,6 +294,40 @@ function createVirtualMapAssets({
       }
     }
 
+    // 2b. Gói Đại Bản Đồ 5 Cõi & 78 biểu tượng kiến trúc kiếm hiệp nền trong suốt (worldmap_atlas.wmpak)
+    const wmAtlasFile = path.join(customArtDir, 'worldmap_atlas.wmpak');
+    if (enabled && fs.existsSync(wmAtlasFile)) {
+      const fd = fs.openSync(wmAtlasFile, 'r');
+      try {
+        const head = Buffer.alloc(8);
+        if (fs.readSync(fd, head, 0, 8, 0) === 8 && head.toString('ascii', 0, 4) === 'MPAK') {
+          const jLen = head.readUInt32BE(4);
+          const jBuf = Buffer.alloc(jLen);
+          fs.readSync(fd, jBuf, 0, jLen, 8);
+          const wmMeta = JSON.parse(jBuf.toString('utf8'));
+          const dataStart = 8 + jLen;
+          for (const [relPath, range] of Object.entries(wmMeta.files || {})) {
+            const [off, len] = range;
+            const buf = Buffer.alloc(len);
+            if (fs.readSync(fd, buf, 0, len, dataStart + off) !== len) continue;
+            const ct = relPath.endsWith('.png') ? 'image/png' : 'image/jpeg';
+            const entry = {
+              data: buf,
+              etag: makeEtag('wmatlas', buf),
+              contentType: ct,
+              immutable: false,
+            };
+            staticRel.set(relPath, entry);
+            staticRel.set(BUILD_DIR + relPath, entry);
+            staticPath.set('/' + relPath, entry);
+            virtualLogicalSet.add(relPath.toLowerCase());
+          }
+        }
+      } finally {
+        fs.closeSync(fd);
+      }
+    }
+
     // 3. Đăng ký toàn bộ gói đồ họa bản đồ mới .mappak (160x160 & 320x320 vẽ mới 100%)
     for (const customName of customPathNames) {
       const pack = loadCustomMapPack(customName, customArtDir);
