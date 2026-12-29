@@ -2,58 +2,58 @@
   "bgSound": "9921",
   "h": 160,
   "id": 20313,
-  "name": "Vô Song Luận Kiếm Đài",
+  "name": "Vạn Độc Miêu Cương Cốc",
   "npcs": [
     {
       "id": 93131,
-      "name": "Vô Song Kiếm Tôn",
-      "nickname": "",
+      "name": "Miêu Cương Đại Tế Tư",
+      "nickname": "Cổ Thụ Linh Cốc",
       "sceneId": 20313,
       "x": 80,
-      "y": 77,
+      "y": 80,
       "model": 291,
       "type": 2,
       "direction": 0,
-      "talk": "Vô Song Luận Kiếm Đài — nơi kiếm ý lục phái giao phong trên đài bạch ngọc, linh khí dồi dào bậc nhất thiên hạ!",
+      "talk": "Vạn Độc Miêu Cương Cốc rừng sâu cổ thụ rễ bện ngàn năm, đầm lầy nấm lam phát sáng, đàn rắn cổ phía tây bắc và bản làng nhà sàn phía tây nam!",
       "icon": 2147
     },
     {
       "id": 93132,
-      "name": "Danh Kiếm Đại Sư",
+      "name": "Miêu Trại Luyện Binh Sư",
       "nickname": "Thợ Rèn",
       "sceneId": 20313,
       "x": 74,
-      "y": 81,
+      "y": 85,
       "model": 233,
       "type": 3,
       "direction": 0,
-      "talk": "Mỗi thanh thần binh tại Vô Song Đài đều từng uống máu trăm trận!",
+      "talk": "Đao kiếm tôi luyện trong linh tuyền Miêu Cương mang uy lực dị thường!",
       "icon": 2163
     },
     {
       "id": 93133,
-      "name": "Bạch Ngọc Y Sứ",
+      "name": "Thổ Cẩm Miêu Nữ",
       "nickname": "Gấm Vóc",
       "sceneId": 20313,
       "x": 86,
-      "y": 81,
+      "y": 85,
       "model": 135,
       "type": 3,
       "direction": 0,
-      "talk": "Chiến bào Vô Song hộ thuẫn kim cang bất hoại!",
+      "talk": "Chiến y thổ cẩm Miêu Cương kháng bách độc rừng sâu!",
       "icon": 2140
     },
     {
       "id": 93134,
-      "name": "Luận Kiếm Dược Tôn",
+      "name": "Bách Thảo Cổ Y",
       "nickname": "Tạp Hóa",
       "sceneId": 20313,
       "x": 80,
-      "y": 85,
+      "y": 89,
       "model": 143,
       "type": 3,
       "direction": 0,
-      "talk": "Bí tịch lục phái cùng thần dược luận kiếm đều có đủ tại đây!",
+      "talk": "Nấm linh quang và linh dược Miêu Cương giúp tăng tiến công lực vượt bậc!",
       "icon": 2167
     }
   ],
@@ -63,21 +63,21 @@
     {
       "id": 94131,
       "x": 80,
-      "y": 24,
+      "y": 22,
       "target": 20318,
-      "targetName": "Cửu Thiên Hồng Hoang Thánh Vực"
+      "targetName": "Cửu Châu Vân Mộng Tiên Cảnh"
     },
     {
       "id": 94132,
-      "x": 32,
-      "y": 128,
-      "target": 20308,
-      "targetName": "Hoa Sơn Tuyệt Đỉnh"
+      "x": 38,
+      "y": 122,
+      "target": 20314,
+      "targetName": "Kiếm Các Thục Đạo Quan"
     },
     {
       "id": 94133,
-      "x": 128,
-      "y": 128,
+      "x": 122,
+      "y": 122,
       "target": 20002,
       "targetName": "Tương Dương"
     }

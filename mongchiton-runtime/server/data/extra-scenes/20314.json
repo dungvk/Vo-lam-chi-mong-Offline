@@ -2,58 +2,58 @@
   "bgSound": "9923",
   "h": 160,
   "id": 20314,
-  "name": "Huyết Chiến Liên Trảm Cốc",
+  "name": "Kiếm Các Thục Đạo Quan",
   "npcs": [
     {
       "id": 93141,
-      "name": "Liên Trảm Đại Đô Đốc",
-      "nickname": "",
+      "name": "Kiếm Các Trấn Quan Tướng",
+      "nickname": "Thục Đạo Hùng Quan",
       "sceneId": 20314,
       "x": 80,
-      "y": 76,
+      "y": 80,
       "model": 291,
       "type": 2,
       "direction": 0,
-      "talk": "Huyết Chiến Liên Trảm Cốc quy tụ mật độ tinh binh dày đặc nhất giang hồ — bật treo máy quét quái liên hoàn cày cấp nhanh như vũ bão!",
+      "talk": "Kiếm Các Thục Đạo Quan lá phong đỏ rực mùa thu — phía tây bắc là cửa ải thành đá hiểm yếu, phía tây nam có tửu quán giang hồ dừng chân!",
       "icon": 2147
     },
     {
       "id": 93142,
-      "name": "Huyết Chiến Thợ Rèn",
+      "name": "Thục Đạo Thiết Tượng",
       "nickname": "Thợ Rèn",
       "sceneId": 20314,
       "x": 74,
-      "y": 81,
+      "y": 85,
       "model": 233,
       "type": 3,
       "direction": 0,
-      "talk": "Binh khí chiến trường sát lực bạo kích cực đại!",
+      "talk": "Binh khí rèn bên cửa ải Kiếm Các danh trấn Ba Thục!",
       "icon": 2163
     },
     {
       "id": 93143,
-      "name": "Thiết Giáp Quân Nhu",
+      "name": "Phong Diệp Giáp Sư",
       "nickname": "Gấm Vóc",
       "sceneId": 20314,
       "x": 86,
-      "y": 81,
+      "y": 85,
       "model": 135,
       "type": 3,
       "direction": 0,
-      "talk": "Trọng giáp chiến cốc chống chịu vạn quân!",
+      "talk": "Giáp trụ biên ải Kiếm Các bền bỉ qua trăm trận!",
       "icon": 2140
     },
     {
       "id": 93144,
-      "name": "Liên Trảm Quân Y",
+      "name": "Tửu Quán Chưởng Quầy",
       "nickname": "Tạp Hóa",
       "sceneId": 20314,
-      "x": 80,
-      "y": 85,
+      "x": 38,
+      "y": 122,
       "model": 143,
       "type": 3,
       "direction": 0,
-      "talk": "Quân lương, huyết đan tiếp tế liên tục cho các tổ đội cày cấp!",
+      "talk": "Rượu ngon dưới bóng phong thu cùng lương dược thượng hạng cho khách giang hồ!",
       "icon": 2167
     }
   ],
@@ -62,22 +62,22 @@
   "trans": [
     {
       "id": 94141,
-      "x": 80,
-      "y": 24,
+      "x": 38,
+      "y": 38,
       "target": 20317,
-      "targetName": "Vạn Lý Chiến Quốc Bình Nguyên"
+      "targetName": "Nhạn Môn Quan Biên Tái Thảo Nguyên"
     },
     {
       "id": 94142,
-      "x": 32,
-      "y": 128,
+      "x": 122,
+      "y": 38,
       "target": 20309,
       "targetName": "Hoàng Lăng Địa Cung"
     },
     {
       "id": 94143,
-      "x": 128,
-      "y": 128,
+      "x": 122,
+      "y": 122,
       "target": 20002,
       "targetName": "Tương Dương"
     }

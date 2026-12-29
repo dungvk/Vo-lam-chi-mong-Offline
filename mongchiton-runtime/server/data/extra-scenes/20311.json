@@ -2,58 +2,58 @@
   "bgSound": "9906",
   "h": 160,
   "id": 20311,
-  "name": "Viên Nguyệt Sơn Trang",
+  "name": "Giang Nam Yên Vũ Trấn",
   "npcs": [
     {
       "id": 93111,
-      "name": "Viên Nguyệt Trang Chủ",
-      "nickname": "",
+      "name": "Yên Vũ Trấn Trưởng",
+      "nickname": "Thủy Hương Giang Nam",
       "sceneId": 20311,
-      "x": 80,
-      "y": 76,
+      "x": 85,
+      "y": 75,
       "model": 291,
       "type": 2,
       "direction": 0,
-      "talk": "Viên Nguyệt Sơn Trang ẩn hiện dưới trăng rằm — linh khí hội tụ gấp bội, là chốn tu luyện thượng thừa cho cao thủ sáu phái!",
+      "talk": "Giang Nam Yên Vũ Trấn sông xanh cầu đá, bên kia bờ là phố chợ bến thuyền, bên này là đồi chè và cánh đồng hoa cải vàng trù phú!",
       "icon": 2147
     },
     {
       "id": 93112,
-      "name": "Viên Nguyệt Chú Kiếm Sư",
+      "name": "Giang Nam Chú Kiếm Sư",
       "nickname": "Thợ Rèn",
       "sceneId": 20311,
-      "x": 74,
-      "y": 81,
+      "x": 38,
+      "y": 38,
       "model": 233,
       "type": 3,
       "direction": 0,
-      "talk": "Loan đao, trường kiếm, linh phiến rèn dưới ánh trăng Viên Nguyệt sắc bén vô song!",
+      "talk": "Thép tinh luyện bên bến nước Giang Nam vừa dẻo vừa sắc bén!",
       "icon": 2163
     },
     {
       "id": 93113,
-      "name": "Nguyệt Ảnh Y Nương",
+      "name": "Tô Châu Lụa Nương",
       "nickname": "Gấm Vóc",
       "sceneId": 20311,
-      "x": 86,
-      "y": 82,
+      "x": 91,
+      "y": 80,
       "model": 135,
       "type": 3,
       "direction": 0,
-      "talk": "Cẩm y Viên Nguyệt dệt từ tơ băng nguyệt quang, hộ thể vững chắc!",
+      "talk": "Tơ lụa Giang Nam nhẹ tựa khói sương nhưng hộ thể vô song!",
       "icon": 2140
     },
     {
       "id": 93114,
-      "name": "Nguyệt Hoa Dược Sư",
+      "name": "Trà Hương Dược Sư",
       "nickname": "Tạp Hóa",
       "sceneId": 20311,
       "x": 85,
-      "y": 81,
+      "y": 84,
       "model": 143,
       "type": 3,
       "direction": 0,
-      "talk": "Linh đan nguyệt lộ và bùa đổi môn phái luôn sẵn sàng phục vụ chư vị anh hùng!",
+      "talk": "Trà xuân đồi mới cùng linh đan diệu dược giúp đại hiệp hành tẩu không mệt mỏi!",
       "icon": 2167
     }
   ],
@@ -62,22 +62,22 @@
   "trans": [
     {
       "id": 94111,
-      "x": 77,
-      "y": 21,
+      "x": 80,
+      "y": 22,
       "target": 20312,
-      "targetName": "Vân Nguyệt Thiên Cung"
+      "targetName": "Bồng Lai Đông Hải Đảo"
     },
     {
       "id": 94112,
-      "x": 32,
-      "y": 129,
+      "x": 38,
+      "y": 122,
       "target": 20301,
       "targetName": "Bạch Đà Sơn Trang"
     },
     {
       "id": 94113,
-      "x": 128,
-      "y": 128,
+      "x": 122,
+      "y": 122,
       "target": 20002,
       "targetName": "Tương Dương"
     }

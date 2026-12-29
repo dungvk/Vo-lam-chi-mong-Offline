@@ -107,11 +107,12 @@ test('8 new maps (20311..20318) incl. 4 colossal 320x320 Mega-Continents: 100% t
       assert.ok(collision.maps.has(tr.target), `${id} portal target ${tr.target} has collision grid`);
     }
 
-    // On 320x320 Mega-Continents, prove single-component 4-directional walkability from (160,160) to all 4 quadrant hubs & every NPC/portal!
+    // On 320x320 Mega-Continents, prove single-component 4-directional walkability from primary NPC hub to all 4 quadrant hubs & every NPC/portal!
     if (id >= 20315) {
+      const seedX = sc.npcs[0].x, seedY = sc.npcs[0].y;
       const vis = new Uint8Array(grid.w * grid.h);
-      const queue = [160 * grid.w + 160];
-      vis[160 * grid.w + 160] = 1;
+      const queue = [seedY * grid.w + seedX];
+      vis[seedY * grid.w + seedX] = 1;
       let reachable = 0;
       for (let qi = 0; qi < queue.length; qi++) {
         const cur = queue[qi];
@@ -126,7 +127,7 @@ test('8 new maps (20311..20318) incl. 4 colossal 320x320 Mega-Continents: 100% t
           }
         }
       }
-      assert.ok(reachable >= 48000, `Mega-Continent ${id} has >= 48,000 connected walkable tiles (got ${reachable})`);
+      assert.ok(reachable >= 70000, `Mega-Continent ${id} has >= 70,000 natural connected walkable tiles (got ${reachable})`);
       for (const anchor of [...sc.npcs, ...sc.trans]) {
         assert.equal(
           vis[anchor.y * grid.w + anchor.x],
@@ -272,7 +273,7 @@ test('Client Zoom / Large World Map Patches & Live HTTP E2E (OFFLINE=1): encrypt
   );
   assert.match(mainOut.text, /p0 = 540,/);
   assert.match(mainOut.text, /hdt = 14,/);
-  assert.match(mainOut.text, /CỬU THIÊN HỒNG HOANG THÁNH VỰC/);
+  assert.match(mainOut.text, /CỬU CHÂU VÂN MỘNG TIÊN CẢNH/);
   assert.match(mainOut.text, /applyCamZoom/);
 
   const atlasOut = patcher.apply(
@@ -329,7 +330,7 @@ test('Client Zoom / Large World Map Patches & Live HTTP E2E (OFFLINE=1): encrypt
     assert.equal(plainWorldRes.status, 200);
     const plainWorld = await plainWorldRes.json();
     assert.equal(plainWorld.scenes.length, 162, '144 original + 18 expansion scenes in world.json');
-    assert.ok(plainWorld.scenes.some((s) => s.id === 20318 && s.name === 'Cửu Thiên Hồng Hoang Thánh Vực'));
+    assert.ok(plainWorld.scenes.some((s) => s.id === 20318 && s.name === 'Cửu Châu Vân Mộng Tiên Cảnh'));
 
     const encWorldRel = `v/7c1bebf98598/${resenc.fileName(key, 'world.json')}`;
     const encWorldRes = await fetch(`${base}/cdn/${encWorldRel}`);
