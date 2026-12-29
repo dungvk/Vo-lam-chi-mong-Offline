@@ -113,12 +113,14 @@ const checkpoint = new Checkpoint(store, () => db, {
 function save() { checkpoint.dirty(); }
 // The one place a character is born, shared by /api/role/create and the admin panel.
 function createRole({ account, name, party, head, sex }) {
+  const resolvedParty = [1, 2, 3, 4, 5, 6].includes(Number(party)) ? Number(party) : 1;
+  const resolvedSex = sex !== undefined && sex !== null ? Number(sex) : ([3, 4, 5].includes(resolvedParty) ? 1 : 0);
   const role = {
     id: db.next++,
     name: String(name || "Thiếu Hiệp").slice(0, 24),
-    party: party || 1,
-    head: head || 10,
-    sex: sex || 0,
+    party: resolvedParty,
+    head: head || (resolvedSex === 1 ? 30 : 10),
+    sex: resolvedSex,
     body: 158,
     level: 1,
     scene: 20001,

@@ -300,6 +300,78 @@
       "dependency": "AoE target selection for order 3"
     },
     {
+      "id": 51051,
+      "name": "Linh Xà Phiến Pháp",
+      "mode": 1,
+      "effect": "faction_attack",
+      "parameters": {
+        "damage_increment_per_level": 0.013,
+        "area_targets": 1
+      },
+      "basis": "client",
+      "dependency": "AoE target selection for order 3"
+    },
+    {
+      "id": 51052,
+      "name": "Huyễn Độc Xuyên Tâm",
+      "mode": 1,
+      "effect": "faction_attack",
+      "parameters": {
+        "damage_increment_per_level": 0.01,
+        "area_targets": 1
+      },
+      "basis": "client",
+      "dependency": "AoE target selection for order 3"
+    },
+    {
+      "id": 51053,
+      "name": "Vạn Xà Phệ Hồn",
+      "mode": 0,
+      "effect": "faction_attack",
+      "parameters": {
+        "damage_increment_per_level": 0.007,
+        "area_targets": "client maxTargets"
+      },
+      "basis": "client",
+      "dependency": "AoE target selection for order 3"
+    },
+    {
+      "id": 51061,
+      "name": "Thánh Hỏa Đao Pháp",
+      "mode": 1,
+      "effect": "faction_attack",
+      "parameters": {
+        "damage_increment_per_level": 0.013,
+        "area_targets": 1
+      },
+      "basis": "client",
+      "dependency": "AoE target selection for order 3"
+    },
+    {
+      "id": 51062,
+      "name": "Liệt Hỏa Trảm",
+      "mode": 1,
+      "effect": "faction_attack",
+      "parameters": {
+        "damage_increment_per_level": 0.01,
+        "area_targets": 1
+      },
+      "basis": "client",
+      "dependency": "AoE target selection for order 3"
+    },
+    {
+      "id": 51063,
+      "name": "Quang Minh Thánh Hỏa Trận",
+      "mode": 0,
+      "effect": "faction_attack",
+      "parameters": {
+        "damage_increment_per_level": 0.007,
+        "area_targets": "client maxTargets"
+      },
+      "basis": "client",
+      "dependency": "AoE target selection for order 3"
+    },
+    {
       "id": 52001,
       "name": "Hấp Tinh Đại Pháp",
       "mode": 1,

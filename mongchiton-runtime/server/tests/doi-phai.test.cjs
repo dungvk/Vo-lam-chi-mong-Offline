@@ -56,7 +56,8 @@ test('open() pushes the full party menu with the LOCAL open flags', () => {
   assert.equal(m.current, 1);
   assert.equal(m.list.length, rules.parties.length);
   assert.equal(m.list[0].open, true);  // Thiếu Lâm open
-  assert.equal(m.list[4].open, false); // Bạch Đà closed locally
+  assert.equal(m.list[4].open, true);  // Bạch Đà open
+  assert.equal(m.list[5].open, true);  // Minh Giáo open
 });
 
 test('changing sect spends a token, converts skills by slot and replies ok', () => {
@@ -89,9 +90,15 @@ test('a change without the token, to the same sect, or to a closed sect is refus
   give(s.ws, rules.token, 1);
   s.dp.handle(s.ws, 0xbcd, Buffer.from([1]));
   assert.equal(parseResult(s.sent.at(-1).body).ok, false);
-  // closed sect (party 5)
-  s.dp.handle(s.ws, 0xbcd, Buffer.from([5]));
+  // unlisted / closed sect (party 7)
+  s.dp.handle(s.ws, 0xbcd, Buffer.from([7]));
   assert.equal(parseResult(s.sent.at(-1).body).ok, false);
+  // switching to Bạch Đà (party 5) or Minh Giáo (party 6) now succeeds!
+  s.ws.role.known = { 51011: { level: 12, slot: 1 } };
+  s.dp.handle(s.ws, 0xbcd, Buffer.from([5]));
+  assert.equal(parseResult(s.sent.at(-1).body).ok, true);
+  assert.equal(s.ws.role.party, 5);
+  assert.equal(s.ws.role.known[51051]?.level, 12);
 });
 
 test('equip-info quote round-trips the wire with next=0 (documented safe no-op)', () => {

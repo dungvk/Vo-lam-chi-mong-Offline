@@ -453,8 +453,8 @@ module.exports = function createCloneBots({
   // Fast, compact outfitter for hundreds of clones (avoids bloated quest/achievement arrays on disk).
   function outfitClone(r, index) {
     const preset = botCatalog.presets[index % botCatalog.presets.length];
-    const party = preset.party || ((index % 4) + 1);
-    const sex = [1, 2].includes(party) ? 0 : 1;
+    const party = index < botCatalog.presets.length ? (preset.party || ((index % 6) + 1)) : ((index % 6) + 1);
+    const sex = [1, 2, 6].includes(party) ? 0 : 1;
     const level = index < botCatalog.presets.length
       ? preset.level
       : (45 + ((index * 17) % 156)); // smooth spread from Lv 45 to Lv 200 across all maps!
@@ -463,7 +463,7 @@ module.exports = function createCloneBots({
     r.isClone = true;
     r.party = party;
     r.sex = sex;
-    r.head = Math.max(10, Math.min(39, preset.head || (sex ? 21 + (index % 16) : 10 + (index % 11))));
+    r.head = Math.max(10, Math.min(39, (index < botCatalog.presets.length && preset.head) || (sex ? 30 + (index % 10) : 10 + (index % 10))));
     r.body = 158;
     r.level = level;
     r.exp = 0;
@@ -1494,13 +1494,13 @@ module.exports = function createCloneBots({
       const idx = clones.length;
       const name = uniqueCloneName(idx, usedNames);
       const preset = botCatalog.presets[idx % botCatalog.presets.length];
-      const party = preset.party || ((idx % 4) + 1);
-      const sex = [1, 2].includes(party) ? 0 : 1;
+      const party = idx < botCatalog.presets.length ? (preset.party || ((idx % 6) + 1)) : ((idx % 6) + 1);
+      const sex = [1, 2, 6].includes(party) ? 0 : 1;
       const role = createRole({
         account: `${botCatalog.accountPrefix}${idx + 1}`,
         name,
         party,
-        head: preset.head || (sex ? 21 + (idx % 16) : 10 + (idx % 11)),
+        head: (idx < botCatalog.presets.length && preset.head) || (sex ? 30 + (idx % 10) : 10 + (idx % 10)),
         sex,
       });
       outfitClone(role, idx);

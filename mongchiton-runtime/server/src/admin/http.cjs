@@ -379,12 +379,12 @@ module.exports = function createAdmin({
     if (!name || name.length > 24 || [...name].some(c => c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127))
       throw new AdminError('Tên: 1–24 ký tự, không chứa ký tự điều khiển.');
     if (roles().some(v => v.name.toLowerCase() === name.toLowerCase())) throw new AdminError(`Tên "${name}" đã có nhân vật khác dùng.`);
-    const party = int(b.party ?? 1, 1, 4, 'Phái');
-    const defaultSex = b.sex !== undefined ? int(b.sex, 0, 1, 'Giới tính') : ([1, 2].includes(party) ? 0 : 1);
+    const party = int(b.party ?? 1, 1, 6, 'Phái');
+    const defaultSex = b.sex !== undefined ? int(b.sex, 0, 1, 'Giới tính') : ([1, 2, 6].includes(party) ? 0 : 1);
     const role = createRole({
       account, name,
       party,
-      head: int(b.head ?? (defaultSex ? 22 : 12), HEAD_MIN, HEAD_MAX, 'Kiểu đầu'),
+      head: int(b.head ?? (defaultSex ? 30 : 12), HEAD_MIN, HEAD_MAX, 'Kiểu đầu'),
       sex: defaultSex,
     });
     init(role);

@@ -35,7 +35,7 @@ const STUDIO_CSS = [
   '.vl-wm-title{ font-size:13px;font-weight:800;color:#ffe294;letter-spacing:.03em }',
   '.vl-wm-close{ width:24px;height:24px;border:1px solid rgba(212,168,67,.45);border-radius:6px;background:rgba(45,28,12,.85);color:#f5d680;font-size:13px;font-weight:700;cursor:pointer }',
   '.vl-wm-close:hover{ background:#7a3b18;color:#fff }',
-  '.vl-wm-tabs{ display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px 12px 6px }',
+  '.vl-wm-tabs{ display:grid;grid-template-columns:repeat(5,1fr);gap:5px;padding:8px 12px 6px }',
   '.vl-wm-tab{ height:27px;border:1px solid rgba(190,148,58,.4);border-radius:6px;background:rgba(34,23,10,.85);color:#d8c7a0;font-size:11px;font-weight:700;cursor:pointer }',
   '.vl-wm-tab.is-on{ background:linear-gradient(180deg,#8c5e12,#523507);border-color:#ffe49c;color:#fff8e0;box-shadow:0 0 10px rgba(245,214,128,.25) }',
   '.vl-wm-grid{ display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:6px 12px 10px;overflow-y:auto;max-height:52vh }',
@@ -121,6 +121,17 @@ const STUDIO_JS = `
         { idx: 3, icon: "☄️", name: "Tam Tài Thần Châu (3 Châu)", req: "CS 1 / 300 TP" },
         { idx: 4, icon: "🐉", name: "Tam Châu + Chân Long Quang", req: "CS 2 / 600 TP" },
         { idx: 5, icon: "✨", name: "Tam Châu + Trận Pháp Hoàng Kim", req: "CS 4 / 900 TP" },
+      ],
+    },
+    {
+      key: "phai", label: "☯️ Đổi 6 Phái",
+      items: [
+        { idx: 1, icon: "🪷", name: "Thiếu Lâm (Nam · Côn Pháp)", req: "Phái Nam · Côn", cmd: "/doiphai 1" },
+        { idx: 2, icon: "⚔️", name: "Toàn Chân (Nam · Kiếm Quyết)", req: "Phái Nam · Kiếm", cmd: "/doiphai 2" },
+        { idx: 6, icon: "🔥", name: "Minh Giáo (Nam · Thánh Hỏa Đao)", req: "Phái Mới · Nam", cmd: "/doiphai 6" },
+        { idx: 3, icon: "🌙", name: "Cổ Mộ (Nữ · Song Hoàn)", req: "Phái Nữ · Hoàn", cmd: "/doiphai 3" },
+        { idx: 4, icon: "🌸", name: "Đào Hoa (Nữ · Song Thích)", req: "Phái Nữ · Thích", cmd: "/doiphai 4" },
+        { idx: 5, icon: "🐍", name: "Bạch Đà (Nữ · Linh Xà Phiến)", req: "Phái Mới · Nữ", cmd: "/doiphai 5" },
       ],
     },
   ];
@@ -389,8 +400,8 @@ const STUDIO_JS = `
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "vl-wm-wear";
-      btn.textContent = item.idx === 0 ? "Mặc Định" : "Khoác Ngay";
-      btn.addEventListener("click", () => sendCmd("/ngoaitrang " + curCat.key + " " + item.idx));
+      btn.textContent = item.cmd ? "Chuyển Phái" : (item.idx === 0 ? "Mặc Định" : "Khoác Ngay");
+      btn.addEventListener("click", () => sendCmd(item.cmd || ("/ngoaitrang " + curCat.key + " " + item.idx)));
       meta.append(tag, btn);
       card.append(top, meta);
       wmGrid.appendChild(card);
@@ -416,7 +427,13 @@ const STUDIO_JS = `
   uiRoot.appendChild(wModal);
   renderWardrobeModal();
 
-  function toggleWardrobeModal() {
+  function toggleWardrobeModal(tabIdx) {
+    if (typeof tabIdx === "number") {
+      activeWTab = tabIdx;
+      wModal.classList.remove("hidden");
+      renderWardrobeModal();
+      return;
+    }
     wModal.classList.toggle("hidden");
     if (!wModal.classList.contains("hidden")) renderWardrobeModal();
   }
@@ -493,8 +510,14 @@ const STUDIO_JS = `
   openWBtn.type = "button";
   openWBtn.className = "vl-studio-btn vl-studio-btn-wide";
   openWBtn.textContent = "👑 Mở Tủ Ngoại Trang & Linh Châu 360°";
-  openWBtn.addEventListener("click", toggleWardrobeModal);
+  openWBtn.addEventListener("click", () => toggleWardrobeModal());
   g3.appendChild(openWBtn);
+  const openSectBtn = document.createElement("button");
+  openSectBtn.type = "button";
+  openSectBtn.className = "vl-studio-btn vl-studio-btn-wide";
+  openSectBtn.textContent = "☯️ Đổi Môn Phái (6 Phái: Bạch Đà & Minh Giáo)";
+  openSectBtn.addEventListener("click", () => toggleWardrobeModal(4));
+  g3.appendChild(openSectBtn);
   [
     ["💎 Hợp & Khảm Đá", () => emitNpcFunc(19)],
     ["⚒️ Ghép Đồ & Hộp KN", () => emitNpcFunc(5)],
@@ -621,6 +644,71 @@ const PATCHES = Object.freeze([
   { id: 'hd-graphics-studio', file: BUILD + 'main.js', variant: 'readable',
     find: 'akc.info("boot", "client sẵn sàng"));',
     replace: 'akc.info("boot", "client sẵn sàng"));' + STUDIO_JS },
+  // --- 6 Sects Expansion: Bạch Đà (party 5, Nữ) & Minh Giáo (party 6, Nam) ---
+  { id: 'sect-login-defs', file: BUILD + 'chunk-DIDV7LM4.js', variant: 'readable',
+    find: '    { id: 3, key: "gumu", name: "Cổ Mộ", headSet: 3, effect: 15, wenzi: { x: 304, y: 100 } },\n    { id: 4, key: "taohua", name: "Đào Hoa", headSet: 3, effect: 15, wenzi: { x: 304, y: 100 } },\n  ];',
+    replace: '    { id: 3, key: "gumu", name: "Cổ Mộ", headSet: 3, effect: 15, wenzi: { x: 304, y: 100 } },\n    { id: 4, key: "taohua", name: "Đào Hoa", headSet: 3, effect: 15, wenzi: { x: 304, y: 100 } },\n    { id: 5, key: "baituoshan", name: "Bạch Đà", headSet: 3, effect: 15, wenzi: { x: 304, y: 100 } },\n    { id: 6, key: "mingjiao", name: "Minh Giáo", headSet: 1, effect: 15, wenzi: { x: 464, y: 340 } },\n  ];' },
+  { id: 'sect-login-assets', file: BUILD + 'chunk-DIDV7LM4.js', variant: 'readable',
+    find: 'function E(a3) {\n  return a("ui.login.role." + a3);\n}',
+    replace: 'function E(a3) {\n  if (a3 === "mingjiao") {\n    let mk = (bd, bg1, bg2, fg) => "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="8" fill="url(#g)" stroke="${bd}" stroke-width="2"/><text x="130" y="34" text-anchor="middle" fill="${fg}" font-family="serif" font-weight="700" font-size="22">MINH GIÁO</text><text x="130" y="52" text-anchor="middle" fill="#ffd89b" font-family="sans-serif" font-size="11">NAM · THÁNH HỎA ĐAO</text></svg>`);\n    return { up: mk("#c68b38", "#3d120c", "#1b0705", "#f5d487"), over: mk("#ffd875", "#5a1b10", "#290a06", "#fff1c2"), down: mk("#ffe699", "#6e2213", "#320c07", "#ffffff") };\n  }\n  return a("ui.login.role." + a3);\n}' },
+  { id: 'sect-login-preview', file: BUILD + 'chunk-DIDV7LM4.js', variant: 'readable',
+    find: 'function K(a3) {\n  return a2("/res/ui/xingxiang_" + a3 + ".png");\n}\nfunction W(a3) {\n  return a2("/res/ui/wenzi_" + a3 + ".png");\n}\nfunction Y(a3, a4) {\n  return a0("res/data/mc/denglu2/" + a3 + ".swf", a4 * 2 + 1);\n}',
+    replace: 'function K(a3) {\n  let fk = a3 === "baituoshan" ? "taohua" : a3 === "mingjiao" ? "quanzhen" : a3;\n  return a2("/res/ui/xingxiang_" + fk + ".png");\n}\nfunction W(a3) {\n  if (a3 === "baituoshan" || a3 === "mingjiao") {\n    let t1 = a3 === "baituoshan" ? "BẠCH" : "MINH", t2 = a3 === "baituoshan" ? "ĐÀ" : "GIÁO", c = a3 === "baituoshan" ? "#9ff5d1" : "#ffb978";\n    return "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="35" height="90" viewBox="0 0 35 90"><rect x="2" y="2" width="31" height="86" rx="6" fill="rgba(18,12,8,0.78)" stroke="${c}" stroke-width="1.4"/><text x="17.5" y="38" text-anchor="middle" fill="${c}" font-family="serif" font-weight="700" font-size="11">${t1}</text><text x="17.5" y="64" text-anchor="middle" fill="#fff2c6" font-family="serif" font-weight="700" font-size="12">${t2}</text></svg>`);\n  }\n  return a2("/res/ui/wenzi_" + a3 + ".png");\n}\nfunction Y(a3, a4) {\n  let fk = a3 === "baituoshan" ? "taohua" : a3 === "mingjiao" ? "quanzhen" : a3;\n  return a0("res/data/mc/denglu2/" + fk + ".swf", a4 * 2 + 1);\n}' },
+  { id: 'sect-login-classic-rows', file: BUILD + 'chunk-DIDV7LM4.js', variant: 'readable',
+    find: 'list: { x: 700, y: 39, rowH: 70, w: 260, h: 66 },',
+    replace: 'list: { x: 700, y: 34, rowH: 58, w: 260, h: 56 },' },
+  { id: 'sect-create-order', file: BUILD + 'm-nhan-vat-6SJG7PT3.js', variant: 'readable',
+    find: 'var Z = ["shaolin", "quanzhen", "taohua", "gumu"],',
+    replace: 'var Z = ["shaolin", "gumu", "quanzhen", "taohua", "mingjiao", "baituoshan"],' },
+  { id: 'sect-create-grid', file: BUILD + 'm-nhan-vat-6SJG7PT3.js', variant: 'readable',
+    find: '      (l("mv-tieu-phai", 928.5, 77, 251, 40, ac),\n        (this.dong = Z.map((af, ag) => {\n          let ah = a6.find((ak) => ak.key === af),\n            ai = J(924, 127 + ag * 76, ac),\n            aj = R(af, 924, 127 + ag * 76, ac, !1);\n          return (\n            aj.setAttribute("role", "button"),\n            aj.setAttribute("aria-label", ah.name),\n            aj.addEventListener("click", () => this.chonPhai(ah)),\n            { phai: ah, e: aj, g: ai }\n          );\n        })),',
+    replace: '      (l("mv-tieu-phai", 928.5, 77, 251, 40, ac),\n        S("mv-dau", "♂ Tam Phái Nam", 842, 117, 204, ac),\n        S("mv-dau", "♀ Tam Phái Nữ", 1062, 117, 204, ac),\n        (this.dong = Z.map((af, ag) => {\n          let ah = a6.find((ak) => ak.key === af),\n            px = 842 + (ag % 2) * 220,\n            py = 148 + Math.floor(ag / 2) * 78,\n            ai = i(J(px, py, ac), { x: px - 2, y: py - 2, w: 208, h: 56 }),\n            aj = n(l("mv-phai mv-phai--" + af, px, py, 204, 52, ac), 204, 52);\n          return (\n            aj.setAttribute("role", "button"),\n            aj.setAttribute("aria-label", ah.name),\n            aj.addEventListener("click", () => this.chonPhai(ah)),\n            { phai: ah, e: aj, g: ai }\n          );\n        })),' },
+  { id: 'sect-create-css', file: 'v/7c1bebf98598/css/m/nhan-vat.css',
+    find: '.mv-phai--gumu.is-chon{background-image:var(--mk-i-nv-ps-gumu)}',
+    replace: '.mv-phai--gumu.is-chon{background-image:var(--mk-i-nv-ps-gumu)}' +
+      `.mv-phai--baituoshan{background-image:url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f3430"/><stop offset="100%" stop-color="#081a18"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="7" fill="url(#bg)" stroke="#53b89e" stroke-width="2"/><rect x="7" y="7" width="246" height="52" rx="5" fill="none" stroke="rgba(167,243,208,0.28)" stroke-width="1"/><text x="130" y="34" text-anchor="middle" fill="#c9fff0" font-family="serif" font-weight="700" font-size="22" letter-spacing="1.5">BẠCH ĐÀ</text><text x="130" y="51" text-anchor="middle" fill="#8de3c7" font-family="sans-serif" font-weight="600" font-size="11">NỮ · LINH XÀ PHIẾN</text></svg>')}")}` +
+      `.mv-phai--baituoshan.is-chon{background-image:url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#19594f"/><stop offset="100%" stop-color="#0d2c28"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="7" fill="url(#bg)" stroke="#ffd978" stroke-width="2.5"/><rect x="7" y="7" width="246" height="52" rx="5" fill="none" stroke="rgba(255,230,150,0.55)" stroke-width="1.2"/><text x="130" y="34" text-anchor="middle" fill="#fff5cc" font-family="serif" font-weight="800" font-size="22" letter-spacing="1.5">BẠCH ĐÀ</text><text x="130" y="51" text-anchor="middle" fill="#ffe18c" font-family="sans-serif" font-weight="700" font-size="11">★ NỮ · LINH XÀ PHIẾN ★</text></svg>')}")}` +
+      `.mv-phai--mingjiao{background-image:url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#45150d"/><stop offset="100%" stop-color="#1e0805"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="7" fill="url(#bg)" stroke="#cf7838" stroke-width="2"/><rect x="7" y="7" width="246" height="52" rx="5" fill="none" stroke="rgba(255,190,120,0.28)" stroke-width="1"/><text x="130" y="34" text-anchor="middle" fill="#ffe0b2" font-family="serif" font-weight="700" font-size="22" letter-spacing="1.5">MINH GIÁO</text><text x="130" y="51" text-anchor="middle" fill="#ffb870" font-family="sans-serif" font-weight="600" font-size="11">NAM · THÁNH HỎA ĐAO</text></svg>')}")}` +
+      `.mv-phai--mingjiao.is-chon{background-image:url("data:image/svg+xml;utf8,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="260" height="66" viewBox="0 0 260 66"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#702212"/><stop offset="100%" stop-color="#330d07"/></linearGradient></defs><rect x="2" y="2" width="256" height="62" rx="7" fill="url(#bg)" stroke="#ffe07d" stroke-width="2.5"/><rect x="7" y="7" width="246" height="52" rx="5" fill="none" stroke="rgba(255,232,155,0.6)" stroke-width="1.2"/><text x="130" y="34" text-anchor="middle" fill="#fff7d6" font-family="serif" font-weight="800" font-size="22" letter-spacing="1.5">MINH GIÁO</text><text x="130" y="51" text-anchor="middle" fill="#ffe38e" font-family="sans-serif" font-weight="700" font-size="11">★ NAM · THÁNH HỎA ĐAO ★</text></svg>')}")}` },
+  { id: 'sect-main-names', file: BUILD + 'main.js', variant: 'readable',
+    find: 'fj = { 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa" };',
+    replace: 'fj = { 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa", 5: "Bạch Đà", 6: "Minh Giáo" };' },
+  { id: 'sect-main-market', file: BUILD + 'main.js', variant: 'readable',
+    find: '      { value: 3, show: aj7["古墓派"] },\n      { value: 4, show: aj7["桃花岛"] },\n    ]),',
+    replace: '      { value: 3, show: aj7["古墓派"] },\n      { value: 4, show: aj7["桃花岛"] },\n      { value: 5, show: aj7["白驼山"] },\n      { value: 6, show: aj7["明教"] },\n    ]),' },
+  { id: 'sect-tooltip-name', file: BUILD + 'chunk-JDZN5XQZ.js', variant: 'readable',
+    find: 'Kt = ["", "Thiếu Lâm", "Toàn Chân", "Cổ Mộ", "Đào Hoa", "Bạch Thoát Sơn", "Minh Giáo"],',
+    replace: 'Kt = ["", "Thiếu Lâm", "Toàn Chân", "Cổ Mộ", "Đào Hoa", "Bạch Đà", "Minh Giáo"],' },
+  { id: 'sect-team-hud', file: BUILD + 'chunk-TTMNW7ZS.js', variant: 'readable',
+    find: '    3: "ui.login.select.char.ico.gumu",\n    4: "ui.login.select.char.ico.taohua",\n  }),\n  h = Object.freeze({ 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa" });',
+    replace: '    3: "ui.login.select.char.ico.gumu",\n    4: "ui.login.select.char.ico.taohua",\n    5: "ui.login.select.char.ico.baituoshan",\n  }),\n  h = Object.freeze({ 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa", 5: "Bạch Đà", 6: "Minh Giáo" });' },
+  { id: 'sect-power-dict', file: BUILD + 'chunk-E7IVD3HZ.js', variant: 'readable',
+    find: '    古墓: "Cổ Mộ",\n    桃花: "Đào Hoa",',
+    replace: '    古墓: "Cổ Mộ",\n    桃花: "Đào Hoa",\n    白驼: "Bạch Đà",\n    明教: "Minh Giáo",' },
+  { id: 'sect-power-list', file: BUILD + 'chunk-FWJWP3DG.js', variant: 'readable',
+    find: 'var V = ["", "少林", "全真", "古墓", "桃花"],',
+    replace: 'var V = ["", "少林", "全真", "古墓", "桃花", "白驼", "明教"],' },
+  { id: 'sect-autofight-dict', file: BUILD + 'chunk-MVYY4DDK.js', variant: 'readable',
+    find: '  古墓派: "Cổ Mộ",\n  桃花岛: "Đào Hoa",',
+    replace: '  古墓派: "Cổ Mộ",\n  桃花岛: "Đào Hoa",\n  白驼山: "Bạch Đà",\n  明教: "Minh Giáo",' },
+  { id: 'sect-autofight-opts', file: BUILD + 'm-treo-may-JO6HQT2V.js', variant: 'readable',
+    find: '[w["全门派"], w["少林派"], w["全真教"], w["古墓派"], w["桃花岛"]].map((aG, aH) => ({',
+    replace: '[w["全门派"], w["少林派"], w["全真教"], w["古墓派"], w["桃花岛"], w["白驼山"], w["明教"]].map((aG, aH) => ({' },
+  { id: 'sect-guild-list', file: BUILD + 'chunk-TXRBR47T.js', variant: 'readable',
+    find: 'var G = ["", "Thiếu Lâm", "Toàn Chân", "Cổ Mộ", "Đào Hoa"];',
+    replace: 'var G = ["", "Thiếu Lâm", "Toàn Chân", "Cổ Mộ", "Đào Hoa", "Bạch Đà", "Minh Giáo"];' },
+  { id: 'sect-search-player', file: BUILD + 'chunk-UJGHBMCD.js', variant: 'readable',
+    find: 'var xt = Object.freeze({ 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa" });',
+    replace: 'var xt = Object.freeze({ 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa", 5: "Bạch Đà", 6: "Minh Giáo" });' },
+  { id: 'sect-arena-rank', file: BUILD + 'chunk-YGQD45YV.js', variant: 'readable',
+    find: 'var oi = { 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa" };',
+    replace: 'var oi = { 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa", 5: "Bạch Đà", 6: "Minh Giáo" };' },
+  { id: 'sect-liendau', file: BUILD + 'm-lien-dau-VTYN6X4F.js', variant: 'readable',
+    find: 'mt = { 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa" },',
+    replace: 'mt = { 1: "Thiếu Lâm", 2: "Toàn Chân", 3: "Cổ Mộ", 4: "Đào Hoa", 5: "Bạch Đà", 6: "Minh Giáo" },' },
+  { id: 'sect-achievements', file: BUILD + 'm-thanh-tuu-TL37TIN7.js', variant: 'readable',
+    find: 'vn = ["Thiếu Lâm", "Toàn Chân", "Cổ Mộ", "Đào Hoa"],',
+    replace: 'vn = ["Thiếu Lâm", "Toàn Chân", "Cổ Mộ", "Đào Hoa", "Bạch Đà", "Minh Giáo"],' },
 ]);
 
 function count(text, find) {

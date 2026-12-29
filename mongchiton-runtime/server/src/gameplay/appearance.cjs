@@ -29,9 +29,9 @@ for(const e of [...gearLooks(role),...weaponLooks(role)])if(!look.some(v=>v.kind
 require('./wardrobe.cjs').applyLooks(role,look);
 if(role.meditating)look.push({kind:7,avatar:1});
 return look}
-// Sect-aware visual models for local Chí Tôn VIP weapon & armor so each of the 4 sects wears its own high-tier sprite.
-const VIP_SECT_WEAPON_MODEL = { 1: 219, 2: 206, 3: 208, 4: 223 };
-const VIP_SECT_ARMOR_MODEL = { 1: 154, 2: 146, 3: 149, 4: 155 };
+// Sect-aware visual models for local Chí Tôn VIP weapon & armor so each of the 6 sects wears its own high-tier sprite.
+const VIP_SECT_WEAPON_MODEL = { 1: 219, 2: 206, 3: 208, 4: 223, 5: 777831, 6: 10063 };
+const VIP_SECT_ARMOR_MODEL = { 1: 154, 2: 146, 3: 149, 4: 155, 5: 777812, 6: 777822 };
 function resolveGearModel(role, d) {
   if (!d) return 0;
   if (d.id === 101999) return VIP_SECT_WEAPON_MODEL[role?.party] || d.model || 206;

@@ -40,6 +40,8 @@
     { "id": 880513, "tab": 5, "itemId": 7012, "price": 160, "origin": 260, "hot": 1, "off": 1, "effect": "Túi Như Ý Lớn mua bằng TPoint Khóa", "desc": "Mở Bát Quái Càn Khôn bằng TPoint Khóa!" },
     { "id": 880514, "tab": 5, "itemId": 9150, "price": 20, "origin": 35, "hot": 1, "off": 1, "effect": "Đá Huyền Hoàng mua bằng TPoint Khóa", "desc": "Nguyên liệu Bát Quái Càn Khôn!" },
     { "id": 880515, "tab": 5, "itemId": 9221, "price": 180, "origin": 300, "hot": 1, "off": 1, "effect": "Rương Tử Kim mua bằng TPoint Khóa", "desc": "Quay Rương Tử Kim bằng TPoint Khóa!" },
+    { "id": 880516, "tab": 5, "itemId": 740860, "price": 100, "origin": 200, "hot": 1, "off": 1, "effect": "Đổi tự do giữa 6 Môn Phái Nam/Nữ", "desc": "Bùa Đổi Môn Phái — Chuyển sang Bạch Đà, Minh Giáo, Thiếu Lâm, Toàn Chân, Cổ Mộ, Đào Hoa!" },
+    { "id": 880517, "tab": 5, "itemId": 40826, "price": 40, "origin": 80, "hot": 1, "off": 1, "effect": "Chuyển đổi môn phái cho Trang Bị", "desc": "Chuyển Chức Huyền Thiết — Chuyển vũ khí/giáp sang môn phái mới giữ nguyên cường hóa & ngọc!" },
 
     { "id": 880701, "tab": 7, "itemId": 121999, "price": 900, "origin": 1600, "hot": 1, "off": 1, "effect": "Trang bị Thú Chí Tôn (+800 Công)", "desc": "Chí Tôn Yên dành cho Thần Thú!" },
     { "id": 880702, "tab": 7, "itemId": 122999, "price": 800, "origin": 1500, "hot": 0, "off": 1, "effect": "Trang bị Thú Chí Tôn", "desc": "Chí Tôn Cương dành cho Thần Thú!" },

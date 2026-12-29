@@ -143,9 +143,9 @@ test('cloneBots spawns outfitted clones across sects, guilds, and maps and pushe
 
   const clones = h.db.roles.filter(r => r.isClone);
   assert.equal(clones.length, 16);
-  // Diverse sects 1..4 and equipped items + mounts
+  // Diverse sects 1..6 and equipped items + mounts
   const parties = new Set(clones.map(r => r.party));
-  assert.equal(parties.size, 4);
+  assert.equal(parties.size, 6);
   assert.ok(clones.every(r => r.mounts?.list?.length >= 1));
   assert.ok(clones.every(r => (r.inventory?.slots || []).some(it => it.slot < 100)));
 
