@@ -60,6 +60,8 @@ const dckSizes = require('../gameplay/dck.cjs').packets.sizes;
 const gl18Sizes = require('../gameplay/gl18.cjs').packets.sizes;
 const dantianSizes = require('../gameplay/dantian.cjs').packets.sizes;
 const jingjieSizes = require('../gameplay/jingjie.cjs').packets.sizes;
+const liantiSizes = require('../gameplay/lianti.cjs').packets.sizes;
+const curioOpSizes = require('../gameplay/curios.cjs').packets.opSizes;
 const flyingSizes = require('../gameplay/flying-effects.cjs').packets.sizes;
 const feastSizes = require('../gameplay/feast.cjs').packets.sizes;
 const luckycardSizes = require('../gameplay/luckycard.cjs').packets.sizes;
@@ -101,7 +103,7 @@ function validate(id, b) {
     ...huashanSizes,                                 // Hoa Sơn Luận Kiếm C 2600–2610 (2607 varies)
     ...duguSizes,                                    // Độc Cô C 762–765
     ...dckSizes, ...gl18Sizes,                       // Dịch Cân Kinh C 760/761, GM 775; Giáng Long C 766–768
-    ...dantianSizes, ...jingjieSizes,                // Đan Điền C 740/742, Cảnh giới C 740/743
+    ...dantianSizes, ...jingjieSizes, ...liantiSizes, // Đan Điền C 740/742, Cảnh giới C 740/743, Rèn luyện C 740/745
     ...flyingSizes,                                  // Hiệu ứng bay C 0xc9e (3230)
     1123: 2, 1124: 3,                                // Đồ Đằng thẻ
     700: 7, 707: 7, 708: 4,                          // Đồ Đằng khắc thuộc tính (shared equip family)
@@ -160,6 +162,12 @@ function validate(id, b) {
     if (!b.length) throw Error("amulet length");
     const want = amuletOpSizes[b[0]];
     if (want !== undefined && b.length !== want) throw Error("amulet length");
+  }
+  // Sưu Tầm Đồ Cổ (C 1100): op 1 open (1B), op 2 submit (5B), op 3 reward (5B).
+  if (id === 1100) {
+    if (!b.length) throw Error("curio length");
+    const want = curioOpSizes[b[0]];
+    if (!want || b.length !== want) throw Error("curio length");
   }
   if (id === 1) {
     if (b.length < 8) throw Error("hello length");

@@ -39,7 +39,7 @@ const excluded = new Set(rules.excludeCfgIds);
 
 module.exports = function drops({ send, world, save, collision, notice, changed = () => {},
   members = ws => [ws.role.id], random = Math.random, now = Date.now,
-  itemDefs = require('./inventory.cjs').itemDefinitions, grant, onBagFull = null, questDrops = [] }) {
+  itemDefs = require('./inventory.cjs').itemDefinitions, grant, onBagFull = null, questDrops = [], extraDrops = null }) {
   const defs = new Map(itemDefs.map(d => [d.id, d]));
   // Publisher quest drops (resolved-data/publisher/quest-drops.json, wired in gameplay.cjs): a monster
   // cfgId on a scene drops a specific quest item. It reuses this pipeline — the item spawns as a normal
@@ -59,14 +59,14 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
 
   function write(w, item, fresh) {
     w.u32(item.id).u8(fresh ? 1 : 0).i16(item.x).i16(item.y).i32(item.itemId).i32(item.count)
-      .u8(item.quality).i32(groundAvatar(item.itemId)).str(item.label).u8(item.rare ? 1 : 0);
+      .u8(item.quality).i32(groundAvatar(item.itemId, item)).str(item.label).u8(item.rare ? 1 : 0);
   }
   // The client ignores the avatar for money and draws its own pile (main.js K9, eid2828-2830).
   // For an item it draws eid<avatar>: the catalog's ground model when one is known
-  // (server/data/item-assets.json `ground`), else the local default (label only).
-  function groundAvatar(itemId) {
+  // (server/data/item-assets.json `ground`), or eid2830 treasure sparkle for rare drops, else label only.
+  function groundAvatar(itemId, item) {
     if (itemId === MONEY) return 0;
-    return defs.get(itemId)?.ground || itemAssets.groundAvatar(itemId) || rules.itemAvatar;
+    return defs.get(itemId)?.ground || itemAssets.groundAvatar(itemId) || (item?.rare ? 2830 : rules.itemAvatar);
   }
   function category(itemId, entryCategory) {
     if (itemId === MONEY) return 'money';
@@ -77,7 +77,7 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
   // The generic rarity pools apply to every monster; the band pools (matched by cfgId) and, for a
   // type-2 boss, the boss bonus pools are layered on after them. The kill is still capped at the
   // tier's maxPerKill, so a boss drops more and better and each band pulls level-appropriate loot.
-  function roll(d, role) {
+  function roll(d, role, scene = 0) {
     const boss = isBoss(d), tier = boss ? rules.boss : rules.normal, level = d.level || 1, out = [];
     const band = bandByCfg.get(d.cfgId);
     const pools = [...rules.pools, ...(band?.pools || []), ...(boss ? tables.boss.bonus : [])];
@@ -96,6 +96,11 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
         const [lo, hi] = entry.count || [1, 1];
         out.push({ itemId: entry.id, count: lo + Math.floor(random() * (hi - lo + 1)),
           quality: entry.quality ?? (defs.get(entry.id).quality || pool.quality) ?? 1, rare: !!(entry.rare ?? pool.rare), category: pool.category });
+      }
+    }
+    if (extraDrops && role) {
+      for (const extra of extraDrops({ role }, d, scene, random) || []) {
+        if (extra && defs.has(extra.itemId)) out.push(extra);
       }
     }
     const money = tier.money;
@@ -178,7 +183,7 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
       sweep(t);
     }
     const scene = d.entity.scene;
-    const list = roll(d, ws.role);
+    const list = roll(d, ws.role, scene);
     // Publisher quest items this monster drops on this scene (guaranteed), added to the rolled loot.
     for (const itemId of questByScene.get(scene)?.get(d.cfgId) || [])
       list.push({ itemId, count: 1, quality: defs.get(itemId)?.quality || 1, rare: false, category: 'task' });

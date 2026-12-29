@@ -26,8 +26,18 @@ const wi=look.findIndex(e=>e.kind===1);if(wi>=0)look.splice(wi,1);if(carried)loo
 // look kind they draw in, unless something above already holds that kind. Gear without a known
 // model leaves the look unchanged.
 for(const e of [...gearLooks(role),...weaponLooks(role)])if(!look.some(v=>v.kind===e.kind))look.push(e);
+require('./wardrobe.cjs').applyLooks(role,look);
 if(role.meditating)look.push({kind:7,avatar:1});
 return look}
+// Sect-aware visual models for local Chí Tôn VIP weapon & armor so each of the 4 sects wears its own high-tier sprite.
+const VIP_SECT_WEAPON_MODEL = { 1: 219, 2: 206, 3: 208, 4: 223 };
+const VIP_SECT_ARMOR_MODEL = { 1: 154, 2: 146, 3: 149, 4: 155 };
+function resolveGearModel(role, d) {
+  if (!d) return 0;
+  if (d.id === 101999) return VIP_SECT_WEAPON_MODEL[role?.party] || d.model || 206;
+  if (d.id === 103999) return VIP_SECT_ARMOR_MODEL[role?.party] || d.model || 154;
+  return d.model || 0;
+}
 // Original-server equipment-position -> S116 look kind; the avatar is the item's own `model`. Confirmed
 // by decoding the inspect packet (S513, rank.store.requestPlayer) of 25 full-gear leaderboard characters
 // plus our own look (resolved-data/captured/appearance-look-kinds.json): pos 1 -> kind 1 (17 chars),
@@ -45,10 +55,10 @@ function gearLooks(role){
   // Items the client tables give an explicit look (cung/ống tiêu kind-5) keep that look.
   for(const d of worn)if(d.look?.kind>0&&d.look.avatar>0)push(d.look.kind,d.look.avatar);
   // A special weapon (神器/游龙之刃/轩辕剑) first: it owns kind 11 and overrides the hand-weapon kind 1.
-  const art=worn.find(d=>SPECIAL_WEAPON_POS.has(d.position)&&d.model>0);
-  if(art){push(11,art.model);push(1,art.model)}
+  const art=worn.find(d=>SPECIAL_WEAPON_POS.has(d.position)&&resolveGearModel(role,d)>0);
+  if(art){const am=resolveGearModel(role,art);push(11,am);push(1,am)}
   // Position-driven gear looks drawn from the item's model.
-  for(const d of worn){const k=POSITION_LOOK_KIND[d.position];if(k&&d.model>0)push(k,d.model)}
+  for(const d of worn){const k=POSITION_LOOK_KIND[d.position],m=resolveGearModel(role,d);if(k&&m>0)push(k,m)}
   return out}
 // A cung (bow) or ống tiêu (flute) lives in role.weapon (gameplay/weapon.cjs), not an equip slot.
 // When the player has one active and set visible, the client should wear its avatar: the bow/flute

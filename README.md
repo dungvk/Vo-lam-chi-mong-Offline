@@ -100,12 +100,15 @@ Thêm vào sau lệnh chạy, ví dụ `.\run.bat -Port 3200 -OpenLogin` hoặc 
 - **Rèn trang bị:** cường hóa (+15), khảm ngọc, tẩy luyện dòng thuộc tính, thiên sinh, thăng cấp — chỉ số cộng thật vào chiến đấu; cấp càng cao càng khó.
 - **Chơi một mình & Quần hùng Clone AI:** lên tới 600 nhân vật AI Clone trên 24 bản đồ với 10 hoạt động (luyện công, bày sạp chợ, ngồi thiền, song tu, khinh công, tỷ võ 1v1, săn BOSS Hoàng Kim, cưỡi thú, chạy nhiệm vụ), tự động phản hồi chat tiếng Việt ngữ cảnh, lập tổ đội trợ chiến (khi Clone đồng đội kết liễu quái hoặc BOSS Hoàng Kim, đội trưởng người chơi vẫn nhận trọn EXP, vật phẩm rơi và rương BOSS).
 - **Hệ thống End-game & Cày cuốc mới:**
-  - **Cửu Chuyển Luân Hồi (`/chuyensinh`):** 9 tầng Chuyển Sinh sau cấp 160–200, tái sinh về cấp 60 vẫn mặc tự do trang bị cấp 200, cộng dồn chỉ số Kim Thân vĩnh viễn vào chiến đấu, nhận TPoint Khóa, điểm Mốc Nạp VNG, Danh Hiệu và nghi lễ Cấm Vệ Quân Tương Dương quỳ nghênh.
+  - **Rèn Luyện Nhục Thân 8 Cảnh Giới (`C740/C745` → `S750/S757`, `/luyenthe`):** khai mở hoàn chỉnh thẻ đồ họa chòm sao **Rèn luyện** chính chủ trong cửa sổ Nhân Vật (từ *Nhục Thể Phàm Thai* đến *Bất Hoại Kim Thân*), săn quái thu thập 8 dược liệu rèn thể (`Nhung Hươu` → `Hạt Đơn`, `30501..30508`) và dùng `Bồ Đề Đơn` / `Bồ Đề Đơn thần kỳ` đột phá, tăng thẳng 10 dòng thuộc tính & tốc chạy vào chiến đấu.
+  - **Sưu Tầm Đồ Cổ 40 Bộ (`C1100` → `S1101/S1102`, `/doco`):** khai mở bảng đồ họa **Thu thập đồ cổ** tại NPC Trần Mặc (Tương Dương) hoặc mở 1-chạm từ mọi nơi, săn quái nhặt hơn 200 cổ vật (`shouji.json`), nộp theo giai đoạn nhận **10–60 Điểm Tiềm Năng vĩnh viễn** mỗi bộ.
+  - **Đồ Họa WebGL2 Ultra-HD, Thời Tiết Động 60fps & Tủ Ngoại Trang Linh Châu 360° (`/ngoaitrang`):** nâng trần render WebGL2 lên **3x DPR** sắc nét 2K/4K, tích hợp **Thanh Studio Đồ Họa & Lối Chơi 1-Chạm** ngay dưới Minimap (4 chế độ màu *Nguyên Bản / Kiếm Hiệp HD / Hoàng Kim / Ánh Trăng*, hiệu ứng Thời Tiết Động 60fps tự nhận diện map *Hoa Đào / Tuyết Hoa Sơn / Đom Đóm / Lửa Chiến Trường*), trang bị sprite môn phái cho bộ Chí Tôn VIP, hiệu ứng bảo vật lấp lánh `eid2830` dưới đất, kèm **Tủ Ngoại Trang Cẩm Y, Ảo Hóa Thần Binh, Cung Tiêu & 1–3 Linh Châu Hộ Thể Xoay 360° (`look 41..43`)**.
+  - **Cửu Chuyển Luân Hồi (`/chuyensinh`):** 9 tầng Chuyển Sinh sau cấp 160–200, tái sinh về cấp 60 vẫn mặc tự do trang bị cấp 200, tự kích hoạt Linh Châu Hộ Thể xoay 360° quanh người, cộng dồn chỉ số Kim Thân vĩnh viễn vào chiến đấu, nhận TPoint Khóa, điểm Mốc Nạp VNG, Danh Hiệu và nghi lễ Cấm Vệ Quân Tương Dương quỳ nghênh.
   - **Truy Nã Ác Tặc 10 Vòng/Ngày (`/truyna`, `/truyna tp`, `/truyna doi`):** tự động giao mục tiêu quái theo cấp, truyền tống miễn phí tới bãi săn, thưởng nóng từng vòng và Đại Lễ Bao ở vòng 5 & 10.
   - **Lôi Đài Thí Luyện Sinh Tử (`/thiluyen`):** vượt 10 đợt tinh anh & Ma Đầu leo thang trong không gian riêng với bảng HUD Phó Bản gốc (`S675`), hồi phục qua mỗi đợt và lưu kỷ lục đột phá.
   - **Thưởng Mốc Liên Trảm (`50 / 100 / 200 / 350 / 500 / 1000`):** thưởng nóng EXP, Đồng, Chân Khí, TP Khóa và vinh danh toàn máy chủ từ mốc 200 combo; kèm **Treo máy Thông Minh** (tự mua thuốc `/automua`, tự thu hồi đồ trắng `/autodon`, tự bỏ qua quái kẹt tường).
 - **Hệ thống lệnh Chat nhanh trong game:** gõ trực tiếp ở khung chat:
-  - Người chơi: `/help`, `/tanthu`, `/chuyensinh`, `/truyna [tp|doi]`, `/thiluyen [roi|top]`, `/maxskill`, `/automua`, `/autodon`, `/tyvo [tên]`, `/chapnhan`, `/tuchoi`, `/boss`, `/vip`, `/code <mã>`, `/unstuck`, `/donetui`.
+  - Người chơi: `/help`, `/ngoaitrang [ao|vk|lung|chau|ngau|macdinh]`, `/luyenthe`, `/doco [nop|npc]`, `/tanthu`, `/chuyensinh`, `/truyna [tp|doi]`, `/thiluyen [roi|top]`, `/maxskill`, `/automua`, `/autodon`, `/tyvo [tên]`, `/chapnhan`, `/tuchoi`, `/boss`, `/vip`, `/code <mã>`, `/unstuck`, `/donetui`.
   - GM / Localhost: `/gm`, `/nap <tp>`, `/item <id|tên> [sl]`, `/level <1..200>`, `/tp <id|tên_map> [x] [y]`, `/x2 [phút]`, `/clone <sl|gather|off>`, `/summonboss [sl]`.
 - **Chuỗi sự kiện VNG & Cổng Nạp Offline:** Nạp Tích Lũy, Tích Tiêu, Đua Top (ưu tiên xếp hạng công bằng cho người chơi thật), Trân Phẩm Giờ Vàng, Sóc Báu & Thiên Chùy, Túi Như Ý Bát Quái, Thích Khách Mật Lệnh, Nồi Bánh Chưng Tết, Sự kiện Biến đổi Bản đồ & BOSS Hoàng Kim liên tục.
 - **Lời thoại quái** trên mọi map (`server/data/mobtalk-extra.json` chỉnh được).
@@ -137,7 +140,7 @@ Cần Node.js 20 trở lên:
 cd mongchiton-runtime
 npm ci
 OPEN_LOGIN=1 npm start        # http://127.0.0.1:3100/choi/  (vào bằng tên, không cần tài khoản)
-npm test                      # 764 test (node:test)
+npm test                      # 770 test (node:test)
 ```
 
 Không có `OPEN_LOGIN=1` thì người chơi đăng ký ở `/dang-ky/` và đăng nhập bằng mật khẩu ở `/`. Khi chạy thủ công như trên, dữ liệu được ghi vào `server/storage/state.json` của repo. Muốn tách riêng thì đặt `STATE_FILE`, giống cách script làm.
