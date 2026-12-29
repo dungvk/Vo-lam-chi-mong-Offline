@@ -1,0 +1,152 @@
+{
+  "bgSound": "9925",
+  "h": 320,
+  "id": 20318,
+  "name": "Cửu Thiên Hồng Hoang Thánh Vực",
+  "npcs": [
+    {
+      "id": 93181,
+      "name": "Hồng Hoang Sáng Thế Thần Sứ",
+      "nickname": "Đỉnh Cao 320×320",
+      "sceneId": 20318,
+      "x": 160,
+      "y": 156,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Cửu Thiên Hồng Hoang Thánh Vực — đại lục tối thượng 320×320 nơi Tứ Linh Thanh Long, Bạch Hổ, Chu Tước, Huyền Vũ Cấp 270–300 trấn giữ bốn cõi, linh khí X8.0 EXP vô tiền khoáng hậu!",
+      "icon": 2147
+    },
+    {
+      "id": 93182,
+      "name": "Hồng Hoang Thần Chú Tôn",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20318,
+      "x": 154,
+      "y": 162,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thần binh Hồng Hoang hội tụ uy năng Tứ Linh Cửu Thiên!",
+      "icon": 2163
+    },
+    {
+      "id": 93183,
+      "name": "Cửu Thiên Thánh Y Tôn",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20318,
+      "x": 166,
+      "y": 162,
+      "model": 135,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thánh bào Hồng Hoang lấp lánh tinh hà bất diệt!",
+      "icon": 2140
+    },
+    {
+      "id": 93184,
+      "name": "Hồng Hoang Đan Đế",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20318,
+      "x": 160,
+      "y": 165,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thái cổ thần đan cùng toàn bộ bí tịch lục phái đều quy tụ nơi đây!",
+      "icon": 2167
+    },
+    {
+      "id": 93185,
+      "name": "Thanh Long Thánh Điện Sứ",
+      "nickname": "Tây Bắc Thánh Đài",
+      "sceneId": 20318,
+      "x": 80,
+      "y": 80,
+      "model": 291,
+      "type": 1,
+      "direction": 0,
+      "talk": "Tây Bắc Thánh Đài — lãnh địa của Thanh Long Thần Thú Cửu Thiên!",
+      "icon": 2147
+    },
+    {
+      "id": 93186,
+      "name": "Bạch Hổ Thánh Điện Sứ",
+      "nickname": "Đông Bắc Thánh Đài",
+      "sceneId": 20318,
+      "x": 240,
+      "y": 80,
+      "model": 233,
+      "type": 1,
+      "direction": 0,
+      "talk": "Đông Bắc Thánh Đài — lãnh địa sát phạt của Bạch Hổ Chiến Thần!",
+      "icon": 2163
+    },
+    {
+      "id": 93187,
+      "name": "Chu Tước Thánh Điện Sứ",
+      "nickname": "Tây Nam Thánh Đài",
+      "sceneId": 20318,
+      "x": 80,
+      "y": 240,
+      "model": 135,
+      "type": 1,
+      "direction": 0,
+      "talk": "Tây Nam Thánh Đài — thánh hỏa Chu Tước rực cháy bất tận!",
+      "icon": 2140
+    },
+    {
+      "id": 93188,
+      "name": "Huyền Vũ Thánh Điện Sứ",
+      "nickname": "Đông Nam Thánh Đài",
+      "sceneId": 20318,
+      "x": 240,
+      "y": 240,
+      "model": 143,
+      "type": 1,
+      "direction": 0,
+      "talk": "Đông Nam Thánh Đài — Huyền Vũ trấn hải hộ vệ Hồng Hoang!",
+      "icon": 2167
+    }
+  ],
+  "pathName": "mega_cuuthien_thanhvuc",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94181,
+      "x": 160,
+      "y": 76,
+      "target": 20310,
+      "targetName": "Thiên Đế Vạn Thần Điện"
+    },
+    {
+      "id": 94182,
+      "x": 76,
+      "y": 160,
+      "target": 20313,
+      "targetName": "Vô Song Luận Kiếm Đài"
+    },
+    {
+      "id": 94183,
+      "x": 244,
+      "y": 160,
+      "target": 20316,
+      "targetName": "Côn Luân Tiên Giới Đại Lục"
+    },
+    {
+      "id": 94184,
+      "x": 160,
+      "y": 244,
+      "target": 20317,
+      "targetName": "Vạn Lý Chiến Quốc Bình Nguyên"
+    },
+    {
+      "id": 94185,
+      "x": 160,
+      "y": 148,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 320
+}

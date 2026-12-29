@@ -1,0 +1,152 @@
+{
+  "bgSound": "9919",
+  "h": 320,
+  "id": 20315,
+  "name": "Tây Vực Đại Hoang Châu",
+  "npcs": [
+    {
+      "id": 93151,
+      "name": "Tây Vực Đại Đô Hộ",
+      "nickname": "Trung Tâm Đại Lục",
+      "sceneId": 20315,
+      "x": 160,
+      "y": 156,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Tây Vực Đại Hoang Châu rộng 320×320 dặm vuông — hợp nhất 4 vùng Vạn Thú Ốc Đảo, Bích Hải Đào Châu, Tuyệt Tình U Cốc và Thần Điêu Hoang Sơn! Hãy phóng rộng tầm nhìn camera để thu trọn giang sơn!",
+      "icon": 2147
+    },
+    {
+      "id": 93152,
+      "name": "Đại Hoang Thần Chú Sư",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20315,
+      "x": 154,
+      "y": 162,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Thần binh lục phái rèn từ huyền thiết Tây Vực!",
+      "icon": 2163
+    },
+    {
+      "id": 93153,
+      "name": "Sa Châu Cẩm Y Sứ",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20315,
+      "x": 166,
+      "y": 162,
+      "model": 135,
+      "type": 3,
+      "direction": 0,
+      "talk": "Sa bào đại lục Tây Vực nhẹ tựa mây, bền tựa kim cang!",
+      "icon": 2140
+    },
+    {
+      "id": 93154,
+      "name": "Tây Vực Dược Vương",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20315,
+      "x": 160,
+      "y": 165,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Linh đan bốn châu Tây Vực giúp đại hiệp chinh phạt khắp 4 quần đảo!",
+      "icon": 2167
+    },
+    {
+      "id": 93155,
+      "name": "Vạn Thú Châu Trấn Sứ",
+      "nickname": "Tây Bắc Châu",
+      "sceneId": 20315,
+      "x": 80,
+      "y": 80,
+      "model": 291,
+      "type": 1,
+      "direction": 0,
+      "talk": "Phía Tây Bắc là Vạn Thú Ốc Đảo — bãi săn linh thú kinh nghiệm khổng lồ!",
+      "icon": 2147
+    },
+    {
+      "id": 93156,
+      "name": "Đào Châu Trấn Hải Sứ",
+      "nickname": "Đông Bắc Châu",
+      "sceneId": 20315,
+      "x": 240,
+      "y": 80,
+      "model": 135,
+      "type": 1,
+      "direction": 0,
+      "talk": "Phía Đông Bắc là Bích Hải Đào Châu — hoa đào rợp trời, quái vật tinh anh hội tụ!",
+      "icon": 2140
+    },
+    {
+      "id": 93157,
+      "name": "U Cốc Trấn Sơn Sứ",
+      "nickname": "Tây Nam Châu",
+      "sceneId": 20315,
+      "x": 80,
+      "y": 240,
+      "model": 233,
+      "type": 1,
+      "direction": 0,
+      "talk": "Phía Tây Nam là Tuyệt Tình U Cốc — đại lộ thông suốt về Quảng Trường Trung Tâm!",
+      "icon": 2163
+    },
+    {
+      "id": 93158,
+      "name": "Hoang Sơn Trấn Địa Sứ",
+      "nickname": "Đông Nam Châu",
+      "sceneId": 20315,
+      "x": 240,
+      "y": 240,
+      "model": 143,
+      "type": 1,
+      "direction": 0,
+      "talk": "Phía Đông Nam là Thần Điêu Hoang Sơn — nơi ẩn cư của cổ điêu và dị thú cấp cao!",
+      "icon": 2167
+    }
+  ],
+  "pathName": "mega_tayvuc_dailuc",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94151,
+      "x": 160,
+      "y": 76,
+      "target": 20316,
+      "targetName": "Côn Luân Tiên Giới Đại Lục"
+    },
+    {
+      "id": 94152,
+      "x": 76,
+      "y": 160,
+      "target": 20301,
+      "targetName": "Bạch Đà Sơn Trang"
+    },
+    {
+      "id": 94153,
+      "x": 244,
+      "y": 160,
+      "target": 20302,
+      "targetName": "Quang Minh Đỉnh"
+    },
+    {
+      "id": 94154,
+      "x": 160,
+      "y": 244,
+      "target": 20317,
+      "targetName": "Vạn Lý Chiến Quốc Bình Nguyên"
+    },
+    {
+      "id": 94155,
+      "x": 160,
+      "y": 148,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 320
+}

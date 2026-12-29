@@ -1,0 +1,86 @@
+{
+  "bgSound": "9923",
+  "h": 120,
+  "id": 20314,
+  "name": "Huyết Chiến Liên Trảm Cốc",
+  "npcs": [
+    {
+      "id": 93141,
+      "name": "Liên Trảm Đại Đô Đốc",
+      "nickname": "",
+      "sceneId": 20314,
+      "x": 80,
+      "y": 57,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Huyết Chiến Liên Trảm Cốc quy tụ mật độ tinh binh dày đặc nhất giang hồ — bật treo máy quét quái liên hoàn cày cấp nhanh như vũ bão!",
+      "icon": 2147
+    },
+    {
+      "id": 93142,
+      "name": "Huyết Chiến Thợ Rèn",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20314,
+      "x": 74,
+      "y": 63,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Binh khí chiến trường sát lực bạo kích cực đại!",
+      "icon": 2163
+    },
+    {
+      "id": 93143,
+      "name": "Thiết Giáp Quân Nhu",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20314,
+      "x": 86,
+      "y": 63,
+      "model": 135,
+      "type": 3,
+      "direction": 0,
+      "talk": "Trọng giáp chiến cốc chống chịu vạn quân!",
+      "icon": 2140
+    },
+    {
+      "id": 93144,
+      "name": "Liên Trảm Quân Y",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20314,
+      "x": 80,
+      "y": 66,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Quân lương, huyết đan tiếp tế liên tục cho các tổ đội cày cấp!",
+      "icon": 2167
+    }
+  ],
+  "pathName": "lianzhan",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94141,
+      "x": 80,
+      "y": 24,
+      "target": 20317,
+      "targetName": "Vạn Lý Chiến Quốc Bình Nguyên"
+    },
+    {
+      "id": 94142,
+      "x": 32,
+      "y": 88,
+      "target": 20309,
+      "targetName": "Hoàng Lăng Địa Cung"
+    },
+    {
+      "id": 94143,
+      "x": 128,
+      "y": 88,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 160
+}
