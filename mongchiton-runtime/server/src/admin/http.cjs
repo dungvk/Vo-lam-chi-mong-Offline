@@ -26,6 +26,10 @@ const { makeVip, growMount, grantable, learnable, SKILL_GROUPS } = require('./vi
 const payCatalog = require('../../data/pay-packages.json');
 const equipUpgradeCfg = require('../../data/equip-upgrade.json');
 const biguanMod = require('../gameplay/biguan.cjs');
+const liantiCfg = require('../../data/lianti.json');
+const curiosMod = require('../gameplay/curios.cjs');
+const wardrobeMod = require('../gameplay/wardrobe.cjs');
+const reincarnationMod = require('../gameplay/reincarnation.cjs');
 
 const PAGE = path.join(__dirname, '../../public/admin.html');
 const MIN_TOKEN = 16;
@@ -74,6 +78,15 @@ module.exports = function createAdmin({
     mountGrade: growth.rules.maxGrade,
     trainingStances: TRAINING_STANCES,
     longChauMax: meridianCfg.longChauMax,
+    reincarnationTiers: (reincarnationMod.TIERS || []).map(t => ({ tier: t.tier, name: t.name, bonusPct: Math.round((t.statMult || 0) * 100) })),
+    liantiRealms: (liantiCfg.levels || []).map(l => ({ realm: l.level, name: l.name, foodCount: l.foodCount })),
+    curioTotalSets: (curiosMod.SETS || []).length,
+    wardrobe: {
+      costumes: wardrobeMod.COSTUMES.map(x => ({ index: x.index, name: x.name })),
+      weapons: wardrobeMod.WEAPONS.map(x => ({ index: x.index, name: x.name })),
+      backs: wardrobeMod.BACKS.map(x => ({ index: x.index, name: x.name })),
+      orbs: wardrobeMod.ORB_PRESETS.map(x => ({ index: x.index, name: x.name })),
+    },
     forge: {
       maxStars: equipUpgradeCfg.strengthen?.maxLevel || 15,
       maxInnate: equipUpgradeCfg.innate?.maxLevel || 10,
@@ -180,6 +193,27 @@ module.exports = function createAdmin({
         day: r.feast?.day || '',
         gifts: Array.isArray(r.feast?.gifts) ? r.feast.gifts.length : 0,
       },
+      reincarnation: r.reincarnation || 0,
+      lianti: {
+        realm: r.lianti?.realm || 1,
+        maxRealm: liantiCfg.top || 8,
+        name: liantiCfg.levels[(r.lianti?.realm || 1) - 1]?.name || '',
+        used: r.lianti?.used || 0,
+        foodCount: liantiCfg.levels[(r.lianti?.realm || 1) - 1]?.foodCount || 0,
+      },
+      curios: {
+        completed: Object.values(r.curios?.sets || {}).filter(s => s?.state === 2).length,
+        total: (curiosMod.SETS || []).length,
+        totalPoints: r.curios?.totalPoints || 0,
+      },
+      wardrobe: {
+        costume: r.wardrobe?.costume || 0,
+        weapon: r.wardrobe?.weapon || 0,
+        back: r.wardrobe?.back || 0,
+        orbs: typeof r.wardrobe?.orbs === 'number' ? r.wardrobe.orbs : -1,
+        unlockedCount: Array.isArray(r.wardrobe?.unlocked) ? r.wardrobe.unlocked.length : 0,
+      },
+      bagLocked: Boolean(r.bagPass?.pin),
       weapon: weaponSummary(r),
       tasks: {
         active: Object.keys(r.tasks?.active || {}).map(Number),

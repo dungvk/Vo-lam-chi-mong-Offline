@@ -1,5 +1,21 @@
-// Wire layouts follow the original team and social client readers.
-module.exports = function ({send,clients,roles,save,scenes,stats,solo=null}) {
+// Wire layouts follow the original team, friend and flower-gifting client readers (chunk-NS4DOI7Q.js).
+const FLOWER_FAVOR = Object.freeze({
+  1201: 10, // Hoa Hồng Đỏ
+  1202: 15, // Hoa Hồng Vàng
+  1203: 25, // Hoa Hồng Lam
+  1204: 25, // Hoa Hồng Lục
+  1205: 35, // Hoa Hồng Trắng
+  1206: 50, // Hoa Hồng Đen
+});
+
+const CLONE_FLOWER_THANKS = [
+  "Đa tạ hoa hồng của đại hiệp, hương hoa thơm ngát cả thành Tương Dương!",
+  "Hữu duyên thiên lý năng tương ngộ, cảm ơn tấm chân tình của huynh đài!",
+  "Hoa đẹp tặng người tri kỷ, chúc đại hiệp hành tẩu giang hồ vạn sự hanh thông!",
+  "Mưa hoa rực rỡ quá, đa tạ lễ vật quý giá của bằng hữu!",
+];
+
+module.exports = function ({send,clients,roles,save,scenes,stats,solo=null,inventory=null,broadcast=null}) {
   const teams=new Map(), invites=new Map(), requests=new Map();let revision=0,lastSweepAt=0;
   function sweepExpired(t=Date.now()){
     if(t-lastSweepAt<15000)return;
@@ -16,7 +32,105 @@ module.exports = function ({send,clients,roles,save,scenes,stats,solo=null}) {
   function create(ws){let t=team(ws);if(!t){t={id:ws.role.id,leader:ws.role.id,members:[ws.role.id],flags:[1,1,1],declare:''};teams.set(t.id,t);}return t;}
   function leave(ws){const t=team(ws);if(!t)return;t.members=t.members.filter(id=>id!==ws.role.id);if(!t.members.length)teams.delete(t.id);else {if(t.leader===ws.role.id)t.leader=t.members[0];sync(t);}info(ws);}
   function row(w,r){w.u32(r.id).str(r.name).u16(r.level).u8(online(r.id)?1:0).str(online(r.id)?scenes.get(r.scene)?.name||'':'');}
-  function add(a,b){a.friends||=[];if(!a.friends.includes(b.id))a.friends.push(b.id);const p=online(a.id);if(p)send(p,402,w=>{w.u8(0);row(w,b);});}
+  function syncFavors(ws, peerIds = null) {
+    const r = ws.role, fav = r?.favor || {};
+    const ids = (peerIds || Object.keys(fav).map(Number)).filter(id => Number.isInteger(id) && id > 0 && (fav[id] || 0) > 0);
+    if (!ids.length) return;
+    const slice = ids.slice(0, 64);
+    send(ws, 410, w => {
+      w.u8(slice.length);
+      for (const id of slice) w.u32(id).i32(fav[id] || 0);
+    });
+  }
+  function add(a,b){a.friends||=[];if(!a.friends.includes(b.id))a.friends.push(b.id);const p=online(a.id);if(p){send(p,402,w=>{w.u8(0);row(w,b);});syncFavors(p,[b.id]);}}
+
+  function isSpouseOf(a, bId) {
+    return Boolean(a?.wedding?.partnerId === bId || a?.spouseId === bId);
+  }
+
+  function applyFlowerGift(ws, target, slotList, maxFlowers = Infinity) {
+    const r = ws.role;
+    const notice = text => send(ws, 112, w => w.u8(1).str(text));
+    if (!target || target.id === r.id) { notice('Không tìm thấy người nhận hoa hợp lệ.'); return null; }
+    const bag = r.inventory?.slots || [];
+    const seen = new Set();
+    let totalFlowers = 0, favorGain = 0;
+    for (const slot of slotList) {
+      if (seen.has(slot) || totalFlowers >= maxFlowers) continue;
+      seen.add(slot);
+      const it = bag.find(x => x.slot === slot && x.slot >= 100);
+      const perFlower = it ? FLOWER_FAVOR[it.id] : 0;
+      if (!it || !perFlower || it.count <= 0) continue;
+      const take = Math.min(it.count, maxFlowers - totalFlowers);
+      it.count -= take;
+      totalFlowers += take;
+      favorGain += take * perFlower;
+    }
+    if (totalFlowers <= 0) {
+      notice('Không có Hoa Hồng (1201–1206) trong ô đã chọn để tặng.');
+      return null;
+    }
+    r.inventory.slots = bag.filter(it => it.count > 0);
+    r.favor ||= {};
+    target.favor ||= {};
+    r.favor[target.id] = Math.min(999_999, (r.favor[target.id] || 0) + favorGain);
+    target.favor[r.id] = Math.min(999_999, (target.favor[r.id] || 0) + favorGain);
+
+    // Tự động kết giao hảo hữu nếu chưa có trong danh sách bạn bè
+    if (!(r.friends || []).includes(target.id)) add(r, target);
+    if (!(target.friends || []).includes(r.id)) add(target, r);
+
+    save();
+    inventory?.snapshot?.(ws);
+
+    const spouse = isSpouseOf(r, target.id) ? 1 : 0;
+    // S 413 Flower: dir (0 = gửi, 1 = nhận), u32 peerId, str peerName, u16 count, i32 favorGain, u8 isSpouse
+    send(ws, 413, w => w.u8(0).u32(target.id).str(target.name).u16(Math.min(65535, totalFlowers)).i32(favorGain).u8(spouse));
+    syncFavors(ws, [target.id]);
+
+    const peer = online(target.id);
+    if (peer) {
+      send(peer, 413, w => w.u8(1).u32(r.id).str(r.name).u16(Math.min(65535, totalFlowers)).i32(favorGain).u8(spouse));
+      syncFavors(peer, [r.id]);
+      if (peer.isClone) {
+        const reply = CLONE_FLOWER_THANKS[(r.id + totalFlowers) % CLONE_FLOWER_THANKS.length];
+        send(ws, 107, w => w.u8(2).u32(target.id).str(target.name).u8(0).str(reply));
+      }
+    }
+
+    if (totalFlowers >= 99) {
+      broadcast?.(`🌸【Mưa Hoa Hồng Ngập Trời】Đại hiệp [${r.name}] si tình trao tặng ${totalFlowers} đóa Hoa Hồng cho [${target.name}] (+${favorGain} Thân Mật), cánh hoa bay rợp trời Tương Dương!`);
+      // Gửi hiệu ứng mưa hoa cho toàn bộ người chơi đang trực tuyến trong cùng bản đồ!
+      for (const c of clients) {
+        if (c.ready && !c.isClone && c !== ws && c !== peer && c.role?.scene === r.scene) {
+          send(c, 112, w => w.u8(2).str(`🌸 Mưa hoa hồng lãng mạn từ [${r.name}] tặng [${target.name}] (${totalFlowers} đóa)!`));
+        }
+      }
+    } else if (totalFlowers >= 9) {
+      broadcast?.(`🌹【Tặng Hoa Kết Giao】[${r.name}] trao tặng ${totalFlowers} đóa Hoa Hồng cho [${target.name}], độ thân mật tăng +${favorGain}!`);
+    }
+    return { count: totalFlowers, favorGain, totalFavor: r.favor[target.id], targetName: target.name };
+  }
+
+  function giftFlowersByName(ws, targetName, wantCount = 9) {
+    const r = ws.role;
+    const notice = text => send(ws, 112, w => w.u8(1).str(text));
+    const q = String(targetName || '').trim().toLowerCase();
+    if (!q) { notice('Cú pháp: /tanghoa <tên_nhân_vật> [số_lượng]'); return null; }
+    const target = roles().find(a => a && a.id !== r.id && String(a.name || '').toLowerCase() === q)
+      || roles().find(a => a && a.id !== r.id && String(a.name || '').toLowerCase().includes(q));
+    if (!target) { notice(`Không tìm thấy nhân vật [${targetName}] để tặng hoa.`); return null; }
+    const roseSlots = (r.inventory?.slots || [])
+      .filter(it => it.slot >= 100 && FLOWER_FAVOR[it.id] && it.count > 0)
+      .map(it => it.slot);
+    if (!roseSlots.length) {
+      notice('Trong túi chưa có Hoa Hồng (1201–1206). Hãy mua Hoa Hồng tại Thương Thành hoặc Tạp Hóa!');
+      return null;
+    }
+    const maxCount = Math.max(1, Math.min(999, Math.floor(Number(wantCount) || 9)));
+    return applyFlowerGift(ws, target, roseSlots, maxCount);
+  }
+
   function handle(ws,id,b){if(!ws.ready)return false;const q=read(b),r=ws.role,t=team(ws);
     if(id===420){q.end();sync(create(ws));}
     else if(id===421){const mode=q.u8(),value=mode===0?q.i32():q.str(),target=mode===0?online(value):[...clients].find(p=>p.ready&&p.role?.name===value);q.end();if(!target||target===ws||team(target))return true;const own=create(ws);if(own.leader!==r.id||own.members.length>=7)return true;invites.set(target.role.id+':'+r.id,{team:own.id,until:Date.now()+60000});send(target,437,w=>w.u8(1).i32(r.id).str(r.name).u16(r.level));sync(own);}
@@ -35,7 +149,16 @@ module.exports = function ({send,clients,roles,save,scenes,stats,solo=null}) {
       else if(solo?.consent(ws,other)&&!(r.friends||[]).includes(other.id)){add(r,other);add(other,r);save();send(ws,112,w=>w.u8(1).str(`${other.name} đang ngoại tuyến, đã tự đồng ý kết bạn.`));}}
     else if(id===394){const target=q.u32(),accept=q.u8();q.end();const key=r.id+':'+target,until=requests.get(key);requests.delete(key);const other=role(target);if(accept&&until>Date.now()&&other){add(r,other);add(other,r);save();}}
     else if(id===393){const kind=q.u8(),target=q.u32();q.end();if(kind===0){r.friends=(r.friends||[]).filter(n=>n!==target);send(ws,403,w=>w.u8(0).u32(target));save();}}
-    else if(id===407){const kind=q.u8(),flags=q.u8(),token=q.u32(),offset=q.u16(),count=q.u8(),query=q.str();q.end();const all=(kind===0?r.friends||[]:[]).map(role).filter(a=>a&&a.name.includes(query)),rows=all.slice(offset,offset+Math.min(count,64));send(ws,414,w=>{w.u8(kind).u32(token).u8(flags).str(query).u16(all.length).u16(offset).u8(rows.length);for(const a of rows)row(w,a);});}
+    else if(id===396){const faces=q.str();q.end();r.socialFaces=faces.slice(0,4);}
+    else if(id===397){const mood=q.str();q.end();r.socialMood=mood.slice(0,60);}
+    else if(id===399){
+      const targetId=q.u32(),nSlots=q.u8();
+      if(nSlots<1||nSlots>6)throw Error('social length');
+      const slots=[];for(let i=0;i<nSlots;i++)slots.push(q.u16());
+      q.end();
+      applyFlowerGift(ws, role(targetId), slots);
+    }
+    else if(id===407){const kind=q.u8(),flags=q.u8(),token=q.u32(),offset=q.u16(),count=q.u8(),query=q.str();q.end();const all=(kind===0?r.friends||[]:[]).map(role).filter(a=>a&&a.name.includes(query)),rows=all.slice(offset,offset+Math.min(count,64));send(ws,414,w=>{w.u8(kind).u32(token).u8(flags).str(query).u16(all.length).u16(offset).u8(rows.length);for(const a of rows)row(w,a);});if(kind===0&&rows.length)syncFavors(ws,rows.map(a=>a.id));}
     else return false;
     return true;
   }
@@ -44,7 +167,11 @@ module.exports = function ({send,clients,roles,save,scenes,stats,solo=null}) {
   const members=x=>{if(typeof x==='number')return [...teams.values()].find(t=>t.members.includes(x))?.members.slice()||[];return team(x)?.members.slice()||[x.role.id];};
   function removeRole(roleId){
     for(const t of [...teams.values()]){if(t.members.includes(roleId)){t.members=t.members.filter(id=>id!==roleId);if(!t.members.length)teams.delete(t.id);else{if(t.leader===roleId)t.leader=t.members[0];sync(t);}}}
-    for(const r of roles())if(Array.isArray(r.friends)&&r.friends.includes(roleId))r.friends=r.friends.filter(id=>id!==roleId);
+    for(const r of roles()){
+      if(Array.isArray(r.friends)&&r.friends.includes(roleId))r.friends=r.friends.filter(id=>id!==roleId);
+      if(r.favor&&r.favor[roleId]!==undefined)delete r.favor[roleId];
+    }
   }
-  return {handle,info,members,team,removeRole,invites,requests,sweep:sweepExpired,login:ws=>{info(ws);presence(ws,true);},tick:ws=>{const t=Date.now();sweepExpired(t);if(team(ws)&&t-(ws.socialUpdated||0)>2000){ws.socialUpdated=t;info(ws);}},logout:ws=>{leave(ws);presence(ws,false);}};
+  return {handle,info,members,team,removeRole,invites,requests,sweep:sweepExpired,giftFlowersByName,syncFavors,login:ws=>{info(ws);presence(ws,true);syncFavors(ws);},tick:ws=>{const t=Date.now();sweepExpired(t);if(team(ws)&&t-(ws.socialUpdated||0)>2000){ws.socialUpdated=t;info(ws);}},logout:ws=>{leave(ws);presence(ws,false);}};
 };
+module.exports.FLOWER_FAVOR = FLOWER_FAVOR;

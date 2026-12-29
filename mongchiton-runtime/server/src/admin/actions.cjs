@@ -26,6 +26,11 @@ const voiceState = require('../gameplay/voice.cjs');
 // Ám khí / cung (quest 508 / 509 in-game) and the Đan Điền quest gate (quest 510).
 const weaponState = require('../gameplay/weapon.cjs');
 const dantianState = require('../gameplay/dantian.cjs');
+const liantiState = require('../gameplay/lianti.cjs');
+const liantiCfg = require('../../data/lianti.json');
+const curiosState = require('../gameplay/curios.cjs');
+const wardrobeState = require('../gameplay/wardrobe.cjs');
+const reincarnationState = require('../gameplay/reincarnation.cjs');
 const partyChangeRules = require('../../data/party-change.json');
 const kungfuTable = require('../../../resolved-data/client-data/kungfu.json');
 const itemBuffRules = require('../gameplay/item-buffs.cjs');
@@ -1014,8 +1019,113 @@ function weaponSummary(r) {
   };
 }
 
+function reincarnation(r, b) {
+  const tiers = reincarnationState.TIERS || [];
+  const maxTier = tiers.length || 9;
+  const tier = int(b.tier, 0, maxTier, 'Tầng Chuyển Sinh');
+  const prev = r.reincarnation || 0;
+  const ptsUpTo = t => tiers.filter(x => x.tier <= t).reduce((s, x) => s + (x.potentialPts || 0), 0);
+  const diffPts = ptsUpTo(tier) - ptsUpTo(prev);
+  r.reincarnation = tier;
+  if (diffPts > 0) r.free = (r.free || 0) + diffPts;
+  else if (diffPts < 0) {
+    if ((r.free || 0) >= -diffPts) r.free += diffPts;
+    else { r.points = [0, 0, 0, 0]; r.free = Math.max(0, 10 + (r.level - 1) * 5 + ptsUpTo(tier) + (r.curios?.totalPoints || 0)); }
+  }
+  const row = tiers.find(x => x.tier === tier);
+  return tier === 0
+    ? 'Đã đặt lại Chuyển Sinh về Tầng 0.'
+    : `Chuyển Sinh → Tầng ${tier}/${maxTier} (${row?.name || ''})${diffPts > 0 ? `, +${diffPts} Điểm Tiềm Năng` : ''}.`;
+}
+
+function lianti(r, b) {
+  if (b.reset === true) {
+    r.lianti = { realm: 1, used: 0, lucky: 0, nextActionAt: 0 };
+    return 'Đã đặt lại Rèn Luyện Nhục Thân về Cảnh Giới 1.';
+  }
+  const lt = liantiState.init(r);
+  const realm = b.realm !== undefined ? int(b.realm, 1, liantiCfg.top || 8, 'Cảnh giới Nhục Thân') : lt.realm;
+  const row = liantiCfg.levels[realm - 1];
+  lt.realm = realm;
+  if (b.maxFood === true) lt.used = row ? row.foodCount : 0;
+  else if (b.used !== undefined) lt.used = int(b.used, 0, row ? row.foodCount : 0, 'Số dược liệu đã dùng');
+  else lt.used = Math.min(lt.used, row ? row.foodCount : 0);
+  lt.lucky = 0;
+  return `Rèn Luyện Nhục Thân → Cảnh giới ${lt.realm}/${liantiCfg.top || 8} (${row?.name || ''}), rèn thể ${lt.used}/${row?.foodCount || 0}.`;
+}
+
+function curios(r, b) {
+  if (b.reset === true) {
+    const prev = r.curios?.totalPoints || 0;
+    r.curios = { sets: {}, totalPoints: 0 };
+    if (prev > 0) {
+      if ((r.free || 0) >= prev) r.free -= prev;
+      else { r.points = [0, 0, 0, 0]; r.free = Math.max(0, 10 + (r.level - 1) * 5); }
+    }
+    return 'Đã đặt lại toàn bộ tiến độ Sưu Tầm Đồ Cổ.';
+  }
+  const st = curiosState.init(r);
+  const sets = curiosState.SETS || [];
+  if (b.completeAll === true) {
+    let addedPts = 0, newlyDone = 0;
+    for (const set of sets) {
+      const entry = st.sets[set.id] || { state: 1, got: {} };
+      const wasDone = entry.state === 2;
+      entry.got = {};
+      for (const g of set.goods || []) entry.got[g.id] = g.count;
+      entry.state = 2;
+      st.sets[set.id] = entry;
+      if (!wasDone) {
+        const pts = set.potentialReward || 10;
+        addedPts += pts;
+        newlyDone++;
+      }
+    }
+    if (addedPts > 0) {
+      st.totalPoints = (st.totalPoints || 0) + addedPts;
+      r.free = (r.free || 0) + addedPts;
+    }
+    return `Đã hoàn tất toàn bộ ${sets.length} bộ Sưu Tầm Đồ Cổ (${newlyDone} bộ mới, +${addedPts} Điểm Tiềm Năng vĩnh viễn)!`;
+  }
+  throw new AdminError('Thao tác Đồ Cổ không hợp lệ.');
+}
+
+function wardrobe(r, b) {
+  if (b.reset === true) {
+    wardrobeState.resetAll(r);
+    return 'Đã khôi phục Tủ Ngoại Trang & Linh Châu 360° về mặc định trang bị.';
+  }
+  const w = wardrobeState.ensureWardrobe(r);
+  if (b.unlockAll === true) {
+    for (const [catKey, cat] of Object.entries(wardrobeState.CATEGORIES)) {
+      for (const row of cat.list) {
+        if (row.index > 0) {
+          const token = `${catKey}:${row.index}`;
+          if (!w.unlocked.includes(token)) w.unlocked.push(token);
+        }
+      }
+    }
+  }
+  if (b.costume !== undefined) w.costume = int(b.costume, 0, wardrobeState.COSTUMES.length - 1, 'Áo Cẩm Y');
+  if (b.weapon !== undefined) w.weapon = int(b.weapon, 0, wardrobeState.WEAPONS.length - 1, 'Ảo hóa Thần Binh');
+  if (b.back !== undefined) w.back = int(b.back, 0, wardrobeState.BACKS.length - 1, 'Cung/Tiêu đeo lưng');
+  if (b.orbs !== undefined) w.orbs = int(b.orbs, -1, wardrobeState.ORB_PRESETS.length - 1, 'Linh Châu 360°');
+  if (b.clearBagLock === true && r.bagPass) {
+    delete r.bagPass;
+    return 'Đã gỡ bỏ Khóa Rương An Toàn cho nhân vật.';
+  }
+  const cName = wardrobeState.COSTUMES[w.costume]?.name || 'Mặc định';
+  const wName = wardrobeState.WEAPONS[w.weapon]?.name || 'Mặc định';
+  const oName = w.orbs >= 0 ? (wardrobeState.ORB_PRESETS[w.orbs]?.name || 'Tắt') : 'Tự động Chuyển Sinh';
+  return `Tủ Ngoại Trang → Áo [${cName}], Vũ khí [${wName}], Linh Châu [${oName}]${b.unlockAll ? ' (Đã mở khóa toàn bộ mẫu VIP)' : ''}.`;
+}
+
 const ACTIONS = {
   basic: { run: basic, live: true },
+  reincarnation: { run: reincarnation, live: true },
+  lianti: { run: lianti, live: true },
+  curios: { run: curios, live: true },
+  wardrobe: { run: wardrobe, live: true },
   weapon: { run: weapon, live: true },
   biguan: { run: biguan, live: true },
   voice: { run: voice, live: true },

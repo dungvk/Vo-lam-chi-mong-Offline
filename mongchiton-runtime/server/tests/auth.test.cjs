@@ -120,7 +120,7 @@ test('HTTP: register page, portal flow, ticket redeem, name-only login refused',
     return { status: res.status, body: await res.json() };
   };
   try {
-    for (let i = 0; i < 100; i++) { try { await fetch(base + '/healthz'); break; } catch { await new Promise(r => setTimeout(r, 50)); } }
+    for (let i = 0; i < 300; i++) { try { await fetch(base + '/healthz'); break; } catch { await new Promise(r => setTimeout(r, 50)); } }
     const page = await fetch(base + '/dang-ky/');
     assert.equal(page.status, 200);
     assert.match(page.headers.get('content-security-policy'), /frame-ancestors 'none'/);

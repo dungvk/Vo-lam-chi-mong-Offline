@@ -651,9 +651,9 @@ module.exports = function createChatCommands({
 
     if (['help', '?', 'lenh'].includes(cmd)) {
       const lines = [
-        '🎨 Đồ họa & Ngoại trang: /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] (Cẩm Y, Thần Binh & Linh Châu Xoay 360°)',
-        '📜 Cách chơi & Cảnh giới: /luyenthe (8 cảnh giới Rèn Luyện) · /doco [nop|npc] (40 bộ Sưu Tầm Đồ Cổ) · /chuyensinh · /truyna [tp|doi] · /thiluyen [roi|top]',
-        '📜 Luyện công & PK: /maxskill (Nâng max chiêu) · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
+        '🎨 Đồ họa & Ngoại trang: /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] · /tanghoa <tên> [sl] (Mưa Hoa Hồng) · /doiten <tên_mới>',
+        '📜 Cách chơi & Cảnh giới: /luyenthe (8 cảnh giới Rèn Luyện) · /doco [nop|npc] (40 bộ Đồ Cổ) · /chuyensinh · /truyna [tp|doi] · /thiluyen [roi|top]',
+        '📜 Luyện công & PK: /maxskill · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
       ];
       if (isGm) lines.push('⚡ Máy chủ Local/GM: gõ /gm để xem bộ lệnh GM (/nap, /item, /level, /tp, /x2, /clone, /summonboss).');
       echo(ws, '【Cẩm Nang】', lines);
@@ -677,6 +677,25 @@ module.exports = function createChatCommands({
     }
     if (['ngoaitrang', 'thoitrang', 'skin', 'wardrobe'].includes(cmd)) {
       handleWardrobeCommand(ws, args);
+      return true;
+    }
+    if (['doiten', 'rename', 'caidanh'].includes(cmd)) {
+      const nextName = args.join(' ').trim();
+      if (!nextName) {
+        echo(ws, '【Cải Danh】', 'Cú pháp: /doiten <tên_nhân_vật_mới> (hoặc gặp NPC Thu Hương ở Tương Dương / nút Đổi Tên trong bảng ✨ Đồ Họa & Lối Chơi).');
+        return true;
+      }
+      gameplay.bagpass?.rename?.(ws, nextName, true);
+      return true;
+    }
+    if (['tanghoa', 'hoa', 'flower'].includes(cmd)) {
+      if (!args.length) {
+        echo(ws, '【Tặng Hoa】', 'Cú pháp: /tanghoa <tên_nhân_vật> [số_lượng] (VD: /tanghoa TiểuLongNữ 99 để tạo Mưa Hoa Hồng toàn màn hình!).');
+        return true;
+      }
+      const lastArg = args.length > 1 && /^\d+$/.test(args.at(-1)) ? Number(args.at(-1)) : 9;
+      const nameArg = args.length > 1 && /^\d+$/.test(args.at(-1)) ? args.slice(0, -1).join(' ') : args.join(' ');
+      gameplay.social?.giftFlowersByName?.(ws, nameArg, lastArg);
       return true;
     }
     if (['luyenthe', 'renluyen', 'nhucthan', 'lianti'].includes(cmd)) {

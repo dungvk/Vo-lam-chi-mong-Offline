@@ -85,6 +85,8 @@ const flashshopSizes = require('../gameplay/flashshop.cjs').packets.sizes;
 const twitchgiftSizes = require('../gameplay/twitchgift.cjs').packets.sizes;
 const tuinhuySizes = require('../gameplay/tuinhuy.cjs').packets.sizes;
 const cishaSizes = require('../gameplay/cisha.cjs').packets.sizes;
+const bagpass = require('../gameplay/bagpass.cjs');
+const bagpassSizes = bagpass.sizes;
 function validate(id, b) {
   const rankSizes = {570:4,571:0,572:4,576:0,577:5,578:1,500:4,502:0,503:4,504:5,505:4,506:1,507:0};
   if (rankSizes[id] !== undefined && b.length !== rankSizes[id]) throw Error("packet length");
@@ -129,9 +131,13 @@ function validate(id, b) {
     ...twitchgiftSizes,                              // Tầm Bảo Sóc Báu / Rương Báu / Thiên Chùy / Túi Quà Cấp Độ C 1108-1119
     ...tuinhuySizes,                                 // Túi Như Ý Bát Quái C 1143-1147
     ...cishaSizes,                                   // Thích Khách Mật Lệnh & Tiền Trang Ngầm C 1944-1950
+    ...bagpassSizes,                                 // Khóa Rương An Toàn C 2243 (0), C 2244 (1); 2240-2242/2245 string-checked
     2771: 2,                                         // Thẻ Sắc Danh VIP C 2771
   };
   if (systemSizes[id] !== undefined && b.length !== systemSizes[id]) throw Error("packet length");
+  // Khóa Rương & Đổi Tên (C 2240-2242, 2245) và Tặng Hoa Hồng (C 399: u32 target + u8 n + n*u16 slot).
+  if (id === 2240 || id === 2241 || id === 2242 || id === 2245) bagpass.validateWire(id, b);
+  if (id === 399 && (b.length < 7 || b[4] < 1 || b[4] > 6 || b.length !== 5 + b[4] * 2)) throw Error("flower packet length");
   // Lễ Hội Tết: Nồi Bánh Chưng C 2880 (op 1/3: 5B, op 2: 8B) & Chúc Phúc Năm Mới C 2920 (op 1/2: 5B, op 3: 7B + str).
   if (id === 2880) {
     if (!b.length) throw Error("tet cake length");
