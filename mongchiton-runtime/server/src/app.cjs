@@ -243,36 +243,75 @@ const server = http.createServer(async (req, res) => {
     if (p === "/api/pay/packages" || p === "/api/pay/checkout") {
       if (req.method !== "POST") return json({ ok: false, error: "method" }, 405);
       const ip = clientIp(req);
-      if (!config.adminRemote && !/^(::ffff:)?127\.\d+\.\d+\.\d+$|^::1$/.test(ip)) {
+      const isLocalIp = /^(::ffff:)?127\.\d+\.\d+\.\d+$|^::1$/.test(ip);
+      if (!config.adminRemote && !isLocalIp) {
         return json({ ok: false, error: "Cổng nạp Offline chỉ mở trên máy chủ Localhost." }, 403);
       }
       let raw = "";
       for await (const c of req) { raw += c; if (raw.length > 32768) return json({ ok: false }, 413); }
       let b = {};
       try { b = raw ? JSON.parse(raw) : {}; } catch { return json({ ok: false, error: "json" }, 400); }
+
+      // Security check when ADMIN_REMOTE=1 or ADMIN_TOKEN is enforced remotely:
+      // - Localhost with !config.adminRemote keeps zero-friction 1-click offline access.
+      // - Otherwise require either a valid ADMIN_TOKEN (full access) or a logged-in portal/game session (scoped to own characters).
+      const givenToken = String(req.headers.authorization?.replace(/^Bearer\s+/i, "") || b.token || "").trim();
+      const hasAdminToken = typeof config.adminToken === "string" && config.adminToken.length >= 16;
+      const isAdminAuth = hasAdminToken && givenToken.length > 0 && crypto.timingSafeEqual(
+        crypto.createHash("sha256").update(givenToken).digest(),
+        crypto.createHash("sha256").update(config.adminToken).digest(),
+      );
+      const sessionAccount = givenToken
+        ? ((await portalSessions.get(givenToken)) || (await sessions.get(givenToken)) || null)
+        : null;
+      const openLocalPay = isLocalIp && !config.adminRemote;
+      if (!openLocalPay && !isAdminAuth && !sessionAccount) {
+        return json({
+          ok: false,
+          authRequired: true,
+          error: "Vui lòng đăng nhập tài khoản trò chơi (hoặc mã quản trị) để sử dụng Cổng Nạp VNG Pay.",
+        }, 401);
+      }
+      const fullPayAccess = openLocalPay || isAdminAuth;
+
       const humanRoles = db.roles
-        .filter(r => !cloneBots.isCloneRole(r) && String(r.account || "") !== "#solo-stand-in")
+        .filter(r =>
+          !cloneBots.isCloneRole(r) &&
+          String(r.account || "") !== "#solo-stand-in" &&
+          (fullPayAccess || String(r.account || "").toLowerCase() === String(sessionAccount || "").toLowerCase())
+        )
         .map(r => {
           gameplay.init(r);
           const ws = owners.get(r.id);
           return {
             id: r.id,
             name: r.name,
-            account: r.account,
+            ...(fullPayAccess ? { account: r.account } : {}),
             level: r.level || 1,
             online: ws?.readyState === 1 && !ws.isBot,
             gold: r.wallet?.gold || 0,
             locked: r.wallet?.locked || 0,
             totalTopup: Number(r.vngEvents?.totalPaid || 0),
             payBought: Array.isArray(r.payBought) ? r.payBought : [],
+            passes: gameplay.vngEvents.passSummary(r),
           };
         })
         .sort((a, b2) => Number(b2.online) - Number(a.online) || b2.level - a.level);
       if (p === "/api/pay/packages") {
-        return json({ ok: true, roles: humanRoles, packages: payCatalog.packages || [] });
+        return json({
+          ok: true,
+          authAccount: sessionAccount || (isAdminAuth ? "ADMIN" : null),
+          vipThresholds: gameplay.vngEvents.vipThresholds(),
+          roles: humanRoles,
+          packages: payCatalog.packages || [],
+        });
       }
-      const role = db.roles.find(r => r.id === Number(b.roleId) && !cloneBots.isCloneRole(r));
-      if (!role) return json({ ok: false, error: "Không tìm thấy nhân vật nhận nạp." }, 404);
+      const role = db.roles.find(r =>
+        r.id === Number(b.roleId) &&
+        !cloneBots.isCloneRole(r) &&
+        (fullPayAccess || String(r.account || "").toLowerCase() === String(sessionAccount || "").toLowerCase())
+      );
+      if (!role) return json({ ok: false, error: "Không tìm thấy nhân vật nhận nạp hoặc không thuộc tài khoản của bạn." }, 404);
       gameplay.init(role);
       const ws = owners.get(role.id);
       const liveWs = ws?.readyState === 1 ? ws : null;
@@ -300,6 +339,13 @@ const server = http.createServer(async (req, res) => {
         gameplay.tenmau.grantDays(liveWs || role, pkg.tenmauDays, pkg.tenmauColor || 8);
       }
       let extraNotes = "";
+      if (pkg.id === "weekly_pass") {
+        const ps = gameplay.vngEvents.activatePass(liveWs || role, "weekly", 7);
+        extraNotes += ` · Gia hạn Thẻ Tuần (${ps.weeklyDaysLeft} ngày, đã phát lương hôm nay vào Thư)`;
+      } else if (pkg.id === "monthly_pass") {
+        const ps = gameplay.vngEvents.activatePass(liveWs || role, "monthly", 30);
+        extraNotes += ` · Gia hạn Thẻ Tháng (${ps.monthlyDaysLeft} ngày, đã phát lương hôm nay vào Thư)`;
+      }
       if (pkg.mountId && mountModels[pkg.mountId]) {
         role.mounts ||= { maxSlot: 6, rideId: 0, fightId: 0, nextId: 1, list: [] };
         if (!role.mounts.list.some(m => m.horseId === pkg.mountId)) {
@@ -589,6 +635,9 @@ function writeEntity(w, r) {
 const cloneBots = require("./gameplay/clone-bots.cjs")({
   db: () => db, send, clients, owners, world, collision, scenes, gameplay, titles, appearance, writeEntity, createRole, removeRole, save,
 });
+const chatCommands = require("./gameplay/chat-commands.cjs")({
+  send, clients, scenes, collision, gameplay, cloneBots, titles, transfer: transferScene, landing: landingPoint, save, flush: () => checkpoint.flush(),
+});
 let accounts;
 const admin = require("./admin/http.cjs")({
   token: config.adminToken, allowRemote: config.adminRemote, local: config.adminLocal,
@@ -722,9 +771,11 @@ function kick(ws, text, reason) {
   ws.close(1008, reason);
 }
 const wss = new WebSocketServer({ server, path: "/ws", maxPayload: 65536 });
-wss.on("connection", (ws) => {
+wss.on("connection", (ws, req) => {
   const humanCount = [...clients].reduce((n, c) => n + (c.isBot ? 0 : 1), 0);
   if (draining || humanCount >= config.maxConnections) { ws.close(1013, "Unavailable"); return; }
+  const ip = req ? clientIp(req) : "";
+  ws.isLoopback = /^(::ffff:)?127\.\d+\.\d+\.\d+$|^::1$/.test(ip);
   ws.budget = new Budget(config.packetRate, config.packetBurst);
   clients.add(ws);
   ws.on("error", console.error);
@@ -893,6 +944,11 @@ wss.on("connection", (ws) => {
         if (id === 4) {
           let channel = b[p++],
             text = str().slice(0, 300);
+          if (text.trim().startsWith("/")) {
+            const isGm = (ws.isLoopback && !config.adminRemote) || Boolean(r.isGm);
+            chatCommands.handle(ws, text, { isGm });
+            continue;
+          }
           for (const peer of clients)
             // Same world key, so a private dungeon copy does not hear the shared scene or other copies.
             if (peer.role?.scene === r.scene && (peer.entity?.place ?? peer.role.scene) === (ws.entity?.place ?? r.scene))

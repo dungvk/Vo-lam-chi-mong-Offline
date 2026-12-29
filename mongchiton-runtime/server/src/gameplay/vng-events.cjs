@@ -159,6 +159,7 @@ module.exports = function createVngEvents({
   clients = new Set(),
   roles = () => [],
   grant = () => false,
+  deliverMail = null,
   rewardExp = () => 0,
   power = () => 0,
   onChange = () => {},
@@ -2228,10 +2229,105 @@ module.exports = function createVngEvents({
     return serverOpenDays(t);
   }
 
+  function passSummary(r, t = now()) {
+    const p = r?.passes || {};
+    const todayKey = fmtDateKey(new Date(t));
+    const weeklyDaysLeft = p.weeklyUntil > t ? Math.max(1, Math.ceil((p.weeklyUntil - t) / 86400000)) : 0;
+    const monthlyDaysLeft = p.monthlyUntil > t ? Math.max(1, Math.ceil((p.monthlyUntil - t) / 86400000)) : 0;
+    return {
+      weeklyActive: weeklyDaysLeft > 0,
+      monthlyActive: monthlyDaysLeft > 0,
+      weeklyDaysLeft,
+      monthlyDaysLeft,
+      weeklyClaimedToday: p.weeklyClaimDay === todayKey,
+      monthlyClaimedToday: p.monthlyClaimDay === todayKey,
+    };
+  }
+
+  function deliverDailyPassRewards(wsOrRole, t = now()) {
+    const ws = wsOrRole?.role ? wsOrRole : null;
+    const r = ws ? ws.role : wsOrRole;
+    if (!r || r.isClone) return 0;
+    const p = (r.passes ||= { weeklyUntil: 0, monthlyUntil: 0, weeklyClaimDay: '', monthlyClaimDay: '' });
+    const todayKey = fmtDateKey(new Date(t));
+    let delivered = 0;
+
+    if (p.weeklyUntil > t && p.weeklyClaimDay !== todayKey) {
+      p.weeklyClaimDay = todayKey;
+      const daysLeft = Math.max(1, Math.ceil((p.weeklyUntil - t) / 86400000));
+      if (r.zhenqi) r.zhenqi.now = Math.min(r.zhenqi.max || 1_000_000, (r.zhenqi.now || 0) + 20000);
+      if (deliverMail) {
+        deliverMail(r, {
+          from: 'Thẻ Tuần VNG',
+          title: `Lộc Hằng Ngày — Thẻ Tuần (còn ${daysLeft} ngày)`,
+          body: `Đại hiệp nhận lương hằng ngày từ Thẻ Tuần Hoàng Kim: +300 TP Khóa, +2.000.000 Đồng, +20.000 Chân Khí, 2 Long Châu & 3 Đĩnh Bạc!`,
+          locked: 300,
+          copper: 2_000_000,
+          items: [
+            { id: 1213, count: 2, bind: true },
+            { id: 9319, count: 3, bind: true },
+          ],
+        });
+      }
+      delivered++;
+    }
+
+    if (p.monthlyUntil > t && p.monthlyClaimDay !== todayKey) {
+      p.monthlyClaimDay = todayKey;
+      const daysLeft = Math.max(1, Math.ceil((p.monthlyUntil - t) / 86400000));
+      if (r.zhenqi) r.zhenqi.now = Math.min(r.zhenqi.max || 1_000_000, (r.zhenqi.now || 0) + 50000);
+      if (deliverMail) {
+        deliverMail(r, {
+          from: 'Thẻ Tháng VNG',
+          title: `Lộc Hằng Ngày — Thẻ Tháng (còn ${daysLeft} ngày)`,
+          body: `Đại hiệp nhận lương hằng ngày từ Thẻ Tháng Chí Tôn: +800 TP Khóa, +5.000.000 Đồng, +50.000 Chân Khí, Đại Hồng Bao, 5 Đá Huyền Hoàng & 5 Long Châu!`,
+          locked: 800,
+          copper: 5_000_000,
+          items: [
+            { id: 7006, count: 1, bind: true },
+            { id: 9150, count: 5, bind: true },
+            { id: 1213, count: 5, bind: true },
+          ],
+        });
+      }
+      delivered++;
+    }
+
+    if (delivered > 0) {
+      save();
+      if (ws?.ready) {
+        onChange(ws);
+        notice(ws, `【Đặc Quyền Thẻ VIP】Đã phát lương hằng ngày Thẻ Tuần/Thẻ Tháng vào Phi Cáp Truyền Thư (phím H)!`);
+      }
+    }
+    return delivered;
+  }
+
+  function activatePass(wsOrRole, kind, days, t = now()) {
+    const ws = wsOrRole?.role ? wsOrRole : null;
+    const r = ws ? ws.role : wsOrRole;
+    if (!r) return null;
+    const p = (r.passes ||= { weeklyUntil: 0, monthlyUntil: 0, weeklyClaimDay: '', monthlyClaimDay: '' });
+    const addMs = Math.max(1, Number(days) || 7) * 86400000;
+    if (kind === 'weekly') {
+      p.weeklyUntil = Math.max(t, p.weeklyUntil || 0) + addMs;
+    } else if (kind === 'monthly') {
+      p.monthlyUntil = Math.max(t, p.monthlyUntil || 0) + addMs;
+    }
+    deliverDailyPassRewards(wsOrRole, t);
+    save();
+    return passSummary(r, t);
+  }
+
+  function vipThresholds() {
+    return VIP_TIERS.map(tier => tier.need);
+  }
+
   function login(ws) {
     if (!ws?.role || ws.isBot) return;
     init(ws.role);
     const t = now();
+    deliverDailyPassRewards(ws, t);
     sendFeatures(ws, t);
     sendTopupHud(ws, t);
     sendSpendHud(ws, t);
@@ -2299,6 +2395,10 @@ module.exports = function createVngEvents({
     onOfflineActivity,
     resetRoleClaims,
     roleSummary,
+    passSummary,
+    activatePass,
+    deliverDailyPassRewards,
+    vipThresholds,
     status,
     setSeasonMode,
     setMonthMode,

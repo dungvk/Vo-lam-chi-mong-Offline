@@ -148,7 +148,19 @@
       <div class="pill"><div class="k">TPoint hiện có</div><div class="v" id="w-gold">0</div></div>
       <div class="pill"><div class="k">TPoint Khóa</div><div class="v" id="w-locked">0</div></div>
       <div class="pill"><div class="k">Cấp VIP / Tổng Nạp</div><div class="v" id="w-vip">VIP 0</div></div>
+      <div class="pill"><div class="k">Thẻ Đặc Quyền</div><div class="v" id="w-passes" style="font-size:14px">Chưa mở</div></div>
     </div>
+  </div>
+
+  <div class="selector-bar" id="auth-box" style="display:none;border-color:#e84c2b">
+    <div class="role-pick">
+      <strong>Xác thực tài khoản nạp:</strong>
+      <input id="auth-acc" type="text" placeholder="Tài khoản game (hoặc để trống nếu dùng mã Admin)" style="width:240px">
+      <input id="auth-pw" type="password" placeholder="Mật khẩu hoặc ADMIN_TOKEN" style="width:220px">
+      <button type="button" class="btn-pay" id="auth-btn" style="padding:8px 16px">Đăng nhập nạp</button>
+      <button type="button" class="btn-pay" id="auth-out" style="padding:8px 12px;display:none;background:#3b3129;color:#f7efe2">Thoát</button>
+    </div>
+    <span id="auth-status" style="font-size:13px;color:var(--muted)">Máy chủ từ xa yêu cầu đăng nhập tài khoản để bảo vệ nhân vật.</span>
   </div>
 
   <div class="section-title">
@@ -171,7 +183,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n || 0).toLocaleString('vi-VN');
-let state = { roles: [], packages: [] };
+const PAY_TOKEN_KEY = 'vlcm-pay-token';
+let payToken = sessionStorage.getItem(PAY_TOKEN_KEY) || sessionStorage.getItem('vlcm-admin-token') || '';
+let state = { roles: [], packages: [], vipThresholds: [100, 500, 1000, 2500, 5000, 10000, 18000, 30000, 50000, 75000, 100000, 150000] };
 
 function h(tag, props, ...children) {
   const el = document.createElement(tag);
@@ -195,7 +209,9 @@ function toast(text, ok = true) {
 }
 
 function vipOf(total) {
-  const thresholds = [100, 500, 1000, 2000, 5000, 10000, 20000, 35000, 50000, 80000, 120000, 200000];
+  const thresholds = Array.isArray(state.vipThresholds) && state.vipThresholds.length
+    ? state.vipThresholds
+    : [100, 500, 1000, 2500, 5000, 10000, 18000, 30000, 50000, 75000, 100000, 150000];
   let lv = 0;
   for (const t of thresholds) if (total >= t) lv++;
   return lv;
@@ -211,6 +227,11 @@ function renderWallet() {
   $('w-gold').textContent = r ? fmt(r.gold) : '0';
   $('w-locked').textContent = r ? fmt(r.locked) : '0';
   $('w-vip').textContent = r ? `VIP ${vipOf(r.totalTopup)} (${fmt(r.totalTopup)} TP)` : 'VIP 0';
+  const ps = r?.passes || {};
+  const parts = [];
+  if (ps.weeklyDaysLeft > 0) parts.push(`Tuần: ${ps.weeklyDaysLeft}N`);
+  if (ps.monthlyDaysLeft > 0) parts.push(`Tháng: ${ps.monthlyDaysLeft}N`);
+  $('w-passes').textContent = parts.length ? parts.join(' · ') : 'Chưa kích hoạt';
   renderPackages();
 }
 
@@ -247,17 +268,36 @@ function renderPackages() {
   }));
 }
 
+function payHeaders() {
+  return {
+    'Content-Type': 'application/json',
+    ...(payToken ? { Authorization: 'Bearer ' + payToken } : {}),
+  };
+}
+
 async function loadState(keepRoleId) {
-  const res = await fetch('/api/pay/packages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  const res = await fetch('/api/pay/packages', { method: 'POST', headers: payHeaders(), body: '{}' });
   const data = await res.json();
+  if (res.status === 401 && data.authRequired) {
+    $('auth-box').style.display = 'flex';
+    $('auth-out').style.display = 'none';
+    throw Error(data.error || 'Vui lòng đăng nhập để sử dụng cổng nạp.');
+  }
   if (!data.ok) throw Error(data.error || 'Không tải được cổng nạp.');
+  if (data.authAccount) {
+    $('auth-box').style.display = 'flex';
+    $('auth-out').style.display = 'inline-block';
+    $('auth-status').textContent = `Đang đăng nhập: ${data.authAccount}`;
+  } else {
+    $('auth-box').style.display = 'none';
+  }
   state = data;
   const sel = $('role-select');
   const prev = keepRoleId || Number(sel.value);
   sel.replaceChildren(...(data.roles.length
     ? data.roles.map(r => h('option', {
         value: String(r.id),
-        text: `${r.online ? '🟢 [Đang Online] ' : '⚪ '}${r.name} (Cấp ${r.level} · ID ${r.id} · TK ${r.account})`,
+        text: `${r.online ? '🟢 [Đang Online] ' : '⚪ '}${r.name} (Cấp ${r.level} · ID ${r.id}${r.account ? ' · TK ' + r.account : ''})`,
       }))
     : [h('option', { value: '0', text: 'Chưa có nhân vật — hãy tạo nhân vật trước!' })]));
   if (prev && data.roles.some(r => r.id === prev)) sel.value = String(prev);
@@ -270,7 +310,7 @@ async function buyPackage(packageId, customAmount) {
   try {
     const res = await fetch('/api/pay/checkout', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: payHeaders(),
       body: JSON.stringify({ roleId: r.id, packageId, customAmount }),
     });
     const data = await res.json();
@@ -281,6 +321,37 @@ async function buyPackage(packageId, customAmount) {
     toast(e.message, false);
   }
 }
+
+$('auth-btn').addEventListener('click', async () => {
+  const acc = $('auth-acc').value.trim();
+  const pw = $('auth-pw').value;
+  if (!pw) return toast('Vui lòng nhập mật khẩu hoặc mã quản trị.', false);
+  try {
+    if (acc) {
+      const res = await fetch('/lapi/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ account: acc, password: pw }),
+      });
+      const out = await res.json();
+      if (!out.ok || !out.session) throw Error(out.error || 'Đăng nhập thất bại.');
+      payToken = out.session;
+    } else {
+      payToken = pw.trim();
+    }
+    sessionStorage.setItem(PAY_TOKEN_KEY, payToken);
+    $('auth-pw').value = '';
+    await loadState();
+    toast('Xác thực thành công!');
+  } catch (e) {
+    toast(e.message, false);
+  }
+});
+$('auth-out').addEventListener('click', () => {
+  payToken = '';
+  sessionStorage.removeItem(PAY_TOKEN_KEY);
+  loadState().catch(e => toast(e.message, false));
+});
 
 $('role-select').addEventListener('change', renderWallet);
 $('refresh-btn').addEventListener('click', () => loadState().then(() => toast('Đã cập nhật trạng thái nhân vật.')).catch(e => toast(e.message, false)));

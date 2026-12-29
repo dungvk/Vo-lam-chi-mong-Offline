@@ -170,7 +170,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const solo = require("./solo.cjs")({clients,roles,save,createRole,init:r=>init(r)});
   const social = require("./social.cjs")({send,clients,roles,save,scenes,stats,solo});
   // Tỷ võ (1v1 consent duel): server-driven, no real death (death-notice mode 3 then revive in place).
-  const duel = require("./duel.cjs")({send,clients,world,save,notice,hp:r=>currentHp(r),maxHp:r=>stats(r).hp,
+  const duel = require("./duel.cjs")({send,clients,world,save,notice,now,hp:r=>currentHp(r),maxHp:r=>stats(r).hp,
     placeKey:ws=>where(ws),revive:ws=>death.revive(ws,0,true),
     restore:ws=>{const r=ws.role;r.combat.hp=stats(r).hp;r.combat.mp=stats(r).mp;delete r.combat.inCombatUntil;
       if(ws.entity)for(const peer of world.observers(ws.entity))send(peer,110,w=>w.u32(r.id).i32(r.combat.hp).i32(stats(r).hp));self(ws);resources(ws);}});
@@ -395,6 +395,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     now,
     pushFeatures: enableSystemEvents,
     grant: (r, id, n) => inventory.grant(r, id, n),
+    deliverMail: (r, opts) => economy.mail.deliver(r, opts),
     rewardExp: (r, exp, copper) => reward(r, exp, copper),
     power: r => power(r),
     broadcast: text => systemEvents.broadcast(text),
