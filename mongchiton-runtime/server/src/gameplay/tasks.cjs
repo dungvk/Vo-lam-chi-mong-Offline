@@ -104,11 +104,15 @@ function loadCatalog(layer=require('./volamcm-layer.cjs').read('tasks.json')){
  for(let n=-1;n!==extra.length;){n=extra.length;const have=new Set([...base,...extra].map(d=>d.id));extra=extra.filter(d=>!d.premise||have.has(d.premise));}
  return [...base,...extra];
 }
+let cachedDefaultCatalog=null;
+function getDefaultCatalog(){
+ return cachedDefaultCatalog || (cachedDefaultCatalog=validate(loadCatalog()));
+}
 function midnight(t){const d=new Date(t);d.setHours(0,0,0,0);return d.getTime();}
 // onComplete(ws, definition) runs after a hand-in is recorded: the side quests whose reward is a
 // system rather than an item (508 Ám khí, 509 Cung, 510 Đan điền, all rewards:[]) are paid there.
 module.exports=function({send,save,scenes,reward,onChange,onComplete=()=>{},extraFuncs=()=>[],inventory,definitions,now=Date.now,random=Math.random}){
- const defs=validate(definitions||loadCatalog());
+ const defs=definitions?validate(definitions):getDefaultCatalog();
  const byId=new Map(defs.map(d=>[d.id,d]));
  const notice=(ws,text)=>send(ws,112,w=>w.u8(1).str(text));
  function near(r,id){return scenes.get(r.scene)?.npcs?.find(n=>n.id===id&&Math.max(Math.abs(n.x-r.x),Math.abs(n.y-r.y))<=NEAR);}
@@ -148,12 +152,13 @@ module.exports=function({send,save,scenes,reward,onChange,onComplete=()=>{},extr
   }
   return rows.slice(0,255);
  }
+ function stageBag(r){return {...r,inventory:r.inventory?{...r.inventory,slots:(r.inventory.slots||[]).map(it=>({...it}))}:undefined};}
  function complete(ws,d,npc){
   const r=ws.role,s=init(r);
   if(!s.active[d.id]||npc!==d.endNpc.id||!near(r,npc))return 'Hãy đến đúng NPC trả nhiệm vụ.';
   if(r.level<(d.endLevel||0))return `Cần đạt cấp ${d.endLevel} mới có thể trả nhiệm vụ.`;
   if(!ready(r,d))return 'Chưa hoàn thành mục tiêu nhiệm vụ.';
-  const staged=JSON.parse(JSON.stringify(r));
+  const staged=stageBag(r);
   for(const v of d.objectives){
    if(v.kind!==3)continue;
    let left=v.need;for(const it of staged.inventory?.slots||[])if(it.slot>=100&&it.id===v.id&&left){const n=Math.min(left,it.count);it.count-=n;left-=n;}
@@ -215,7 +220,22 @@ module.exports=function({send,save,scenes,reward,onChange,onComplete=()=>{},extr
   if(touched.size){save();marks(ws);}
  }
  // Per-tick: objectives counted from owned state (bag, stable, position) change without a packet.
- function refresh(ws){const s=init(ws.role);ws.taskCounts ||= {};let changed=false;for(const id of Object.keys(s.active)){const d=byId.get(Number(id));if(!d)continue;const signature=JSON.stringify([counts(ws.role,d),ready(ws.role,d)]);if(ws.taskCounts[id]!==signature){ws.taskCounts[id]=signature;update(ws,d,stateOf(ws.role,d));changed=true;}}if(changed){save();marks(ws);}}
- return {init,handle,sync,event,refresh,login(ws){send(ws,325,w=>w.u8(ws.role.party||0));sync(ws);},definitions:defs};
+ // When called from the 50 ms tick (`tickRefresh(ws)`), throttle to 400 ms; direct `refresh(ws)` calls run immediately.
+ function sameTaskSig(prev,c,rdy){
+  if(!prev||prev.rdy!==rdy||prev.c.length!==c.length)return false;
+  for(let i=0;i<c.length;i++)if(prev.c[i]!==c[i])return false;
+  return true;
+ }
+ function refresh(ws,throttled=false){
+  if(throttled){const t=now();if(t-(ws._taskRefAt||0)<400)return;ws._taskRefAt=t;}
+  const s=init(ws.role);ws.taskCounts ||= {};let changed=false;
+  for(const id of Object.keys(s.active)){
+   const d=byId.get(Number(id));if(!d)continue;
+   const c=counts(ws.role,d),rdy=ready(ws.role,d);
+   if(!sameTaskSig(ws.taskCounts[id],c,rdy)){ws.taskCounts[id]={c,rdy};update(ws,d,stateOf(ws.role,d));changed=true;}
+  }
+  if(changed){save();marks(ws);}
+ }
+ return {init,handle,sync,event,refresh,tickRefresh(ws){refresh(ws,true);},login(ws){send(ws,325,w=>w.u8(ws.role.party||0));sync(ws);},definitions:defs};
 };
 module.exports.init=init;module.exports.writeInfo=writeInfo;module.exports.validate=validate;module.exports.KINDS=KINDS;module.exports.loadCatalog=loadCatalog;

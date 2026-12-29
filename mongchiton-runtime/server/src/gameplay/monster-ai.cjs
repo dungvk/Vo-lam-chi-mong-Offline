@@ -23,8 +23,13 @@ module.exports=({world,collision,effects,send,alive,hurt,random=Math.random})=>{
    if(!d.cfgId||[2456,2457].includes(d.cfgId)||d.hp<=0||d.respawning||effects.blocked(d.entity))continue;
    const ai=d.ai ||= {next:now+random()*1500,attack:0,target:0,goal:null};
    if(now<ai.next)continue;
-   ai.next=now+400;
    const home={x:d.spawnX,y:d.spawnY};
+   if(!ai.target&&distance(d,home)<=5){
+    let nearAny=false;
+    for(let i=0;i<players.length;i++){if(distance(d,players[i])<=28){nearAny=true;break;}}
+    if(!nearAny){ai.goal=null;ai.next=now+1200;continue;}
+   }
+   ai.next=now+400;
    let target=players.find(p=>p.id===ai.target);
    if(target&&(distance(target,home)>12||distance(target,d)>12))target=null;
    if(!target){ai.target=0;if(distance(d,home)>5){step(d,home);continue;}}

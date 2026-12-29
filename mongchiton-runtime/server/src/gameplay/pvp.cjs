@@ -52,6 +52,7 @@ module.exports = function pvp({ send, clients, world, scenes, roles, save, notic
   const online = id => [...clients].find(p => p.ready && p.role?.id === id);
   const mode = r => (r.pkMode >= 0 && r.pkMode <= 3 ? r.pkMode : 0);
   const engaged = new Map();
+  let lastEngagedSweep = 0;
 
   // A hard-locked hub (respawn town, mall) fixes the PK mode to peace and PK can never open there.
   const hardLocked = scene => HARD_LOCKED.has(scene);
@@ -261,6 +262,11 @@ module.exports = function pvp({ send, clients, world, scenes, roles, save, notic
   // arena match), so the client's PK button matches the map without a C800 round-trip.
   function tick(ws) {
     if (!ws.ready || !ws.role) return;
+    const t = now();
+    if (t - lastEngagedSweep >= 15000) {
+      lastEngagedSweep = t;
+      for (const [k, u] of engaged) if (u < t) engaged.delete(k);
+    }
     const m = mode(ws.role), l = lockedFor(ws) ? 1 : 0;
     if (ws._pkSent && ws._pkSent.m === m && ws._pkSent.l === l) return;
     ws._pkSent = { m, l };
@@ -276,6 +282,6 @@ module.exports = function pvp({ send, clients, world, scenes, roles, save, notic
   }
   function login(ws) { delete ws._pkSent; sendMode(ws); }
   return { handle, login, tick, mode, reason, victim, candidates, refuse, hit, dot, avenge, setCisha,
-    exemptKind, lockedFor, hardLocked, vitals: r => [hp(r), maxHp(r)], PROTECT_LEVEL, MODES, NO_PK_MAP };
+    exemptKind, lockedFor, hardLocked, vitals: r => [hp(r), maxHp(r)], engaged, PROTECT_LEVEL, MODES, NO_PK_MAP };
 };
 module.exports.packets = { sizes: { [AVENGE]: 4, [REWARD]: 1 } };

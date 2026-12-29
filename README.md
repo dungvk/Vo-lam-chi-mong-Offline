@@ -99,8 +99,13 @@ Thêm vào sau lệnh chạy, ví dụ `.\run.bat -Port 3200 -OpenLogin` hoặc 
 - **Công pháp** đủ 3 tab (Độc Cô Cửu Kiếm, Dịch Cân Kinh, Giáng Long Thập Bát Chưởng); **Binh khí** (Ám khí, Cung, Ống Tiêu); **Hộ Phù**, **Yến tiệc**, **Bùa May Mắn**.
 - **Rèn trang bị:** cường hóa (+15), khảm ngọc, tẩy luyện dòng thuộc tính, thiên sinh, thăng cấp — chỉ số cộng thật vào chiến đấu; cấp càng cao càng khó.
 - **Chơi một mình & Quần hùng Clone AI:** lên tới 600 nhân vật AI Clone trên 24 bản đồ với 10 hoạt động (luyện công, bày sạp chợ, ngồi thiền, song tu, khinh công, tỷ võ 1v1, săn BOSS Hoàng Kim, cưỡi thú, chạy nhiệm vụ), tự động phản hồi chat tiếng Việt ngữ cảnh, lập tổ đội trợ chiến (khi Clone đồng đội kết liễu quái hoặc BOSS Hoàng Kim, đội trưởng người chơi vẫn nhận trọn EXP, vật phẩm rơi và rương BOSS).
+- **Hệ thống End-game & Cày cuốc mới:**
+  - **Cửu Chuyển Luân Hồi (`/chuyensinh`):** 9 tầng Chuyển Sinh sau cấp 160–200, tái sinh về cấp 60 vẫn mặc tự do trang bị cấp 200, cộng dồn chỉ số Kim Thân vĩnh viễn vào chiến đấu, nhận TPoint Khóa, điểm Mốc Nạp VNG, Danh Hiệu và nghi lễ Cấm Vệ Quân Tương Dương quỳ nghênh.
+  - **Truy Nã Ác Tặc 10 Vòng/Ngày (`/truyna`, `/truyna tp`, `/truyna doi`):** tự động giao mục tiêu quái theo cấp, truyền tống miễn phí tới bãi săn, thưởng nóng từng vòng và Đại Lễ Bao ở vòng 5 & 10.
+  - **Lôi Đài Thí Luyện Sinh Tử (`/thiluyen`):** vượt 10 đợt tinh anh & Ma Đầu leo thang trong không gian riêng với bảng HUD Phó Bản gốc (`S675`), hồi phục qua mỗi đợt và lưu kỷ lục đột phá.
+  - **Thưởng Mốc Liên Trảm (`50 / 100 / 200 / 350 / 500 / 1000`):** thưởng nóng EXP, Đồng, Chân Khí, TP Khóa và vinh danh toàn máy chủ từ mốc 200 combo; kèm **Treo máy Thông Minh** (tự mua thuốc `/automua`, tự thu hồi đồ trắng `/autodon`, tự bỏ qua quái kẹt tường).
 - **Hệ thống lệnh Chat nhanh trong game:** gõ trực tiếp ở khung chat:
-  - Người chơi: `/help`, `/tyvo [tên]` (thách đấu Tỷ Võ 1v1 với người chơi hoặc Clone), `/chapnhan`, `/tuchoi`, `/boss` (tọa độ BOSS Hoàng Kim & Thế Giới), `/vip` (tiến độ VIP & thời hạn Thẻ Tuần/Tháng), `/code <mã>`, `/unstuck` (thoát kẹt địa hình về Tương Dương), `/donetui`.
+  - Người chơi: `/help`, `/tanthu`, `/chuyensinh`, `/truyna [tp|doi]`, `/thiluyen [roi|top]`, `/maxskill`, `/automua`, `/autodon`, `/tyvo [tên]`, `/chapnhan`, `/tuchoi`, `/boss`, `/vip`, `/code <mã>`, `/unstuck`, `/donetui`.
   - GM / Localhost: `/gm`, `/nap <tp>`, `/item <id|tên> [sl]`, `/level <1..200>`, `/tp <id|tên_map> [x] [y]`, `/x2 [phút]`, `/clone <sl|gather|off>`, `/summonboss [sl]`.
 - **Chuỗi sự kiện VNG & Cổng Nạp Offline:** Nạp Tích Lũy, Tích Tiêu, Đua Top (ưu tiên xếp hạng công bằng cho người chơi thật), Trân Phẩm Giờ Vàng, Sóc Báu & Thiên Chùy, Túi Như Ý Bát Quái, Thích Khách Mật Lệnh, Nồi Bánh Chưng Tết, Sự kiện Biến đổi Bản đồ & BOSS Hoàng Kim liên tục.
 - **Lời thoại quái** trên mọi map (`server/data/mobtalk-extra.json` chỉnh được).
@@ -132,7 +137,7 @@ Cần Node.js 20 trở lên:
 cd mongchiton-runtime
 npm ci
 OPEN_LOGIN=1 npm start        # http://127.0.0.1:3100/choi/  (vào bằng tên, không cần tài khoản)
-npm test                      # 759 test (node:test)
+npm test                      # 764 test (node:test)
 ```
 
 Không có `OPEN_LOGIN=1` thì người chơi đăng ký ở `/dang-ky/` và đăng nhập bằng mật khẩu ở `/`. Khi chạy thủ công như trên, dữ liệu được ghi vào `server/storage/state.json` của repo. Muốn tách riêng thì đặt `STATE_FILE`, giống cách script làm.

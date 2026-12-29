@@ -443,13 +443,24 @@ const server = http.createServer(async (req, res) => {
       if (p.endsWith("/random-name"))
         return json({ ok: true, name: "Thiếu Hiệp" + db.next });
       if (p.endsWith("/role/create")) {
-        const role = createRole({ account: a || "local", name: b.name, party: b.party, head: b.head, sex: b.sex });
+        const created = createRole({ account: a || "local", name: b.name, party: b.party, head: b.head, sex: b.sex });
+        created._eligibleWelcome = true;
+        created.autoConfig = Object.assign(gameplay.auto ? require("./gameplay/auto.cjs").defaults() : {}, {
+          isSupplyHP: 1,
+          hpCount: 75,
+          isSupplyMP: 1,
+          mpCount: 60,
+          isAutoPickUpMoney: 1,
+          isAutoPickUpDrug: 1,
+          isAutoPickUpCaiLiao: 1,
+          isAutoPickUpTask: 1,
+        });
         save();
         await checkpoint.flush();
         return json({
           ok: true,
-          role,
-          roles: db.roles.filter((r) => r.account === role.account),
+          role: created,
+          roles: db.roles.filter((r) => r.account === created.account),
         });
       }
       if (p.endsWith("/channel/select") || p.endsWith("/session/resume"))
@@ -647,7 +658,7 @@ function transferScene(ws,sceneId) {
 }
 const titles = require("./gameplay/titles.cjs")({send,roles:()=>db.roles,clients,save});
 const titleTimer=setInterval(()=>titles.sync(),2000);titleTimer.unref();
-const ranking = require("./gameplay/ranking.cjs")({send, roles:()=>db.roles, clients, writeItem:gameplay.inventory.writeItem, power:r=>gameplay.power(r)});
+const ranking = require("./gameplay/ranking.cjs")({send, roles:()=>db.roles, clients, writeItem:gameplay.inventory.writeItem, power:r=>gameplay.power(r), guildName:id=>gameplay.guild.guildNameOf(id)});
 const appearance=require("./gameplay/appearance.cjs");
 function writeEntity(w, r) {
   const [hp, maxHp] = gameplay.pvp.vitals(r);
@@ -896,9 +907,13 @@ function detach(ws) {
   if (ws.detached) return;
   ws.detached = true;
   clients.delete(ws);
+  gameplay.auto.stop(ws);
+  ws.loot = null;
+  ws.lootSkip?.clear();
+  if(ws.role)gameplay.combo.reset(ws);
   if(ws.role)gameplay.economy.logout(ws);
   if(ws.role)gameplay.social.logout(ws);
-  if(ws.role)for(const m of [gameplay.mentor,gameplay.wedding,gameplay.arena,gameplay.huashan])m.logout(ws);
+  if(ws.role)for(const m of [gameplay.mentor,gameplay.wedding,gameplay.arena,gameplay.huashan,gameplay.duel,gameplay.waveTrial])m?.logout?.(ws);
   if(ws.role)gameplay.questSpawns.logout(ws);
   gameplay.meditation.stop(ws);
   gameplay.jump.stop(ws);
@@ -994,6 +1009,7 @@ wss.on("connection", (ws, req) => {
           gameplay.init(r);
           gameplay.death.login(r);
           gameplay.instances.login(r);
+          gameplay.waveTrial?.login?.(r);
           gameplay.self(ws);
           gameplay.sheet(ws);
           gameplay.catalog(ws);
@@ -1092,6 +1108,21 @@ wss.on("connection", (ws, req) => {
             ws.loginDone = true;
             gameplay.achievements.login(ws);             // silent catch-up of already-met achievements
             gameplay.feast.login(ws);                    // unclaimed red-packet reminder
+            if (!ws.isBot && !r.isClone && !r.welcomePackageSent && (r._eligibleWelcome || ((r.level || 1) === 1 && !r.exp))) {
+              delete r._eligibleWelcome;
+              r.welcomePackageSent = true;
+              r.copper = (r.copper || 0) + 500000;
+              r.wallet ||= { gold: 1000, locked: 0 };
+              r.wallet.locked = (r.wallet.locked || 0) + 500;
+              gameplay.self(ws);
+              gameplay.sheet(ws);
+              gameplay.inventory.wallet(ws);
+              send(ws, 108, w => w.u8(0).u32(0).str("【Cẩm Nang Tân Thủ】").str(
+                `Chào mừng ${r.name} gia nhập Võ Lâm Chí Mộng! Tặng nóng +500.000 Đồng & +500 TP Khóa! Gõ /tanthu để nhận thêm Thư Lễ Bao Tân Thủ, hoặc gõ /help xem lệnh mới: /truyna, /thiluyen, /chuyensinh, /maxskill, /automua, /autodon!`,
+              ));
+              send(ws, 112, w => w.u8(1).str("🎁 Quà Tân Thủ: +500.000 Đồng & +500 TP Khóa! Gõ /help hoặc /tanthu để nhận thêm Thư Lễ Bao!"));
+              save();
+            }
           }
           send(ws,116,w=>{w.u32(r.id);appearance.write(w,r)});
           continue;

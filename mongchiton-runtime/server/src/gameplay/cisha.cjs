@@ -320,6 +320,15 @@ module.exports = function createCisha({
     });
   }
 
+  function stageBag(r) {
+    return {
+      ...r,
+      inventory: r.inventory
+        ? { ...r.inventory, slots: (r.inventory.slots || []).map(it => ({ ...it })) }
+        : undefined,
+    };
+  }
+
   function handleExchange(ws, rowId, count) {
     const r = ws.role;
     const offer = BANK_OFFERS.find(x => x.id === rowId);
@@ -333,7 +342,7 @@ module.exports = function createCisha({
       sendBank(ws);
       return;
     }
-    const staged = JSON.parse(JSON.stringify(r));
+    const staged = stageBag(r);
     if (!consumeSilver(staged, cost) || !inventory.grant(staged, offer.item, count)) {
       notice(ws, 'Túi đồ không đủ chỗ trống, hãy dọn bớt trước khi đổi vật phẩm!');
       return;

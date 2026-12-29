@@ -56,20 +56,19 @@ class World {
   move(entity, x, y) {
     const instance = this.instance(this.key(entity)), [cx,cy] = this.cell(x,y), key = `${cx}:${cy}`;
     entity.x = x; entity.y = y;
-    if (entity.cell !== key) {
-      const old = instance.cells.get(entity.cell); old.delete(entity);
-      if (!old.size) instance.cells.delete(entity.cell);
-      if (!instance.cells.has(key)) instance.cells.set(key,new Set());
-      instance.cells.get(key).add(entity); entity.cell = key;
-    }
+    if (entity.cell === key) return;
+    const old = instance.cells.get(entity.cell); old?.delete(entity);
+    if (!old?.size) instance.cells.delete(entity.cell);
+    if (!instance.cells.has(key)) instance.cells.set(key,new Set());
+    instance.cells.get(key).add(entity); entity.cell = key;
     this.reconcile(entity);
   }
   remove(entity) {
     const place = this.key(entity), instance = this.instances.get(place);
     if (!instance || instance.entities.get(entity.id) !== entity) return;
     // Current neighbors plus the cached set cover all viewers without a map scan.
-    for (const other of this.nearby(place,entity.x,entity.y)) { this.hide(other,entity); this.hide(entity,other); }
-    for (const other of entity.previousNeighbors || []) { this.hide(other,entity); this.hide(entity,other); }
+    for (const other of this.nearby(place,entity.x,entity.y)) { this.hide(other,entity); this.hide(entity,other); other.previousNeighbors?.delete(entity); }
+    for (const other of entity.previousNeighbors || []) { this.hide(other,entity); this.hide(entity,other); other.previousNeighbors?.delete(entity); }
     const cell = instance.cells.get(entity.cell); cell?.delete(entity);
     if (!cell?.size) instance.cells.delete(entity.cell);
     instance.entities.delete(entity.id);

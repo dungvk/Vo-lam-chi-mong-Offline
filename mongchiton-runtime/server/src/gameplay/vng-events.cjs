@@ -348,6 +348,15 @@ module.exports = function createVngEvents({
     return Math.max(0, Number(r.jingjie?.level) || 0);
   }
 
+  function stageBag(r) {
+    return {
+      ...r,
+      inventory: r.inventory
+        ? { ...r.inventory, slots: (r.inventory.slots || []).map(it => ({ ...it })) }
+        : undefined,
+    };
+  }
+
   // Stage & grant item + currency rewards atomically.
   // Supports negative virtual IDs used by chunk-KBIIUWAQ:
   //   -1: Đồng (copper), -2: TPoint (wallet.gold), -3: TPoint khóa (wallet.locked), -4: EXP
@@ -357,7 +366,7 @@ module.exports = function createVngEvents({
     if (!r) return false;
     const realItems = items.filter(it => it.id > 0);
     if (realItems.length > 0) {
-      const staged = JSON.parse(JSON.stringify(r));
+      const staged = stageBag(r);
       for (const it of realItems) {
         if (!grant(staged, it.id, it.count)) return false;
       }
