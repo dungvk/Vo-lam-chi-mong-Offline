@@ -367,16 +367,41 @@ module.exports = function createChatCommands({
     echo(ws, '【Phi Thăng Tam Giới & Hồng Hoang】', res.lines);
   }
 
-  function handleBountyCommand(ws, arg) {
+  function handleBountyCommand(ws, args) {
     if (!gameplay.bounty) {
       echo(ws, '【Truy Nã】', 'Hệ thống Truy Nã chưa khả dụng.');
       return;
     }
-    const sub = String(arg || '').toLowerCase();
-    if (sub === 'tp' || sub === 'go' || sub === 'bay') {
+    const list = Array.isArray(args) ? args : [args];
+    const sub = String(list[0] || '').toLowerCase();
+    const rest = list.slice(1).join(' ').trim();
+    if (['tp', 'go', 'bay'].includes(sub)) {
       echo(ws, '【Lục Phiến Môn】', gameplay.bounty.teleportToTarget(ws));
-    } else if (sub === 'doi' || sub === 'reroll' || sub === 'new') {
-      echo(ws, '【Lục Phiến Môn】', gameplay.bounty.rerollTarget(ws));
+    } else if (['doi', 'reroll', 'new'].includes(sub)) {
+      if (rest) {
+        echo(ws, '【Bảo Khố Hiệp Nghĩa】', gameplay.bounty.exchangeChivalry(ws, rest));
+      } else {
+        echo(ws, '【Lục Phiến Môn】', gameplay.bounty.rerollTarget(ws));
+      }
+    } else if (['5sao', '5*', 'tangsao', 'acba', 'fivestar'].includes(sub)) {
+      echo(ws, '【Lục Phiến Môn】', gameplay.bounty.elevateToFiveStar(ws));
+    } else if (['todoi', 'vaydanh', 'clone', 'squad', 'pt'].includes(sub)) {
+      echo(ws, '【Lục Phiến Môn】', gameplay.bounty.rallySquadCommand(ws));
+    } else if (['nhan', 'lenh', 'daily'].includes(sub)) {
+      echo(ws, '【Lục Phiến Môn】', gameplay.bounty.claimDailyWarrant(ws));
+    } else if (['shop', 'kho', 'hiep', 'hiepnghia', 'baokho'].includes(sub)) {
+      if (rest) {
+        echo(ws, '【Bảo Khố Hiệp Nghĩa】', gameplay.bounty.exchangeChivalry(ws, rest));
+      } else {
+        echo(ws, '【Bảo Khố Hiệp Nghĩa】', gameplay.bounty.shopLines(ws));
+      }
+    } else if (['doiqua', 'thuong', 'exchange', 'buy'].includes(sub)) {
+      echo(ws, '【Bảo Khố Hiệp Nghĩa】', gameplay.bounty.exchangeChivalry(ws, rest));
+    } else if (['moruong', 'mo', 'open'].includes(sub)) {
+      const lines = gameplay.bounty.openBagChestsCommand(ws);
+      if (lines.length) echo(ws, '【Bảo Khố Hiệp Nghĩa】', lines);
+    } else if (['npc', 'bodau', 'lucphienmon'].includes(sub)) {
+      echo(ws, '【Lục Phiến Môn】', gameplay.bounty.teleportToNpc(ws));
     } else {
       echo(ws, '【Lục Phiến Môn】', gameplay.bounty.statusLines(ws));
     }
@@ -916,7 +941,7 @@ module.exports = function createChatCommands({
       const lines = [
         '🌌 26 Map Mở Rộng (Tam Giới · 33 Thiên · Vũ Trụ · Hồng Hoang · Thiên Địa): /bando [1..30|diaphu|thiendinh|tamthaptamthien|tinhha|batchuson|thiendia|khaitien] · /hovuc [bay|mo] · /lencap [bay] · /sukien [tp]',
         '🎨 Đồ họa & Ngoại trang: /haoquang [phai|1..6|tat] · /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] · /tanghoa <tên> [sl] · /doiten <tên_mới>',
-        '☯️ Môn phái, Luân Hồi & Phi Thăng: /doiphai [1..6] · /chuyensinh [ok] · /phithang [ok|bay] · /phoban [thienquan|tkc|mecung] [anhhung|honghoang] · /renbinhkhi [thangbac|duchon|ghep|bay] · /binhkhi [thuctinh|cheten|napten] · /thanbinh · /luyenthe · /doco · /truyna · /thiluyen',
+        '☯️ Môn phái, Luân Hồi & Phi Thăng: /doiphai [1..6] · /chuyensinh [ok] · /phithang [ok|bay] · /phoban [thienquan|tkc|mecung] [anhhung|honghoang] · /renbinhkhi [thangbac|duchon|ghep|bay] · /binhkhi [thuctinh|cheten|napten] · /thanbinh · /luyenthe · /doco · /truyna [tp|5sao|todoi|shop|doiqua] · /thiluyen',
         '📜 Luyện công & PK: /luyendan [nhan|luyen|dung|bay] · /tambao [nhan|mo|bay|dao] · /hopthanh · /maxskill · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
       ];
       if (isGm) lines.push('⚡ Máy chủ Local/GM: gõ /gm để xem bộ lệnh GM (/nap, /item, /level, /tp, /x2, /clone, /summonboss).');
@@ -1030,8 +1055,8 @@ module.exports = function createChatCommands({
       handleAscensionCommand(ws, args[0]);
       return true;
     }
-    if (['truyna', 'bounty', 'santhuong'].includes(cmd)) {
-      handleBountyCommand(ws, args[0]);
+    if (['truyna', 'bounty', 'santhuong', 'hiepnghia'].includes(cmd)) {
+      handleBountyCommand(ws, args);
       return true;
     }
     if (['thiluyen', 'cuutrung', 'cuutrungthap', 'thap', 'loidai', 'trial'].includes(cmd)) {

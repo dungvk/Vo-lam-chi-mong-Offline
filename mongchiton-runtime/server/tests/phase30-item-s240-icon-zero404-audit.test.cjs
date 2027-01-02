@@ -24,6 +24,7 @@ const jianghuTreasure = require('../src/gameplay/jianghu-treasure.cjs');
 const legendaryForge = require('../src/gameplay/legendary-forge.cjs');
 const alchemyFurnace = require('../src/gameplay/alchemy-furnace.cjs');
 const domainBosses = require('../src/gameplay/domain-bosses.cjs');
+const bounty = require('../src/gameplay/bounty.cjs');
 const resenc = require('../src/assets/resenc.cjs');
 const { createVirtualMapAssets, resAssetFileName } = require('../src/world/virtual-map-assets.cjs');
 
@@ -125,6 +126,10 @@ function collectAuditedItemIds() {
   for (const it of alchemyFurnace.ITEMS) addId('alchemy-furnace.cjs', it.id);
   for (const it of domainBosses.ITEMS) addId('domain-bosses.cjs', it.id);
   for (const entry of domainBosses.CHEST_BONUS_POOLS) addId('domain-bosses:chestPool', entry.id);
+  for (const it of bounty.ITEMS) addId('bounty.cjs', it.id);
+  for (const offer of bounty.CHIVALRY_SHOP) {
+    for (const it of offer.items) addId('bounty:chivalryShop', it.id);
+  }
   for (const sc of [20301, 20316, 20327]) {
     for (const isBoss of [false, true]) {
       for (const seed of [0.05, 0.18, 0.28, 0.6]) {

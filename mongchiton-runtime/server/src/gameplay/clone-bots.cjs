@@ -1059,6 +1059,109 @@ module.exports = function createCloneBots({
     return true;
   }
 
+  // Casts a learned sect attack skill directly on a monster / 5★ Bounty Warlord entity!
+  function castSectSkillAtActor(ws, actor) {
+    if (!ws?.ready || !ws.role || !actor || actor.hp <= 0 || actor.respawning) return false;
+    const r = ws.role;
+    const dist = Math.max(Math.abs((actor.x || 0) - r.x), Math.abs((actor.y || 0) - r.y));
+    const candidates = Object.entries(r.known || {})
+      .filter(([id, k]) => k?.level > 0 && attackDefById.has(Number(id)))
+      .map(([id]) => attackDefById.get(Number(id)))
+      .filter(d => (!d.party || d.party === r.party) && dist <= (d.range || 1) + 1);
+    if (!candidates.length) {
+      walkToward(ws, actor.x, actor.y, 6);
+      return false;
+    }
+    const sectHits = candidates.filter(d => d.id !== 50000);
+    const chosen = (pick(sectHits) || candidates[0]).id;
+    r.combat ||= {};
+    r.combat.castUntil = 0;
+    if (r.combat.cooldowns) delete r.combat.cooldowns[chosen];
+    const buf = Buffer.alloc(8);
+    buf.writeInt32BE(chosen, 0);
+    buf.writeUInt32BE(actor.id, 4);
+    try { gameplay.handle(ws, 200, buf); } catch {}
+    return true;
+  }
+
+  const BOUNTY_SQUAD_CRIES = [
+    'Huynh đệ đồng tâm hiệp lực, cùng đại hiệp vây bắt Ác Bá 5 Sao lãnh thưởng Lục Phiến Môn!',
+    'Ác bá to gan chạy đâu cho thoát! Tổ đội lục phái kết trận tru tà!',
+    'Tại hạ đã tới trợ chiến đại hiệp — vây chặt tứ phương, quyết không để tên ác bá tẩu thoát!',
+  ];
+
+  // Rallies up to maxHelpers Clone AI heroes into leaderWs's team & surrounds the 5★ Bounty Warlord!
+  function rallyBountySquad(leaderWs, warlord, maxHelpers = 3) {
+    if (!leaderWs?.role || activeBots.size === 0) return [];
+    const targetScene = warlord?.entity?.scene || warlord?.sceneId || leaderWs.role.scene;
+    if (!targetScene || !scenes.has(targetScene) || RESTRICTED_TEAM_SCENES.has(targetScene)) return [];
+    const cx = Number.isFinite(warlord?.x) ? warlord.x : leaderWs.role.x;
+    const cy = Number.isFinite(warlord?.y) ? warlord.y : leaderWs.role.y;
+
+    const picked = [];
+    const pickedIds = new Set();
+    const curTeam = gameplay.social?.team?.(leaderWs);
+    if (curTeam?.members?.length) {
+      for (const mid of curTeam.members) {
+        if (mid === leaderWs.role.id) continue;
+        const b = activeBots.get(mid);
+        if (b?.ws?.ready && !b.ws.detached && !b.ws.duel) {
+          picked.push(b);
+          pickedIds.add(mid);
+          if (picked.length >= maxHelpers) break;
+        }
+      }
+    }
+
+    const tryRecruitFrom = (iter, combatOnly) => {
+      for (const b of iter) {
+        if (picked.length >= maxHelpers) break;
+        if (!b?.ws?.ready || b.ws.detached || b.ws.duel || pickedIds.has(b.ws.role.id)) continue;
+        if (combatOnly && !['boss_hunter', 'farm', 'patrol', 'qinggong'].includes(b.persona)) continue;
+        const otherTeam = gameplay.social?.team?.(b.ws);
+        if (otherTeam && otherTeam.leader !== leaderWs.role.id) continue;
+        picked.push(b);
+        pickedIds.add(b.ws.role.id);
+      }
+    };
+
+    const sameSceneBots = botsByScene.get(targetScene);
+    if (sameSceneBots) tryRecruitFrom(sameSceneBots, true);
+    if (picked.length < maxHelpers) tryRecruitFrom(activeBots.values(), true);
+    if (picked.length < maxHelpers) tryRecruitFrom(activeBots.values(), false);
+
+    const offsets = [
+      { dx: -2, dy: -1 },
+      { dx: 2, dy: -1 },
+      { dx: 0, dy: 2 },
+      { dx: -2, dy: 2 },
+    ];
+    const out = [];
+    for (let i = 0; i < picked.length; i++) {
+      const bot = picked[i];
+      const off = offsets[i % offsets.length];
+      gameplay.social?.joinTeam?.(leaderWs, bot.ws);
+      gameplay.meditation.stop(bot.ws);
+      if (bot.ws.role.mounts) bot.ws.role.mounts.rideId = 0;
+      placeBotInScene(bot.ws, targetScene, cx + off.dx, cy + off.dy);
+      startBotAutoHunt(bot.ws);
+      if (bot.ws.auto && warlord?.id) {
+        bot.ws.auto.target = warlord.id;
+        bot.ws.auto.x = cx;
+        bot.ws.auto.y = cy;
+      }
+      bot.nextThinkAt = now();
+      out.push({ id: bot.ws.role.id, name: bot.ws.role.name, level: bot.ws.role.level, party: bot.ws.role.party });
+    }
+
+    if (out.length > 0 && leaderWs.ready) {
+      const captain = picked[0].ws.role;
+      const cry = BOUNTY_SQUAD_CRIES[captain.id % BOUNTY_SQUAD_CRIES.length];
+      send(leaderWs, 108, w => w.u8(1).u32(captain.id).str(captain.name).str(cry));
+    }
+    return out;
+  }
+
   function collectOnlineHumans() {
     const humans = [];
     for (const p of clients) {
@@ -1315,6 +1418,14 @@ module.exports = function createCloneBots({
           walkToward(ws, leaderWs.role.x + randInt(-2, 2), leaderWs.role.y + randInt(-2, 2), 10);
           return;
         }
+        const activeWarlord = gameplay.bounty?.activeWarlordInScene?.(r.scene);
+        if (activeWarlord && Math.max(Math.abs(activeWarlord.x - r.x), Math.abs(activeWarlord.y - r.y)) <= 18) {
+          if (Math.max(Math.abs(activeWarlord.x - r.x), Math.abs(activeWarlord.y - r.y)) > 3) {
+            walkToward(ws, activeWarlord.x + randInt(-1, 1), activeWarlord.y + randInt(-1, 1), 6);
+          } else {
+            castSectSkillAtActor(ws, activeWarlord);
+          }
+        }
         if (!ws.auto) startBotAutoHunt(ws);
         return;
       }
@@ -1335,12 +1446,25 @@ module.exports = function createCloneBots({
       }
     }
 
-    // 4. Rally against nearby World Event / Golden Bosses (only combat personas so peaceful town dwellers don't swarm 60 AoEs on 1 tile!)
-    if (['farm', 'boss_hunter', 'patrol'].includes(bot.persona) && gameplay.hasActiveEventMob?.(r.scene, r.x, r.y, 26)) {
-      if (r.meditating) gameplay.meditation.stop(ws);
-      if (!ws.auto) startBotAutoHunt(ws);
-      else ws.auto.deadline = t + 240 * 60000;
-      return;
+    // 4. Rally against nearby World Event / Golden Bosses / 5★ Bounty Warlords (only combat personas so peaceful town dwellers don't swarm 60 AoEs on 1 tile!)
+    if (['farm', 'boss_hunter', 'patrol'].includes(bot.persona)) {
+      const warlord = gameplay.bounty?.activeWarlordInScene?.(r.scene);
+      if (warlord && Math.max(Math.abs(warlord.x - r.x), Math.abs(warlord.y - r.y)) <= 26) {
+        if (r.meditating) gameplay.meditation.stop(ws);
+        if (Math.max(Math.abs(warlord.x - r.x), Math.abs(warlord.y - r.y)) > 3) {
+          walkToward(ws, warlord.x + randInt(-2, 2), warlord.y + randInt(-2, 2), 8);
+        } else {
+          castSectSkillAtActor(ws, warlord);
+        }
+        if (!ws.auto) startBotAutoHunt(ws);
+        return;
+      }
+      if (gameplay.hasActiveEventMob?.(r.scene, r.x, r.y, 26)) {
+        if (r.meditating) gameplay.meditation.stop(ws);
+        if (!ws.auto) startBotAutoHunt(ws);
+        else ws.auto.deadline = t + 240 * 60000;
+        return;
+      }
     }
 
     // 5. Persona-specific AI behaviors!
@@ -1613,6 +1737,20 @@ module.exports = function createCloneBots({
 
     // O(watchedBots) lookup via botsByScene instead of scanning all 320–600 activeBots every 200ms!
     watchedScratch.length = 0;
+    for (const p of clients) {
+      if (p.isBot || !p.ready || !p.role) continue;
+      const tm = gameplay.social?.team?.(p);
+      if (tm && tm.leader === p.role.id && tm.members.length > 1) {
+        for (let i = 0; i < tm.members.length; i++) {
+          const mid = tm.members[i];
+          if (mid === p.role.id) continue;
+          const b = activeBots.get(mid);
+          if (b && b.ws.ready && !b.ws.detached && !humanScenes.has(b.ws.role?.scene)) {
+            watchedScratch.push(b);
+          }
+        }
+      }
+    }
     for (const scId of humanScenes) {
       const set = botsByScene.get(scId);
       if (!set || set.size === 0) continue;
@@ -1908,6 +2046,8 @@ module.exports = function createCloneBots({
     purgeAll,
     setOptions,
     onHumanChat,
+    rallyBountySquad,
+    castSectSkillAtActor,
     connectBot,
     disconnectBot,
     close,
