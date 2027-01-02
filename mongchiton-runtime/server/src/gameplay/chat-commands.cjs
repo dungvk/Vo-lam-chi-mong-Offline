@@ -935,6 +935,36 @@ module.exports = function createChatCommands({
       handleHaoQuangCommand(ws, args);
       return true;
     }
+    if (['locmau', 'colorfilter', 'presetmau'].includes(cmd)) {
+      const ALIAS = {
+        off: 'off', macdinh: 'off', default: 'off',
+        jade: 'jade', ngocbich: 'jade', ngoc: 'jade',
+        gold: 'gold', hoangkim: 'gold', kim: 'gold',
+        ink: 'ink', thuymac: 'ink', muc: 'ink',
+        vng: 'vng', codien: 'vng', codienvng: 'vng',
+      };
+      const LABELS = {
+        off: 'Mặc Định',
+        jade: 'Ngọc Bích',
+        gold: 'Hoàng Kim',
+        ink: 'Thủy Mặc',
+        vng: 'Cổ Điển VNG',
+      };
+      const q = String(args[0] || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (!q || !ALIAS[q]) {
+        const cur = ws.role?.gfxPrefs?.colorFilter || 'off';
+        echo(ws, '【Lọc Màu Cảnh Sắc】', [
+          `🎨 Chế độ Lọc Màu Cảnh Sắc hiện lưu cho [${ws.role?.name || 'Nhân vật'}]: 【${LABELS[cur] || 'Mặc Định'}】`,
+          '👉 Chọn trực tiếp trong nút ✨ Đồ Họa & Lối Chơi (mục Lọc Màu Cảnh Sắc Giang Hồ) hoặc gõ: /locmau <macdinh | ngocbich | hoangkim | thuymac | codien>',
+        ]);
+        return true;
+      }
+      const picked = ALIAS[q];
+      ws.role.gfxPrefs = { ...(ws.role.gfxPrefs || {}), colorFilter: picked, updatedAt: now() };
+      save();
+      echo(ws, '【Lọc Màu Cảnh Sắc】', `🎨 Đã lưu cấu hình Lọc Màu 【${LABELS[picked]}】 cho nhân vật [${ws.role.name}]! Mở ✨ Đồ Họa & Lối Chơi để trải nghiệm ngay trên WebGL2.`);
+      return true;
+    }
     if (['sukien', 'event', 'lehoi'].includes(cmd)) {
       handleSuKienCommand(ws, args[0]);
       return true;

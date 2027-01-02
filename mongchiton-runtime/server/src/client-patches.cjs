@@ -27,7 +27,7 @@ const STUDIO_CSS = [
   '.vl-epic-ribbon.is-show{ opacity:1;transform:translateX(-50%) translateY(0) }',
   '.vl-er-title{ font-size:14px;font-weight:900;letter-spacing:.07em;color:#ffe9a4;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 16px rgba(255,204,72,.55) }',
   '.vl-er-sub{ margin-top:2px;font-size:11px;font-weight:700;color:#fff4d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(0,0,0,.95) }',
-  '@media (prefers-reduced-motion:reduce){ #game.vl-shake-active,#vl-epic-aura.is-break,#vl-epic-aura.is-boss{ animation:none !important } }',
+  '@media (prefers-reduced-motion:reduce){ #game.vl-shake-active,#vl-epic-aura.is-break,#vl-epic-aura.is-boss,.vl-studio-pill,.vl-studio-btn,.vl-cf-seg-btn{ animation:none !important;transition:none !important } }',
   '.vl-studio-wrap{ position:absolute;right:8px;top:184px;z-index:28;pointer-events:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;transition:top .2s ease }',
   'html.vl-mm-large .minimap-panel:not(.is-collapsed){ transform:scale(1.34);transform-origin:top right }',
   'html.vl-mm-large .minimap-panel:not(.is-collapsed)~.vl-studio-wrap{ top:246px }',
@@ -39,7 +39,7 @@ const STUDIO_CSS = [
   '.vl-mm-tbtn.is-on{ background:linear-gradient(180deg,#8c5e12,#4d3106);border-color:#ffe49c;color:#fff }',
   '.vl-studio-pill{ display:flex;align-items:center;gap:5px;height:24px;padding:0 10px;border:1px solid rgba(245,214,128,.65);border-radius:12px;background:linear-gradient(180deg,rgba(32,20,8,.92),rgba(14,9,4,.95));color:#f5d680;font-size:11px;font-weight:700;letter-spacing:.02em;box-shadow:0 2px 10px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,235,170,.25);cursor:pointer;transition:transform .15s ease,border-color .15s ease }',
   '.vl-studio-pill:hover{ border-color:#ffe799;transform:translateY(-1px);color:#fff3c4 }',
-  '.vl-studio-panel{ margin-top:5px;width:248px;max-height:calc(100vh - 220px);overflow-y:auto;padding:9px 10px;border:1px solid rgba(212,168,67,.6);border-radius:9px;background:linear-gradient(180deg,rgba(20,14,7,.96),rgba(10,7,4,.97));box-shadow:0 10px 28px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,220,130,.18);color:#e8dcc0;font-size:11px }',
+  '.vl-studio-panel{ margin-top:5px;width:248px;max-height:calc(100vh - 220px);overflow-y:auto;padding:9px 10px;border:1px solid rgba(212,168,67,.6);border-radius:9px;background:linear-gradient(180deg,rgba(20,14,7,.96),rgba(10,7,4,.97));box-shadow:0 10px 28px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,220,130,.18);color:#e8dcc0;font-size:11px;font-variant-numeric:tabular-nums }',
   '.vl-studio-sec{ margin-top:7px;padding-top:6px;border-top:1px solid rgba(212,168,67,.2) }',
   '.vl-studio-sec:first-child{ margin-top:0;padding-top:0;border-top:0 }',
   '.vl-studio-lbl{ display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;color:#f5d680;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em }',
@@ -50,6 +50,13 @@ const STUDIO_CSS = [
   '.vl-studio-btn:hover{ background:rgba(82,55,18,.92);border-color:#f5d680;color:#fff }',
   '.vl-studio-btn.is-on{ background:linear-gradient(180deg,#7a5310,#4a3006);border-color:#ffe08a;color:#fff6d6;box-shadow:0 0 8px rgba(245,214,128,.28) }',
   '.vl-studio-btn-wide{ grid-column:1/-1;height:25px;background:linear-gradient(180deg,rgba(110,68,14,.92),rgba(58,34,6,.95));border-color:rgba(255,215,120,.65);color:#fff2c2 }',
+  '.vl-cf-seg{ display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;border:1px solid rgba(66,227,180,.28);border-radius:7px;background:rgba(8,20,17,.78) }',
+  '.vl-cf-seg-btn{ display:inline-flex;align-items:center;justify-content:center;gap:4px;height:23px;padding:0 5px;border:1px solid transparent;border-radius:5px;background:transparent;color:#d8e8e2;font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:background .16s cubic-bezier(.22,1,.36,1),border-color .16s cubic-bezier(.22,1,.36,1),color .16s cubic-bezier(.22,1,.36,1) }',
+  '.vl-cf-seg-btn:hover{ background:rgba(24,58,48,.75);color:#fff6d8 }',
+  '.vl-cf-seg-btn.is-on{ background:linear-gradient(180deg,rgba(18,74,58,.95),rgba(10,42,34,.96));border-color:rgba(245,214,128,.78);color:#ffe9a4;box-shadow:inset 0 1px 0 rgba(255,238,182,.22) }',
+  '.vl-cf-seg-btn[data-cf="off"]{ grid-column:span 1 }',
+  '.vl-cf-seg-btn[data-cf="vng"]{ grid-column:span 2 }',
+  '.vl-cf-dot{ width:6px;height:6px;border-radius:50%;flex:0 0 6px;box-shadow:0 0 5px currentColor }',
   '.vl-wardrobe-modal{ position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,94vw);max-height:86vh;display:flex;flex-direction:column;z-index:88;pointer-events:auto;border:1px solid rgba(235,190,92,.75);border-radius:11px;background:linear-gradient(180deg,rgba(24,16,8,.97),rgba(11,8,4,.98));box-shadow:0 18px 48px rgba(0,0,0,.88),inset 0 1px 0 rgba(255,230,155,.25);color:#efe3c6;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif }',
   '.vl-wardrobe-modal.hidden{ display:none }',
   '.vl-wm-head{ display:flex;align-items:center;justify-content:space-between;padding:9px 13px;border-bottom:1px solid rgba(212,168,67,.3);background:linear-gradient(90deg,rgba(82,52,14,.55),rgba(28,18,8,.3)) }',
@@ -345,6 +352,43 @@ const STUDIO_JS = `
   ];
   let casKey = readStore("vlcm_cas_hdr", "ultra");
 
+  // Chế độ Lọc Màu Cảnh Sắc Giang Hồ (điều biến trực tiếp WebGL2 u_grade & u_fx.w + lưu riêng theo từng nhân vật)
+  const COLOR_FILTER_PRESETS = [
+    { key: "off", label: "Mặc Định", swatch: "#cbb88d", cMul: 1.00, sMul: 1.00, bMul: 1.00, wAdd: 0.00, shaderMode: 0.0, cssFilter: "" },
+    { key: "jade", label: "Ngọc Bích", swatch: "#3be3b0", cMul: 1.04, sMul: 1.07, bMul: 1.01, wAdd: -0.44, shaderMode: 1.0, cssFilter: "contrast(1.04) saturate(1.12) hue-rotate(-10deg)" },
+    { key: "gold", label: "Hoàng Kim", swatch: "#f5c451", cMul: 1.06, sMul: 1.10, bMul: 1.03, wAdd: 0.54, shaderMode: 2.0, cssFilter: "contrast(1.06) saturate(1.16) sepia(0.12) brightness(1.03)" },
+    { key: "ink", label: "Thủy Mặc", swatch: "#9fb4c7", cMul: 1.14, sMul: 0.42, bMul: 0.99, wAdd: -0.20, shaderMode: 3.0, cssFilter: "contrast(1.14) saturate(0.42) brightness(0.99)" },
+    { key: "vng", label: "Cổ Điển VNG", swatch: "#e59a54", cMul: 1.03, sMul: 0.94, bMul: 1.00, wAdd: 0.26, shaderMode: 4.0, cssFilter: "contrast(1.03) saturate(0.94) sepia(0.09)" },
+  ];
+
+  let activePlayerId = "";
+  function detectPlayerStoreKey() {
+    const selfObj = vl.game && vl.game.self;
+    const pid = (selfObj && (selfObj.id || selfObj.name)) || activePlayerId || "";
+    return pid ? String(pid) : "";
+  }
+  function readPlayerColorFilter(pid) {
+    const cleanPid = pid ? String(pid) : detectPlayerStoreKey();
+    if (cleanPid) {
+      const perRole = readStore("vlcm_color_filter:" + cleanPid, "");
+      if (perRole && COLOR_FILTER_PRESETS.some((p) => p.key === perRole)) return perRole;
+    }
+    const globalVal = readStore("vlcm_color_filter", "off");
+    return COLOR_FILTER_PRESETS.some((p) => p.key === globalVal) ? globalVal : "off";
+  }
+  function writePlayerColorFilter(nextKey, pid) {
+    const cleanPid = pid ? String(pid) : detectPlayerStoreKey();
+    if (cleanPid) writeStore("vlcm_color_filter:" + cleanPid, nextKey);
+    writeStore("vlcm_color_filter", nextKey);
+  }
+
+  let colorFilterKey = readPlayerColorFilter("");
+  let cfBadgeEl = null;
+  const cfBtns = new Map();
+  let lastPushedGrade = [1.07, 1.18, 1.02, 0.22];
+  let lastPushedFx = [0.72, 0.34, 0.24, 0.0];
+  const syncedRemoteRoles = new Set();
+
   const DAY_NIGHT_MODES = [
     { key: "off", label: "Tắt" },
     { key: "auto", label: "🔄 Tự Động" },
@@ -419,30 +463,47 @@ const STUDIO_JS = `
     if (!force && nowMs - lastDnPushAt < 120) return lastDnState;
     lastDnPushAt = nowMs;
     const { p, sm, grade, fx } = resolveBaseGfx();
+    const cf = COLOR_FILTER_PRESETS.find((x) => x.key === colorFilterKey) || COLOR_FILTER_PRESETS[0];
     const dn = sampleDayNight(nowMs);
     lastDnState = dn;
     const useDn = p.key !== "orig" && dn.mode !== "off";
-    const g0 = useDn ? Math.max(0.85, Math.min(1.28, grade[0] * dn.cMul)) : grade[0];
-    const g1 = useDn ? Math.max(0.75, Math.min(1.42, grade[1] * dn.sMul)) : grade[1];
-    const g2 = useDn ? Math.max(0.72, Math.min(1.16, grade[2] * dn.bMul)) : grade[2];
-    const g3 = useDn ? Math.max(-1.0, Math.min(1.0, grade[3] + dn.wAdd)) : grade[3];
+    const useCf = cf.key !== "off";
+    let g0 = useDn ? grade[0] * dn.cMul : grade[0];
+    let g1 = useDn ? grade[1] * dn.sMul : grade[1];
+    let g2 = useDn ? grade[2] * dn.bMul : grade[2];
+    let g3 = useDn ? grade[3] + dn.wAdd : grade[3];
+    if (useCf) {
+      g0 *= cf.cMul;
+      g1 *= cf.sMul;
+      g2 *= cf.bMul;
+      g3 += cf.wAdd;
+    }
+    g0 = Math.max(0.85, Math.min(1.34, g0));
+    g1 = Math.max(0.28, Math.min(1.45, g1));
+    g2 = Math.max(0.72, Math.min(1.18, g2));
+    g3 = Math.max(-1.0, Math.min(1.0, g3));
     const vBoost = useDn ? Math.max(0.0, Math.min(0.65, fx[2] + dn.torchAdd)) : fx[2];
+    const shaderMode = useCf ? cf.shaderMode : fx[3];
+
+    lastPushedGrade = [
+      Math.round(g0 * 1000) / 1000,
+      Math.round(g1 * 1000) / 1000,
+      Math.round(g2 * 1000) / 1000,
+      Math.round(g3 * 1000) / 1000,
+    ];
+    lastPushedFx = [fx[0], fx[1], Math.round(vBoost * 1000) / 1000, shaderMode];
 
     const glRenderer = window.__vlcmGlRenderer;
     if (glRenderer && typeof glRenderer.setGrade === "function") {
-      glRenderer.setGrade(
-        Math.round(g0 * 1000) / 1000,
-        Math.round(g1 * 1000) / 1000,
-        Math.round(g2 * 1000) / 1000,
-        Math.round(g3 * 1000) / 1000,
-      );
+      glRenderer.setGrade(lastPushedGrade[0], lastPushedGrade[1], lastPushedGrade[2], lastPushedGrade[3]);
       if (typeof glRenderer.setFx === "function") {
-        glRenderer.setFx(fx[0], fx[1], Math.round(vBoost * 1000) / 1000, fx[3]);
+        glRenderer.setFx(lastPushedFx[0], lastPushedFx[1], lastPushedFx[2], lastPushedFx[3]);
       }
       gameCanvas.style.filter = "";
     } else {
       const baseFilter = p.key === "sect" ? sm.filter : p.filter;
-      gameCanvas.style.filter = baseFilter === "none" ? "" : baseFilter;
+      const combined = [baseFilter === "none" ? "" : baseFilter, useCf ? cf.cssFilter : ""].filter(Boolean).join(" ");
+      gameCanvas.style.filter = combined;
     }
 
     const hud = uiRoot.querySelector(".hud");
@@ -462,7 +523,77 @@ const STUDIO_JS = `
       const badgeTxt = dn.mode === "off" ? "Tắt" : (dn.mode === "auto" ? "Tự Động · " + dn.label : dn.icon + " " + dn.label);
       if (dnBadgeEl.textContent !== badgeTxt) dnBadgeEl.textContent = badgeTxt;
     }
+    if (cfBadgeEl) {
+      if (cfBadgeEl.textContent !== cf.label) cfBadgeEl.textContent = cf.label;
+    }
     return dn;
+  }
+
+  function syncPlayerColorFilterToServer(roleId, filterKey) {
+    const rid = Number(roleId);
+    if (!rid || rid <= 0 || typeof fetch !== "function") return;
+    try {
+      fetch("/api/player-gfx", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          roleId: rid,
+          colorFilter: filterKey,
+          gfxPreset: gfxKey,
+          dayNight: dayNightMode,
+          casHdr: casKey,
+        }),
+      }).catch(() => {});
+    } catch {}
+  }
+
+  async function loadPlayerColorFilterFromServer(roleId) {
+    const rid = Number(roleId);
+    if (!rid || rid <= 0 || syncedRemoteRoles.has(rid) || typeof fetch !== "function") return;
+    syncedRemoteRoles.add(rid);
+    try {
+      const res = await fetch("/api/player-gfx?roleId=" + rid, { cache: "no-store" });
+      if (!res || !res.ok) return;
+      const data = await res.json();
+      const remoteCf = data && data.prefs && data.prefs.colorFilter;
+      if (remoteCf && COLOR_FILTER_PRESETS.some((p) => p.key === remoteCf)) {
+        const localPerRole = readStore("vlcm_color_filter:" + rid, "");
+        if (!localPerRole) {
+          applyColorFilter(remoteCf, { skipRemote: true, playerId: String(rid) });
+        }
+      }
+    } catch {}
+  }
+
+  function applyColorFilter(key, opts) {
+    const options = opts || {};
+    const cf = COLOR_FILTER_PRESETS.find((x) => x.key === key) || COLOR_FILTER_PRESETS[0];
+    if (options.playerId !== undefined) activePlayerId = String(options.playerId || "");
+    colorFilterKey = cf.key;
+    writePlayerColorFilter(colorFilterKey, activePlayerId);
+    pushWebglGradeAndFx(performance.now(), true);
+    syncButtons();
+    if (!options.skipRemote) {
+      const rid = Number((vl.game && vl.game.self && vl.game.self.id) || activePlayerId || 0);
+      if (rid > 0) syncPlayerColorFilterToServer(rid, colorFilterKey);
+    }
+    return cf;
+  }
+
+  function switchPlayerGfxProfile(playerId) {
+    const pid = playerId ? String(playerId) : "";
+    if (!pid) return colorFilterKey;
+    activePlayerId = pid;
+    const saved = readStore("vlcm_color_filter:" + pid, "");
+    if (saved && COLOR_FILTER_PRESETS.some((p) => p.key === saved)) {
+      colorFilterKey = saved;
+    } else {
+      colorFilterKey = "off";
+      loadPlayerColorFilterFromServer(pid);
+    }
+    pushWebglGradeAndFx(performance.now(), true);
+    syncButtons();
+    return colorFilterKey;
   }
 
   function applyDayNight(key) {
@@ -1345,6 +1476,33 @@ const STUDIO_JS = `
   }
   s1c.appendChild(g1c);
 
+  const s1d = makeSec("Lọc Màu Cảnh Sắc Giang Hồ", "Mặc Định");
+  cfBadgeEl = s1d.querySelector(".vl-studio-badge");
+  const g1d = document.createElement("div");
+  g1d.className = "vl-cf-seg";
+  if (typeof g1d.setAttribute === "function") g1d.setAttribute("role", "radiogroup");
+  for (const cf of COLOR_FILTER_PRESETS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "vl-cf-seg-btn";
+    b.dataset.cf = cf.key;
+    if (typeof b.setAttribute === "function") {
+      b.setAttribute("role", "radio");
+      b.setAttribute("aria-checked", cf.key === colorFilterKey ? "true" : "false");
+    }
+    const dot = document.createElement("span");
+    dot.className = "vl-cf-dot";
+    dot.style.background = cf.swatch;
+    dot.style.color = cf.swatch;
+    const txt = document.createElement("span");
+    txt.textContent = cf.label;
+    b.append(dot, txt);
+    b.addEventListener("click", () => applyColorFilter(cf.key));
+    cfBtns.set(cf.key, b);
+    g1d.appendChild(b);
+  }
+  s1d.appendChild(g1d);
+
   const s2 = makeSec("Thời Tiết Động & Mưa Hoa");
   const g2 = document.createElement("div");
   g2.className = "vl-studio-grid3";
@@ -1439,6 +1597,11 @@ const STUDIO_JS = `
     for (const [k, b] of gfxBtns) b.classList.toggle("is-on", k === gfxKey);
     for (const [k, b] of casBtns) b.classList.toggle("is-on", k === casKey);
     for (const [k, b] of dnBtns) b.classList.toggle("is-on", k === dayNightMode);
+    for (const [k, b] of cfBtns) {
+      const on = k === colorFilterKey;
+      b.classList.toggle("is-on", on);
+      if (typeof b.setAttribute === "function") b.setAttribute("aria-checked", on ? "true" : "false");
+    }
     for (const [k, b] of weatherBtns) b.classList.toggle("is-on", k === weatherMode);
     for (const [z, b] of zoomBtns) b.classList.toggle("is-on", Math.abs(z - camZoom) < 0.03);
     if (mmSizeBtn) mmSizeBtn.classList.toggle("is-on", mmLarge);
@@ -1729,10 +1892,21 @@ const STUDIO_JS = `
   }
 
   applyGfx(gfxKey);
+  if (vl.game && vl.game.self && (vl.game.self.id || vl.game.self.name)) {
+    switchPlayerGfxProfile(vl.game.self.id || vl.game.self.name);
+  }
   window.__vlcmDayNight = {
     getMode: () => dayNightMode,
     setMode: applyDayNight,
     getState: () => lastDnState,
+  };
+  window.__vlcmColorFilter = {
+    getPreset: () => colorFilterKey,
+    setPreset: (key, opts) => applyColorFilter(key, opts),
+    getPresets: () => COLOR_FILTER_PRESETS.map((p) => ({ key: p.key, label: p.label, swatch: p.swatch })),
+    getPlayerId: () => detectPlayerStoreKey(),
+    switchPlayer: (pid) => switchPlayerGfxProfile(pid),
+    getLastUniforms: () => ({ grade: lastPushedGrade.slice(), fx: lastPushedFx.slice() }),
   };
   window.__vlcmEpicFx = {
     trigger: triggerEpicMoment,
@@ -1777,6 +1951,8 @@ const STUDIO_JS = `
     vl.bus.on("scene:enter", () => { lastAnnouncedMap = ""; setTimeout(syncMapAtmosphere, 120); checkHud(); pollLiveEvent(); });
     vl.bus.on("self:info", (info) => {
       if (info && info.party) syncSectBadge(Number(info.party));
+      const pid = (info && (info.id || info.name)) || (vl.game && vl.game.self && (vl.game.self.id || vl.game.self.name));
+      if (pid && String(pid) !== activePlayerId) switchPlayerGfxProfile(pid);
       checkHud();
       pollLiveEvent();
     });
@@ -1840,6 +2016,18 @@ const GLSL_FRAG_GRADE = [
   '  float hi = smoothstep(0.52, 0.96, luma);',
   '  vec3 tint = u_grade.w >= 0.0 ? vec3(1.06, 0.97, 0.84) : vec3(0.86, 0.95, 1.10);',
   '  norm = mix(norm, norm * tint, abs(u_grade.w) * 0.42) + hi * (abs(u_grade.w) * 0.075 + u_fx.y * 0.055) * tint;',
+  '  if (u_fx.w > 0.5) {',
+  '    if (u_fx.w < 1.5) {',
+  '      norm = mix(norm, norm * vec3(0.88, 1.07, 0.99), 0.34) + hi * vec3(0.01, 0.05, 0.035);',
+  '    } else if (u_fx.w < 2.5) {',
+  '      norm = mix(norm, norm * vec3(1.10, 0.99, 0.82), 0.36) + hi * vec3(0.055, 0.038, 0.008);',
+  '    } else if (u_fx.w < 3.5) {',
+  '      vec3 inkPaper = mix(vec3(luma * 0.94, luma * 0.97, luma * 1.01), norm, 0.32);',
+  '      norm = clamp((inkPaper - 0.48) * 1.08 + 0.49, 0.0, 1.0);',
+  '    } else {',
+  '      norm = mix(norm, norm * vec3(1.05, 0.99, 0.89) + vec3(0.018, 0.012, 0.0), 0.32);',
+  '    }',
+  '  }',
   '  if (u_fx.z > 0.005 && u_res.x > 1.0) {',
   '    vec2 scr = gl_FragCoord.xy / u_res - vec2(0.5, 0.48);',
   '    float r2 = dot(scr * vec2(1.12, 1.0), scr * vec2(1.12, 1.0));',
