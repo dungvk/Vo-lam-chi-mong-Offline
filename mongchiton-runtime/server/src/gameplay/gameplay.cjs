@@ -15,6 +15,7 @@ const { createCombo } = require("./pve-combo.cjs");
 const appearanceModule = require("./appearance.cjs");
 const { Effects, acupoint } = require("../combat/effects.cjs");
 const { SkillRuntime } = require("../combat/skill-runtime.cjs");
+const sectBalance = require("../combat/sect-balance.cjs");
 const { Jump } = require("../movement/jump.cjs");
 const jumpAppearanceModule = require("../movement/jump-appearance.cjs");
 const createMonsterAI = require("./monster-ai.cjs");
@@ -568,6 +569,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     extraDrops:(ws,d,sceneId,rand)=>[
       ...createLianti.rollMonsterDrops(ws.role,d,rand),
       ...createCurios.rollMonsterDrops(ws.role,d,sceneId,rand),
+      ...sectBalance.rollHighTierGearDrops(ws.role,d,sceneId,rand),
     ],
   });
   // Systems read out of the original client; each one's protocol and provenance is in docs/PROTOCOL-*.md.
@@ -1484,7 +1486,15 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       for(const d of victims){
       const utility = runtime.direct(r,d.entity,skill);
       if(utility && ![53019,53021,53023,53025].includes(skill))continue;
-      let damage = Math.floor((stats(r).atk + skillLevel(r,skill) * 10)*runtime.beforeHit(r,d.entity,def)*runtime.mix(r,d.entity,mix));
+      const sectHit = sectBalance.evaluateHit({
+        caster: r,
+        target: d,
+        skill: def,
+        skillLevel: skillLevel(r, skill),
+        hasPoison: !!(d.entity && effects.has(d.entity, 53012)),
+      });
+      let damage = Math.floor((stats(r).atk + skillLevel(r,skill) * 10)*sectHit.multiplier*runtime.beforeHit(r,d.entity,def)*runtime.mix(r,d.entity,mix));
+      if(sectHit.applyPoison && d.entity && d.hp > 0) runtime.poison(r, d.entity);
       if(d.player){const removed=pvp.hit(ws,d.player,damage,skill);
         if(drains){r.combat.hp=Math.min(stats(r).hp,currentHp(r)+drainAmount(r,d.player.role,removed));self(ws);}
         if(currentHp(d.player.role)>0&&removed){if(runtime.onHit(r,d.entity,def))pvp.hit(ws,d.player,damage,skill);
