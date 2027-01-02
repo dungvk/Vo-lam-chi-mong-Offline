@@ -346,6 +346,37 @@ function createVirtualMapAssets({
       }
     }
 
+    // 2c. Gói fallback hợp lệ cho hiệu ứng ngoại trang bị thiếu trên CDN (res/data/avatar/effect/eid1.tse)
+    //     Dùng lại .tse CWS v9 hợp lệ đã có trong mirror (đọc chỉ-đọc, không sửa client/), phục vụ cả raw & .vres.
+    const eid1SrcFile = ['data/avatar/effect/eid10000.tse', 'data/avatar/effect/eid2830.tse']
+      .map((logical) => path.join(cdn, resAssetFileName(key, logical)))
+      .find((full) => fs.existsSync(full));
+    if (enabled && eid1SrcFile) {
+      const { rounds, plain } = resenc.decrypt(key, fs.readFileSync(eid1SrcFile));
+      const encFallback = resenc.encrypt(key, plain, { rounds, gzip: false });
+      const rawEntry = {
+        data: plain,
+        etag: makeEtag('eid1-raw', plain),
+        contentType: 'application/octet-stream',
+        immutable: true,
+      };
+      const encEntry = {
+        data: encFallback,
+        etag: makeEtag('eid1-vres', encFallback),
+        contentType: 'application/octet-stream',
+        immutable: true,
+      };
+      for (const relPath of ['res/data/avatar/effect/eid1.tse', 'data/avatar/effect/eid1.tse']) {
+        staticRel.set(relPath, rawEntry);
+        staticRel.set(BUILD_DIR + relPath, rawEntry);
+        staticPath.set('/' + relPath, rawEntry);
+        const vresRel = resAssetFileName(key, relPath);
+        staticRel.set(vresRel, encEntry);
+        staticRel.set(BUILD_DIR + vresRel, encEntry);
+        virtualLogicalSet.add(relPath);
+      }
+    }
+
     // 3. Đăng ký toàn bộ gói đồ họa bản đồ mới .mappak (160x160 & 320x320 vẽ mới 100%)
     for (const customName of customPathNames) {
       const pack = loadCustomMapPack(customName, customArtDir);
