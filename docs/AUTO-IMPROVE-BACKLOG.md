@@ -13,8 +13,11 @@ Tài liệu điều phối cho Automation chạy định kỳ trên repo `C:\Use
 - [x] Nâng cấp shader WebGL2 GLSL ES 3.00 với 5-tap Contrast-Adaptive Sharpening (CAS), Filmic S-Curve HDR, Hero Torchlight Vignette và hạt thời tiết đa lớp (hoa sen 5 cánh, bông tuyết 6 nhánh, hồn hỏa sao chổi).
 - [x] `[GFX-UPGRADE]` Bổ sung chế độ Chu Kỳ Ngày/Đêm Động (Bình Minh · Chính Ngọ · Hoàng Hôn · Nguyệt Dạ) trong `STUDIO_JS` tự động pha màu WebGL2 `u_grade` + đom đóm đêm mượt mà không tụt FPS.
 - [x] `[GFX-UPGRADE]` Nâng cấp hiệu ứng thị giác trên HUD khi BOSS Hoàng Kim xuất hiện hoặc người chơi đột phá Cảnh Giới / Phi Thăng (viền kim quang chấn động nhẹ & mưa kim liên 60fps trên `#vl-weather-canvas`).
-- [ ] `[GFX-UPGRADE]` Chuẩn hóa và nâng cấp thẩm mỹ Cổng Đăng Ký (`/dang-ky/`) và Cổng Nạp VIP (`/nap-tien/`) đồng bộ chất liệu ngọc bích – hoàng kim Võ Lâm VNG, hiển thị `tabular-nums` sắc nét trên cả màn hình PC và 390px.
+- [x] `[GFX-UPGRADE]` Chuẩn hóa và nâng cấp thẩm mỹ Cổng Đăng Ký (`/dang-ky/`) và Cổng Nạp VIP (`/nap-tien/`) đồng bộ chất liệu ngọc bích – hoàng kim Võ Lâm VNG, hiển thị `tabular-nums` sắc nét trên cả màn hình PC và 390px.
 - [ ] `[GFX-UPGRADE]` Thêm hiệu ứng hào quang chân nhân vật / la bàn hướng mục tiêu tinh gọn trên Minimap Radar lớn (`chunk-YGQD45YV.js` patch) giúp nhìn rõ hướng di chuyển và vị trí BOSS trên đại lục `320×320` / `360×360`.
+- [ ] `[GFX-UPGRADE]` Nâng cấp thẩm mỹ Trung Tâm GM Admin (`server/public/admin.html`) đồng bộ chất liệu ngọc bích – hoàng kim Võ Lâm VNG, chuẩn hóa bảng số liệu `tabular-nums` và bố cục đáp ứng mượt từ màn hình PC xuống 390px.
+- [ ] `[GFX-UPGRADE]` Bổ sung chế độ Lọc Màu Cảnh Sắc Giang Hồ (Preset Ngọc Bích · Hoàng Kim · Thủy Mặc · Cổ Điển VNG) trong bảng Đồ Họa HD (`STUDIO_JS` / `client-patches.cjs`) điều biến trực tiếp uniform WebGL2 `u_grade` và lưu cấu hình theo người chơi.
+- [ ] `[GFX-UPGRADE]` Thêm hiệu ứng hạt Sương Lam Tiên Cảnh & Bụi Sao Hồng Hoang 60fps trên `#vl-weather-canvas` tự động kích hoạt khi tiến vào các bản đồ Tiên Giới / Vũ Trụ / Hồng Hoang (`20315..20326`) và tự nghỉ khi bật `cpu-soft`.
 
 ## Nhóm 2: `[BUG-FIX]` — Vá Lỗi Runtime, Tài Nguyên CDN, Va Chạm Bản Đồ & Hiệu Năng
 - [x] Vá 6 lỗi hiển thị & tài nguyên: thiếu avatar 6 phái trên Chọn Máy Chủ (`web-face-*.avif/.webp` & `--mk-i-nv-p-*`), đen Minimap ở giao diện hiện đại trên 16 map mới (`m-bd-custom_*.webp`), `scale(Infinity)` ở `m-bando`, đường kẻ vàng debug trên `mega-smallmap`, lệch viền alpha premultiplied trong GLSL và rung viền tile camera lẻ pixel.

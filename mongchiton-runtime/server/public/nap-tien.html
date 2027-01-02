@@ -2,190 +2,663 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cổng Nạp TPoint & Đặc Quyền VIP — Võ Lâm Chí Mộng VNG</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cổng Nạp TPoint & Đặc Quyền VIP · Võ Lâm Chân Mệnh</title>
+<link rel="icon" href="/favicon.ico">
 <style>
   :root {
-    --bg: #0f0b08; --bg2: #1c140e; --card: #231912; --card-hover: #2d2016;
-    --line: #4d3723; --gold: #f5c451; --gold-bright: #ffe28a; --red: #c9371e; --red-bright: #e84c2b;
-    --text: #f7efe2; --muted: #b8a58e; --ok: #46c96b;
+    --jade-abyss: #061411;
+    --jade-surface: #0b221d;
+    --jade-elevated: #102f28;
+    --jade-field: #081a16;
+    --jade-line: rgba(114, 198, 166, 0.22);
+    --jade-bright: #46d1a1;
+    --gold: #e4bd63;
+    --gold-bright: #f7df9c;
+    --gold-deep: #b8882d;
+    --ivory: #f3efe4;
+    --sage-muted: #9fc0b3;
+    --crimson: #ea6456;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+    --text-lg: 1.1875rem;
+    --text-md: 1rem;
+    --text-sm: 0.8125rem;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    color-scheme: dark;
   }
   * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--sans);
+    font-size: var(--text-md);
+    line-height: 1.5;
+    color: var(--ivory);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+    background-color: var(--jade-abyss);
+  }
+  select, input, button {
+    font-family: inherit;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
   body {
-    margin: 0; font: 14px/1.5 system-ui, "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(circle at 50% 0%, #3a1f0f 0%, var(--bg) 55%);
-    color: var(--text); min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 20% 0%, rgba(70, 209, 161, 0.16) 0%, transparent 48%),
+      radial-gradient(circle at 82% 4%, rgba(228, 189, 99, 0.14) 0%, transparent 42%),
+      linear-gradient(180deg, #071915 0%, var(--jade-abyss) 55%);
   }
   header {
-    background: linear-gradient(90deg, #1b0f08, #381b0c, #1b0f08);
-    border-bottom: 2px solid var(--gold); padding: 14px 24px;
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-    position: sticky; top: 0; z-index: 10; box-shadow: 0 6px 24px rgba(0,0,0,.6);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: max(12px, env(safe-area-inset-top)) 24px 12px;
+    background: rgba(6, 20, 17, 0.9);
+    border-bottom: 1px solid rgba(228, 189, 99, 0.36);
+    backdrop-filter: blur(12px);
   }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .brand-badge {
-    background: linear-gradient(135deg, var(--gold), #c7881a); color: #1b0f08;
-    font-weight: 900; padding: 6px 12px; border-radius: 8px; letter-spacing: .05em;
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--gold-bright);
+    text-decoration: none;
+    min-width: 0;
   }
-  .brand h1 { margin: 0; font-size: 19px; color: var(--gold-bright); }
-  .brand p { margin: 0; font-size: 12px; color: var(--muted); }
-  .nav-links { display: flex; gap: 10px; }
+  .brand-seal {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+  .brand-name {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--gold-bright);
+    white-space: nowrap;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
   .nav-links a {
-    color: var(--gold-bright); text-decoration: none; border: 1px solid var(--line);
-    background: rgba(255,255,255,.05); padding: 7px 14px; border-radius: 8px; font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 0 14px;
+    color: var(--ivory);
+    text-decoration: none;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    border: 1px solid var(--jade-line);
+    border-radius: 8px;
+    background: rgba(16, 47, 40, 0.55);
+    transition: border-color 180ms var(--ease-out), background-color 180ms var(--ease-out), color 180ms var(--ease-out);
   }
-  .nav-links a:hover { border-color: var(--gold); background: rgba(245,196,81,.15); }
+  .nav-links a:hover,
+  .nav-links a:focus-visible {
+    border-color: var(--gold);
+    background: rgba(228, 189, 99, 0.14);
+    color: var(--gold-bright);
+    outline: none;
+  }
 
-  .container { max-width: 1220px; margin: 0 auto; padding: 22px 20px 60px; }
-  .selector-bar {
-    background: linear-gradient(180deg, #2a1d13, #1e150e);
-    border: 1px solid var(--gold); border-radius: 14px; padding: 18px 20px;
-    display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
-    margin-bottom: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  .container {
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 24px 20px max(56px, env(safe-area-inset-bottom));
   }
-  .role-pick { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; flex: 1; }
-  select, input {
-    background: #140e09; color: var(--text); border: 1px solid var(--line);
-    border-radius: 8px; padding: 9px 12px; font: inherit;
+  .page-intro {
+    margin-bottom: 20px;
   }
-  select:focus, input:focus { outline: 2px solid rgba(245,196,81,.35); border-color: var(--gold); }
-  select { min-width: 280px; font-weight: 600; }
-  .wallet-pills { display: flex; gap: 12px; flex-wrap: wrap; }
-  .pill {
-    background: #140e09; border: 1px solid var(--line); border-radius: 10px;
-    padding: 8px 14px; min-width: 135px;
+  .page-intro h1 {
+    margin: 0;
+    font-size: clamp(1.5rem, 2.5vw, 1.875rem);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--gold-bright);
   }
-  .pill .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
-  .pill .v { font-size: 17px; font-weight: 800; color: var(--gold-bright); }
+  .page-intro p {
+    margin: 6px 0 0;
+    max-width: 65ch;
+    font-size: var(--text-md);
+    color: var(--sage-muted);
+  }
 
-  .section-title {
-    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap;
-    margin: 10px 0 14px; border-left: 4px solid var(--gold); padding-left: 12px;
+  .workspace-bar {
+    background: linear-gradient(175deg, rgba(13, 39, 33, 0.96), rgba(8, 25, 21, 0.98));
+    border: 1px solid rgba(228, 189, 99, 0.52);
+    border-radius: 14px;
+    margin-bottom: 24px;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(247, 223, 156, 0.2);
+    overflow: hidden;
   }
-  .section-title h2 { margin: 0; font-size: 18px; color: var(--gold-bright); }
-  .section-title span { font-size: 13px; color: var(--muted); }
+  .role-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--jade-line);
+  }
+  .role-label {
+    font-weight: 600;
+    color: var(--ivory);
+    font-size: var(--text-md);
+  }
+  select, input[type="text"], input[type="password"], input[type="number"] {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    font-size: var(--text-md);
+    color: var(--ivory);
+    background: var(--jade-field);
+    border: 1px solid var(--jade-line);
+    border-radius: 9px;
+    outline: none;
+    transition: border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  }
+  select:focus,
+  input[type="text"]:focus,
+  input[type="password"]:focus,
+  input[type="number"]:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(228, 189, 99, 0.2);
+  }
+  select {
+    font-weight: 600;
+  }
+
+  .wallet-ledger {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .wallet-cell {
+    padding: 14px 20px;
+    min-width: 0;
+    border-right: 1px solid var(--jade-line);
+  }
+  .wallet-cell:last-child {
+    border-right: 0;
+  }
+  .wallet-key {
+    font-size: var(--text-sm);
+    color: var(--sage-muted);
+    margin-bottom: 2px;
+  }
+  .wallet-val {
+    font-size: var(--text-lg);
+    font-weight: 700;
+    color: var(--gold-bright);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wallet-val.jade {
+    color: var(--jade-bright);
+  }
+  .wallet-sub {
+    margin-top: 4px;
+    font-size: var(--text-sm);
+    color: var(--sage-muted);
+  }
+  .vip-track {
+    margin-top: 6px;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(159, 192, 179, 0.16);
+    overflow: hidden;
+  }
+  .vip-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--jade-bright), var(--gold));
+    transition: width 220ms var(--ease-out);
+  }
+
+  .auth-panel {
+    display: none;
+    background: rgba(16, 47, 40, 0.86);
+    border: 1px solid rgba(234, 100, 86, 0.65);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    gap: 12px;
+    flex-direction: column;
+  }
+  .auth-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto auto;
+    gap: 10px;
+    align-items: center;
+  }
+  .auth-note {
+    font-size: var(--text-sm);
+    color: var(--sage-muted);
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 26px 0 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--jade-line);
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: var(--text-lg);
+    letter-spacing: -0.01em;
+    color: var(--gold-bright);
+  }
+  .section-note {
+    font-size: var(--text-sm);
+    color: var(--sage-muted);
+  }
 
   .grid {
-    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
     gap: 16px;
   }
   .pkg {
-    background: linear-gradient(180deg, var(--card), #18110c);
-    border: 1px solid var(--line); border-radius: 14px; padding: 16px;
-    display: flex; flex-direction: column; gap: 10px; position: relative;
-    transition: transform .15s, border-color .15s, box-shadow .15s;
+    background: linear-gradient(180deg, var(--jade-surface), #081915);
+    border: 1px solid var(--jade-line);
+    border-radius: 14px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    transition: transform 180ms var(--ease-out), border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  }
+  .pkg.is-first {
+    border-top: 2px solid var(--gold);
   }
   .pkg:hover {
-    transform: translateY(-3px); border-color: var(--gold);
-    box-shadow: 0 10px 26px rgba(245,196,81,.16);
+    transform: translateY(-2px);
+    border-color: var(--gold);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.42);
   }
-  .pkg-badge {
-    align-self: flex-start; background: linear-gradient(90deg, var(--red), var(--red-bright));
-    color: #fff; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px;
-    letter-spacing: .04em;
+  .pkg-tier {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--jade-bright);
   }
-  .pkg-badge.claimed { background: #3b3129; color: var(--muted); }
-  .pkg h3 { margin: 0; font-size: 17px; color: var(--gold-bright); }
-  .pkg-tp { font-size: 22px; font-weight: 900; color: #fff; }
-  .pkg-tp small { font-size: 13px; color: var(--ok); font-weight: 700; margin-left: 6px; }
-  .pkg-desc { font-size: 12.5px; color: var(--muted); margin: 0; min-height: 36px; }
+  .pkg-tier.claimed {
+    color: var(--sage-muted);
+  }
+  .pkg h3 {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: 1.3;
+    color: var(--ivory);
+  }
+  .pkg-tp {
+    font-size: var(--text-lg);
+    font-weight: 800;
+    color: var(--gold-bright);
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pkg-tp small {
+    font-size: var(--text-sm);
+    color: var(--jade-bright);
+    font-weight: 600;
+  }
+  .pkg-desc {
+    font-size: var(--text-sm);
+    color: var(--sage-muted);
+    margin: 0;
+  }
   .pkg-items {
-    list-style: none; margin: 0; padding: 8px 10px; background: rgba(0,0,0,.3);
-    border-radius: 8px; border: 1px solid rgba(255,255,255,.06);
-    display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; flex: 1;
+    list-style: none;
+    margin: 4px 0 6px;
+    padding: 10px 0 0;
+    border-top: 1px solid var(--jade-line);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: var(--text-sm);
+    flex: 1;
   }
-  .pkg-items li { display: flex; justify-content: space-between; gap: 8px; }
-  .pkg-items .qty { color: var(--gold); font-weight: 700; white-space: nowrap; }
+  .pkg-items li {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .pkg-items .item-name {
+    color: var(--ivory);
+    min-width: 0;
+  }
+  .pkg-items .qty {
+    color: var(--gold-bright);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
   .btn-pay {
-    cursor: pointer; border: none; border-radius: 9px; padding: 10px 14px;
-    font: inherit; font-weight: 800; font-size: 14px;
-    background: linear-gradient(180deg, #f7cf65, #d4961f); color: #1d1006;
-    box-shadow: 0 4px 12px rgba(212,150,31,.35);
+    cursor: pointer;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 9px;
+    font-size: var(--text-md);
+    font-weight: 700;
+    border: 1px solid #f7df9c;
+    background: linear-gradient(180deg, #f6dc92 0%, #e1b554 55%, #c4912d 100%);
+    color: #161004;
+    box-shadow: 0 6px 18px rgba(228, 189, 99, 0.22), inset 0 1px 0 rgba(255, 250, 230, 0.65);
+    transition: transform 150ms var(--ease-out), box-shadow 180ms var(--ease-out), background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), opacity 180ms var(--ease-out);
   }
-  .btn-pay:hover { background: linear-gradient(180deg, #ffe184, #e5a528); }
-  .btn-pay:disabled { opacity: .5; cursor: default; }
+  .btn-pay:hover,
+  .btn-pay:focus-visible {
+    box-shadow: 0 8px 24px rgba(228, 189, 99, 0.36), inset 0 1px 0 rgba(255, 250, 230, 0.85);
+    outline: none;
+  }
+  .btn-pay:active {
+    transform: translateY(1px);
+  }
+  .btn-pay:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-jade {
+    color: var(--ivory);
+    border: 1px solid var(--jade-line);
+    background: var(--jade-elevated);
+    box-shadow: none;
+  }
+  .btn-jade:hover,
+  .btn-jade:focus-visible {
+    border-color: var(--gold);
+    background: rgba(228, 189, 99, 0.16);
+    box-shadow: none;
+  }
 
   .custom-box {
-    margin-top: 26px; background: var(--card); border: 1px solid var(--line);
-    border-radius: 14px; padding: 18px 20px; display: flex; flex-wrap: wrap;
-    gap: 12px; align-items: center;
+    background: linear-gradient(175deg, rgba(13, 39, 33, 0.96), rgba(8, 25, 21, 0.98));
+    border: 1px solid var(--jade-line);
+    border-radius: 14px;
+    padding: 20px;
+    display: grid;
+    gap: 16px;
   }
+  .preset-seg {
+    margin: 0;
+    padding: 3px;
+    border: 1px solid var(--jade-line);
+    border-radius: 10px;
+    background: var(--jade-field);
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .preset-seg input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .preset-seg label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 8px;
+    border-radius: 7px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--sage-muted);
+    cursor: pointer;
+    text-align: center;
+    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  }
+  .preset-seg input[type="radio"]:checked + label {
+    background: var(--jade-elevated);
+    color: var(--gold-bright);
+    box-shadow: inset 0 0 0 1px rgba(228, 189, 99, 0.45);
+  }
+  .custom-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 200px) auto minmax(0, 1fr);
+    gap: 12px;
+    align-items: center;
+  }
+  .custom-preview {
+    font-size: var(--text-sm);
+    color: var(--sage-muted);
+  }
+  .custom-preview strong {
+    color: var(--jade-bright);
+  }
+
   #toast {
-    position: fixed; right: 20px; bottom: 20px; max-width: 460px;
-    display: flex; flex-direction: column; gap: 10px; z-index: 50;
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    left: auto;
+    max-width: min(440px, calc(100vw - 32px));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 50;
   }
   .toast-msg {
-    padding: 12px 16px; border-radius: 10px; font-weight: 600;
-    box-shadow: 0 8px 26px rgba(0,0,0,.5);
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: var(--text-md);
+    font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
   }
-  .toast-msg.ok { background: #173822; border: 1px solid var(--ok); color: #bff5cd; }
-  .toast-msg.err { background: #421616; border: 1px solid #e05252; color: #ffd0d0; }
+  .toast-msg.ok {
+    background: #0d2e24;
+    border: 1px solid var(--jade-bright);
+    color: #d3faea;
+  }
+  .toast-msg.err {
+    background: #351414;
+    border: 1px solid var(--crimson);
+    color: #ffd9d5;
+  }
+
+  @media (max-width: 900px) {
+    .wallet-ledger {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .wallet-cell:nth-child(2) {
+      border-right: 0;
+    }
+    .wallet-cell:nth-child(1),
+    .wallet-cell:nth-child(2) {
+      border-bottom: 1px solid var(--jade-line);
+    }
+    .auth-grid {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .custom-controls {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .custom-preview {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 600px) {
+    header {
+      padding: max(10px, env(safe-area-inset-top)) 14px 10px;
+    }
+    .brand-name {
+      font-size: 1.0625rem;
+    }
+    .nav-links a {
+      padding: 0 10px;
+      min-height: 36px;
+    }
+    .container {
+      padding: 18px 12px max(40px, env(safe-area-inset-bottom));
+    }
+    .role-row {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 14px;
+      gap: 10px;
+    }
+    .wallet-ledger {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .wallet-cell {
+      padding: 12px 14px;
+    }
+    .auth-panel {
+      padding: 14px;
+    }
+    .auth-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .custom-box {
+      padding: 16px 14px;
+    }
+    .preset-seg {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .custom-controls {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-links a,
+    select,
+    input,
+    .vip-fill,
+    .pkg,
+    .btn-pay,
+    .preset-seg label {
+      transition: none;
+    }
+    .pkg:hover {
+      transform: none;
+    }
+  }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">
-    <span class="brand-badge">VNG PAY</span>
-    <div>
-      <h1>Cổng Nạp TPoint & Đặc Quyền VIP — Võ Lâm Chí Mộng</h1>
-      <p>Nạp trực tiếp 0đ Offline · Kích hoạt tức thì toàn bộ mốc Nạp Ngày / Tuần / Tháng / Quý / Năm & Gửi quà qua Phi Cáp Truyền Thư</p>
-    </div>
-  </div>
-  <div class="nav-links">
-    <a href="/">Đăng Nhập & Vào Game</a>
-    <a href="/admin/">Trung Tâm GM Admin</a>
-  </div>
+  <a class="brand" href="/">
+    <svg class="brand-seal" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <rect x="2" y="2" width="28" height="28" rx="7" fill="#102F28" stroke="#E4BD63" stroke-width="1.6"/>
+      <path d="M16 6.5L23.5 16L16 25.5L8.5 16L16 6.5Z" fill="#194B3F" stroke="#46D1A1" stroke-width="1.3"/>
+      <circle cx="16" cy="16" r="3.2" fill="#F7DF9C"/>
+    </svg>
+    <span class="brand-name">Võ Lâm Chân Mệnh</span>
+  </a>
+  <nav class="nav-links" aria-label="Điều hướng cổng nạp">
+    <a href="/">Vào Game</a>
+    <a href="/dang-ky/">Đăng Ký</a>
+    <a href="/admin/">GM Admin</a>
+  </nav>
 </header>
 
-<div class="container">
-  <div class="selector-bar">
-    <div class="role-pick">
-      <strong>Chọn nhân vật nhận nạp:</strong>
+<main class="container">
+  <div class="page-intro">
+    <h1>Cổng Nạp TPoint & Đặc Quyền VIP</h1>
+    <p>Nạp trực tiếp 0đ Offline, kích hoạt tức thì toàn bộ mốc nạp Ngày, Tuần, Tháng, Quý, Năm và chuyển thẳng bảo vật vào Phi Cáp Truyền Thư.</p>
+  </div>
+
+  <section class="workspace-bar" aria-label="Thông tin ví nhân vật">
+    <div class="role-row">
+      <label class="role-label" for="role-select">Nhân vật nhận nạp</label>
       <select id="role-select"></select>
-      <button type="button" class="btn-pay" id="refresh-btn" style="padding:8px 14px">Làm mới</button>
+      <button type="button" class="btn-pay btn-jade" id="refresh-btn">Làm mới</button>
     </div>
-    <div class="wallet-pills">
-      <div class="pill"><div class="k">TPoint hiện có</div><div class="v" id="w-gold">0</div></div>
-      <div class="pill"><div class="k">TPoint Khóa</div><div class="v" id="w-locked">0</div></div>
-      <div class="pill"><div class="k">Cấp VIP / Tổng Nạp</div><div class="v" id="w-vip">VIP 0</div></div>
-      <div class="pill"><div class="k">Thẻ Đặc Quyền</div><div class="v" id="w-passes" style="font-size:14px">Chưa mở</div></div>
+    <div class="wallet-ledger">
+      <div class="wallet-cell">
+        <div class="wallet-key">TPoint hiện có</div>
+        <div class="wallet-val" id="w-gold">0</div>
+      </div>
+      <div class="wallet-cell">
+        <div class="wallet-key">TPoint khóa</div>
+        <div class="wallet-val jade" id="w-locked">0</div>
+      </div>
+      <div class="wallet-cell">
+        <div class="wallet-key">Cấp VIP & tổng nạp</div>
+        <div class="wallet-val" id="w-vip">VIP 0</div>
+        <div class="vip-track" aria-hidden="true"><div class="vip-fill" id="w-vip-bar"></div></div>
+        <div class="wallet-sub" id="w-vip-next">Còn 100 TP lên VIP 1</div>
+      </div>
+      <div class="wallet-cell">
+        <div class="wallet-key">Thẻ đặc quyền</div>
+        <div class="wallet-val jade" id="w-passes">Chưa mở</div>
+      </div>
     </div>
-  </div>
+  </section>
 
-  <div class="selector-bar" id="auth-box" style="display:none;border-color:#e84c2b">
-    <div class="role-pick">
-      <strong>Xác thực tài khoản nạp:</strong>
-      <input id="auth-acc" type="text" placeholder="Tài khoản game (hoặc để trống nếu dùng mã Admin)" style="width:240px">
-      <input id="auth-pw" type="password" placeholder="Mật khẩu hoặc ADMIN_TOKEN" style="width:220px">
-      <button type="button" class="btn-pay" id="auth-btn" style="padding:8px 16px">Đăng nhập nạp</button>
-      <button type="button" class="btn-pay" id="auth-out" style="padding:8px 12px;display:none;background:#3b3129;color:#f7efe2">Thoát</button>
+  <section class="auth-panel" id="auth-box" aria-label="Xác thực tài khoản nạp">
+    <div class="auth-grid">
+      <input id="auth-acc" type="text" placeholder="Tài khoản game (để trống nếu dùng mã Admin)">
+      <input id="auth-pw" type="password" placeholder="Mật khẩu hoặc ADMIN_TOKEN">
+      <button type="button" class="btn-pay" id="auth-btn">Đăng nhập nạp</button>
+      <button type="button" class="btn-pay btn-jade" id="auth-out" style="display:none">Thoát</button>
     </div>
-    <span id="auth-status" style="font-size:13px;color:var(--muted)">Máy chủ từ xa yêu cầu đăng nhập tài khoản để bảo vệ nhân vật.</span>
-  </div>
+    <span class="auth-note" id="auth-status">Máy chủ từ xa yêu cầu đăng nhập tài khoản để bảo vệ nhân vật.</span>
+  </section>
 
-  <div class="section-title">
-    <h2>Gói Nạp Khuyến Mãi & Thẻ Đặc Quyền Chuẩn VNG</h2>
-    <span>Vật phẩm tặng kèm gửi thẳng vào Phi Cáp Truyền Thư (phím H trong game) — không lo đầy túi!</span>
+  <div class="section-head">
+    <h2>Gói nạp khuyến mãi và thẻ đặc quyền Võ Lâm</h2>
+    <span class="section-note">Vật phẩm tặng kèm chuyển thẳng qua Phi Cáp Truyền Thư (phím H trong game), không lo đầy túi.</span>
   </div>
   <div class="grid" id="pkg-grid"></div>
 
-  <div class="custom-box">
-    <strong>Nạp TPoint Tùy Chọn Nhanh:</strong>
-    <input id="custom-tp" type="number" min="50" max="500000" value="5000" style="width:150px">
-    <button type="button" class="btn-pay" id="custom-btn">Nạp Ngay Số TPoint Này</button>
-    <span style="color:var(--muted);font-size:13px">Cộng trực tiếp vào ví TPoint và tính 100% vào tất cả sự kiện Nạp & VIP trong game.</span>
+  <div class="section-head">
+    <h2>Nạp TPoint tùy chọn theo mệnh giá</h2>
+    <span class="section-note">Cộng 100% vào ví TPoint và tích lũy đầy đủ cho mọi sự kiện Nạp và cấp VIP.</span>
   </div>
-</div>
+  <section class="custom-box" aria-label="Nạp TPoint tùy chọn">
+    <fieldset class="preset-seg">
+      <input type="radio" name="tp-preset" id="tp-p1" value="1000">
+      <label for="tp-p1">1.000 TP</label>
+      <input type="radio" name="tp-preset" id="tp-p2" value="5000" checked>
+      <label for="tp-p2">5.000 TP</label>
+      <input type="radio" name="tp-preset" id="tp-p3" value="20000">
+      <label for="tp-p3">20.000 TP</label>
+      <input type="radio" name="tp-preset" id="tp-p4" value="50000">
+      <label for="tp-p4">50.000 TP</label>
+      <input type="radio" name="tp-preset" id="tp-p5" value="100000">
+      <label for="tp-p5">100.000 TP</label>
+    </fieldset>
+    <div class="custom-controls">
+      <input id="custom-tp" type="number" min="50" max="500000" step="50" value="5000" aria-label="Số lượng TPoint tùy chọn">
+      <button type="button" class="btn-pay" id="custom-btn">Nạp ngay số TPoint này</button>
+      <div class="custom-preview" id="custom-preview">Dự kiến sau nạp: <strong>+5.000 TP</strong></div>
+    </div>
+  </section>
+</main>
 
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n || 0).toLocaleString('vi-VN');
+const cleanCopy = s => String(s || '').replace(/\s*[\u2013\u2014]\s*/g, ' · ');
 const PAY_TOKEN_KEY = 'vlcm-pay-token';
 let payToken = sessionStorage.getItem(PAY_TOKEN_KEY) || sessionStorage.getItem('vlcm-admin-token') || '';
-let state = { roles: [], packages: [], vipThresholds: [100, 500, 1000, 2500, 5000, 10000, 18000, 30000, 50000, 75000, 100000, 150000] };
+let state = {
+  roles: [],
+  packages: [],
+  vipThresholds: [100, 500, 1000, 2500, 5000, 10000, 18000, 30000, 50000, 75000, 100000, 150000],
+};
 
 function h(tag, props, ...children) {
   const el = document.createElement(tag);
@@ -203,18 +676,34 @@ function h(tag, props, ...children) {
 }
 
 function toast(text, ok = true) {
-  const el = h('div', { class: 'toast-msg ' + (ok ? 'ok' : 'err'), text });
+  const el = h('div', { class: 'toast-msg ' + (ok ? 'ok' : 'err'), text: cleanCopy(text) });
   $('toast').append(el);
   setTimeout(() => el.remove(), 5500);
 }
 
-function vipOf(total) {
-  const thresholds = Array.isArray(state.vipThresholds) && state.vipThresholds.length
+function getThresholds() {
+  return Array.isArray(state.vipThresholds) && state.vipThresholds.length
     ? state.vipThresholds
     : [100, 500, 1000, 2500, 5000, 10000, 18000, 30000, 50000, 75000, 100000, 150000];
+}
+
+function vipOf(total) {
   let lv = 0;
-  for (const t of thresholds) if (total >= t) lv++;
+  for (const t of getThresholds()) if (total >= t) lv++;
   return lv;
+}
+
+function vipProgress(total) {
+  const thresholds = getThresholds();
+  const lv = vipOf(total);
+  if (lv >= thresholds.length) {
+    return { lv, pct: 100, label: `Đạt đỉnh VIP ${lv}` };
+  }
+  const prev = lv > 0 ? thresholds[lv - 1] : 0;
+  const next = thresholds[lv];
+  const span = Math.max(1, next - prev);
+  const pct = Math.min(100, Math.max(0, Math.round(((total - prev) / span) * 100)));
+  return { lv, pct, label: `Còn ${fmt(next - total)} TP lên VIP ${lv + 1}` };
 }
 
 function selectedRole() {
@@ -222,17 +711,49 @@ function selectedRole() {
   return state.roles.find(r => r.id === id) || state.roles[0] || null;
 }
 
+function updateCustomPreview() {
+  const add = Math.max(0, Number($('custom-tp').value) || 0);
+  const r = selectedRole();
+  const cur = Number(r?.totalTopup || 0);
+  const nextTotal = cur + add;
+  const nextVip = vipOf(nextTotal);
+  const preview = $('custom-preview');
+  if (!r) {
+    preview.replaceChildren('Dự kiến cộng ví: ', h('strong', { text: `+${fmt(add)} TP` }));
+    return;
+  }
+  preview.replaceChildren(
+    `Sau nạp: ${fmt(Number(r.gold || 0) + add)} TP hiện có · Tổng tích lũy `,
+    h('strong', { text: `${fmt(nextTotal)} TP (VIP ${nextVip})` }),
+  );
+}
+
 function renderWallet() {
   const r = selectedRole();
+  const total = Number(r?.totalTopup || 0);
+  const prog = vipProgress(total);
   $('w-gold').textContent = r ? fmt(r.gold) : '0';
   $('w-locked').textContent = r ? fmt(r.locked) : '0';
-  $('w-vip').textContent = r ? `VIP ${vipOf(r.totalTopup)} (${fmt(r.totalTopup)} TP)` : 'VIP 0';
+  $('w-vip').textContent = r ? `VIP ${prog.lv} · ${fmt(total)} TP` : 'VIP 0';
+  $('w-vip-bar').style.width = (r ? prog.pct : 0) + '%';
+  $('w-vip-next').textContent = r ? prog.label : 'Chọn nhân vật để xem tiến độ VIP';
   const ps = r?.passes || {};
   const parts = [];
-  if (ps.weeklyDaysLeft > 0) parts.push(`Tuần: ${ps.weeklyDaysLeft}N`);
-  if (ps.monthlyDaysLeft > 0) parts.push(`Tháng: ${ps.monthlyDaysLeft}N`);
+  if (ps.weeklyDaysLeft > 0) parts.push(`Tuần ${ps.weeklyDaysLeft} ngày`);
+  if (ps.monthlyDaysLeft > 0) parts.push(`Tháng ${ps.monthlyDaysLeft} ngày`);
   $('w-passes').textContent = parts.length ? parts.join(' · ') : 'Chưa kích hoạt';
+  updateCustomPreview();
   renderPackages();
+}
+
+function formatTierNote(p, isFirst) {
+  if (!isFirst && (p.firstMult || 1) > 1) {
+    return `Đã nhận thưởng x${p.firstMult} lần đầu · Nạp mốc chuẩn`;
+  }
+  if (isFirst) {
+    return `Ưu đãi nạp đầu nhân ${p.firstMult} TPoint`;
+  }
+  return cleanCopy(p.vndLabel || p.badge || 'Đặc quyền Võ Lâm');
 }
 
 function renderPackages() {
@@ -242,26 +763,26 @@ function renderPackages() {
     const isFirst = !bought.has(p.id) && (p.firstMult || 1) > 1;
     const gainTp = p.tpoint * (isFirst ? p.firstMult : 1);
     const extras = [];
-    if (p.lockedBonus) extras.push({ name: 'TPoint Khóa tặng thêm', qty: '+' + fmt(p.lockedBonus) });
+    if (p.lockedBonus) extras.push({ name: 'TPoint khóa tặng thêm', qty: '+' + fmt(p.lockedBonus) });
     if (p.copperBonus) extras.push({ name: 'Ngân lượng Đồng', qty: '+' + fmt(p.copperBonus) });
-    if (p.mountName) extras.push({ name: 'Thần Thú: ' + p.mountName, qty: 'Vĩnh viễn' });
-    if (p.tenmauDays) extras.push({ name: 'Sắc Danh VIP Cầu Vồng', qty: p.tenmauDays + ' ngày' });
-    for (const it of p.items || []) extras.push({ name: it.name, qty: 'x' + it.count });
+    if (p.mountName) extras.push({ name: 'Thần thú: ' + cleanCopy(p.mountName), qty: 'Vĩnh viễn' });
+    if (p.tenmauDays) extras.push({ name: 'Sắc danh VIP Cầu Vồng', qty: p.tenmauDays + ' ngày' });
+    for (const it of p.items || []) extras.push({ name: cleanCopy(it.name), qty: 'x' + fmt(it.count) });
 
-    return h('div', { class: 'pkg' },
-      h('span', { class: 'pkg-badge' + (!isFirst && p.firstMult > 1 ? ' claimed' : ''), text: isFirst ? p.badge : (p.firstMult > 1 ? 'ĐÃ NHẬN X' + p.firstMult + ' · NẠP THƯỜNG' : p.badge) }),
-      h('h3', { text: p.name }),
+    return h('article', { class: 'pkg' + (isFirst ? ' is-first' : '') },
+      h('div', { class: 'pkg-tier' + (!isFirst && p.firstMult > 1 ? ' claimed' : ''), text: formatTierNote(p, isFirst) }),
+      h('h3', { text: cleanCopy(p.name) }),
       h('div', { class: 'pkg-tp' },
         `${fmt(gainTp)} TPoint`,
-        isFirst ? h('small', { text: `(Gốc ${fmt(p.tpoint)} x${p.firstMult})` }) : null),
-      h('p', { class: 'pkg-desc', text: p.desc }),
+        isFirst ? h('small', { text: `Gốc ${fmt(p.tpoint)} x${p.firstMult}` }) : null),
+      h('p', { class: 'pkg-desc', text: cleanCopy(p.desc) }),
       h('ul', { class: 'pkg-items' }, extras.slice(0, 6).map(e =>
-        h('li', {}, h('span', { text: e.name }), h('span', { class: 'qty', text: e.qty })))),
+        h('li', {}, h('span', { class: 'item-name', text: e.name }), h('span', { class: 'qty', text: e.qty })))),
       h('button', {
         type: 'button',
         class: 'btn-pay',
         disabled: !r,
-        text: `Nạp Ngay · ${p.vndLabel}`,
+        text: `Nạp ngay · ${cleanCopy(p.vndLabel)}`,
         onclick: () => buyPackage(p.id),
       }),
     );
@@ -286,8 +807,8 @@ async function loadState(keepRoleId) {
   if (!data.ok) throw Error(data.error || 'Không tải được cổng nạp.');
   if (data.authAccount) {
     $('auth-box').style.display = 'flex';
-    $('auth-out').style.display = 'inline-block';
-    $('auth-status').textContent = `Đang đăng nhập: ${data.authAccount}`;
+    $('auth-out').style.display = 'inline-flex';
+    $('auth-status').textContent = `Đang đăng nhập tài khoản: ${data.authAccount}`;
   } else {
     $('auth-box').style.display = 'none';
   }
@@ -297,16 +818,16 @@ async function loadState(keepRoleId) {
   sel.replaceChildren(...(data.roles.length
     ? data.roles.map(r => h('option', {
         value: String(r.id),
-        text: `${r.online ? '🟢 [Đang Online] ' : '⚪ '}${r.name} (Cấp ${r.level} · ID ${r.id}${r.account ? ' · TK ' + r.account : ''})`,
+        text: `${r.online ? '[Đang Online] ' : ''}${r.name} · Cấp ${r.level} · ID ${r.id}${r.account ? ' · TK ' + r.account : ''}`,
       }))
-    : [h('option', { value: '0', text: 'Chưa có nhân vật — hãy tạo nhân vật trước!' })]));
+    : [h('option', { value: '0', text: 'Chưa có nhân vật, hãy vào game tạo nhân vật trước' })]));
   if (prev && data.roles.some(r => r.id === prev)) sel.value = String(prev);
   renderWallet();
 }
 
 async function buyPackage(packageId, customAmount) {
   const r = selectedRole();
-  if (!r) return toast('Hãy tạo và chọn một nhân vật trước khi nạp!', false);
+  if (!r) return toast('Hãy tạo và chọn một nhân vật trước khi nạp.', false);
   try {
     const res = await fetch('/api/pay/checkout', {
       method: 'POST',
@@ -321,6 +842,23 @@ async function buyPackage(packageId, customAmount) {
     toast(e.message, false);
   }
 }
+
+for (const radio of document.querySelectorAll('input[name="tp-preset"]')) {
+  radio.addEventListener('change', () => {
+    if (radio.checked) {
+      $('custom-tp').value = radio.value;
+      updateCustomPreview();
+    }
+  });
+}
+
+$('custom-tp').addEventListener('input', () => {
+  const val = String(Number($('custom-tp').value) || '');
+  for (const radio of document.querySelectorAll('input[name="tp-preset"]')) {
+    radio.checked = radio.value === val;
+  }
+  updateCustomPreview();
+});
 
 $('auth-btn').addEventListener('click', async () => {
   const acc = $('auth-acc').value.trim();
@@ -342,11 +880,12 @@ $('auth-btn').addEventListener('click', async () => {
     sessionStorage.setItem(PAY_TOKEN_KEY, payToken);
     $('auth-pw').value = '';
     await loadState();
-    toast('Xác thực thành công!');
+    toast('Xác thực thành công.');
   } catch (e) {
     toast(e.message, false);
   }
 });
+
 $('auth-out').addEventListener('click', () => {
   payToken = '';
   sessionStorage.removeItem(PAY_TOKEN_KEY);
