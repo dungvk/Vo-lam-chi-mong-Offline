@@ -16,6 +16,18 @@ const STUDIO_CSS = [
   '#vl-map-atmo{ position:fixed;inset:0;pointer-events:none;z-index:4;transition:background .8s ease,opacity .8s ease;opacity:.85 }',
   '#vl-daynight-tint{ position:fixed;inset:0;pointer-events:none;z-index:4;transition:background 1.2s ease,opacity 1.2s ease;opacity:0 }',
   '#vl-weather-canvas{ position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5 }',
+  '#vl-epic-aura{ position:fixed;inset:0;pointer-events:none;z-index:24;opacity:0;box-sizing:border-box }',
+  '#vl-epic-aura.is-break{ box-shadow:inset 0 0 88px rgba(255,204,72,.58),inset 0 0 22px rgba(255,240,175,.82);animation:vl-epic-pulse 2.2s ease-out 2 forwards }',
+  '#vl-epic-aura.is-boss{ box-shadow:inset 0 0 96px rgba(235,68,36,.58),inset 0 0 24px rgba(255,212,92,.85);animation:vl-epic-pulse 2s ease-out 2 forwards }',
+  '@keyframes vl-epic-pulse{ 0%{opacity:0} 18%{opacity:.95} 48%{opacity:.42} 76%{opacity:.78} 100%{opacity:0} }',
+  '@keyframes vl-epic-shake{ 0%,100%{transform:translate3d(0,0,0)} 18%{transform:translate3d(-2px,1px,0)} 36%{transform:translate3d(2px,-1px,0)} 54%{transform:translate3d(-1px,-2px,0)} 74%{transform:translate3d(2px,1px,0)} }',
+  '#game.vl-shake-active{ animation:vl-epic-shake .52s cubic-bezier(.36,.07,.19,.97) both }',
+  '.vl-epic-ribbon{ position:fixed;top:52px;left:50%;transform:translateX(-50%) translateY(-10px);z-index:29;min-width:300px;max-width:min(540px,88vw);padding:8px 24px 9px;border-top:1.5px solid rgba(255,222,126,.9);border-bottom:1.5px solid rgba(255,222,126,.9);border-radius:4px;background:linear-gradient(90deg,rgba(22,12,4,0),rgba(54,32,8,.94) 16%,rgba(82,48,10,.96) 50%,rgba(54,32,8,.94) 84%,rgba(22,12,4,0));text-align:center;pointer-events:none;opacity:0;transition:opacity .38s ease,transform .38s ease;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;box-shadow:0 6px 26px rgba(0,0,0,.68) }',
+  '.vl-epic-ribbon.is-boss{ border-color:rgba(255,148,76,.92);background:linear-gradient(90deg,rgba(24,6,4,0),rgba(78,18,12,.94) 16%,rgba(112,26,14,.96) 50%,rgba(78,18,12,.94) 84%,rgba(24,6,4,0)) }',
+  '.vl-epic-ribbon.is-show{ opacity:1;transform:translateX(-50%) translateY(0) }',
+  '.vl-er-title{ font-size:14px;font-weight:900;letter-spacing:.07em;color:#ffe9a4;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 16px rgba(255,204,72,.55) }',
+  '.vl-er-sub{ margin-top:2px;font-size:11px;font-weight:700;color:#fff4d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(0,0,0,.95) }',
+  '@media (prefers-reduced-motion:reduce){ #game.vl-shake-active,#vl-epic-aura.is-break,#vl-epic-aura.is-boss{ animation:none !important } }',
   '.vl-studio-wrap{ position:absolute;right:8px;top:184px;z-index:28;pointer-events:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;transition:top .2s ease }',
   'html.vl-mm-large .minimap-panel:not(.is-collapsed){ transform:scale(1.34);transform-origin:top right }',
   'html.vl-mm-large .minimap-panel:not(.is-collapsed)~.vl-studio-wrap{ top:246px }',
@@ -277,6 +289,7 @@ const STUDIO_JS = `
   document.documentElement.classList.toggle("vl-mm-large", mmLarge);
   let roseBurstUntil = 0;
   let fireworkBurstUntil = 0;
+  let goldenLotusUntil = 0;
   let liveEventKey = "";
 
   const CAM_PRESETS = [
@@ -520,6 +533,83 @@ const STUDIO_JS = `
   }));
   const fwSparks = [];
   let nextFwLaunchAt = 0;
+  const GL_COUNT = 34;
+  const goldenLotuses = Array.from({ length: GL_COUNT }, (_, idx) => ({
+    x: Math.random() * 1280,
+    y: -Math.random() * 480,
+    vx: -0.55 + Math.random() * 1.1,
+    vy: idx % 3 === 2 ? -(0.75 + Math.random() * 0.95) : (1.15 + Math.random() * 1.45),
+    r: idx % 3 === 2 ? (1.8 + Math.random() * 2.2) : (4.4 + Math.random() * 3.8),
+    a: 0.72 + Math.random() * 0.25,
+    rot: Math.random() * Math.PI * 2,
+    vr: -0.04 + Math.random() * 0.08,
+    ph: idx * 0.57 + Math.random() * 2.4,
+    tone: idx % 3,
+  }));
+
+  function resetGoldenLotusPool() {
+    const maxW = vw || 1280;
+    const maxH = vh || 720;
+    for (let i = 0; i < GL_COUNT; i++) {
+      const p = goldenLotuses[i];
+      p.x = Math.random() * maxW;
+      p.y = p.tone === 2 ? (maxH * (0.45 + Math.random() * 0.55)) : (-Math.random() * maxH * 0.7);
+      p.rot = Math.random() * Math.PI * 2;
+    }
+  }
+
+  function drawGoldenLotusRain(nowMs, fade) {
+    if (!ctx || fade <= 0.04) return;
+    const maxW = vw || 1280;
+    const maxH = vh || 720;
+    for (let i = 0; i < GL_COUNT; i++) {
+      const p = goldenLotuses[i];
+      p.x += p.vx + Math.sin(nowMs * 0.0022 + p.ph) * 0.55;
+      p.y += p.vy;
+      p.rot += p.vr;
+      if (p.tone === 2) {
+        if (p.y < -18 || p.x < -20 || p.x > maxW + 20) {
+          p.x = Math.random() * maxW;
+          p.y = maxH + 14;
+        }
+      } else if (p.y > maxH + 24 || p.x < -30 || p.x > maxW + 30) {
+        p.x = Math.random() * maxW;
+        p.y = -20 - Math.random() * 60;
+      }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      const alpha = p.a * fade;
+      if (p.tone === 2) {
+        ctx.fillStyle = "rgba(255,216,96," + (alpha * 0.42).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r * 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,250,214," + alpha.toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r * 0.72, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.rotate(p.rot);
+        const col = p.tone === 0
+          ? "rgba(255,214,82," + (alpha * 0.90).toFixed(2) + ")"
+          : "rgba(255,190,118," + (alpha * 0.86).toFixed(2) + ")";
+        ctx.fillStyle = col;
+        for (let k = 0; k < 5; k++) {
+          ctx.save();
+          ctx.rotate((Math.PI * 2 * k) / 5);
+          ctx.beginPath();
+          ctx.ellipse(0, -p.r * 0.68, p.r * 0.36, p.r * 0.74, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = "rgba(255,252,218," + Math.min(1, alpha * 1.05).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r * 0.32, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
 
   function drawNightFireflies(nowMs, intensity) {
     if (!ctx || intensity <= 0.04) return;
@@ -708,8 +798,11 @@ const STUDIO_JS = `
     const hud = uiRoot.querySelector(".hud");
     const hudActive = !!(hud && !hud.classList.contains("hidden"));
     const drawNightFlies = hudActive && !cpuSoft && gfxKey !== "orig" && dn.firefly > 0.04 && kind !== "rose_storm" && kind !== "firefly";
+    const glRem = goldenLotusUntil - nowMs;
+    const drawGoldenLotus = hudActive && !cpuSoft && glRem > 0;
+    const glFade = drawGoldenLotus ? Math.min(1, glRem / 1400) : 0;
     if (kind === "off") {
-      if (!drawNightFlies) {
+      if (!drawNightFlies && !drawGoldenLotus) {
         if (curKind !== "off") {
           ctx.clearRect(0, 0, vw, vh);
           curKind = "off";
@@ -717,8 +810,9 @@ const STUDIO_JS = `
         return;
       }
       ctx.clearRect(0, 0, vw, vh);
-      curKind = "night_ff";
-      drawNightFireflies(nowMs, dn.firefly);
+      curKind = drawGoldenLotus ? "golden_lotus" : "night_ff";
+      if (drawNightFlies) drawNightFireflies(nowMs, dn.firefly);
+      if (drawGoldenLotus) drawGoldenLotusRain(nowMs, glFade);
       return;
     }
     if (kind !== curKind) {
@@ -729,6 +823,7 @@ const STUDIO_JS = `
     const activeCount = kind === "rose_storm" ? MAX_P : (kind === "rose" ? 48 : (kind === "fireworks" ? 24 : 38));
     ctx.clearRect(0, 0, vw, vh);
     if (drawNightFlies) drawNightFireflies(nowMs, dn.firefly);
+    if (drawGoldenLotus) drawGoldenLotusRain(nowMs, glFade);
 
     const showFwSparks = kind === "fireworks" || (nowMs < fireworkBurstUntil && nowMs < roseBurstUntil);
     if (showFwSparks) {
@@ -1288,6 +1383,7 @@ const STUDIO_JS = `
     ["✏️ Đổi Tên NV", () => emitNpcFunc(1007)],
     ["🔒 Khóa Rương", openBagLockWindow],
     ["🌸 Thử Mưa Hoa", () => triggerRoseRain(9000)],
+    ["🪷 Mưa Kim Liên", () => triggerEpicMoment("breakthrough", "✨ KIM LIÊN KHAI HOA", "Hiệu ứng Đột Phá Cảnh Giới & Phi Thăng 60fps", 9500)],
   ].forEach(([txt, fn]) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -1474,8 +1570,65 @@ const STUDIO_JS = `
   evBanner.append(evTag, evText, evJoinBtn, evFwBtn, evMiniBtn);
   uiRoot.appendChild(evBanner);
 
+  // Epic HUD Golden Aura Shockwave & Proclamation Ribbon (Golden Boss / Breakthrough / Ascension)
+  const epicAura = document.createElement("div");
+  epicAura.id = "vl-epic-aura";
+  const epicRibbon = document.createElement("div");
+  epicRibbon.className = "vl-epic-ribbon";
+  const erTitle = document.createElement("div");
+  erTitle.className = "vl-er-title";
+  const erSub = document.createElement("div");
+  erSub.className = "vl-er-sub";
+  epicRibbon.append(erTitle, erSub);
+  uiRoot.append(epicAura, epicRibbon);
+
+  let epicAuraTimer = 0;
+  let epicRibbonTimer = 0;
+  let epicShakeTimer = 0;
+  let lastEpicAt = 0;
+  let lastEpicKind = "";
+  let lastEpicState = { kind: "", title: "", sub: "", at: 0, count: 0 };
+
+  function triggerEpicMoment(kind, title, sub, durationMs) {
+    const k = kind === "boss" ? "boss" : "breakthrough";
+    const nowMs = performance.now();
+    if (lastEpicKind === k && nowMs - lastEpicAt < 2500) return false;
+    lastEpicAt = nowMs;
+    lastEpicKind = k;
+    const dur = Math.max(4500, Math.min(20000, Number(durationMs) || (k === "boss" ? 9500 : 10500)));
+    lastEpicState = { kind: k, title: String(title || ""), sub: String(sub || ""), at: nowMs, count: (lastEpicState.count || 0) + 1 };
+
+    const cpuSoft = document.documentElement.classList.contains("cpu-soft");
+    goldenLotusUntil = nowMs + dur;
+    resetGoldenLotusPool();
+
+    erTitle.textContent = lastEpicState.title || (k === "boss" ? "🔥 BOSS HOÀNG KIM GIÁNG THẾ" : "✨ ĐỘT PHÁ CẢNH GIỚI");
+    erSub.textContent = lastEpicState.sub;
+    epicRibbon.classList.toggle("is-boss", k === "boss");
+    epicRibbon.classList.add("is-show");
+    if (epicRibbonTimer) clearTimeout(epicRibbonTimer);
+    epicRibbonTimer = setTimeout(() => epicRibbon.classList.remove("is-show"), Math.min(6200, dur));
+
+    if (!cpuSoft) {
+      epicAura.classList.remove("is-boss", "is-break");
+      void epicAura.offsetWidth;
+      epicAura.classList.add(k === "boss" ? "is-boss" : "is-break");
+      if (epicAuraTimer) clearTimeout(epicAuraTimer);
+      epicAuraTimer = setTimeout(() => epicAura.classList.remove("is-boss", "is-break"), 4600);
+
+      gameCanvas.classList.remove("vl-shake-active");
+      void gameCanvas.offsetWidth;
+      gameCanvas.classList.add("vl-shake-active");
+      if (epicShakeTimer) clearTimeout(epicShakeTimer);
+      epicShakeTimer = setTimeout(() => gameCanvas.classList.remove("vl-shake-active"), 580);
+    }
+    return true;
+  }
+
   let lastSpectacleSeq = 0;
   let hasLiveEventData = false;
+  let hasInitBossSnapshot = false;
+  const seenGoldenBossIds = new Set();
   async function pollLiveEvent() {
     if (document.visibilityState === "hidden") return;
     const hud = uiRoot.querySelector(".hud");
@@ -1501,6 +1654,26 @@ const STUDIO_JS = `
       const ev = d.activeEvent;
       const bosses = d.goldenBosses || [];
       liveEventKey = ev ? ev.key : "";
+      if (!hasInitBossSnapshot) {
+        for (const b of bosses) if (b && b.id !== undefined) seenGoldenBossIds.add(b.id);
+        hasInitBossSnapshot = true;
+      } else {
+        let freshBoss = null;
+        for (const b of bosses) {
+          if (b && b.id !== undefined && !seenGoldenBossIds.has(b.id)) {
+            seenGoldenBossIds.add(b.id);
+            if (!freshBoss) freshBoss = b;
+          }
+        }
+        if (freshBoss) {
+          triggerEpicMoment(
+            "boss",
+            "🔥 BOSS HOÀNG KIM GIÁNG THẾ",
+            freshBoss.name + " · " + (freshBoss.map || "#" + freshBoss.sceneId) + " (" + freshBoss.x + ":" + freshBoss.y + ")",
+            9500,
+          );
+        }
+      }
       if (ev) {
         hasLiveEventData = true;
         const mins = Math.max(1, Math.ceil((ev.secondsLeft || 0) / 60));
@@ -1533,6 +1706,10 @@ const STUDIO_JS = `
     setMode: applyDayNight,
     getState: () => lastDnState,
   };
+  window.__vlcmEpicFx = {
+    trigger: triggerEpicMoment,
+    getState: () => lastEpicState,
+  };
 
   // Only reveal the Studio pill & Sect HUD once the in-game HUD is active
   const checkHud = () => {
@@ -1544,6 +1721,8 @@ const STUDIO_JS = `
       wModal.classList.add("hidden");
       evBanner.classList.add("hidden");
       mapScroll.classList.remove("is-show");
+      epicAura.classList.remove("is-boss", "is-break");
+      epicRibbon.classList.remove("is-show");
       atmoEl.style.background = "none";
       dnTintEl.style.background = "none";
       dnTintEl.style.opacity = "0";
@@ -1569,6 +1748,23 @@ const STUDIO_JS = `
     });
     // Automatic full-screen Rose Petal Rain whenever flowers are sent or received!
     vl.bus.on("social:flower", () => triggerRoseRain(12000));
+    let lastKnownLv = 0;
+    vl.bus.on("attr:info", (info) => {
+      const lv = Number(info && info.level) || 0;
+      if (lv > 0 && lastKnownLv > 0 && lv > lastKnownLv) {
+        triggerEpicMoment("breakthrough", "✨ THĂNG CẤP ĐỘT PHÁ", "Chúc mừng đại hiệp đột phá lên Cấp " + lv + "!", 8500);
+      }
+      if (lv > lastKnownLv) lastKnownLv = lv;
+    });
+    vl.bus.on("notice", (msg) => {
+      const txt = typeof msg === "string" ? msg : String((msg && msg.text) || "");
+      if (!txt) return;
+      if (/BOSS Hoàng Kim Giáng Thế|BOSS Thế Giới.*xuất hiện/i.test(txt)) {
+        triggerEpicMoment("boss", "🔥 BOSS HOÀNG KIM GIÁNG THẾ", txt.replace(/【[^】]*】/g, "").trim(), 9500);
+      } else if (/Đột Phá|Phi Thăng|Chuyển Sinh.*thành công|Cảnh Giới.*thăng/i.test(txt)) {
+        triggerEpicMoment("breakthrough", "✨ ĐỘT PHÁ CẢNH GIỚI · PHI THĂNG", txt.replace(/【[^】]*】/g, "").trim(), 10500);
+      }
+    });
   }
   setInterval(checkHud, 1500);
   setInterval(pollLiveEvent, 12000);
