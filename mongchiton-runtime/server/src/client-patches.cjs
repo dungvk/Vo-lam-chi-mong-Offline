@@ -32,7 +32,7 @@ const STUDIO_CSS = [
   'html.vl-mm-large .minimap-panel:not(.is-collapsed){ transform:scale(1.34);transform-origin:top right }',
   'html.vl-mm-large .minimap-panel:not(.is-collapsed)~.vl-studio-wrap{ top:246px }',
   '.minimap-panel.is-collapsed~.vl-studio-wrap{ top:30px }',
-  '.vl-mm-tools{ position:absolute;left:62px;top:151px;z-index:6;display:flex;align-items:center;gap:2px;pointer-events:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif }',
+  '.vl-mm-tools{ position:absolute;left:44px;top:151px;z-index:6;display:flex;align-items:center;gap:2px;pointer-events:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif }',
   '.minimap-panel.is-collapsed .vl-mm-tools{ display:none }',
   '.vl-mm-tbtn{ height:17px;min-width:19px;padding:0 4px;border:1px solid rgba(245,214,128,.6);border-radius:4px;background:rgba(18,12,6,.9);color:#ffe79e;font-size:10px;font-weight:800;line-height:15px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.7) }',
   '.vl-mm-tbtn:hover{ background:#6e490e;color:#fff;border-color:#fff0b3 }',
@@ -285,7 +285,9 @@ const STUDIO_JS = `
   let weatherMode = readStore("vlcm_weather_mode", "auto");
   let camZoom = Math.max(0.55, Math.min(1.2, Number(readStore("vlcm_cam_zoom", "0.84")) || 0.84));
   let mmLarge = readStore("vlcm_mm_large", "1") !== "0";
+  let mmCompass = readStore("vlcm_mm_compass", "1") !== "0";
   window.__vlcmMmZoom = mmLarge ? 0.68 : 0.84;
+  window.__vlcmMmCompass = mmCompass;
   document.documentElement.classList.toggle("vl-mm-large", mmLarge);
   let roseBurstUntil = 0;
   let fireworkBurstUntil = 0;
@@ -318,6 +320,14 @@ const STUDIO_JS = `
     writeStore("vlcm_mm_large", mmLarge ? "1" : "0");
     document.documentElement.classList.toggle("vl-mm-large", mmLarge);
     window.__vlcmMmZoom = mmLarge ? 0.68 : 0.84;
+    if (typeof window.__vlcmRedrawMinimap === "function") window.__vlcmRedrawMinimap();
+    syncButtons();
+  }
+
+  function applyMinimapCompass(flag) {
+    mmCompass = !!flag;
+    writeStore("vlcm_mm_compass", mmCompass ? "1" : "0");
+    window.__vlcmMmCompass = mmCompass;
     if (typeof window.__vlcmRedrawMinimap === "function") window.__vlcmRedrawMinimap();
     syncButtons();
   }
@@ -1244,6 +1254,8 @@ const STUDIO_JS = `
   let mmSizeBtn = null;
   let mmZoomReadout = null;
   let mmExpandBtn = null;
+  let mmCompassBtn = null;
+  let mmCompassMiniBtn = null;
 
   function makeSec(title, badgeText) {
     const sec = document.createElement("div");
@@ -1282,6 +1294,12 @@ const STUDIO_JS = `
   mmSizeBtn.textContent = "⤢ Minimap To";
   mmSizeBtn.addEventListener("click", () => applyMinimapLarge(!mmLarge));
   g0.appendChild(mmSizeBtn);
+  mmCompassBtn = document.createElement("button");
+  mmCompassBtn.type = "button";
+  mmCompassBtn.className = "vl-studio-btn vl-studio-btn-wide";
+  mmCompassBtn.textContent = "🧭 Hào Quang Chân & La Bàn BOSS Radar";
+  mmCompassBtn.addEventListener("click", () => applyMinimapCompass(!mmCompass));
+  g0.appendChild(mmCompassBtn);
   s0.appendChild(g0);
 
   const s1 = makeSec("Shader WebGL2 Ultra-HD", "GPU GLSL");
@@ -1424,8 +1442,10 @@ const STUDIO_JS = `
     for (const [k, b] of weatherBtns) b.classList.toggle("is-on", k === weatherMode);
     for (const [z, b] of zoomBtns) b.classList.toggle("is-on", Math.abs(z - camZoom) < 0.03);
     if (mmSizeBtn) mmSizeBtn.classList.toggle("is-on", mmLarge);
+    if (mmCompassBtn) mmCompassBtn.classList.toggle("is-on", mmCompass);
     if (mmZoomReadout) mmZoomReadout.textContent = "🔍" + Math.round(camZoom * 100) + "%";
     if (mmExpandBtn) mmExpandBtn.classList.toggle("is-on", mmLarge);
+    if (mmCompassMiniBtn) mmCompassMiniBtn.classList.toggle("is-on", mmCompass);
   }
 
   function ensureMinimapTools() {
@@ -1460,7 +1480,13 @@ const STUDIO_JS = `
     mmExpandBtn.textContent = "⤢";
     mmExpandBtn.title = "Phóng to / Thu gọn Minimap Radar góc phải";
     mmExpandBtn.addEventListener("click", () => applyMinimapLarge(!mmLarge));
-    bar.append(bOut, mmZoomReadout, bIn, mmExpandBtn);
+    mmCompassMiniBtn = document.createElement("button");
+    mmCompassMiniBtn.type = "button";
+    mmCompassMiniBtn.className = "vl-mm-tbtn";
+    mmCompassMiniBtn.textContent = "🧭";
+    mmCompassMiniBtn.title = "Bật / Tắt Hào Quang Chân Nhân Vật & La Bàn BOSS trên Minimap Radar";
+    mmCompassMiniBtn.addEventListener("click", () => applyMinimapCompass(!mmCompass));
+    bar.append(bOut, mmZoomReadout, bIn, mmExpandBtn, mmCompassMiniBtn);
     mmPanel.appendChild(bar);
     syncButtons();
   }
@@ -1654,6 +1680,8 @@ const STUDIO_JS = `
       const ev = d.activeEvent;
       const bosses = d.goldenBosses || [];
       liveEventKey = ev ? ev.key : "";
+      window.__vlcmRadarIntel = { activeEvent: ev || null, goldenBosses: bosses, updatedAt: Date.now() };
+      if (typeof window.__vlcmRedrawMinimap === "function") window.__vlcmRedrawMinimap();
       if (!hasInitBossSnapshot) {
         for (const b of bosses) if (b && b.id !== undefined) seenGoldenBossIds.add(b.id);
         hasInitBossSnapshot = true;
@@ -1709,6 +1737,12 @@ const STUDIO_JS = `
   window.__vlcmEpicFx = {
     trigger: triggerEpicMoment,
     getState: () => lastEpicState,
+  };
+  window.__vlcmRadarCompass = {
+    isEnabled: () => mmCompass,
+    setEnabled: applyMinimapCompass,
+    getState: () => window.__vlcmLastRadarState || null,
+    getIntel: () => window.__vlcmRadarIntel || null,
   };
 
   // Only reveal the Studio pill & Sect HUD once the in-game HUD is active
@@ -1766,6 +1800,13 @@ const STUDIO_JS = `
       }
     });
   }
+  setInterval(() => {
+    if (!mmCompass || document.visibilityState === "hidden") return;
+    if (document.documentElement.classList.contains("cpu-soft")) return;
+    const mmPanel = uiRoot.querySelector(".minimap-panel");
+    if (!mmPanel || mmPanel.classList.contains("hidden") || mmPanel.classList.contains("is-collapsed")) return;
+    if (typeof window.__vlcmRedrawMinimap === "function") window.__vlcmRedrawMinimap();
+  }, 800);
   setInterval(checkHud, 1500);
   setInterval(pollLiveEvent, 12000);
   setTimeout(pollLiveEvent, 1800);
@@ -1811,6 +1852,212 @@ const GLSL_FRAG_GRADE = [
 ].join('\\n');
 
 // Each entry: { id, file: BUILD + '<chunk>.js', find: "<exact text>", replace: "<text>", variant? }.
+const MINIMAP_RADAR_HELPERS = [
+  'function __vlcmDrawRadarUnder(b, E, A, $, P, S, O, ei, ap, aq, sx, sy, au, av, p) {',
+  '  if (typeof window > "u" || window.__vlcmMmCompass === false || S < 0) return null;',
+  '  const cpuSoft = typeof document < "u" && document.documentElement && document.documentElement.classList.contains("cpu-soft");',
+  '  const sc = window.vlcm && window.vlcm.scene;',
+  '  const main = sc && sc.main;',
+  '  let walkDest = null;',
+  '  if (main && Array.isArray(main.path) && main.path.length >= 4) {',
+  '    const dtx = main.path[main.path.length - 2], dty = main.path[main.path.length - 1];',
+  '    const wDist = Math.round(Math.hypot(dtx - S, dty - O));',
+  '    if (wDist >= 3) {',
+  '      const dpx = (dtx + 0.5) * p * ap - au, dpy = (dty + 0.5) * p * aq - av;',
+  '      walkDest = { tx: dtx, ty: dty, px: dpx, py: dpy, dist: wDist, kind: "walk" };',
+  '      b.save();',
+  '      b.strokeStyle = "rgba(70, 225, 178, 0.72)";',
+  '      b.lineWidth = 1.25;',
+  '      if (typeof b.setLineDash === "function") b.setLineDash([3, 3]);',
+  '      b.beginPath();',
+  '      b.moveTo(sx, sy);',
+  '      b.lineTo(Math.max(4, Math.min(E - 4, dpx)), Math.max(4, Math.min(A - 4, dpy)));',
+  '      b.stroke();',
+  '      if (dpx >= 4 && dpx <= E - 4 && dpy >= 4 && dpy <= A - 4) {',
+  '        if (typeof b.setLineDash === "function") b.setLineDash([]);',
+  '        b.fillStyle = "#46e1b2";',
+  '        b.beginPath();',
+  '        b.arc(dpx, dpy, 2.4, 0, Math.PI * 2);',
+  '        b.fill();',
+  '      }',
+  '      b.restore();',
+  '    }',
+  '  }',
+  '  const bigMap = $ >= 200 || P >= 200;',
+  '  const nowMs = typeof performance < "u" ? performance.now() : 0;',
+  '  const pulse = cpuSoft ? 0.5 : 0.5 + 0.5 * Math.sin(nowMs * 0.0042);',
+  '  b.save();',
+  '  b.translate(sx, sy);',
+  '  if (!cpuSoft) {',
+  '    b.strokeStyle = "rgba(255, 218, 112, " + (0.28 + pulse * 0.24).toFixed(2) + ")";',
+  '    b.lineWidth = 1.35;',
+  '    b.beginPath();',
+  '    b.arc(0, 0, (bigMap ? 7.6 : 6.6) + pulse * 2.1, 0, Math.PI * 2);',
+  '    b.stroke();',
+  '  }',
+  '  b.strokeStyle = "rgba(70, 225, 178, 0.9)";',
+  '  b.lineWidth = 1.2;',
+  '  b.beginPath();',
+  '  b.arc(0, 0, bigMap ? 5.6 : 4.8, 0, Math.PI * 2);',
+  '  b.stroke();',
+  '  b.rotate(ei);',
+  '  const coneR = bigMap ? 16.5 : 13.5;',
+  '  if (!cpuSoft) {',
+  '    b.fillStyle = "rgba(70, 225, 178, 0.20)";',
+  '    b.beginPath();',
+  '    b.moveTo(0, 0);',
+  '    b.arc(0, 0, coneR, -Math.PI / 2 - 0.36, -Math.PI / 2 + 0.36);',
+  '    b.closePath();',
+  '    b.fill();',
+  '  }',
+  '  b.fillStyle = "#ffe596";',
+  '  b.strokeStyle = "#1c1004";',
+  '  b.lineWidth = 0.9;',
+  '  b.beginPath();',
+  '  b.moveTo(0, -(coneR - 0.5));',
+  '  b.lineTo(-2.8, -(coneR - 5.2));',
+  '  b.lineTo(2.8, -(coneR - 5.2));',
+  '  b.closePath();',
+  '  b.fill();',
+  '  b.stroke();',
+  '  b.restore();',
+  '  return walkDest;',
+  '}',
+  'function __vlcmDrawRadarOver(b, E, A, $, P, S, O, ei, ii, ap, aq, sx, sy, au, av, p, walkDest) {',
+  '  if (typeof window > "u" || window.__vlcmMmCompass === false || S < 0) {',
+  '    if (typeof window < "u") window.__vlcmLastRadarState = null;',
+  '    return;',
+  '  }',
+  '  const cpuSoft = typeof document < "u" && document.documentElement && document.documentElement.classList.contains("cpu-soft");',
+  '  const sc = window.vlcm && window.vlcm.scene;',
+  '  const ri = window.__vlcmRadarIntel;',
+  '  const targets = [];',
+  '  const addTarget = (tx, ty, kind) => {',
+  '    if (!Number.isFinite(tx) || !Number.isFinite(ty)) return;',
+  '    for (let i = 0; i < targets.length; i++) {',
+  '      if (Math.abs(targets[i].tx - tx) <= 4 && Math.abs(targets[i].ty - ty) <= 4) return;',
+  '    }',
+  '    if (targets.length < 10) targets.push({ tx, ty, kind });',
+  '  };',
+  '  if (ri) {',
+  '    const gbs = ri.goldenBosses || [];',
+  '    for (let i = 0; i < gbs.length; i++) {',
+  '      const gb = gbs[i];',
+  '      if (gb && Number(gb.sceneId) === ii) addTarget(Number(gb.x), Number(gb.y), "boss");',
+  '    }',
+  '    const ev = ri.activeEvent;',
+  '    if (ev && Number(ev.primaryScene) === ii && Number.isFinite(ev.primaryX) && Number.isFinite(ev.primaryY)) {',
+  '      addTarget(Number(ev.primaryX), Number(ev.primaryY), "event");',
+  '    }',
+  '  }',
+  '  if (sc && Array.isArray(sc.list)) {',
+  '    for (let i = 0; i < sc.list.length; i++) {',
+  '      const c = sc.list[i];',
+  '      if (!c || c.kind !== 3 || c.dead || (Number.isFinite(c.hp) && c.hp <= 0)) continue;',
+  '      if (c.mobType > 0 || c.maxHp >= 1200000 || /【|BOSS|Vương|Đế|Tôn|Tổ|Thánh|Thần Thú|Bảo Rương/i.test(c.name || "")) {',
+  '        addTarget(c.tx, c.ty, "boss");',
+  '      }',
+  '    }',
+  '  }',
+  '  const locked = sc && sc.target && !sc.target.dead && !(Number.isFinite(sc.target.hp) && sc.target.hp <= 0) ? sc.target : null;',
+  '  if (locked && Number.isFinite(locked.tx) && Number.isFinite(locked.ty)) {',
+  '    const lpx = (locked.tx + 0.5) * p * ap - au, lpy = (locked.ty + 0.5) * p * aq - av;',
+  '    if (lpx >= 4 && lpx <= E - 4 && lpy >= 4 && lpy <= A - 4) {',
+  '      b.save();',
+  '      b.strokeStyle = "#56f2ff";',
+  '      b.lineWidth = 1.3;',
+  '      b.beginPath();',
+  '      b.arc(lpx, lpy, 5.2, 0, Math.PI * 2);',
+  '      b.stroke();',
+  '      b.restore();',
+  '    }',
+  '  }',
+  '  let nearest = null;',
+  '  for (let i = 0; i < targets.length; i++) {',
+  '    const t = targets[i];',
+  '    const px = (t.tx + 0.5) * p * ap - au, py = (t.ty + 0.5) * p * aq - av;',
+  '    const dist = Math.round(Math.hypot(t.tx - S, t.ty - O));',
+  '    const inBox = px >= 6 && px <= E - 6 && py >= 6 && py <= A - 6;',
+  '    t.px = px; t.py = py; t.dist = dist; t.inBox = inBox;',
+  '    if (!nearest || dist < nearest.dist) nearest = t;',
+  '    if (inBox) {',
+  '      b.save();',
+  '      b.translate(px, py);',
+  '      if (!cpuSoft) {',
+  '        b.strokeStyle = t.kind === "boss" ? "rgba(255, 76, 52, 0.52)" : "rgba(255, 196, 72, 0.52)";',
+  '        b.lineWidth = 1.1;',
+  '        b.beginPath();',
+  '        b.arc(0, 0, 5.8, 0, Math.PI * 2);',
+  '        b.stroke();',
+  '      }',
+  '      b.rotate(Math.PI / 4);',
+  '      b.fillStyle = t.kind === "boss" ? "#ff422e" : "#ffaa2b";',
+  '      b.strokeStyle = "#fff1ad";',
+  '      b.lineWidth = 1.0;',
+  '      b.fillRect(-2.7, -2.7, 5.4, 5.4);',
+  '      b.strokeRect(-2.7, -2.7, 5.4, 5.4);',
+  '      b.restore();',
+  '    }',
+  '  }',
+  '  let primary = nearest;',
+  '  if (!primary && walkDest && walkDest.dist >= 14) {',
+  '    primary = { tx: walkDest.tx, ty: walkDest.ty, px: walkDest.px, py: walkDest.py, dist: walkDest.dist, kind: "walk", inBox: walkDest.px >= 6 && walkDest.px <= E - 6 && walkDest.py >= 6 && walkDest.py <= A - 6 };',
+  '  }',
+  '  let compassInfo = null;',
+  '  if (primary && (!primary.inBox || (($ >= 200 || P >= 200) && primary.dist >= 16))) {',
+  '    const vx = primary.px - sx, vy = primary.py - sy;',
+  '    const vlen = Math.hypot(vx, vy);',
+  '    if (vlen > 1) {',
+  '      const ang = Math.atan2(vy, vx);',
+  '      const pad = 8;',
+  '      let ex = primary.px, ey = primary.py;',
+  '      if (!primary.inBox) {',
+  '        const ux = vx / vlen, uy = vy / vlen;',
+  '        const txHit = ux > 1e-4 ? (E - pad - sx) / ux : ux < -1e-4 ? (pad - sx) / ux : 1e9;',
+  '        const tyHit = uy > 1e-4 ? (A - pad - sy) / uy : uy < -1e-4 ? (pad - sy) / uy : 1e9;',
+  '        const tHit = Math.max(0, Math.min(txHit, tyHit));',
+  '        ex = Math.max(pad, Math.min(E - pad, sx + ux * tHit));',
+  '        ey = Math.max(pad, Math.min(A - pad, sy + uy * tHit));',
+  '      }',
+  '      b.save();',
+  '      b.translate(ex, ey);',
+  '      b.rotate(ang);',
+  '      b.fillStyle = primary.kind === "boss" ? "#ff4d36" : primary.kind === "event" ? "#ffae2b" : "#46e1b2";',
+  '      b.strokeStyle = "#fff3ba";',
+  '      b.lineWidth = 1.0;',
+  '      b.beginPath();',
+  '      b.moveTo(5.2, 0);',
+  '      b.lineTo(-3.6, -3.4);',
+  '      b.lineTo(-1.8, 0);',
+  '      b.lineTo(-3.6, 3.4);',
+  '      b.closePath();',
+  '      b.fill();',
+  '      b.stroke();',
+  '      b.restore();',
+  '      if (typeof b.fillText === "function") {',
+  '        const lbl = primary.dist + "m";',
+  '        const lx = Math.max(15, Math.min(E - 15, ex - (vx / vlen) * 11));',
+  '        const ly = Math.max(10, Math.min(A - 6, ey - (vy / vlen) * 10 + 3));',
+  '        b.save();',
+  '        b.font = "bold 8.5px system-ui, sans-serif";',
+  '        b.textAlign = "center";',
+  '        b.lineWidth = 2.2;',
+  '        b.strokeStyle = "rgba(12, 8, 4, 0.92)";',
+  '        b.fillStyle = primary.kind === "walk" ? "#a6ffdf" : "#ffe89e";',
+  '        if (typeof b.strokeText === "function") b.strokeText(lbl, lx, ly);',
+  '        b.fillText(lbl, lx, ly);',
+  '        b.restore();',
+  '      }',
+  '      compassInfo = { tx: primary.tx, ty: primary.ty, kind: primary.kind, dist: primary.dist, offRadar: !primary.inBox, edgeX: Math.round(ex * 10) / 10, edgeY: Math.round(ey * 10) / 10, angleRad: ang };',
+  '    }',
+  '  }',
+  '  window.__vlcmLastRadarState = {',
+  '    sceneId: ii, mapW: $, mapH: P, tx: S, ty: O, headingRad: ei, sx, sy,',
+  '    bossCount: targets.length, compass: compassInfo,',
+  '  };',
+  '}',
+].join('\n');
+
 const PATCHES = Object.freeze([
   { id: 'kf-tab-dugu', file: BUILD + 'main.js', variant: 'readable',
     find: 'label: "Độc Cô 9 Kiếm",', replace: `label: "${DUGU}",` },
@@ -1970,6 +2217,12 @@ const PATCHES = Object.freeze([
   { id: 'minimap-wide-radar', file: BUILD + 'chunk-YGQD45YV.js', variant: 'readable',
     find: '  let am = Jt,\n    an = am ? $ * p * Ut : k.naturalWidth / V,\n    ao = am ? P * p * Ut : k.naturalHeight / V;\n  x = wt(an, ao, $, P, S, O);\n  let { scaleX: ap, scaleY: aq, cx: ar, cy: as, offX: au, offY: av } = x;\n  am || V > 1\n    ? ((b.imageSmoothingEnabled = !0), b.drawImage(k, -Math.round(au), -Math.round(av), an, ao))\n    : b.drawImage(k, -Math.round(au), -Math.round(av));',
     replace: '  typeof window < "u" && (window.__vlcmRedrawMinimap = I);\n  let am = Jt,\n    mz = (typeof window < "u" && window.__vlcmMmZoom) || 0.72,\n    an0 = am ? $ * p * Ut : k.naturalWidth / V,\n    ao0 = am ? P * p * Ut : k.naturalHeight / V,\n    ms = Math.max(mz, E / Math.max(1, an0), A / Math.max(1, ao0)),\n    an = Math.round(an0 * ms),\n    ao = Math.round(ao0 * ms);\n  x = wt(an, ao, $, P, S, O);\n  let { scaleX: ap, scaleY: aq, cx: ar, cy: as, offX: au, offY: av } = x;\n  ((b.imageSmoothingEnabled = !0), b.drawImage(k, -Math.round(au), -Math.round(av), an, ao));' },
+  { id: 'minimap-heading-fastmount', file: BUILD + 'chunk-YGQD45YV.js', variant: 'readable',
+    find: '    aj.on("self:pos", ({ tx: ay, ty: az }) => {\n      (S >= 0 &&\n        (ay !== S || az !== O) &&\n        Math.abs(ay - S) <= 1 &&\n        Math.abs(az - O) <= 1 &&\n        (ei = Math.atan2(ay - S, O - az)),',
+    replace: '    aj.on("self:pos", ({ tx: ay, ty: az }) => {\n      (S >= 0 &&\n        (ay !== S || az !== O) &&\n        Math.abs(ay - S) <= 18 &&\n        Math.abs(az - O) <= 18 &&\n        (ei = Math.atan2(ay - S, O - az)),' },
+  { id: 'minimap-radar-compass-aura', file: BUILD + 'chunk-YGQD45YV.js', variant: 'readable',
+    find: '  (aw && Z(ti, aw.x * p * ap - au, aw.y * p * aq - av),\n    S >= 0 &&\n      yt(X) &&\n      (b.save(),\n      b.translate(Math.round(ar - au), Math.round(as - av)),\n      b.rotate(ei),\n      b.drawImage(X, -X.naturalWidth / 2, -X.naturalHeight / 2),\n      b.restore()));\n}',
+    replace: '  aw && Z(ti, aw.x * p * ap - au, aw.y * p * aq - av);\n  let __sx = Math.round(ar - au), __sy = Math.round(as - av),\n    __wd = __vlcmDrawRadarUnder(b, E, A, $, P, S, O, ei, ap, aq, __sx, __sy, au, av, p);\n  S >= 0 &&\n    yt(X) &&\n    (b.save(),\n    b.translate(__sx, __sy),\n    b.rotate(ei),\n    b.drawImage(X, -X.naturalWidth / 2, -X.naturalHeight / 2),\n    b.restore());\n  __vlcmDrawRadarOver(b, E, A, $, P, S, O, ei, ii, ap, aq, __sx, __sy, au, av, p, __wd);\n}\n' + MINIMAP_RADAR_HELPERS },
   { id: 'worldmap-canvas-540', file: BUILD + 'main.js', variant: 'readable',
     find: '  p0 = 400,\n  qY = 100,',
     replace: '  p0 = 540,\n  qY = 100,' },
