@@ -319,7 +319,7 @@ module.exports = function createWorldEvents({
     }
   }
 
-  function startMapEvent(key, durationMinutes = rotateMinutes) {
+  function startMapEvent(key, durationMinutes = rotateMinutes, opts = {}) {
     const specs = config.events || [];
     const spec = specs.find(e => e.key === key) || specs[0];
     if (!spec) return null;
@@ -351,6 +351,7 @@ module.exports = function createWorldEvents({
 
     activeEvent = {
       spec,
+      manual: opts.manual !== false,
       startedAt: t,
       endsAt: t + Math.max(1, durationMinutes) * 60 * 1000,
       entities,
@@ -509,15 +510,15 @@ module.exports = function createWorldEvents({
     if (!enabled) return;
     const t = now();
 
-    // 1. Hourly scheduled continent events (takes priority once per matching hour) & auto-rotate fallback
-    if (autoRotate && (config.events || []).length > 0) {
+    // 1. Hourly scheduled continent events (takes priority once per matching hour unless a GM manual event is active) & auto-rotate fallback
+    if (autoRotate && (config.events || []).length > 0 && (!activeEvent || !activeEvent.manual)) {
       const dt = new Date(t);
       const hr = dt.getHours();
       const slotKey = `${dt.getFullYear()}-${dt.getMonth() + 1}-${dt.getDate()}-${hr}`;
       const scheduled = config.events.find(e => Array.isArray(e.scheduleHours) && e.scheduleHours.includes(hr));
       if (scheduled && lastScheduledSlot !== `${slotKey}:${scheduled.key}`) {
         lastScheduledSlot = `${slotKey}:${scheduled.key}`;
-        startMapEvent(scheduled.key, rotateMinutes);
+        startMapEvent(scheduled.key, rotateMinutes, { manual: false });
       }
     }
     if (activeEvent && t >= activeEvent.endsAt) {
@@ -526,7 +527,7 @@ module.exports = function createWorldEvents({
     if (!activeEvent && autoRotate && (config.events || []).length > 0) {
       const spec = config.events[eventCursor % config.events.length];
       eventCursor = (eventCursor + 1) % config.events.length;
-      startMapEvent(spec.key, rotateMinutes);
+      startMapEvent(spec.key, rotateMinutes, { manual: false });
     }
 
     // 2. Continuous Golden Bosses
@@ -615,6 +616,90 @@ module.exports = function createWorldEvents({
     return { sceneId: preferred, map: scenes.get(preferred)?.name || 'Tương Dương', x: null, y: null };
   }
 
+  function isContinentSceneId(sceneId) {
+    const id = Number(sceneId);
+    return id >= 20315 && id <= 20326;
+  }
+
+  function formatSceneRange(sceneIds) {
+    const sorted = [...(sceneIds || [])].map(Number).filter(Number.isFinite).sort((a, b) => a - b);
+    if (!sorted.length) return '';
+    return sorted.length === 1 ? String(sorted[0]) : `${sorted[0]}..${sorted[sorted.length - 1]}`;
+  }
+
+  function computeScheduleSnapshot(t) {
+    const dt = new Date(t);
+    const curHour = dt.getHours();
+    const rawSlots = [];
+    for (const e of config.events || []) {
+      if (!Array.isArray(e.scheduleHours) || !e.scheduleHours.length) continue;
+      const sceneIds = (e.scenes || []).map(Number).filter(Number.isFinite);
+      const isContinent = sceneIds.some(isContinentSceneId);
+      const sceneRange = formatSceneRange(sceneIds);
+      const sceneList = sceneIds.map(id => ({ id, name: scenes.get(id)?.name || `#${id}` }));
+      for (const hr of e.scheduleHours) {
+        const hour = Number(hr);
+        if (!Number.isInteger(hour) || hour < 0 || hour > 23) continue;
+        rawSlots.push({
+          hour,
+          timeLabel: `${String(hour).padStart(2, '0')}:00`,
+          key: e.key,
+          name: e.name,
+          badge: e.badge,
+          expBonus: e.expBonus || 0,
+          isContinent,
+          sceneRange,
+          scenes: sceneList,
+        });
+      }
+    }
+    rawSlots.sort((a, b) => a.hour - b.hour || a.key.localeCompare(b.key));
+
+    let nextScheduled = null;
+    if (rawSlots.length > 0) {
+      for (const dayOffset of [0, 1]) {
+        for (const slot of rawSlots) {
+          const targetAt = new Date(
+            dt.getFullYear(),
+            dt.getMonth(),
+            dt.getDate() + dayOffset,
+            slot.hour,
+            0,
+            0,
+            0,
+          ).getTime();
+          if (targetAt > t) {
+            nextScheduled = {
+              ...slot,
+              dayOffset,
+              targetAt,
+              secondsUntil: Math.max(0, Math.ceil((targetAt - t) / 1000)),
+            };
+            break;
+          }
+        }
+        if (nextScheduled) break;
+      }
+    }
+
+    const scheduleSlots = rawSlots.map(slot => {
+      const activeNow = activeEvent?.spec.key === slot.key;
+      let slotState = 'upcoming';
+      if (activeNow && curHour === slot.hour) slotState = 'running';
+      else if (nextScheduled && nextScheduled.dayOffset === 0 && nextScheduled.hour === slot.hour && nextScheduled.key === slot.key) slotState = 'next';
+      else if (curHour === slot.hour) slotState = activeNow ? 'running' : 'current_hour';
+      else if (slot.hour < curHour) slotState = 'passed';
+      else if (nextScheduled && nextScheduled.hour === slot.hour && nextScheduled.key === slot.key) slotState = 'next';
+      return {
+        ...slot,
+        activeNow,
+        slotState,
+      };
+    });
+
+    return { scheduleSlots, nextScheduled };
+  }
+
   function status() {
     const t = now();
     let onlineHumanCount = 0;
@@ -622,23 +707,35 @@ module.exports = function createWorldEvents({
       if (!peer.isBot && peer.ready && peer.role?.id) onlineHumanCount++;
     }
     const primary = activeEvent ? resolveActivePrimaryTarget(activeEvent) : null;
+    const { scheduleSlots, nextScheduled } = computeScheduleSnapshot(t);
+    const catalog = (config.events || []).map(e => {
+      const sceneIds = (e.scenes || []).map(Number).filter(Number.isFinite);
+      const isContinent = sceneIds.some(isContinentSceneId);
+      return {
+        key: e.key,
+        name: e.name,
+        badge: e.badge,
+        desc: e.desc,
+        expBonus: e.expBonus || 0,
+        isContinent,
+        sceneRange: formatSceneRange(sceneIds),
+        scheduleHours: Array.isArray(e.scheduleHours) ? [...e.scheduleHours].sort((a, b) => a - b) : [],
+        scenes: sceneIds.map(id => ({ id, name: scenes.get(id)?.name || `#${id}` })),
+        rewards: summarizeEventRewards(e),
+      };
+    });
     return {
+      serverNow: t,
       autoRotate,
       rotateMinutes,
       continuousBossEnabled,
       continuousBossIntervalSec,
       maxContinuousBosses,
       onlineHumanCount,
-      catalog: (config.events || []).map(e => ({
-        key: e.key,
-        name: e.name,
-        badge: e.badge,
-        desc: e.desc,
-        expBonus: e.expBonus || 0,
-        scheduleHours: Array.isArray(e.scheduleHours) ? [...e.scheduleHours] : [],
-        scenes: (e.scenes || []).map(id => ({ id, name: scenes.get(id)?.name || `#${id}` })),
-        rewards: summarizeEventRewards(e),
-      })),
+      catalog,
+      continentEvents: catalog.filter(e => e.isContinent),
+      scheduleSlots,
+      nextScheduled,
       bossTemplates: (config.continuousBossPool || []).map((b, idx) => ({
         index: idx,
         name: b.name,
