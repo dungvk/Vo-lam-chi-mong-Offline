@@ -75,7 +75,8 @@ console.log(`[VLCM-GATE] Verified ${PATCHES.length} serve-time patches across ${
     'server/tests/phase28-heroic-honghoang-instances.test.cjs',
     'server/tests/phase29-jade-gold-admin-ui.test.cjs',
     'server/tests/phase30-item-s240-icon-zero404-audit.test.cjs',
-    'server/tests/phase31-sacred-weapons-awakening-arrows.test.cjs'
+    'server/tests/phase31-sacred-weapons-awakening-arrows.test.cjs',
+    'server/tests/phase32-treasure-map-compass-excavation.test.cjs'
   )
   if (-not $Quick) {
     $TestFiles += @(
