@@ -34,6 +34,7 @@ const extraSectDefs = [
   ...require('./legendary-forge.cjs').ITEMS,
   ...require('./alchemy-furnace.cjs').ITEMS,
   ...require('./domain-bosses.cjs').ITEMS,
+  ...require('./bounty.cjs').ITEMS,
 ];
 const originalIds = new Set(originalMall.items.map(d=>d.id));
 const mountItems=require('../../../resolved-data/mount-items.json');

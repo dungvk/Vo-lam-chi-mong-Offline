@@ -742,6 +742,7 @@ function writeEntity(w, r) {
 const cloneBots = require("./gameplay/clone-bots.cjs")({
   db: () => db, send, clients, owners, world, collision, scenes, gameplay, titles, appearance, writeEntity, createRole, removeRole, save,
 });
+gameplay.bounty?.setCloneBots?.(cloneBots);
 const chatCommands = require("./gameplay/chat-commands.cjs")({
   send, clients, scenes, collision, gameplay, cloneBots, titles, transfer: transferScene, landing: landingPoint, save, flush: () => checkpoint.flush(),
 });
@@ -1170,6 +1171,7 @@ wss.on("connection", (ws, req) => {
           gameplay.cisha.login(ws);                      // Thích Khách Mật Lệnh & Tiền Trang Ngầm (S1962)
           gameplay.tenmau.login(ws);                     // Thẻ Sắc Danh 8 màu VIP (S2770)
           gameplay.bagpass.login(ws);                    // Khóa Rương An Toàn (S2260 khi có mật khẩu)
+          gameplay.bounty?.onSceneReady?.(ws);           // Triệu hồi Ác Bá 5★ & Tổ Đội Clone AI khi đáp xuống đại lục truy nã
           // Once per socket, not per scene: enter() clears ws.ready on every transfer, so C2 comes again.
           if (!ws.loginDone) {
             ws.loginDone = true;
@@ -1359,6 +1361,7 @@ function shutdown() {
   cloneBots.close?.();
   gameplay.worldEvents.close?.();
   gameplay.domainBosses?.close?.();
+  gameplay.bounty?.close?.();
   gameplay.effects.close();
   gameplay.jump.close();
   const deadline = setTimeout(() => { for (const ws of clients) ws.terminate(); server.closeAllConnections(); }, 5000);

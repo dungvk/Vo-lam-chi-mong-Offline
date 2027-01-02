@@ -30,6 +30,16 @@ module.exports = function ({send,clients,roles,save,scenes,stats,solo=null,inven
   function info(ws){const t=team(ws);if(t){t.members=t.members.filter(id=>!!role(id));if(!t.members.length)teams.delete(t.id);else if(!t.members.includes(t.leader))t.leader=t.members[0];}const cur=team(ws);send(ws,435,w=>{w.u32(++revision).i32(cur?.id??-1).u8(cur?.flags?.[0]??1).u8(cur?.flags?.[1]??1).u8(cur?.flags?.[2]??1).u8(7).str(cur?.declare||'').i32(cur?.leader||0).u8(cur?.members.length||0);for(const id of cur?.members||[]){const r=role(id),s=stats(r),on=online(id);w.i32(id).str(r.name).u8(r.party||0).u8(r.head||0).u16(r.level).i32(r.combat?.hp??s.hp).i32(s.hp).str('').i32(r.scene).str(scenes.get(r.scene)?.name||'').i16(r.x).i16(r.y).u8((r.scene===ws.role.scene?1:0)|(on?2:0));}});}
   function sync(t){for(const id of t.members){const p=online(id);if(p)info(p);}}
   function create(ws){let t=team(ws);if(!t){t={id:ws.role.id,leader:ws.role.id,members:[ws.role.id],flags:[1,1,1],declare:''};teams.set(t.id,t);}return t;}
+  function joinTeam(leaderWs, memberWs) {
+    if (!leaderWs?.role || !memberWs?.role || leaderWs === memberWs) return false;
+    const existingMemberTeam = team(memberWs);
+    const own = create(leaderWs);
+    if (existingMemberTeam) return existingMemberTeam.id === own.id;
+    if (own.members.length >= 7) return false;
+    own.members.push(memberWs.role.id);
+    sync(own);
+    return true;
+  }
   function leave(ws){const t=team(ws);if(!t)return;t.members=t.members.filter(id=>id!==ws.role.id);if(!t.members.length)teams.delete(t.id);else {if(t.leader===ws.role.id)t.leader=t.members[0];sync(t);}info(ws);}
   function row(w,r){w.u32(r.id).str(r.name).u16(r.level).u8(online(r.id)?1:0).str(online(r.id)?scenes.get(r.scene)?.name||'':'');}
   function syncFavors(ws, peerIds = null) {
@@ -172,6 +182,6 @@ module.exports = function ({send,clients,roles,save,scenes,stats,solo=null,inven
       if(r.favor&&r.favor[roleId]!==undefined)delete r.favor[roleId];
     }
   }
-  return {handle,info,members,team,removeRole,invites,requests,sweep:sweepExpired,giftFlowersByName,syncFavors,login:ws=>{info(ws);presence(ws,true);syncFavors(ws);},tick:ws=>{const t=Date.now();sweepExpired(t);if(team(ws)&&t-(ws.socialUpdated||0)>2000){ws.socialUpdated=t;info(ws);}},logout:ws=>{leave(ws);presence(ws,false);}};
+  return {handle,info,members,team,joinTeam,removeRole,invites,requests,sweep:sweepExpired,giftFlowersByName,syncFavors,login:ws=>{info(ws);presence(ws,true);syncFavors(ws);},tick:ws=>{const t=Date.now();sweepExpired(t);if(team(ws)&&t-(ws.socialUpdated||0)>2000){ws.socialUpdated=t;info(ws);}},logout:ws=>{leave(ws);presence(ws,false);}};
 };
 module.exports.FLOWER_FAVOR = FLOWER_FAVOR;

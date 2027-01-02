@@ -361,18 +361,27 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       self(ws);resources(ws);save();
     },
   });
-  function resolveKillBeneficiary(killerWs, dPlace) {
+  function resolveKillBeneficiary(killerWs, dPlace, actor = null) {
     if (!killerWs || !killerWs.isBot) return killerWs;
     const team = social?.team?.(killerWs);
-    if (!team) return null;
-    let firstMatch = null;
-    for (const p of clients) {
-      if (!p.isBot && p.ready && p.role && team.members?.includes(p.role.id) && (p.entity?.place ?? where(p)) === dPlace) {
-        if (p.role.id === team.leader) return p;
-        if (!firstMatch) firstMatch = p;
+    if (team) {
+      let firstMatch = null;
+      for (const p of clients) {
+        if (!p.isBot && p.ready && p.role && team.members?.includes(p.role.id) && (p.entity?.place ?? where(p)) === dPlace) {
+          if (p.role.id === team.leader) return p;
+          if (!firstMatch) firstMatch = p;
+        }
+      }
+      if (firstMatch) return firstMatch;
+    }
+    if (actor?.bountyWarlord && actor.bountyOwnerId) {
+      for (const p of clients) {
+        if (!p.isBot && p.ready && p.role?.id === actor.bountyOwnerId && (p.entity?.place ?? where(p)) === dPlace) {
+          return p;
+        }
       }
     }
-    return firstMatch;
+    return null;
   }
   function killed(d,killer) {
     if(d.respawning)return;d.respawning=true;effects.clear(d.entity);
@@ -385,7 +394,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
         break;
       }
     }
-    const beneficiaryWs = resolveKillBeneficiary(rawKillerWs, dPlace);
+    const beneficiaryWs = resolveKillBeneficiary(rawKillerWs, dPlace, d);
     const creditKillerId = beneficiaryWs ? beneficiaryWs.role.id : killer;
     if (d.exp) {
       if (rawKillerWs && rawKillerWs.isBot) {
@@ -430,6 +439,8 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       }
     }
     if(d.waveTrial&&waveTrial?.killed(d,beneficiaryWs||rawKillerWs))return;
+    const bountyKill=bounty?.onEntityKilled?.(d);
+    if(bountyKill?.handledAsWarlord)return;
     const domKill=domainBosses?.onEntityKilled(d,beneficiaryWs||rawKillerWs);
     if(domKill?.handledAsGuard)return;
     activity.killed(d,creditKillerId);
@@ -549,7 +560,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     onSpend: (ws, cost) => vngEvents?.recordSpend(ws, cost),
     vipMall: enableSystemEvents ? vipMallCatalog : null,
     // Items that open a panel or grant a weapon, tried before the generic buff rules.
-    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item)||jianghuTreasure?.use(ws,item)||treasureHunt?.use(ws,item)||waveTrial?.use(ws,item)||legendaryForge?.use(ws,item)||alchemyFurnace?.use(ws,item)||domainBosses?.use(ws,item),
+    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item)||jianghuTreasure?.use(ws,item)||treasureHunt?.use(ws,item)||waveTrial?.use(ws,item)||legendaryForge?.use(ws,item)||alchemyFurnace?.use(ws,item)||domainBosses?.use(ws,item)||bounty?.use(ws,item),
     // A bow / Động Tiêu (kind 2, position 19) activated from the bag arrives as C261 equip.
     useWeapon:(ws,item)=>weapon.use(ws,item),
     useBuff: (ws,item,def,desc,count,notice) => equipUpgrade?.use(ws,item,count) || jumpAppearanceModule.use(ws,item,count,{notify:notice,save,changed:syncJumpAppearance}) || itemBuffs.use(ws,item,def,desc,count,notice),
@@ -625,6 +636,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
           ]
         : []),
       ...createLegendaryForge.npcMenuRows(npcId),
+      ...createBounty.npcMenuRows(npcId),
       ...npcMenusCatalog.alchemyMenuRows(npcId),
       ...npcMenusCatalog.terrainEncounterRows(npc, npc?.sceneId),
     ],
@@ -873,6 +885,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     onNpcDailyStarter: (ws, t) => jianghuTreasure?.claimDailyStarter(ws, t),
     onNpcClaim: (ws, npcId, func, t) =>
       legendaryForge?.handleNpcClaim(ws, npcId, func) ||
+      bounty?.handleNpcClaim(ws, npcId, func, t) ||
       alchemyFurnace?.handleNpcClaim(ws, npcId, func, t) ||
       terrainEncounter?.handleNpcClaim(ws, npcId, func),
     onChange: ws => { sheet(ws); self(ws); inventory.snapshot(ws); inventory.wallet(ws); },
@@ -1146,6 +1159,17 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   bounty = createBounty({
     send,
     scenes,
+    world,
+    collision,
+    dummies,
+    monsterAI,
+    drops,
+    inventory,
+    social,
+    defsById: itemDefById,
+    mobtalkTable,
+    ensureDummies: ws => dummy(ws),
+    emitBreakthroughVfx,
     transfer,
     save,
     rewardExp: (r, exp, copper) => reward(r, exp, copper),
@@ -1971,7 +1995,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       const map = dummies.get(sceneId);
       if (!map) return false;
       for (const d of map.values()) {
-        if (d.worldEvent && d.hp > 0 && !d.respawning && Math.max(Math.abs(d.x - x), Math.abs(d.y - y)) <= radius) {
+        if ((d.worldEvent || d.bountyWarlord) && d.hp > 0 && !d.respawning && Math.max(Math.abs(d.x - x), Math.abs(d.y - y)) <= radius) {
           return true;
         }
       }
