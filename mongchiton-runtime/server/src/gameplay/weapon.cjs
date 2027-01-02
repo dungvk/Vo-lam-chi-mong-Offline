@@ -40,6 +40,90 @@ const BIA_THAN_KY = 9107, BIA_THAN_KY_GRADE = 3;
 // Ám Khí] kích hoạt Khổng Tước Linh, tăng thuộc tính Cuồng Phong!" (captured item text). The size of
 // "Cuồng Phong" was never captured: LOCAL +10% ám khí damage.
 const UNSEAL_ITEM = 9654, UNSEAL_GRADE = 7, UNSEAL_SCALE = 1.1;
+
+// Thức Tỉnh Thần Khí bậc cao (3 tầng) cho 3 hệ Binh Khí:
+//   - hidden: Khổng Tước Linh (grade >= 7, id 25..28) -> Cuồng Phong Phá Giáp -> Khổng Tước Đoạt Hồn -> Thiên Tuyệt Khổng Tước Linh
+//   - bow:    Hậu Nghệ Thần Cung (id >= 7: Hiên Viên Cung / Hậu Nghệ Thần Cung) -> Xạ Nhật -> Thần Tí -> Hậu Nghệ Thái Dương
+//   - xiao:   Bích Ngọc Linh Tiêu (grade >= 6: Cửu Tiết Tiêu / Bạch Kim Trường Tiêu) -> Bích Ngọc Thanh Âm -> Cửu Tiêu -> Thái Cổ Linh Tiêu
+const AWAKEN_MAX_TIER = 3;
+const AWAKEN_SPECS = Object.freeze({
+  hidden: {
+    key: 'hidden',
+    title: 'Khổng Tước Linh (Ám Khí)',
+    tiers: [
+      { tier: 1, name: 'Thức Tỉnh I · Cuồng Phong Phá Giáp', zhenqi: 15000, needs: [[[9654], 1], [[9107], 1]], atk: 350, def: 0, hp: 2500, crit: 120, procScale: 0.06, rateBonus: 300 },
+      { tier: 2, name: 'Thức Tỉnh II · Khổng Tước Đoạt Hồn', zhenqi: 35000, needs: [[[9654], 2], [[9107], 2]], atk: 750, def: 0, hp: 6000, crit: 260, procScale: 0.14, rateBonus: 600 },
+      { tier: 3, name: 'Thức Tỉnh III · Thiên Tuyệt Khổng Tước Linh', zhenqi: 70000, needs: [[[9654], 3], [[9107], 3]], atk: 1400, def: 0, hp: 12000, crit: 450, procScale: 0.25, rateBonus: 1000 },
+    ],
+  },
+  bow: {
+    key: 'bow',
+    title: 'Hậu Nghệ Thần Cung (Cung Tiễn)',
+    tiers: [
+      { tier: 1, name: 'Thức Tỉnh I · Xạ Nhật Thần Tiễn', zhenqi: 15000, needs: [[[9393], 1], [[9298], 2]], atk: 1500, def: 300, hp: 10000, crit: 200, bowDmgScale: 0.15, conserveChance: 0.05 },
+      { tier: 2, name: 'Thức Tỉnh II · Thần Tí Xuyên Vân', zhenqi: 35000, needs: [[[9393], 2], [[9298], 4]], atk: 3200, def: 700, hp: 22000, crit: 420, bowDmgScale: 0.30, conserveChance: 0.10 },
+      { tier: 3, name: 'Thức Tỉnh III · Hậu Nghệ Thái Dương Cung', zhenqi: 70000, needs: [[[9393], 3], [[9298], 6]], atk: 5800, def: 1300, hp: 42000, crit: 700, bowDmgScale: 0.50, conserveChance: 0.15 },
+    ],
+  },
+  xiao: {
+    key: 'xiao',
+    title: 'Bích Ngọc Linh Tiêu (Ống Tiêu)',
+    tiers: [
+      { tier: 1, name: 'Thức Tỉnh I · Bích Ngọc Thanh Âm', zhenqi: 15000, needs: [[[9142], 5], [[9141], 5]], atk: 1000, def: 600, hp: 8000, crit: 120, counterBonus: 4 },
+      { tier: 2, name: 'Thức Tỉnh II · Cửu Tiêu Phá Chướng', zhenqi: 35000, needs: [[[9142], 10], [[9141], 10]], atk: 2200, def: 1300, hp: 18000, crit: 260, counterBonus: 8 },
+      { tier: 3, name: 'Thức Tỉnh III · Thái Cổ Bích Ngọc Linh Tiêu', zhenqi: 70000, needs: [[[9142], 16], [[9141], 16]], atk: 4000, def: 2400, hp: 35000, crit: 450, counterBonus: 14 },
+    ],
+  },
+});
+
+// Chế tạo Mũi Tên Đặc Chế (Băng / Hỏa / Độc Tiễn) tương ứng 3 dòng tiễn thuật tinh nhuệ trong weapon.json
+const SPECIAL_ARROWS = Object.freeze({
+  bang: {
+    key: 'bang',
+    name: 'Băng Tiễn Đặc Chế (Âm Phong Hàn Băng)',
+    itemId: 31304,
+    baseIds: [31104, 31204, 9298],
+    skillId: 57004,
+    buffId: 5001,
+    extraTargets: 0,
+    coef: 0.58,
+    copper: 10000,
+    zhenqi: 1000,
+    batchQty: 3,
+  },
+  hoa: {
+    key: 'hoa',
+    name: 'Hỏa Tiễn Đặc Chế (Liệt Hỏa Phần Thiên)',
+    itemId: 31305,
+    baseIds: [31105, 31205, 9298],
+    skillId: 57005,
+    buffId: 5005,
+    extraTargets: 2,
+    coef: 0.62,
+    copper: 10000,
+    zhenqi: 1000,
+    batchQty: 3,
+  },
+  doc: {
+    key: 'doc',
+    name: 'Độc Tiễn Đặc Chế (Trầm Thụy Thất Độc)',
+    itemId: 31306,
+    baseIds: [31106, 31206, 9298],
+    skillId: 57006,
+    buffId: 5006,
+    extraTargets: 0,
+    coef: 0.55,
+    copper: 10000,
+    zhenqi: 1000,
+    batchQty: 3,
+  },
+});
+
+const ARROW_ELEMENT_BY_ID = new Map([
+  [31104, 'bang'], [31204, 'bang'], [31304, 'bang'],
+  [31105, 'hoa'],  [31205, 'hoa'],  [31305, 'hoa'],
+  [31106, 'doc'],  [31206, 'doc'],  [31306, 'doc'],
+]);
 // Luck, as the upgrade window draws it: luckBar.set(min(luck, upMaxCnt*5), upMaxCnt*5). INFERRED
 // count-based reading (no capture of the original server): every failed attempt adds 5 luck, so the bar
 // counts failures; no attempt succeeds before upMinCnt failures, the one after upMaxCnt failures (a full
@@ -114,6 +198,10 @@ function init(r) {
   s.hidden.pvpKills ||= 0;
   s.bow ||= { id: 0, use: false, visible: true, lucky: 0, books: [], slots: [] };
   s.xiao ||= { id: 0, progress: 0, luck: 0, use: false, visible: true };
+  s.awakening ||= { hidden: 0, bow: 0, xiao: 0 };
+  for (const k of ['hidden', 'bow', 'xiao']) {
+    s.awakening[k] = Math.max(0, Math.min(AWAKEN_MAX_TIER, s.awakening[k] | 0));
+  }
   for (const part of [s.hidden, s.bow, s.xiao]) part.nextActionAt ??= 0;
   s.hidden.progress ||= 0;
   s.hidden.luck ||= 0;
@@ -323,6 +411,31 @@ function buffSpec(id, damage, sourceId) {
   return spec;
 }
 
+function awakenTier(s, kind) {
+  return Math.max(0, Math.min(AWAKEN_MAX_TIER, s?.awakening?.[kind] | 0));
+}
+
+function awakenSpecOf(kind, tier) {
+  const spec = AWAKEN_SPECS[kind];
+  if (!spec || tier < 1 || tier > AWAKEN_MAX_TIER) return null;
+  return spec.tiers[tier - 1] || null;
+}
+
+function canAwaken(s, kind) {
+  if (kind === 'hidden') {
+    const r = hiddenRow(s);
+    return !!r && r.grade >= UNSEAL_GRADE;
+  }
+  if (kind === 'bow') {
+    return (s.bow?.id || 0) >= 7;
+  }
+  if (kind === 'xiao') {
+    const r = xiaoRow(s);
+    return !!r && r.grade >= 6;
+  }
+  return false;
+}
+
 function bonuses(r) {
   const s = init(r);
   const out = { atk: 0, def: 0, hp: 0, mp: 0, sp: 0, crit: 0, attackSpeed: 0, atkScale: 0, defScale: 0 };
@@ -344,6 +457,20 @@ function bonuses(r) {
     out.mp += xiao.mp;
     out.sp += xiao.sp;
   }
+  for (const kind of ['hidden', 'bow', 'xiao']) {
+    const tier = awakenTier(s, kind);
+    if (tier <= 0) continue;
+    const isActive = kind === 'hidden' ? (s.hidden.use && hiddenRow(s))
+      : kind === 'bow' ? (s.bow.use && bow)
+        : (s.xiao.use && xiao);
+    if (!isActive) continue;
+    const aw = awakenSpecOf(kind, tier);
+    if (!aw) continue;
+    out.atk += aw.atk || 0;
+    out.def += aw.def || 0;
+    out.hp += aw.hp || 0;
+    out.crit += aw.crit || 0;
+  }
   return out;
 }
 
@@ -358,6 +485,7 @@ module.exports = function createWeapon({
   statsOf = () => ({ atk: 0 }),
   random = Math.random,
   now = Date.now,
+  broadcast = () => {},
 }) {
   const notice = (ws, text) => send(ws, 112, (w) => w.u8(1).str(text));
 
@@ -877,10 +1005,14 @@ module.exports = function createWeapon({
       if (!targets.some((v) => v.id === e.id)) targets.push(e);
     }
     if (!targets.length) return null;
-    if (random() * 10000 >= row.tribLv) return null;
+    const hiddenAw = awakenTier(s, 'hidden');
+    const awSpec = hiddenAw > 0 ? awakenSpecOf('hidden', hiddenAw) : null;
+    const trigChance = row.tribLv + (awSpec?.rateBonus || 0);
+    if (random() * 10000 >= trigChance) return null;
     s.hidden.nextFireAt = t + row.coolMs;
     const base = Math.max(0, atk) + (s.hidden.attr ? HIDDEN_ATTR_ATK : 0);
-    const damage = Math.max(1, Math.round(hiddenDamage(base, row.coef) * (s.hidden.unsealed ? UNSEAL_SCALE : 1)));
+    const awMult = awSpec ? (1 + awSpec.procScale) : 1;
+    const damage = Math.max(1, Math.round(hiddenDamage(base, row.coef) * (s.hidden.unsealed ? UNSEAL_SCALE : 1) * awMult));
     const packet = (w) => {
       w.i32(row.id).u32(r.id).u8(targets.length);
       for (const e of targets) w.u32(e.id);
@@ -920,6 +1052,237 @@ module.exports = function createWeapon({
     return true;
   }
 
+  // Thực chiến Cung Tiễn & Mũi Tên Đặc Chế (Băng / Hỏa / Độc Tiễn):
+  // Tích hợp vào đòn đánh trong gameplay.cjs ngay sau anqiProc mà không phá vỡ anqi-combat.test.cjs.
+  function fireBow(ws, { atk = 0, primary = null, others = [] } = {}) {
+    const r = ws.role;
+    const s = init(r);
+    const row = bowRow(s);
+    if (!row || !s.bow.use || !levelOk(ws, 'bow')) return null;
+    const t = now();
+    if (t < (s.bow.nextFireAt || 0)) return null;
+    const activeSlot = s.bow.slots.find((sl) => sl.item > 0 && sl.count > 0 && ARROWS.has(sl.item));
+    if (!activeSlot) return null;
+    const arrow = ARROWS.get(activeSlot.item);
+    const dist = (e) => Math.max(Math.abs(e.x - r.x), Math.abs(e.y - r.y));
+    const reach = (e) => !!e && e.hp > 0 && !e.respawning && dist(e) <= 10;
+    const elemKey = ARROW_ELEMENT_BY_ID.get(arrow.id) || '';
+    const elemSpec = elemKey ? SPECIAL_ARROWS[elemKey] : null;
+    const extraCount = elemSpec ? elemSpec.extraTargets : (arrow.skill === 57001 ? 2 : arrow.skill === 57002 ? 2 : 0);
+    const targets = reach(primary) ? [primary] : [];
+    for (const e of others.filter(reach).sort((a, b) => dist(a) - dist(b))) {
+      if (targets.length >= 1 + extraCount) break;
+      if (!targets.some((v) => v.id === e.id)) targets.push(e);
+    }
+    if (!targets.length) return null;
+
+    const bowAw = awakenTier(s, 'bow');
+    const awSpec = bowAw > 0 ? awakenSpecOf('bow', bowAw) : null;
+    const gradeRate = arrow.grade >= 3 ? 0.42 : arrow.grade === 2 ? 0.28 : 0.18;
+    const bookLearned = s.bow.books.includes(arrow.skill);
+    const trigChance = Math.min(0.85, gradeRate + (bookLearned ? 0.1 : 0) + bowAw * 0.05);
+    if (random() >= trigChance) return null;
+
+    s.bow.nextFireAt = t + 2500;
+    const conserved = awSpec?.conserveChance && random() < awSpec.conserveChance;
+    if (!conserved) {
+      activeSlot.count = Math.max(0, activeSlot.count - 1);
+      if (activeSlot.count === 0) activeSlot.item = 0;
+    }
+
+    const baseCoef = elemSpec ? elemSpec.coef : (arrow.grade >= 3 ? 0.5 : arrow.grade === 2 ? 0.38 : 0.28);
+    const skillBonus = bookLearned ? 1.25 : 1.0;
+    const awMult = awSpec ? (1 + awSpec.bowDmgScale) : 1.0;
+    const damage = Math.max(1, Math.round((Math.max(0, atk) + row.atk) * baseCoef * skillBonus * awMult));
+    const skill = arrow.skill || 57001;
+    bowFire(ws, { kind: 3, skill, target: targets[0].id });
+
+    const buffs = [];
+    if (elemSpec?.buffId) {
+      const b = buffSpec(elemSpec.buffId, damage, r.id);
+      if (b) buffs.push(b);
+    }
+    bowState(ws);
+    save();
+    return {
+      row,
+      arrow,
+      element: elemKey || 'normal',
+      skill,
+      damage,
+      targets,
+      buffs,
+      conserved: !!conserved,
+    };
+  }
+
+  // Tính tỷ lệ kháng tiễn thuật từ Ống Tiêu (percentCounter + Bích Ngọc Linh Tiêu Thức Tỉnh) & Bí Kíp Cung Hậu Nghệ (57007)
+  function counterArrowRate(defenderRole) {
+    if (!defenderRole) return 0;
+    const ds = init(defenderRole);
+    let pct = 0;
+    const xiao = xiaoRow(ds);
+    if (ds.xiao.use && xiao && xiao.percentCounter > 0) {
+      pct += xiao.percentCounter;
+    }
+    const xiaoAw = awakenTier(ds, 'xiao');
+    if (ds.xiao.use && xiaoAw > 0) {
+      pct += awakenSpecOf('xiao', xiaoAw)?.counterBonus || 0;
+    }
+    if (ds.bow?.books?.includes(57007)) pct += 18;
+    return Math.max(0, Math.min(0.65, pct / 100));
+  }
+
+  // Thức Tỉnh Thần Khí bậc cao (Khổng Tước Linh / Hậu Nghệ Thần Cung / Bích Ngọc Linh Tiêu)
+  function awaken(ws, kindInput) {
+    const r = ws.role;
+    const s = init(r);
+    const kNorm = String(kindInput || '').toLowerCase();
+    const kind = ['amkhi', 'hidden', 'anqi', 'khongtuoc'].includes(kNorm)
+      ? 'hidden'
+      : ['cung', 'bow', 'haunghe', 'cungtien'].includes(kNorm)
+        ? 'bow'
+        : ['tieu', 'xiao', 'ongtieu', 'bichngoc'].includes(kNorm)
+          ? 'xiao'
+          : '';
+    if (!kind) {
+      return { ok: false, message: 'Chọn nhánh Thức Tỉnh: /binhkhi thuctinh <amkhi|cung|tieu>.' };
+    }
+    if (!canAwaken(s, kind)) {
+      const reqText = kind === 'hidden'
+        ? 'Cần Ám Khí đạt cấp 7 (Khổng Tước Linh, tầng 25–28) mới có thể Thức Tỉnh!'
+        : kind === 'bow'
+          ? 'Cần Cung Tiễn đạt bậc 7+ (Hiên Viên Cung hoặc Hậu Nghệ Thần Cung) mới có thể Thức Tỉnh!'
+          : 'Cần Ống Tiêu đạt bậc 6+ (Cửu Tiết Tiêu hoặc Bạch Kim Trường Tiêu / Bích Ngọc Linh Tiêu) mới có thể Thức Tỉnh!';
+      return { ok: false, message: reqText };
+    }
+    const curTier = awakenTier(s, kind);
+    if (curTier >= AWAKEN_MAX_TIER) {
+      return { ok: false, message: `【${AWAKEN_SPECS[kind].title}】 đã đạt Thức Tỉnh Đỉnh Phong Tầng ${AWAKEN_MAX_TIER}!` };
+    }
+    const nextSpec = awakenSpecOf(kind, curTier + 1);
+    const err = pay(r, 0, nextSpec.zhenqi, nextSpec.needs);
+    if (err) return { ok: false, message: err.text };
+
+    s.awakening[kind] = curTier + 1;
+    if (kind === 'hidden') {
+      s.hidden.unsealed = true;
+      s.hidden.attr = true;
+      s.hidden.use = true;
+    } else if (kind === 'bow') {
+      s.bow.use = true;
+    } else if (kind === 'xiao') {
+      s.xiao.use = true;
+    }
+    changed(ws);
+    state(ws);
+    const msg = `✨ Thức Tỉnh thành công 【${AWAKEN_SPECS[kind].title}】 lên ${nextSpec.name} (+${nextSpec.atk} Công, +${nextSpec.hp} Sinh Lực, +${nextSpec.crit} Bạo Kích)!`;
+    notice(ws, msg);
+    if (curTier + 1 === AWAKEN_MAX_TIER) {
+      broadcast(`【Thần Khí Thức Tỉnh】Đại hiệp [${r.name}] đã thức tỉnh đỉnh phong 【${AWAKEN_SPECS[kind].title} — ${nextSpec.name}】, hào quang chấn động giang hồ!`);
+    }
+    return { ok: true, kind, tier: curTier + 1, spec: nextSpec, message: msg };
+  }
+
+  // Chế tạo Mũi Tên Đặc Chế (Băng / Hỏa / Độc Tiễn) và đồng bộ S240/S794
+  function craftSpecialArrow(ws, elementInput, batchInput = 1) {
+    const r = ws.role;
+    const s = init(r);
+    const raw = String(elementInput || '').toLowerCase();
+    const elemKey = ['bang', 'ice', 'amphong', 'hanbang'].includes(raw)
+      ? 'bang'
+      : ['hoa', 'fire', 'liethoa'].includes(raw)
+        ? 'hoa'
+        : ['doc', 'poison', 'trammthuy', 'thatdoc'].includes(raw)
+          ? 'doc'
+          : '';
+    const spec = elemKey ? SPECIAL_ARROWS[elemKey] : null;
+    if (!spec) {
+      return { ok: false, message: 'Cú pháp: /binhkhi cheten <bang|hoa|doc> [số_lần] (chế tạo Băng / Hỏa / Độc Tiễn cấp Vàng).' };
+    }
+    const batch = Math.max(1, Math.min(50, Math.floor(Number(batchInput) || 1)));
+    const totalCopper = spec.copper * batch;
+    const totalZhenqi = spec.zhenqi * batch;
+
+    // Cho phép dùng mũi tên Thường cùng hệ (3 mũi), mũi tên Bạc (1 mũi), hoặc Nguyên liệu cao cấp 9298 (2 viên) + 1 Long Thú Cân (1227) mỗi lượt
+    let paidFrom = '';
+    const baseCommonId = spec.baseIds[0];
+    const baseSilverId = spec.baseIds[1];
+    let needs = [];
+    if (bagCount(r, baseCommonId) >= 3 * batch) {
+      needs = [[[baseCommonId], 3 * batch], [[1227], batch]];
+      paidFrom = `${3 * batch} ${itemName(baseCommonId)}`;
+    } else if (bagCount(r, baseSilverId) >= batch) {
+      needs = [[[baseSilverId], batch], [[1227], batch]];
+      paidFrom = `${batch} ${itemName(baseSilverId)}`;
+    } else {
+      needs = [[[9298], 2 * batch], [[1227], batch]];
+      paidFrom = `${2 * batch} ${itemName(9298)}`;
+    }
+
+    const short = shortOf(r, totalCopper, totalZhenqi, needs);
+    if (short) return { ok: false, message: short.text };
+
+    const grantCount = spec.batchQty * batch;
+    if (inventory && !inventory.grant(r, spec.itemId, grantCount)) {
+      return { ok: false, message: BOW_NOTICE.bagFull };
+    }
+    pay(r, totalCopper, totalZhenqi, needs);
+    inventory?.held?.(ws, [{ id: spec.itemId }]);
+    changed(ws);
+    bowState(ws);
+    const msg = `🏹 Chế tạo thành công ×${grantCount} 【${spec.name}】 (từ ${paidFrom} + ${batch} Long Thú Cân + ${totalZhenqi.toLocaleString('vi-VN')} Chân Khí)! Dùng /binhkhi napten ${elemKey} để lắp vào bao tiễn.`;
+    notice(ws, msg);
+    return { ok: true, element: elemKey, itemId: spec.itemId, count: grantCount, message: msg };
+  }
+
+  // Lắp nhanh Mũi Tên Đặc Chế vào ô bao tiễn Cung
+  function equipSpecialArrow(ws, elementInput, preferredSlot = 0) {
+    const r = ws.role;
+    const s = init(r);
+    if (!bowRow(s)) return { ok: false, message: BOW_NOTICE.none };
+    const raw = String(elementInput || '').toLowerCase();
+    const elemKey = ['bang', 'ice', 'amphong'].includes(raw)
+      ? 'bang'
+      : ['hoa', 'fire', 'liethoa'].includes(raw)
+        ? 'hoa'
+        : ['doc', 'poison', 'thatdoc'].includes(raw)
+          ? 'doc'
+          : '';
+    const spec = elemKey ? SPECIAL_ARROWS[elemKey] : null;
+    if (!spec) return { ok: false, message: 'Chọn loại tiễn: /binhkhi napten <bang|hoa|doc>.' };
+
+    const count = bagCount(r, spec.itemId);
+    if (count < 1) {
+      return { ok: false, message: `Trong túi chưa có ${itemName(spec.itemId)}. Hãy dùng /binhkhi cheten ${elemKey} trước!` };
+    }
+    // Nếu loại tiễn này đã lắp ở một ô khác, cộng dồn thêm vào ô đó thay vì trùng slot
+    const existing = s.bow.slots.find((sl) => sl.item === spec.itemId && sl.count > 0);
+    if (existing) {
+      pay(r, 0, 0, [[[spec.itemId], count]]);
+      existing.count += count;
+    } else {
+      let target = preferredSlot === 1 || preferredSlot === 2
+        ? s.bow.slots[preferredSlot - 1]
+        : (s.bow.slots.find((sl) => sl.count === 0) || s.bow.slots[0]);
+      if (target.count > 0 && target.item > 0) {
+        if (inventory && !inventory.grant(r, target.item, target.count)) {
+          return { ok: false, message: BOW_NOTICE.bagFull };
+        }
+      }
+      pay(r, 0, 0, [[[spec.itemId], count]]);
+      target.item = spec.itemId;
+      target.count = count;
+    }
+    s.bow.use = true;
+    s.bow.visible = true;
+    bowState(ws);
+    changed(ws);
+    const msg = `🎯 Đã lắp ×${count} 【${spec.name}】 vào bao tiễn và kích hoạt Cung Tiễn!`;
+    notice(ws, msg);
+    return { ok: true, itemId: spec.itemId, added: count, slots: s.bow.slots, message: msg };
+  }
+
   // Quest 508 / 509 handed in (tasks.cjs onComplete): the first ám khí / bow. The original's only
   // message for it is notice [70] "[$0] đã tu luyện ám khí thành công, sử dụng được [$1]".
   function questDone(ws, taskId) {
@@ -953,6 +1316,11 @@ module.exports = function createWeapon({
     init,
     bonuses,
     fire,
+    fireBow,
+    counterArrowRate,
+    awaken,
+    craftSpecialArrow,
+    equipSpecialArrow,
     counted,
     bowFire,
     grant: grantPart,
@@ -1016,3 +1384,61 @@ module.exports.hidden = Object.freeze({
   needsUpgrade: hiddenNeedsUpgrade, LUCK_STEP: HIDDEN_LUCK_STEP, NOTICE: HIDDEN_NOTICE, TOO_LOW: HIDDEN_TOO_LOW,
   BUFF_RULES: HIDDEN_BUFF_RULES, buffSpec,
 });
+module.exports.AWAKEN_MAX_TIER = AWAKEN_MAX_TIER;
+module.exports.AWAKEN_SPECS = AWAKEN_SPECS;
+module.exports.SPECIAL_ARROWS = SPECIAL_ARROWS;
+module.exports.awakenTier = awakenTier;
+module.exports.canAwaken = canAwaken;
+
+// Rớt Bí Kíp Tiễn Thuật (57001..57007), Đá Mở Khóa Ám Khí (9654), Long Thú Cân Thần (9393),
+// Thăng Đoạn Thạch (9142) & Mũi Tên Đặc Chế từ BOSS cấp cao / Tinh Anh bản đồ mới Lv 60–500.
+function rollWeaponMasterDrops(role, monster, sceneId = 0, rand = Math.random) {
+  const lv = Number(monster?.level) || 1;
+  const isBoss = !!(monster?.isBoss || monster?.boss || (monster?.maxHp || 0) >= 500_000);
+  if (lv < 60 && !isBoss) return [];
+  const out = [];
+  if (isBoss && lv >= 60) {
+    const bossChance = lv >= 200 ? 0.68 : 0.45;
+    if (rand() < bossChance) {
+      const pool = [
+        { id: 9654, count: [1, 2], quality: 4, rare: true, category: 'material' },
+        { id: 9393, count: [1, 1], quality: 4, rare: true, category: 'material' },
+        { id: 9142, count: [2, 5], quality: 3, rare: false, category: 'material' },
+        { id: 57001, count: [1, 1], quality: 3, rare: true, category: 'other' },
+        { id: 57002, count: [1, 1], quality: 3, rare: true, category: 'other' },
+        { id: 57003, count: [1, 1], quality: 3, rare: true, category: 'other' },
+        { id: 57004, count: [1, 1], quality: 4, rare: true, category: 'other' },
+        { id: 57005, count: [1, 1], quality: 4, rare: true, category: 'other' },
+        { id: 57006, count: [1, 1], quality: 4, rare: true, category: 'other' },
+        ...(lv >= 120 ? [{ id: 57007, count: [1, 1], quality: 4, rare: true, category: 'other' }] : []),
+        { id: 31304, count: [3, 6], quality: 3, rare: false, category: 'material' },
+        { id: 31305, count: [3, 6], quality: 3, rare: false, category: 'material' },
+        { id: 31306, count: [3, 6], quality: 3, rare: false, category: 'material' },
+      ];
+      const pick = pool[Math.floor(rand() * pool.length) % pool.length];
+      const [lo, hi] = pick.count;
+      out.push({
+        itemId: pick.id,
+        count: lo + Math.floor(rand() * (hi - lo + 1)),
+        quality: pick.quality,
+        rare: pick.rare,
+        category: pick.category,
+      });
+    }
+  } else if (lv >= 100 && (sceneId >= 20301 || rand() < 0.04)) {
+    const chance = sceneId >= 20301 ? 0.045 : 0.025;
+    if (rand() < chance) {
+      const matPool = [9105, 9141, 9142, 31204, 31205, 31206];
+      const itemId = matPool[Math.floor(rand() * matPool.length) % matPool.length];
+      out.push({
+        itemId,
+        count: itemId >= 31204 ? 2 : 1,
+        quality: 2,
+        rare: false,
+        category: 'material',
+      });
+    }
+  }
+  return out;
+}
+module.exports.rollWeaponMasterDrops = rollWeaponMasterDrops;

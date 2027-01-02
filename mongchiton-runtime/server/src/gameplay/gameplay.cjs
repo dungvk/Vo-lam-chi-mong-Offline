@@ -180,7 +180,8 @@ function statsStamp(r, nowMs) {
   }
   const wp = r.weapon;
   if (wp) {
-    h = (h * 31 + (wp.hidden?.id | 0) + (wp.hidden?.attr ? 101 : 0) + (wp.bow?.id | 0) * 7 + (wp.bow?.use ? 3 : 0) + ((wp.flute?.id || wp.xiao?.id) | 0) * 13 + ((wp.flute?.use || wp.xiao?.use) ? 5 : 0)) | 0;
+    const aw = wp.awakening;
+    h = (h * 31 + (wp.hidden?.id | 0) + (wp.hidden?.attr ? 101 : 0) + (wp.hidden?.unsealed ? 137 : 0) + (wp.bow?.id | 0) * 7 + (wp.bow?.use ? 3 : 0) + ((wp.flute?.id || wp.xiao?.id) | 0) * 13 + ((wp.flute?.use || wp.xiao?.use) ? 5 : 0) + ((aw?.hidden | 0) * 17 + (aw?.bow | 0) * 19 + (aw?.xiao | 0) * 23) * 41) | 0;
   }
   h = (h * 31 + (r.dugu?.grade | 0) * 41 + (r.dck?.grade | 0) * 43 + (r.training?.dichCanKinhStance | 0) * 47 + (r.gl18?.grade | 0) * 53 + (r.tuteng?.slots?.length | 0) * 59) | 0;
   if (r.dugu?.hiddenPoints) {
@@ -576,6 +577,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       ...createJianghuTreasure.rollMonsterDrops(ws.role,d,sceneId,rand),
       ...extraMapsCatalog.rollSecretRealmDrops(ws.role,d,sceneId,rand),
       ...createInstances.rollMonsterDrops(ws.role,d,sceneId,rand),
+      ...createWeapon.rollWeaponMasterDrops(ws.role,d,sceneId,rand),
     ],
   });
   // Systems read out of the original client; each one's protocol and provenance is in docs/PROTOCOL-*.md.
@@ -585,6 +587,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   // also re-broadcasts the look, the way equipping gear does.
   const refreshWeaponLook = ws => { refreshAll(ws); if(ws.entity)for(const peer of world.observers(ws.entity))send(peer,116,w=>{w.u32(ws.role.id);appearanceModule.write(w,ws.role)}); };
   const weapon = createWeapon({send,save,inventory,world,roleById,statsOf:r=>stats(r),onChange:refreshWeaponLook,
+    broadcast: text => systemEvents?.broadcast?.(text),
     random:()=>runtime.random()}); // the same roll source as every other combat proc
   // Ám khí rides every attack its owner lands (weapon.fire): S792, then one S109 + S110 per target
   // with the row's skill id (2001-2028), its status effects, and the kill counters of achievements
@@ -594,21 +597,47 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     const monsters=[...(dummies.get(where(ws))?.values()||[])].filter(a=>a.cfgId&&![2456,2457].includes(a.cfgId)&&!a.respawning&&visible(a));
     const main=primary?.player?pvp.victim(ws,primary.id):primary;
     const shot=weapon.fire(ws,{atk:stats(r).atk,primary:main&&visible(main)?main:null,others:[...monsters,...pvp.candidates(ws)]});
-    if(!shot)return;
-    for(const t of shot.targets){
-      if(t.player){
-        if(!pvp.hit(ws,t.player,shot.damage,shot.skill,{pure:true}))continue;
-        if(currentHp(t.player.role)===0)weapon.counted(ws,'pvp');
+    if(shot){
+      for(const t of shot.targets){
+        if(t.player){
+          if(!pvp.hit(ws,t.player,shot.damage,shot.skill,{pure:true}))continue;
+          if(currentHp(t.player.role)===0)weapon.counted(ws,'pvp');
+          else for(const b of shot.buffs)effects.apply(t.entity,b);
+          continue;
+        }
+        if(t.hp<=0||t.respawning)continue;
+        monsterAI.engage(t,ws);
+        const n=Math.min(t.hp,shot.damage);t.hp-=n;
+        broadcast(t,109,w=>writeAttack(w,{attacker:r.id,target:t.id,skill:shot.skill,dmg:n,hp:t.hp}));
+        broadcast(t,110,w=>w.u32(t.id).i32(t.hp).i32(t.maxHp||DUMMY_MAX_HP));
+        if(t.hp===0){if(t.cfgId)weapon.counted(ws,'kill');killed(t,r.id);}
         else for(const b of shot.buffs)effects.apply(t.entity,b);
+      }
+    }
+    const bowShot=weapon.fireBow(ws,{atk:stats(r).atk,primary:main&&visible(main)?main:null,others:[...monsters,...pvp.candidates(ws)]});
+    if(!bowShot)return;
+    for(const t of bowShot.targets){
+      if(t.player){
+        const res=weapon.counterArrowRate(t.player.role);
+        if(res>0&&runtime.random()<res)continue;
+        const dmg=Math.max(1,Math.round(bowShot.damage*(1-res*0.5)));
+        if(!pvp.hit(ws,t.player,dmg,bowShot.skill))continue;
+        if(currentHp(t.player.role)>0){
+          for(const b of bowShot.buffs)effects.apply(t.entity,b);
+          if(bowShot.element==='doc')runtime.poison(r,t.entity);
+        }
         continue;
       }
       if(t.hp<=0||t.respawning)continue;
       monsterAI.engage(t,ws);
-      const n=Math.min(t.hp,shot.damage);t.hp-=n;
-      broadcast(t,109,w=>writeAttack(w,{attacker:r.id,target:t.id,skill:shot.skill,dmg:n,hp:t.hp}));
+      const n=Math.min(t.hp,bowShot.damage);t.hp-=n;
+      broadcast(t,109,w=>writeAttack(w,{attacker:r.id,target:t.id,skill:bowShot.skill,dmg:n,hp:t.hp}));
       broadcast(t,110,w=>w.u32(t.id).i32(t.hp).i32(t.maxHp||DUMMY_MAX_HP));
-      if(t.hp===0){if(t.cfgId)weapon.counted(ws,'kill');killed(t,r.id);}
-      else for(const b of shot.buffs)effects.apply(t.entity,b);
+      if(t.hp===0)killed(t,r.id);
+      else{
+        for(const b of bowShot.buffs)effects.apply(t.entity,b);
+        if(bowShot.element==='doc')runtime.poison(r,t.entity);
+      }
     }
   }
   const dugu = createDugu({send,save,onChange:refreshAll,onZhenqi:ws=>meridian.qi(ws)});
