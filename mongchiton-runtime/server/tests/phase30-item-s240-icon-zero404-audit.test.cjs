@@ -21,6 +21,7 @@ const createVngEvents = require('../src/gameplay/vng-events.cjs');
 const sectBalance = require('../src/combat/sect-balance.cjs');
 const extraMaps = require('../src/gameplay/extra-maps.cjs');
 const jianghuTreasure = require('../src/gameplay/jianghu-treasure.cjs');
+const legendaryForge = require('../src/gameplay/legendary-forge.cjs');
 const resenc = require('../src/assets/resenc.cjs');
 const { createVirtualMapAssets, resAssetFileName } = require('../src/world/virtual-map-assets.cjs');
 
@@ -118,6 +119,15 @@ function collectAuditedItemIds() {
   }
 
   for (const it of jianghuTreasure.ITEMS) addId('jianghu-treasure.cjs', it.id);
+  for (const it of legendaryForge.ITEMS) addId('legendary-forge.cjs', it.id);
+  for (const mLv of [180, 280, 360, 460]) {
+    for (const sceneId of [20315, 20327, 20328]) {
+      for (const seed of [0.01, 0.25, 0.5]) {
+        const drops = legendaryForge.rollMonsterDrops({ party: 1, level: mLv }, { level: mLv, isBoss: true, maxHp: 6_000_000 }, sceneId, () => seed);
+        for (const dr of drops) addId('legendary-forge:drops', dr.itemId);
+      }
+    }
+  }
 
   // Lv 220–500 Divine Weapons & sect gear drop tables (sect-balance.cjs)
   for (const s of Object.values(sectBalance.SECT_BALANCE)) {

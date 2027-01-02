@@ -58,13 +58,15 @@ function rollMonsterDrops(_role, monster, _sceneId = 0, random = Math.random) {
   if (tier === 1) {
     if (boss) {
       out.push({ itemId: 912101, count: 1 + Math.floor(random() * 2), quality: 4, rare: true, category: 'material' });
+      out.push({ itemId: 912401, count: 1, quality: 5, rare: true, category: 'material' });
       out.push({ itemId: 9105, count: 2 + Math.floor(random() * 3), quality: 3, rare: false, category: 'material' });
       out.push({ itemId: random() < 0.5 ? 6601 : 6701, count: 1, quality: 4, rare: true, category: 'material' });
     } else if (random() < 0.24) {
       const pick = random();
-      if (pick < 0.42) out.push({ itemId: 9105, count: 1 + Math.floor(random() * 2), quality: 3, rare: false, category: 'material' });
-      else if (pick < 0.72) out.push({ itemId: 912101, count: 1, quality: 4, rare: true, category: 'material' });
-      else if (pick < 0.88) out.push({ itemId: 9141, count: 1, quality: 3, rare: false, category: 'material' });
+      if (pick < 0.38) out.push({ itemId: 9105, count: 1 + Math.floor(random() * 2), quality: 3, rare: false, category: 'material' });
+      else if (pick < 0.66) out.push({ itemId: 912101, count: 1, quality: 4, rare: true, category: 'material' });
+      else if (pick < 0.78) out.push({ itemId: 912401, count: 1, quality: 5, rare: true, category: 'material' });
+      else if (pick < 0.90) out.push({ itemId: 9141, count: 1, quality: 3, rare: false, category: 'material' });
       else out.push({ itemId: 6601, count: 1, quality: 4, rare: true, category: 'material' });
     }
     return out;
@@ -73,16 +75,24 @@ function rollMonsterDrops(_role, monster, _sceneId = 0, random = Math.random) {
   // Tier 2: Hồng Hoang (Lv 220–500)
   if (boss) {
     out.push({ itemId: 912101, count: 2 + Math.floor(random() * 3), quality: 5, rare: true, category: 'material' });
+    out.push({ itemId: 912401, count: 2 + Math.floor(random() * 2), quality: 5, rare: true, category: 'material' });
     out.push({ itemId: 9105, count: 4 + Math.floor(random() * 4), quality: 4, rare: true, category: 'material' });
     out.push({ itemId: random() < 0.45 ? 6801 : (random() < 0.5 ? 6701 : 6704), count: 1, quality: 5, rare: true, category: 'material' });
+    if (random() < 0.45) {
+      out.push({ itemId: 912402, count: 1, quality: 5, rare: true, category: 'material' });
+    }
+    if (random() < 0.35) {
+      out.push({ itemId: 912403, count: 1, quality: 6, rare: true, category: 'material' });
+    }
     if (random() < 0.5) {
       out.push({ itemId: 9654, count: 1, quality: 5, rare: true, category: 'material' });
     }
   } else if (random() < 0.30) {
     const pick = random();
-    if (pick < 0.36) out.push({ itemId: 912101, count: 1 + Math.floor(random() * 2), quality: 4, rare: true, category: 'material' });
-    else if (pick < 0.66) out.push({ itemId: 9105, count: 2 + Math.floor(random() * 2), quality: 3, rare: false, category: 'material' });
-    else if (pick < 0.84) out.push({ itemId: random() < 0.5 ? 9107 : 9298, count: 1, quality: 4, rare: true, category: 'material' });
+    if (pick < 0.32) out.push({ itemId: 912101, count: 1 + Math.floor(random() * 2), quality: 4, rare: true, category: 'material' });
+    else if (pick < 0.46) out.push({ itemId: 912401, count: 1, quality: 5, rare: true, category: 'material' });
+    else if (pick < 0.72) out.push({ itemId: 9105, count: 2 + Math.floor(random() * 2), quality: 3, rare: false, category: 'material' });
+    else if (pick < 0.86) out.push({ itemId: random() < 0.5 ? 9107 : 9298, count: 1, quality: 4, rare: true, category: 'material' });
     else out.push({ itemId: random() < 0.35 ? 6801 : 6701, count: 1, quality: 5, rare: true, category: 'material' });
   }
   return out;
@@ -671,6 +681,7 @@ function createInstances({ send, clients, save, world, scenes, collision, team =
     if (tierLevel <= 0 || run.def.floors.length <= 1) return;
     if ((f.index + 1) % 5 !== 0 || f.index >= run.def.floors.length - 1) return;
     const shardCount = tierLevel === 2 ? 2 : 1;
+    const soulCount = tierLevel === 2 ? 2 : 1;
     const stoneCount = tierLevel === 2 ? 3 : 2;
     const zhenqiAdd = tierLevel === 2 ? 6000 : 2500;
     for (const ws of onFloor(run, f.index)) {
@@ -679,12 +690,12 @@ function createInstances({ send, clients, save, world, scenes, collision, team =
       r.zhenqi.now = Math.min(r.zhenqi.max || 1_000_000, (r.zhenqi.now || 0) + zhenqiAdd);
       deliverRewardItems(
         ws,
-        [{ id: 912101, count: shardCount }, { id: 9105, count: stoneCount }],
+        [{ id: 912101, count: shardCount }, { id: 912401, count: soulCount }, { id: 9105, count: stoneCount }],
         `Thưởng Vượt Tầng ${f.index + 1} · ${run.def.name} (${run.tier.name})`,
         `Phần thưởng mốc tầng ${f.index + 1} phó bản ${run.def.name} độ khó ${run.tier.name}.`,
       );
       syncRole(ws);
-      notice(ws, `🏆 【Mốc Tầng ${f.index + 1}/${run.def.floors.length} · ${run.tier.name}】Thưởng nóng: Mảnh Thần Thiết ×${shardCount}, Đá Ám Khí ×${stoneCount}, +${zhenqiAdd.toLocaleString('vi-VN')} Chân Khí!`);
+      notice(ws, `🏆 【Mốc Tầng ${f.index + 1}/${run.def.floors.length} · ${run.tier.name}】Thưởng nóng: Mảnh Thần Thiết ×${shardCount}, Tinh Hồn Thần Binh ×${soulCount}, Đá Ám Khí ×${stoneCount}, +${zhenqiAdd.toLocaleString('vi-VN')} Chân Khí!`);
     }
     save();
   }
@@ -722,8 +733,11 @@ function createInstances({ send, clients, save, world, scenes, collision, team =
           id: rw.id,
           count: Math.max(1, Math.round((rw.count || 1) * mult)),
         }));
+        if (tierLevel >= 1 && isMulti) {
+          items.push({ id: 912401, count: tierLevel === 2 ? 3 : 1 });
+        }
         if (tierLevel === 2 && isMulti) {
-          items.push({ id: 6801, count: 1 }, { id: 9654, count: 1 });
+          items.push({ id: 912402, count: 1 }, { id: 912403, count: 1 }, { id: 6801, count: 1 }, { id: 9654, count: 1 });
         }
         const deliv = deliverRewardItems(
           ws,

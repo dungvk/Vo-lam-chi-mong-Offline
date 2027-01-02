@@ -10,6 +10,7 @@
 const rules = require('../../data/party-change.json');
 const skills = require('../../data/skills.json');
 const { itemDefinitions } = require('./inventory.cjs');
+const { computeHiddenWithSoul } = require('./legendary-forge.cjs');
 
 const C_CHANGE = 0xbcd;       // 3021
 const C_EQUIP_INFO = 0xbcf;   // 3023
@@ -95,7 +96,7 @@ function resolveCrossPartyEquip(itemId, targetParty) {
 function syncConvertedHidden(it, dst) {
   if (dst?.quality > (it.quality || 0)) it.quality = dst.quality;
   if (Array.isArray(dst?.presetHidden) && dst.presetHidden.length) {
-    it.hidden = dst.presetHidden.map((h) => ({ type: h.type | 0, val: h.val | 0, on: h.on !== false }));
+    it.hidden = computeHiddenWithSoul(dst, it.forgeSoul || 0);
   }
 }
 

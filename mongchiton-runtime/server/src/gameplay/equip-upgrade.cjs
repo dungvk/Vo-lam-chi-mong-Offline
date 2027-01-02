@@ -13,6 +13,7 @@
 //   • Ghép Hộp Kinh Nghiệm Loại 1–5 (C2202/C2204 → S2213/S2214) & mở Hộp Kinh Nghiệm (2035..2039)
 //   • Thẻ Thuộc Tính Cực Đại (1228 → S2210, C2205/C2206 → S2215/S722 op 24)
 const cfg = require("../../data/equip-upgrade.json");
+const legendaryForge = require("./legendary-forge.cjs");
 const defsList = require("./inventory.cjs").itemDefinitions;
 const defsById = new Map(defsList.map((d) => [d.id, d]));
 
@@ -140,11 +141,20 @@ const MATERIAL_MERGE_OVERRIDES = {
   2002: { reward: 2003, need: 3 },
   1002: { reward: 1003, need: 3 },
   1013: { reward: 9249, need: 3 },
+  // 5 × Mảnh Thần Thiết (912101) -> 1 × Thần Thiết Tinh Luyện (912402), 100% thành công
+  912101: { reward: 912402, need: 5, rate: 100, price: 2000 },
 };
 function materialMergeRecipe(itemId) {
   const d = defsById.get(itemId);
   if (!d) return null;
   const mm = cfg.materialMerge;
+  // Explicit material merge overrides (e.g. 912101 Mảnh Thần Thiết -> 912402 Thần Thiết Tinh Luyện, 2001/2002, 1013)
+  if (MATERIAL_MERGE_OVERRIDES[itemId]) {
+    const ov = MATERIAL_MERGE_OVERRIDES[itemId];
+    if (defsById.has(ov.reward)) {
+      return { op: OP_MERGE_BOOK, reward: ov.reward, need: ov.need, price: ov.price ?? (mm.bookZhenqi || 500), rate: ov.rate ?? (mm.bookRate || 85) };
+    }
+  }
   // Arrows (kind 28): 31101..31106 -> 31201..31206 -> 31301..31306
   if (d.kind === 28) {
     const next = defsById.get(itemId + 100);
@@ -153,12 +163,6 @@ function materialMergeRecipe(itemId) {
   }
   // Skill book fragments & materials (kind 9): e.g. 52101 Mảnh Hấp Tinh Đại Pháp -> 52001 Hấp Tinh Đại Pháp
   if (d.kind === 9) {
-    if (MATERIAL_MERGE_OVERRIDES[itemId]) {
-      const ov = MATERIAL_MERGE_OVERRIDES[itemId];
-      if (defsById.has(ov.reward)) {
-        return { op: OP_MERGE_BOOK, reward: ov.reward, need: ov.need, price: mm.bookZhenqi || 500, rate: mm.bookRate || 85 };
-      }
-    }
     if (itemId >= 52100 && itemId < 55000 && defsById.has(itemId - 100)) {
       return { op: OP_MERGE_BOOK, reward: itemId - 100, need: mm.bookNeed || 5, price: mm.bookZhenqi || 800, rate: mm.bookRate || 85 };
     }
@@ -275,7 +279,7 @@ function setGems(it, gems) {
 }
 
 module.exports = function createEquipUpgrade({
-  send, save, inventory, self, sheet, resources, onZhenqi, rewardExp, random = Math.random,
+  send, save, inventory, self, sheet, resources, onZhenqi, onLook, invalidateRoleCache, rewardExp, random = Math.random,
 }) {
   const notice = (ws, s) => send(ws, 112, (w) => w.u8(1).str(s));
   const bag = (r) => r.inventory?.slots || [];
@@ -301,7 +305,15 @@ module.exports = function createEquipUpgrade({
     r.inventory.slots = bag(r).filter((it) => it.count > 0);
     return left === 0;
   }
-  const refresh = (ws) => { inventory?.snapshot?.(ws); inventory?.body?.(ws); self?.(ws); sheet?.(ws); resources?.(ws); onZhenqi?.(ws); };
+  const refresh = (ws) => {
+    invalidateRoleCache?.(ws.role);
+    inventory?.snapshot?.(ws);
+    inventory?.body?.(ws);
+    self?.(ws);
+    sheet?.(ws);
+    resources?.(ws);
+    onZhenqi?.(ws);
+  };
   const result = (ws, op, ok, slot) => send(ws, S_RESULT, (w) => w.u8(op).u8(ok ? 1 : 0).i16(slot));
 
   // ---- S720 Info: what the panel shows for the loaded item -------------------------------------
@@ -356,6 +368,24 @@ module.exports = function createEquipUpgrade({
     if (op === OP_SYNTH) {
       const sy = cfg.synth, nextDef = it && wearable(it) ? nextSynthDef(it.id) : null;
       if (!nextDef) return { rate: 0, cost: 0, material: sy.material || 1004, count: 0, reward: 0, extra: 0 };
+      const divGrade = nextDef.grade || 0;
+      const forgeStage = divGrade >= 220 ? legendaryForge.ASCEND_STAGES.find((st) => st.targetGrade === divGrade) : null;
+      if (role && forgeStage) {
+        const haveSoul = bagCount(role, legendaryForge.ITEM_IDS.WEAPON_SOUL);
+        const haveIron = bagCount(role, legendaryForge.ITEM_IDS.REFINED_DIVINE_IRON) +
+          Math.floor(bagCount(role, legendaryForge.ITEM_IDS.DIVINE_IRON_SHARD) / legendaryForge.SHARDS_PER_REFINED_IRON);
+        if (haveSoul >= forgeStage.soulCount && haveIron >= forgeStage.refinedIron) {
+          return {
+            rate: 100,
+            cost: forgeStage.copper,
+            material: legendaryForge.ITEM_IDS.WEAPON_SOUL,
+            count: forgeStage.soulCount,
+            reward: nextDef.id,
+            extra: divGrade,
+            legendaryStage: forgeStage,
+          };
+        }
+      }
       const g = gradeOf(nextDef);
       return {
         rate: sy.rate || 80,
@@ -622,35 +652,51 @@ module.exports = function createEquipUpgrade({
       return;
     }
     if (bagCount(r, info.material) < info.count) {
-      notice(ws, `Không đủ ${sy.materialName || "Đá Thăng Cấp"} (cần ${info.count}).`);
+      const matLabel = defsById.get(info.material)?.name || sy.materialName || "Đá Thăng Cấp";
+      notice(ws, `Không đủ ${matLabel} (cần ${info.count}).`);
       result(ws, OP_SYNTH, 0, slot);
       return;
     }
-    const hasStar = useStarCharm && bagCount(r, sy.starCharm) > 0;
-    const hasSoul = useSoulCharm && bagCount(r, sy.soulCharm) > 0;
+    const isLegendaryPath = Boolean(info.legendaryStage);
+    const hasStar = isLegendaryPath || (useStarCharm && bagCount(r, sy.starCharm) > 0);
+    const hasSoul = isLegendaryPath || (useSoulCharm && bagCount(r, sy.soulCharm) > 0);
     r.copper -= info.cost;
     spend(r, info.material, info.count);
-    if (hasStar) spend(r, sy.starCharm, 1);
-    if (hasSoul) spend(r, sy.soulCharm, 1);
+    if (isLegendaryPath) {
+      const needIron = info.legendaryStage.refinedIron;
+      const useRefined = Math.min(bagCount(r, legendaryForge.ITEM_IDS.REFINED_DIVINE_IRON), needIron);
+      const useShards = (needIron - useRefined) * legendaryForge.SHARDS_PER_REFINED_IRON;
+      if (useRefined > 0) spend(r, legendaryForge.ITEM_IDS.REFINED_DIVINE_IRON, useRefined);
+      if (useShards > 0) spend(r, legendaryForge.ITEM_IDS.DIVINE_IRON_SHARD, useShards);
+    } else {
+      if (hasStar) spend(r, sy.starCharm, 1);
+      if (hasSoul) spend(r, sy.soulCharm, 1);
+    }
 
     const rate = hasSoul ? (sy.soulRate || 100) : info.rate;
     const ok = Math.floor(random() * 100) < rate;
     if (ok) {
       const nextDef = defsById.get(info.reward);
-      it.id = info.reward;
-      if (nextDef?.quality > (it.quality || 0)) it.quality = nextDef.quality;
-      if (nextDef?.durability) { it.dur = nextDef.durability; it.durMax = nextDef.durability; }
-      if (!hasStar) {
-        delete it.stars;
-        delete it.innate;
-        delete it.ascend;
-        delete it.opts;
-        delete it.gems;
+      if (hasStar && ((nextDef?.grade || 0) >= 220 || it.legendaryForged)) {
+        legendaryForge.preserveWeaponHeritage(it, nextDef);
+      } else {
+        it.id = info.reward;
+        if (nextDef?.quality > (it.quality || 0)) it.quality = nextDef.quality;
+        if (nextDef?.durability) { it.dur = nextDef.durability; it.durMax = nextDef.durability; }
+        if (!hasStar) {
+          delete it.stars;
+          delete it.innate;
+          delete it.ascend;
+          delete it.opts;
+          delete it.gems;
+        }
+        if (Array.isArray(nextDef?.presetHidden) && nextDef.presetHidden.length) {
+          it.hidden = legendaryForge.computeHiddenWithSoul(nextDef, it.forgeSoul || 0);
+        }
       }
-      if (Array.isArray(nextDef?.presetHidden) && nextDef.presetHidden.length) {
-        it.hidden = nextDef.presetHidden.map((h) => ({ type: h.type | 0, val: h.val | 0, on: h.on !== false }));
-      }
-      notice(ws, `Ghép tiến bậc thành công: [${nextDef?.name || info.reward}]${hasStar ? " (Tinh Phù đã kế thừa toàn bộ sao, ngọc & thuộc tính)" : ""}!`);
+      inventory?.held?.(ws, [it]);
+      if (slot < 100 && (nextDef?.model || nextDef?.look)) onLook?.(ws);
+      notice(ws, `Ghép tiến bậc thành công: [${nextDef?.name || info.reward}]${hasStar ? " (bảo toàn 100% sao cường hóa, ngọc khảm & thiên sinh)" : ""}!`);
     } else {
       notice(ws, "Ghép tiến bậc thất bại, trang bị gốc được giữ nguyên.");
     }
