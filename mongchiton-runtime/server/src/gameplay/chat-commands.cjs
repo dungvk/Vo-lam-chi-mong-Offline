@@ -911,7 +911,7 @@ module.exports = function createChatCommands({
       const lines = [
         '🌌 26 Map Mở Rộng (Tam Giới · 33 Thiên · Vũ Trụ · Hồng Hoang · Thiên Địa): /bando [1..30|diaphu|thiendinh|tamthaptamthien|tinhha|batchuson|thiendia|khaitien] · /lencap [bay] · /sukien [tp]',
         '🎨 Đồ họa & Ngoại trang: /haoquang [phai|1..6|tat] · /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] · /tanghoa <tên> [sl] · /doiten <tên_mới>',
-        '☯️ Môn phái, Luân Hồi & Phi Thăng: /doiphai [1..6] · /chuyensinh [ok] · /phithang [ok|bay] (6 tầng Tam Giới & Hồng Hoang) · /luyenthe · /doco · /truyna · /thiluyen',
+        '☯️ Môn phái, Luân Hồi & Phi Thăng: /doiphai [1..6] · /chuyensinh [ok] · /phithang [ok|bay] · /phoban [thienquan|tkc|mecung] [anhhung|honghoang] · /luyenthe · /doco · /truyna · /thiluyen',
         '📜 Luyện công & PK: /maxskill · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
       ];
       if (isGm) lines.push('⚡ Máy chủ Local/GM: gõ /gm để xem bộ lệnh GM (/nap, /item, /level, /tp, /x2, /clone, /summonboss).');
@@ -1001,6 +1001,55 @@ module.exports = function createChatCommands({
     }
     if (['thiluyen', 'loidai', 'trial'].includes(cmd)) {
       handleWaveTrialCommand(ws, args[0]);
+      return true;
+    }
+    if (['phoban', 'fuben', 'instance', 'pb'].includes(cmd)) {
+      if (!gameplay.instances) {
+        echo(ws, '【Phó Bản】', 'Hệ thống Phó Bản hiện chưa khả dụng.');
+        return true;
+      }
+      const sub = String(args[0] || '').toLowerCase();
+      if (!sub || ['xem', 'info', 'list'].includes(sub)) {
+        echo(ws, '【Phó Bản Đa Tầng】', gameplay.instances.describeStatus(ws));
+        return true;
+      }
+      if (['roi', 'thoat', 'leave', 'exit'].includes(sub)) {
+        if (!gameplay.instances.leaveInstance(ws)) {
+          echo(ws, '【Phó Bản Đa Tầng】', 'Đại hiệp hiện không ở trong phó bản nào.');
+        }
+        return true;
+      }
+      if (['auto', 'tudong'].includes(sub)) {
+        const mode = String(args[1] || '').toLowerCase();
+        if (['on', 'bat', '1'].includes(mode)) ws.role.instanceAutoTier = true;
+        else if (['off', 'tat', '0'].includes(mode)) ws.role.instanceAutoTier = false;
+        else ws.role.instanceAutoTier = !ws.role.instanceAutoTier;
+        save();
+        echo(
+          ws,
+          '【Phó Bản Đa Tầng】',
+          ws.role.instanceAutoTier
+            ? 'Đã BẬT 【Tự Động Scale Độ Khó Phó Bản】: khi bấm Vào tại NPC Truyền Tống (1656) mức Thường sẽ tự nâng lên bậc cao nhất đã mở khóa (Anh Hùng Lv 120–320 / Hồng Hoang Lv 220–500)!'
+            : 'Đã TẮT 【Tự Động Scale Độ Khó Phó Bản】 (chọn trực tiếp Thường / Anh Hùng / Hồng Hoang trên bảng Phó Bản hoặc qua /phoban).',
+        );
+        return true;
+      }
+      if (['npc', 'bay', 'go', 'tp'].includes(sub)) {
+        if (!canSafeTeleport(ws, '【Phó Bản Đa Tầng】')) return true;
+        if (transfer && ws.role.scene !== 20002) transfer(ws, 20002);
+        ws.role.scene = 20002;
+        ws.role.x = 59;
+        ws.role.y = 69;
+        if (ws.entity) gameplay.effects?.world?.move?.(ws.entity, 59, 69);
+        send(ws, 102, (w) => w.i32(20002).i16(59).i16(69).u8(0));
+        gameplay.instances.openAtNpc(ws);
+        save();
+        echo(ws, '【Phó Bản Đa Tầng】', 'Đã truyền tống tới NPC Truyền Tống (59:67) tại Tương Dương và mở bảng chọn Độ Khó Phó Bản!');
+        return true;
+      }
+      if (!canSafeTeleport(ws, '【Phó Bản Đa Tầng】')) return true;
+      const res = gameplay.instances.enterByCommand(ws, args[0], args[1]);
+      echo(ws, '【Phó Bản Đa Tầng】', res.message);
       return true;
     }
     if (['tyvo', 'duel', 'pk'].includes(cmd)) {

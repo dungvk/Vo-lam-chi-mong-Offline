@@ -575,6 +575,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       ...sectBalance.rollHighTierGearDrops(ws.role,d,sceneId,rand),
       ...createJianghuTreasure.rollMonsterDrops(ws.role,d,sceneId,rand),
       ...extraMapsCatalog.rollSecretRealmDrops(ws.role,d,sceneId,rand),
+      ...createInstances.rollMonsterDrops(ws.role,d,sceneId,rand),
     ],
   });
   // Systems read out of the original client; each one's protocol and provenance is in docs/PROTOCOL-*.md.
@@ -676,6 +677,9 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     team:ws=>social.team(ws),actors:key=>dummies.get(key),alive:ws=>currentHp(ws.role)>0,
     stop:ws=>{meditation.stop(ws);auto.stop(ws);jump.stop(ws);},
     reward:(r,exp,copper)=>reward(r,exp,copper),
+    inventory,
+    mail:economy.mail,
+    syncRole:ws=>{meridian.qi(ws);inventory.wallet(ws);inventory.snapshot(ws);self(ws);sheet(ws);},
     onClear:(ws,def)=>{welfare.record(ws,{instances:1,exp:def.reward?.exp||0});if(enableSystemEvents)vngEvents?.onOfflineActivity(ws,'instance');},
     drop:key=>{for(const d of dummies.get(key)?.values()||[]){effects.clear(d.entity);world.remove(d.entity);}dummies.delete(key);monsterAI.forget(key);}});
   activity = createActivity({
@@ -1297,8 +1301,9 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     if (r.scene === 20001 && trainingDummy) spawn({ id: 500001, x: 91, y: 94, name: "Mộc Nhân Luyện Công", maxHp: DUMMY_MAX_HP });
     const scene = scenes.get(r.scene), grid = collision?.maps?.get(r.scene);
     if (!scene || !grid) return;
-    // A dungeon floor without verified monsters borrows them from another floor (instances.cjs, LOCAL).
-    for (const row of (place !== r.scene && instances.spawns(r.scene)) || monstersCatalog.spawns(r.scene, grid)) spawn(row);
+    // A dungeon floor without verified monsters borrows them from another floor (instances.cjs, LOCAL),
+    // and Anh Hùng / Hồng Hoang runs dynamically scale monster level (120–500), HP & rewards per floor.
+    for (const row of (place !== r.scene && instances.spawnsForPlace(place, r.scene, () => monstersCatalog.spawns(r.scene, grid))) || monstersCatalog.spawns(r.scene, grid)) spawn(row);
     if (place === r.scene) {
       for (const dec of extraMapsCatalog.decorations(r.scene, grid)) world.add(dec);
     }
