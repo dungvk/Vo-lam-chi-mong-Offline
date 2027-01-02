@@ -55,6 +55,32 @@
       "direction": 0,
       "talk": "Bùa Đổi Môn Phái, Chuyển Chức Huyền Thiết, Bí Kíp Lục Phái và linh dược cung đình đều mở bán bằng Đồng!",
       "icon": 2173
+    },
+    {
+      "id": 95005,
+      "name": "Kiếm Bia · Hoàng Cực Long Phụng",
+      "nickname": "Kiếm Bia Trấn Phái",
+      "sceneId": 20305,
+      "x": 96,
+      "y": 77,
+      "model": 10062,
+      "type": 2,
+      "direction": 0,
+      "talk": "Long Phụng Kiếm Đài ghi danh hào kiệt lục phái, lĩnh ngộ vương đạo chiến ý bá chủ võ lâm!",
+      "icon": 2147
+    },
+    {
+      "id": 95105,
+      "name": "Linh Tuyền · Ngự Uyển Quỳnh Hoa Tuyền",
+      "nickname": "Linh Tuyền Cổ Mạch",
+      "sceneId": 20305,
+      "x": 104,
+      "y": 77,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Suối ngọc ngự uyển hoàng cung ngát hương quỳnh hoa, hồi phục sinh lực tức thì!",
+      "icon": 2825
     }
   ],
   "pathName": "diwangbaoku",

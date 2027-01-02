@@ -42,6 +42,32 @@
       "direction": 0,
       "talk": "Hành trang đầy đủ mới có thể trụ vững trước kiếm phong Hoa Sơn Tuyệt Đỉnh!",
       "icon": 2146
+    },
+    {
+      "id": 95008,
+      "name": "Kiếm Bia · Ngũ Tuyệt Luận Kiếm",
+      "nickname": "Kiếm Bia Trấn Phái",
+      "sceneId": 20308,
+      "x": 55,
+      "y": 34,
+      "model": 10062,
+      "type": 2,
+      "direction": 0,
+      "talk": "Đỉnh Hoa Sơn lưu dấu Ngũ Tuyệt luận kiếm, kiếm khí tung hoành cửu thiên vân hải!",
+      "icon": 2147
+    },
+    {
+      "id": 95108,
+      "name": "Linh Tuyền · Vân Hải Ngọc Lộ Tuyền",
+      "nickname": "Linh Tuyền Cổ Mạch",
+      "sceneId": 20308,
+      "x": 63,
+      "y": 34,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Sương mai vân hải tụ thành suối ngọc Đào Hoa, đề cao thân pháp và bạo kích tuyệt đỉnh!",
+      "icon": 2825
     }
   ],
   "pathName": "huashanzhidian",

@@ -184,7 +184,7 @@ module.exports=function({send,save,scenes,reward,onChange,onComplete=()=>{},extr
    if(!rows.length&&['Thuốc','Tạp Hóa','Thợ Rèn','Gấm Vóc','Trang Sức','Luyện Ngựa','Thú Cưỡi'].includes(npc.nickname))return false;
    for(const [d] of rows)info(ws,d);
    // Function rows (Thủ Khố, Cường hóa, Ghép, Đá Quý...): captured menus first, then the local table (data/npc-menus.cjs).
-   const funcs=[...NPC_MENUS.rows(npc.id),...(extraFuncs(npc.id)||[])];
+   const funcs=[...NPC_MENUS.rows(npc.id),...(extraFuncs(npc.id,npc)||[])];
    send(ws,320,w=>{w.i32(npc.id).i32(npc.icon||0).i32(0).u8(funcs.length);for(const f of funcs)w.i32(f.id).str(f.name).u8(f.kind);w.u8(rows.length);for(const [d,st] of rows)w.i32(d.id).u8(st);w.u8(0).u8(1).u8(0);});return true;
   }
   const npc=id===305?0:b.readInt32BE(),tid=b.readInt32BE(id===305?0:4),d=byId.get(tid);

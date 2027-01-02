@@ -42,6 +42,32 @@
       "direction": 0,
       "talk": "Kinh thư võ học 6 đại môn phái và linh đan diệu dược đều được trân tàng nơi đây!",
       "icon": 2152
+    },
+    {
+      "id": 95003,
+      "name": "Kiếm Bia · Đạt Ma Kim Cang Bi",
+      "nickname": "Kiếm Bia Trấn Phái",
+      "sceneId": 20303,
+      "x": 65,
+      "y": 37,
+      "model": 10062,
+      "type": 2,
+      "direction": 0,
+      "talk": "Bia đá Đạt Ma lưu giữ 72 tuyệt kỹ Thiếu Lâm, thiền định trước bia giúp kim thân bất hoại!",
+      "icon": 2147
+    },
+    {
+      "id": 95103,
+      "name": "Linh Tuyền · Bồ Đề Cam Lộ Tuyền",
+      "nickname": "Linh Tuyền Cổ Mạch",
+      "sceneId": 20303,
+      "x": 73,
+      "y": 37,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Nước suối Bồ Đề thanh tịnh vô nhiễm, uống một ngụm chân khí quán thông kỳ kinh bát mạch!",
+      "icon": 2825
     }
   ],
   "pathName": "cangjinggeshangceng",

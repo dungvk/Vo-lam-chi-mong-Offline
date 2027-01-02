@@ -10,6 +10,56 @@ const path = require('node:path');
 
 const CAPTURED = path.join(__dirname, '..', '..', '..', 'resolved-data', 'captured', 'npc-menus.json');
 
+const MERCHANT_NICKNAMES = new Set([
+  'Thuốc',
+  'Tạp Hóa',
+  'Thợ Rèn',
+  'Gấm Vóc',
+  'Trang Sức',
+  'Luyện Ngựa',
+  'Thú Cưỡi',
+]);
+
+// Native client function IDs in main.js `Not = new Set([1067, 1068])`:
+// clicking either row sends C1246 NpcClaim(i32 npcId, i32 funcId) and closes the NPC dialog cleanly.
+const TERRAIN_FUNC = Object.freeze({
+  ENLIGHTEN: 1067,
+  HEART_DEMON: 1068,
+});
+
+const SPRING_NAME_RE = /(linh tuyền|ôn tuyền|tinh tuyền|thác|đàm|hồ|liên hoa|thanh liên|ốc đảo|bỉ ngạn|dao trì|khê)/i;
+
+function classifyTerrainNpc(npc, sceneId = 0) {
+  if (!npc || typeof npc !== 'object') return null;
+  const sc = Number(sceneId || npc.sceneId || 0);
+  if (sc < 20301 || sc > 20399) return null;
+  if (MERCHANT_NICKNAMES.has(npc.nickname)) return null;
+  const id = Number(npc.id) || 0;
+  if (id >= 95101 && id <= 95199) return 'linhtuyen';
+  if (id >= 95001 && id <= 95099) return 'kiembia';
+  const label = `${npc.name || ''} ${npc.nickname || ''}`;
+  if (SPRING_NAME_RE.test(label)) return 'linhtuyen';
+  if (id >= 93150 && id <= 93299 && (id % 10 === 7 || id % 10 === 8)) return 'linhtuyen';
+  return 'kiembia';
+}
+
+function terrainEncounterRows(npc, sceneId = 0) {
+  const kind = classifyTerrainNpc(npc, sceneId);
+  if (!kind) return [];
+  return [
+    {
+      id: TERRAIN_FUNC.ENLIGHTEN,
+      name: kind === 'linhtuyen' ? 'Tắm Linh Tuyền Cổ Tẩy Tủy' : 'Tham Ngộ Kiếm Bia Trấn Phái',
+      kind: 0,
+    },
+    {
+      id: TERRAIN_FUNC.HEART_DEMON,
+      name: 'Thử Thách Tâm Ma Tại Chỗ',
+      kind: 0,
+    },
+  ];
+}
+
 function load(file = CAPTURED, local = require('../../data/npc-functions.json')) {
   let captured = {};
   try {
@@ -23,4 +73,4 @@ function load(file = CAPTURED, local = require('../../data/npc-functions.json'))
   };
   return { rows, captured: id => Boolean(captured[id]), count: Object.keys(captured).length };
 }
-module.exports = { load, CAPTURED };
+module.exports = { load, CAPTURED, TERRAIN_FUNC, classifyTerrainNpc, terrainEncounterRows };

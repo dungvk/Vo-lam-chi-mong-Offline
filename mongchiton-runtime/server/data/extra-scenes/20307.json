@@ -42,6 +42,32 @@
       "direction": 0,
       "talk": "Bích Thủy Linh Tuyền hồi phục sinh lực tức thì cho chư vị anh hùng!",
       "icon": 2167
+    },
+    {
+      "id": 95007,
+      "name": "Kiếm Bia · Tàng Long Thủy Mặc",
+      "nickname": "Kiếm Bia Trấn Phái",
+      "sceneId": 20307,
+      "x": 77,
+      "y": 70,
+      "model": 10062,
+      "type": 2,
+      "direction": 0,
+      "talk": "Kiếm ý Cổ Mộ uyển chuyển như rồng ẩn đàm sâu, lĩnh ngộ Ngọc Nữ Tố Tâm thượng thừa!",
+      "icon": 2147
+    },
+    {
+      "id": 95107,
+      "name": "Linh Tuyền · Hàn Ngọc Bích Thủy Tuyền",
+      "nickname": "Linh Tuyền Cổ Mạch",
+      "sceneId": 20307,
+      "x": 74,
+      "y": 70,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Đàm nước bích ngọc tương truyền nối liền Hàn Ngọc Sàng, tẩy luyện chân nguyên tinh thuần!",
+      "icon": 2825
     }
   ],
   "pathName": "hushuitiaoyue",

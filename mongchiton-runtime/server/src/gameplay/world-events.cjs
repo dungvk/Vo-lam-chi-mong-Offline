@@ -24,6 +24,7 @@ module.exports = function createWorldEvents({
   deliverMail = null,
   onTopupBonus = () => {},
   onBossRecord = () => {},
+  onHeartDemonSlain = () => {},
   onChange = () => {},
   broadcast = () => {},
   save = () => {},
@@ -453,6 +454,74 @@ module.exports = function createWorldEvents({
     return actor;
   }
 
+  // Triệu hồi BOSS 【Tâm Ma Kiếp】 tại chỗ khi đại hiệp khiêu chiến Tâm Ma trước Kiếm Bia / Linh Tuyền trên bản đồ mở rộng (20301..20328)
+  function spawnHeartDemonTrial({
+    scene = 20301,
+    x = 80,
+    y = 80,
+    challengerId = 0,
+    challengerName = 'Đại Hiệp',
+    challengerLevel = 150,
+    challengerParty = 1,
+    shrineName = 'Kiếm Bia Trấn Phái',
+    zhenqiBonus = 45_000,
+    locked = 200,
+    topup = 90,
+  } = {}) {
+    if (!scenes.has(scene)) return null;
+    if (challengerId > 0) {
+      for (const existing of continuousBosses.values()) {
+        if (
+          existing.eventKind === 'heartDemon' &&
+          existing.challengerId === challengerId &&
+          existing.entity?.scene === scene &&
+          existing.hp > 0 &&
+          !existing.respawning
+        ) {
+          return { alreadyActive: true, actor: existing };
+        }
+      }
+    }
+    const lv = Math.max(95, Math.min(500, Math.round(Number(challengerLevel) || 150)));
+    const pt = nearestWalkable(scene, x + 2, y + 1);
+    const sectModels = { 1: 10080, 2: 10031, 3: 10035, 4: 10089, 5: 777782, 6: 10081 };
+    const model = sectModels[Number(challengerParty)] || 10089;
+    const hp = Math.max(160_000, Math.round(lv * lv * 18));
+    const items = [
+      { id: 1231, count: lv >= 240 ? 4 : 2 },
+      { id: 912101, count: lv >= 240 ? 3 : 2 },
+      { id: 912201, count: 1 },
+    ];
+    if (scene >= 20319 || lv >= 280) {
+      items.push({ id: scene % 2 === 0 ? 9495 : 9494, count: 4 });
+    }
+    const actor = spawnCombatActor({
+      scene,
+      x: pt.x,
+      y: pt.y,
+      name: `【Tâm Ma Kiếp】${String(challengerName).slice(0, 18)} Ma Ảnh`,
+      model,
+      level: lv,
+      hp,
+      isBoss: true,
+      eventKind: 'heartDemon',
+      topup,
+      locked,
+      copper: Math.max(1_200_000, lv * 18_000),
+      items,
+      talk: `Ngươi muốn chứng đạo tuyệt học tại [${shrineName}]? Hãy bước qua Tâm Ma của chính mình trước đã!`,
+    });
+    if (!actor) return null;
+    actor.challengerId = challengerId;
+    actor.zhenqiBonus = Math.max(20_000, Math.round(Number(zhenqiBonus) || 45_000));
+    actor.shrineName = shrineName;
+    continuousBosses.set(actor.id, actor);
+    const mapName = scenes.get(scene)?.name || `#${scene}`;
+    broadcast(`【Tâm Ma Xuất Thế】Đại hiệp [${challengerName}] khai mở Thử Thách Tâm Ma trước [${shrineName}] tại [${mapName} (${actor.x}:${actor.y})]! Hàng phục ${actor.name} (Cấp ${actor.level}) để chứng đạo Tâm Ma Đốn Ngộ!`);
+    broadcastBossTalk(actor, actor.talk);
+    return { alreadyActive: false, actor };
+  }
+
   function spawnBossWave(count = 4) {
     const spawned = [];
     for (let i = 0; i < count; i++) {
@@ -488,8 +557,13 @@ module.exports = function createWorldEvents({
       if (d.copperBonus > 0 && Number.isSafeInteger((r.copper || 0) + d.copperBonus)) {
         r.copper = (r.copper || 0) + d.copperBonus;
       }
+      if (d.zhenqiBonus > 0) {
+        r.zhenqi ||= { now: 0, max: 1_000_000 };
+        r.zhenqi.now = Math.min(r.zhenqi.max || 1_000_000, (r.zhenqi.now || 0) + d.zhenqiBonus);
+      }
       if (d.isBoss) onBossRecord(killerWs);
       if (d.topupBonus > 0) onTopupBonus(killerWs, d.topupBonus, `Chiến công hạ ${d.name}`);
+      if (d.eventKind === 'heartDemon') onHeartDemonSlain(killerWs, d);
 
       // Grant items directly to bag; if bag is full, deliver via Phi Cáp Truyền Thư (System Mail)!
       const overflow = [];
@@ -848,6 +922,7 @@ module.exports = function createWorldEvents({
     stopMapEvent,
     spawnGoldenBoss,
     spawnTreasureGuardian,
+    spawnHeartDemonTrial,
     spawnBossWave,
     clearGoldenBosses,
     triggerGuardKneel,

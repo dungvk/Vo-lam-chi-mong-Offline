@@ -68,6 +68,32 @@
       "direction": 0,
       "talk": "Bí kíp Thánh Hỏa Đao Pháp, Chuyển Chức Huyền Thiết và đan dược Quang Minh Đỉnh luôn sẵn sàng!",
       "icon": 2160
+    },
+    {
+      "id": 95002,
+      "name": "Kiếm Bia · Thánh Hỏa Trấn Đỉnh",
+      "nickname": "Kiếm Bia Trấn Phái",
+      "sceneId": 20302,
+      "x": 60,
+      "y": 32,
+      "model": 10062,
+      "type": 2,
+      "direction": 0,
+      "talk": "Thánh Hỏa Lệnh khắc sâu tâm pháp Càn Khôn Đại Na Di, ai hữu duyên ắt đốn ngộ tuyệt kỹ!",
+      "icon": 2147
+    },
+    {
+      "id": 95102,
+      "name": "Linh Tuyền · Quang Minh Thánh Diễm Tuyền",
+      "nickname": "Linh Tuyền Cổ Mạch",
+      "sceneId": 20302,
+      "x": 68,
+      "y": 32,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Ôn tuyền ấm nóng dưới chân Quang Minh Đỉnh giúp tẩy tủy phạt mao, sung mãn nội lực!",
+      "icon": 2825
     }
   ],
   "pathName": "sishengshou",

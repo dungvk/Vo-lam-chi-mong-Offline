@@ -42,6 +42,32 @@
       "direction": 0,
       "talk": "Đèn cầy, linh dược, bùa đổi phái — thứ gì cần cho chuyến thám lăng ta đều có!",
       "icon": 2146
+    },
+    {
+      "id": 95009,
+      "name": "Kiếm Bia · Trấn Lăng Tịch Tà Bi",
+      "nickname": "Kiếm Bia Trấn Phái",
+      "sceneId": 20309,
+      "x": 72,
+      "y": 39,
+      "model": 10062,
+      "type": 2,
+      "direction": 0,
+      "talk": "Cổ bi trấn yểm đế lăng ngàn năm, sát khí và vương khí đan xen thử thách bản lĩnh đại hiệp!",
+      "icon": 2147
+    },
+    {
+      "id": 95109,
+      "name": "Linh Tuyền · Địa Cung Long Mạch Tuyền",
+      "nickname": "Linh Tuyền Cổ Mạch",
+      "sceneId": 20309,
+      "x": 80,
+      "y": 40,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Mạch nước ngầm hội tụ long khí hoàng lăng, trợ giúp đột phá bình cảnh tu vi!",
+      "icon": 2825
     }
   ],
   "pathName": "migong",

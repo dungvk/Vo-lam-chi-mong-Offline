@@ -42,6 +42,32 @@
       "direction": 0,
       "talk": "Linh đan diệu dược trợ giúp đại hiệp tu luyện Bát Quái Trận không ngừng nghỉ!",
       "icon": 2146
+    },
+    {
+      "id": 95006,
+      "name": "Kiếm Bia · Thái Cực Lưỡng Nghi",
+      "nickname": "Kiếm Bia Trấn Phái",
+      "sceneId": 20306,
+      "x": 70,
+      "y": 61,
+      "model": 10062,
+      "type": 2,
+      "direction": 0,
+      "talk": "Lưỡng Nghi sinh Tứ Tượng, kiếm trận Toàn Chân ẩn chứa đạo lý thiên địa tuần hoàn!",
+      "icon": 2147
+    },
+    {
+      "id": 95106,
+      "name": "Linh Tuyền · Âm Dương Tinh Hà Tuyền",
+      "nickname": "Linh Tuyền Cổ Mạch",
+      "sceneId": 20306,
+      "x": 74,
+      "y": 65,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Linh tuyền giao hòa âm dương nhị khí, đả thông huyền quan, chân khí tăng vọt!",
+      "icon": 2825
     }
   ],
   "pathName": "liangyizhen",
