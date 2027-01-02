@@ -12,6 +12,7 @@ const defaultConfig = require('../../data/vng-events.json');
 const Unlocks = require('./unlocks.cjs');
 const { loadCatalog: loadAchievementCatalog } = require('./achievements.cjs');
 const jianghuTreasure = require('./jianghu-treasure.cjs');
+const itemAssets = require('../data/items.cjs');
 
 const codesFile = path.join(__dirname, '../../data/giftcodes.json');
 const defaultCodes = (() => {
@@ -401,8 +402,8 @@ module.exports = function createVngEvents({
       id: it.id,
       count: it.count,
       name: d?.name || `#${it.id}`,
-      icon: d?.icon || 4003,
-      iconBig: d?.iconBig || d?.icon || 4003,
+      icon: itemAssets.resolveIconSmall(d),
+      iconBig: itemAssets.resolveIconBig(d),
       bind: it.bind !== undefined ? (it.bind ? 1 : 0) : 1,
     };
   }
@@ -1209,7 +1210,7 @@ module.exports = function createVngEvents({
               view: 10,
               itemId: row.itemId,
               itemName: d?.name || `#${row.itemId}`,
-              iconBig: d?.iconBig || d?.icon || 4003,
+              iconBig: itemAssets.resolveIconBig(d),
               btn: `${row.price} TPoint`,
               text: htmlBlock(
                 htmlLine(`【${d?.name || row.itemId}】Giá ưu đãi: ${fmtNum(row.price)} TPoint`, '#ffcc00'),
@@ -1697,7 +1698,7 @@ module.exports = function createVngEvents({
               view: 10,
               itemId: row.itemId,
               itemName: d?.name || `#${row.itemId}`,
-              iconBig: d?.iconBig || d?.icon || 4003,
+              iconBig: itemAssets.resolveIconBig(d),
               btn: `${fmtNum(row.price)} ${unitLabel}`,
               text: htmlBlock(
                 htmlLine(`【${d?.name || row.itemId}】Giá: ${fmtNum(row.price)} ${unitLabel}`, row.money === 2 ? '#00e5ff' : '#ffcc00'),
@@ -2108,7 +2109,7 @@ module.exports = function createVngEvents({
         .i32(row.price)
         .u8(row.money || 1)
         .str(d?.name || `#${itemId}`)
-        .i32(d?.iconBig || d?.icon || 4003)
+        .i32(itemAssets.resolveIconBig(d))
         .str(row.effect || '');
     });
   }

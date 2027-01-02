@@ -786,6 +786,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     save,
     now,
     showOnLogin: enableSystemEvents,
+    heldDefs: (ws, ids) => inventory.held(ws, ids.map(id => ({ id }))),
     grant: (r, id, n) => inventory.grant(r, id, n),
     onSpend: (ws, cost) => vngEvents.recordSpend(ws, cost),
     broadcast: text => systemEvents.broadcast(text),

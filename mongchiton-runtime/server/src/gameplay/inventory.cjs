@@ -2,21 +2,21 @@
 const MAX_PAGES = 10;
 const originalMall = require('../../../resolved-data/original-mall.json');
 const gear = [
-  {id:900101,name:'Kiếm Tân Thủ (local)',position:1,attack:20,icon:3138,buyPrice:1000},
-  {id:900102,name:'Áo Tân Thủ (local)',position:3,defence:12,icon:3312,buyPrice:800},
-  {id:900103,name:'Nhẫn Tân Thủ (local)',position:9,hp:150,icon:4000,buyPrice:600},
-  {id:2011,name:'Kiếm Tinh Luyện (local)',position:1,attack:40,icon:3138,mallPrice:100},
-  {id:2012,name:'Áo Tinh Luyện (local)',position:3,defence:25,icon:3312,mallPrice:80},
+  {id:900101,name:'Kiếm Tân Thủ (local)',position:1,attack:20,icon:3138,iconBig:2879,buyPrice:1000},
+  {id:900102,name:'Áo Tân Thủ (local)',position:3,defence:12,icon:3312,iconBig:2542,buyPrice:800},
+  {id:900103,name:'Nhẫn Tân Thủ (local)',position:9,hp:150,icon:4000,iconBig:2711,buyPrice:600},
+  {id:2011,name:'Kiếm Tinh Luyện (local)',position:1,attack:40,icon:3138,iconBig:2878,mallPrice:100},
+  {id:2012,name:'Áo Tinh Luyện (local)',position:3,defence:25,icon:3312,iconBig:2525,mallPrice:80},
 ].map(d=>({...d,kind:2,stack:1,drugType:0,value:0,salePrice:100,shopType:d.position===1?1:3}));
 const vipGear = require('../../data/vip-gear.json').items.map(d=>({...d,kind:2,stack:1,party:0,limitGrade:1,durability:0,drugType:0,value:0,salePrice:0,flags:0}));
 const localDefs = [...gear,...vipGear,
- ...[[900021,21,'Yên Ngựa'],[900022,22,'Giáp Ngựa'],[900023,23,'Móng Ngựa'],[900024,24,'Dây Cương']].map(([id,position,name])=>({id,position,name:name+' (local)',icon:4003,kind:2,stack:1,attack:position===21?10:0,defence:position===22?10:0,hp:position===24?50:0,moveSpeed:position===23?5:0,drugType:0,value:0})),
-  {id:900025,name:'Sữa Ngựa (local)',icon:4003,kind:1,stack:99,drugType:16,value:300},
-  {id:900020,name:'Cỏ Thú Cưỡi (local)',icon:4003,kind:1,stack:99,buyPrice:100,shopType:6,drugType:0,value:100},
+ ...[[900021,21,'Yên Ngựa',2796],[900022,22,'Giáp Ngựa',2748],[900023,23,'Móng Ngựa',2786],[900024,24,'Dây Cương',2772]].map(([id,position,name,iconBig])=>({id,position,name:name+' (local)',icon:4003,iconBig,kind:2,stack:1,attack:position===21?10:0,defence:position===22?10:0,hp:position===24?50:0,moveSpeed:position===23?5:0,drugType:0,value:0})),
+  {id:900025,name:'Sữa Ngựa (local)',icon:4003,iconBig:3786,kind:1,stack:99,drugType:16,value:300},
+  {id:900020,name:'Cỏ Thú Cưỡi (local)',icon:4003,iconBig:3786,kind:1,stack:99,buyPrice:100,shopType:6,drugType:0,value:100},
   ...require('../../data/meridian.json').items.map(item=>({...item,drugType:0,value:0})),
-  { id: 900013, name: 'Bùa Mở Rương (local miễn phí)', icon: 4003, drugType: 0, value: 0 },
-  { id: 900001, name: 'Kim Sang Dược (local)', icon: 4003, drugType: 16, value: 300, buyPrice: 100, salePrice: 20 },
-  { id: 900002, name: 'Nội Lực Đan (local)', icon: 4003, drugType: 17, value: 150, buyPrice: 80, salePrice: 16 },
+  { id: 900013, name: 'Bùa Mở Rương (local miễn phí)', icon: 4003, iconBig: 3786, drugType: 0, value: 0 },
+  { id: 900001, name: 'Kim Sang Dược (local)', icon: 4003, iconBig: 3786, drugType: 16, value: 300, buyPrice: 100, salePrice: 20 },
+  { id: 900002, name: 'Nội Lực Đan (local)', icon: 4003, iconBig: 3794, drugType: 17, value: 150, buyPrice: 80, salePrice: 16 },
   // Bang Chủ Lệnh: guild.cjs requires it in the bag to found a guild, but no captured record defines it.
   // The name is the client's own (the guild panel's token list); the icon is inferred from the lệnh-bài
   // family (2031-2034 use small 3887-3890, big 3891-3894; Bang Chủ Lệnh's own icon was never captured);
@@ -24,7 +24,7 @@ const localDefs = [...gear,...vipGear,
   { id: 1209, name: 'Bang Chủ Lệnh', icon: 3890, iconBig: 3894, kind: 1, stack: 99, flags: 11, drugType: 0, value: 0, buyPrice: 100000, salePrice: 0 },
   // Bùa May Mắn (luckycard.cjs): the client's 属性打造卡 forging card. Its name is the client's own
   // (luckycard.json #属性打造卡); the id, icon and the general-store price are local (no captured record).
-  { id: 900031, name: 'Bùa May Mắn', icon: 4003, kind: 1, stack: 99, drugType: 0, value: 0, buyPrice: 200000, salePrice: 0 },
+  { id: 900031, name: 'Bùa May Mắn', icon: 4003, iconBig: 3789, kind: 1, stack: 99, drugType: 0, value: 0, buyPrice: 200000, salePrice: 0 },
 ];
 const extraSectDefs = [
   ...require('../../data/extra-sect-items.json').items,
@@ -208,7 +208,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
         w.i32(d.id).u8(d.kind ?? 1).u16(d.limitGrade ?? 1).str(d.name).u8(d.party || 0).i32(d.position || 0);
         for (const key of ['attack','defence','crit','dodge']) w.f64(d[key] || 0);
         w.i32(d.attackSpeed||0).i32(d.moveSpeed||0).f64(d.hp||0).f64(d.mp||0).i32(d.sp||0)
-          .i32(d.icon).i32(d.iconBig??d.icon).i32(d.model||0).i32(d.coolingTime??1000)
+          .i32(itemAssets.resolveIconSmall(d)).i32(itemAssets.resolveIconBig(d)).i32(d.model||0).i32(d.coolingTime??1000)
           .u8(d.publicType??1).i32(d.publicTime??1000).i32(d.stack||99).i32(d.buyPrice||0).i32(d.salePrice||0)
           .u8(d.flags??(d.salePrice?3:0)).i32(d.durability||0).u16(d.drugType||0).i32(d.drugValue??d.value??0);
         for(let i=0;i<7;i++) w.i32(d.optMax?.[i]||0);
@@ -297,7 +297,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
       hot: row.hot ? 1 : 0,
       off: row.off !== 0 ? 1 : 0,
       name: row.name || d.name,
-      iconBig: row.iconBig || d.iconBig || d.icon || 4003,
+      iconBig: itemAssets.hasBig(row.iconBig) ? row.iconBig : itemAssets.resolveIconBig(d),
       effect: row.effect || '',
       desc: row.desc || d.desc || '',
     };

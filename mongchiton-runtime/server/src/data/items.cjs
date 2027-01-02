@@ -12,9 +12,64 @@ const assets = require('../../data/item-assets.json');
 const H5 = path.resolve(__dirname, '../../../client/cdn-mct.tepaylink.vn/h5');
 const byId = new Map(assets.items.map(it => [it.id, it]));
 const FILL = ['name', 'icon', 'iconBig', 'model', 'quality', 'desc', 'limitGrade', 'durability', 'ground', 'look'];
+const smallPath = n => `res/data/ico_jpg/icon_${n}.jpg`;
 const bigPath = n => `res/data/ico_big/ico${n}.png`;
 const missing = v => v === undefined || v === null || v === '';
-const hasBig = n => !!n && fs.existsSync(path.join(H5, bigPath(n)));
+const hasSmall = n => Number.isInteger(n) && n > 0 && fs.existsSync(path.join(H5, smallPath(n)));
+const hasBig = n => Number.isInteger(n) && n > 0 && fs.existsSync(path.join(H5, bigPath(n)));
+
+// Authoritative small->big icon remaps for items whose small icon ID has no matching ico<N>.png file on CDN
+// (e.g. 7 Động Tiêu flutes 5165..5171 -> real flute big icons 5172..5178, Kinh Mạch captures, local starter gear).
+const BIG_ICON_REMAP = Object.freeze({
+  5165: 5172,
+  5166: 5173,
+  5167: 5174,
+  5168: 5175,
+  5169: 5176,
+  5170: 5177,
+  5171: 5178,
+  3138: 2878,
+  3312: 2525,
+  4000: 2711,
+  4003: 3786,
+  3910: 3912,
+  3929: 3951,
+  7278: 7277,
+  4742: 4745,
+  4740: 4743,
+});
+
+const SMALL_ICON_REMAP = Object.freeze({
+  5567: 4003,
+});
+
+function resolveIconSmall(d) {
+  const raw = Number(d?.icon) || 0;
+  if (hasSmall(raw)) return raw;
+  if (SMALL_ICON_REMAP[raw] && hasSmall(SMALL_ICON_REMAP[raw])) return SMALL_ICON_REMAP[raw];
+  const big = Number(d?.iconBig) || 0;
+  if (hasSmall(big)) return big;
+  return 4003;
+}
+
+function resolveIconBig(d) {
+  const big = Number(d?.iconBig) || 0;
+  if (hasBig(big)) return big;
+  if (BIG_ICON_REMAP[big] && hasBig(BIG_ICON_REMAP[big])) return BIG_ICON_REMAP[big];
+  const small = Number(d?.icon) || 0;
+  if (hasBig(small)) return small;
+  if (BIG_ICON_REMAP[small] && hasBig(BIG_ICON_REMAP[small])) return BIG_ICON_REMAP[small];
+  const a = d?.id ? byId.get(d.id) : null;
+  if (a?.iconBig && hasBig(a.iconBig)) return a.iconBig;
+  const pos = Number(d?.position) || 0;
+  if ((d?.kind || 1) === 2) {
+    if (pos === 1 || pos === 2) return 2878;
+    if (pos >= 3 && pos <= 6) return 2525;
+    if (pos >= 21 && pos <= 24) return 2796;
+    return 2712;
+  }
+  return 3786;
+}
 
 function merge(defs) {
   return defs.map(d => {
@@ -32,7 +87,22 @@ const asset = id => byId.get(id) || null;
 const quality = id => byId.get(id)?.quality || 0;
 // S250 avatar for a dropped item: the client draws eid<avatar>; 0 draws the label only.
 const groundAvatar = () => assets.ground.item || 0;
-const iconUrl = d => d?.icon ? `/cdn/res/data/ico_jpg/icon_${d.icon}.jpg` : '';
-const iconBigUrl = d => hasBig(d?.iconBig) ? `/cdn/${bigPath(d.iconBig)}` : '';
+const iconUrl = d => d ? `/cdn/${smallPath(resolveIconSmall(d))}` : '';
+const iconBigUrl = d => d ? `/cdn/${bigPath(resolveIconBig(d))}` : '';
 
-module.exports = { assets, merge, asset, quality, groundAvatar, iconUrl, iconBigUrl, lookKinds: assets.lookKinds };
+module.exports = {
+  assets,
+  merge,
+  asset,
+  quality,
+  groundAvatar,
+  hasSmall,
+  hasBig,
+  BIG_ICON_REMAP,
+  SMALL_ICON_REMAP,
+  resolveIconSmall,
+  resolveIconBig,
+  iconUrl,
+  iconBigUrl,
+  lookKinds: assets.lookKinds,
+};
