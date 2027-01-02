@@ -810,6 +810,33 @@ module.exports = function createVngEvents({
       .map((row, i) => ({ ...row, rank: i + 1 }));
   }
 
+  // O(N) top-K selector for /admin-api/events leaderboards (avoids 4 × full-roster O(N log N) sorts over 320+ clones!)
+  function topKBoard(boardNo, k = 5) {
+    const spec = RACE_BOARDS.find(b => b.board === boardNo) || RACE_BOARDS[0];
+    const top = [];
+    const list = roles();
+    for (let i = 0; i < list.length; i++) {
+      const r = list[i];
+      if (!r) continue;
+      const val = spec.value(r);
+      const id = r.id;
+      if (top.length === k) {
+        const last = top[k - 1];
+        if (val < last.value || (val === last.value && id >= last.id)) continue;
+      }
+      const entry = { id, name: r.name, value: val, isClone: !!r.isClone, rank: 0 };
+      let pos = top.length;
+      while (pos > 0) {
+        const prev = top[pos - 1];
+        if (val > prev.value || (val === prev.value && id < prev.id)) pos--;
+        else break;
+      }
+      top.splice(pos, 0, entry);
+      if (top.length > k) top.pop();
+    }
+    for (let i = 0; i < top.length; i++) top[i].rank = i + 1;
+    return top;
+  }
   function serverOpenDays(t = now()) {
     return Math.max(1, Math.floor((t - runtime.serverOpenedAt) / 86400000) + 1);
   }
@@ -2298,7 +2325,7 @@ module.exports = function createVngEvents({
         board: rb.board,
         title: rb.title,
         column: rb.column,
-        top5: rankedBoard(rb.board).slice(0, 5),
+        top5: topKBoard(rb.board, 5),
       })),
     };
   }

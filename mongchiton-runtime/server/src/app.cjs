@@ -1355,6 +1355,9 @@ function shutdown() {
   clearInterval(pingTimer);
   clearInterval(autoTimer);
   clearInterval(mobSpeechTimer);
+  clearInterval(titleTimer);
+  cloneBots.close?.();
+  gameplay.worldEvents.close?.();
   gameplay.effects.close();
   gameplay.jump.close();
   const deadline = setTimeout(() => { for (const ws of clients) ws.terminate(); server.closeAllConnections(); }, 5000);

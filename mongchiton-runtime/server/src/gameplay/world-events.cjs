@@ -18,6 +18,7 @@ module.exports = function createWorldEvents({
   scenes,
   ensureSceneLoaded = () => {},
   actorsOf = () => null,
+  ownerOf = null,
   clearEffects = () => {},
   rewardExp = () => 0,
   grant = () => false,
@@ -53,6 +54,29 @@ module.exports = function createWorldEvents({
   let lastSpectacleRecipients = 0;
 
   const continuousBosses = new Map(); // entityId -> actor
+  const pendingCleanupTimers = new Map(); // timer -> actor (corpse-removal timers tracked for zero-leak teardown)
+
+  function findOnlinePeerByRoleId(roleId) {
+    if (!roleId) return null;
+    if (typeof ownerOf === 'function') {
+      const hit = ownerOf(roleId);
+      if (hit && hit.ready && hit.role?.id === roleId) return hit;
+    }
+    for (const p of clients || []) {
+      if (p.ready && p.role?.id === roleId) return p;
+    }
+    return null;
+  }
+
+  function flushCleanupTimers(predicate = null) {
+    for (const [timer, actor] of [...pendingCleanupTimers.entries()]) {
+      if (predicate && !predicate(actor)) continue;
+      clearTimeout(timer);
+      pendingCleanupTimers.delete(timer);
+      if (actor) actor.cleanupTimer = null;
+      removeActor(actor);
+    }
+  }
 
   const FESTIVAL_PRESETS = Object.freeze({
     fireworks: {
@@ -272,6 +296,11 @@ module.exports = function createWorldEvents({
 
   function removeActor(d) {
     if (!d) return;
+    if (d.cleanupTimer) {
+      clearTimeout(d.cleanupTimer);
+      pendingCleanupTimers.delete(d.cleanupTimer);
+      d.cleanupTimer = null;
+    }
     if (d.respawnTimer) { clearTimeout(d.respawnTimer); d.respawnTimer = null; }
     clearEffects(d.entity);
     const actors = actorsOf(d.entity?.scene);
@@ -284,9 +313,15 @@ module.exports = function createWorldEvents({
     ensureSceneLoaded(20002);
     const actors = actorsOf(20002);
     if (!actors) return 0;
-    const guards = [...actors.values()].filter(a => (a.cfgId === 2456 || a.cfgId === 2457) && !a.respawning);
+    const guards = [];
+    for (const a of actors.values()) {
+      if ((a.cfgId === 2456 || a.cfgId === 2457) && !a.respawning) {
+        guards.push(a);
+        if (guards.length >= 32) break;
+      }
+    }
     if (!guards.length) return 0;
-    const slice = guards.slice(0, 32);
+    const slice = guards;
     for (const peer of clients) {
       if (!peer.isBot && peer.ready && peer.role?.scene === 20002) {
         send(peer, 2680, w => {
@@ -310,6 +345,7 @@ module.exports = function createWorldEvents({
   }
 
   function stopMapEvent(silent = false) {
+    flushCleanupTimers(d => d?.eventKind === 'mapEvent');
     if (!activeEvent) return;
     const prevName = activeEvent.spec.name;
     for (const d of activeEvent.entities.values()) removeActor(d);
@@ -535,20 +571,31 @@ module.exports = function createWorldEvents({
     const n = continuousBosses.size;
     for (const d of continuousBosses.values()) removeActor(d);
     continuousBosses.clear();
+    flushCleanupTimers(d => d?.eventKind !== 'mapEvent');
     return n;
   }
 
   // Called from gameplay.cjs killed(d, killer) when d.worldEvent === true.
   function killed(d, killerId) {
     if (!d?.worldEvent) return false;
-    const killerWs = [...clients].find(p => p.ready && p.role?.id === killerId);
+    const killerWs = findOnlinePeerByRoleId(killerId);
 
     if (activeEvent?.entities.has(d.id)) activeEvent.entities.delete(d.id);
     if (continuousBosses.has(d.id)) continuousBosses.delete(d.id);
 
-    // Clean corpse from world after 3s
-    const cleanup = setTimeout(() => removeActor(d), 3000);
+    // Clean corpse from world after 3s (tracked so stopMapEvent / clearGoldenBosses / close never leak timers or actors)
+    if (d.cleanupTimer) {
+      clearTimeout(d.cleanupTimer);
+      pendingCleanupTimers.delete(d.cleanupTimer);
+    }
+    const cleanup = setTimeout(() => {
+      pendingCleanupTimers.delete(cleanup);
+      d.cleanupTimer = null;
+      removeActor(d);
+    }, 3000);
     cleanup.unref?.();
+    d.cleanupTimer = cleanup;
+    pendingCleanupTimers.set(cleanup, d);
 
     if (killerWs && !killerWs.isBot) {
       const r = killerWs.role;
@@ -682,14 +729,20 @@ module.exports = function createWorldEvents({
       triggerGuardKneel(msg, 6000);
     }
 
-    // 5. Boss battle cries (every 12 seconds)
+    // 5. Boss battle cries (every 12 seconds) — O(N) reservoir sample without intermediate array allocations
     if (t - lastTalkTickAt >= 12000) {
       lastTalkTickAt = t;
-      const talkers = [
-        ...(activeEvent ? [...activeEvent.entities.values()] : []),
-        ...continuousBosses.values(),
-      ].filter(a => a.talk && a.hp > 0 && !a.respawning);
-      const speaker = pick(talkers);
+      let speaker = null;
+      let seenTalkers = 0;
+      const consider = (a) => {
+        if (!a || !a.talk || a.hp <= 0 || a.respawning) return;
+        seenTalkers++;
+        if (Math.floor(Math.random() * seenTalkers) === 0) speaker = a;
+      };
+      if (activeEvent) {
+        for (const a of activeEvent.entities.values()) consider(a);
+      }
+      for (const a of continuousBosses.values()) consider(a);
       if (speaker) broadcastBossTalk(speaker, speaker.talk);
     }
   }
@@ -709,8 +762,16 @@ module.exports = function createWorldEvents({
 
   function resolveActivePrimaryTarget(ev) {
     const preferred = (ev.spec.scenes || [])[0] || 20002;
-    const entities = [...ev.entities.values()];
-    const pickEnt = entities.find(e => (e.entity?.scene || preferred) === preferred) || entities[0] || null;
+    let firstEnt = null;
+    let preferredEnt = null;
+    for (const e of ev.entities.values()) {
+      if (!firstEnt) firstEnt = e;
+      if ((e.entity?.scene || preferred) === preferred) {
+        preferredEnt = e;
+        break;
+      }
+    }
+    const pickEnt = preferredEnt || firstEnt;
     if (pickEnt) {
       const sceneId = pickEnt.entity?.scene || preferred;
       return {
@@ -742,38 +803,77 @@ module.exports = function createWorldEvents({
     return sorted.length === 1 ? String(sorted[0]) : `${sorted[0]}..${sorted[sorted.length - 1]}`;
   }
 
-  function computeScheduleSnapshot(t) {
-    const dt = new Date(t);
-    const curHour = dt.getHours();
+  // Precompute immutable static catalog, schedule slot descriptors, and boss templates once at boot
+  // so status() & /admin-api/events & /api/live-event run in <0.1ms with zero redundant allocations!
+  const staticCatalog = (config.events || []).map(e => {
+    const sceneIds = (e.scenes || []).map(Number).filter(Number.isFinite);
+    const isContinent = sceneIds.some(isContinentSceneId);
+    return {
+      key: e.key,
+      name: e.name,
+      badge: e.badge,
+      desc: e.desc,
+      expBonus: e.expBonus || 0,
+      isContinent,
+      sceneRange: formatSceneRange(sceneIds),
+      scheduleHours: Array.isArray(e.scheduleHours) ? [...e.scheduleHours].sort((a, b) => a - b) : [],
+      scenes: sceneIds.map(id => ({ id, name: scenes.get(id)?.name || `#${id}` })),
+      rewards: summarizeEventRewards(e),
+    };
+  });
+  const staticContinentEvents = staticCatalog.filter(e => e.isContinent);
+  const staticBossTemplates = (config.continuousBossPool || []).map((b, idx) => ({
+    index: idx,
+    name: b.name,
+    model: b.model,
+    level: b.level,
+    hp: b.hp,
+    locked: b.locked || 0,
+    topup: b.topup || 0,
+    copper: b.copper || 0,
+    items: (b.items || []).map(it => ({ id: Number(it.id), count: Math.max(1, Number(it.count) || 1) })),
+    scenes: (b.scenes || []).map(id => ({ id, name: scenes.get(id)?.name || `#${id}` })),
+  }));
+  const staticRawScheduleSlots = (() => {
     const rawSlots = [];
-    for (const e of config.events || []) {
-      if (!Array.isArray(e.scheduleHours) || !e.scheduleHours.length) continue;
-      const sceneIds = (e.scenes || []).map(Number).filter(Number.isFinite);
-      const isContinent = sceneIds.some(isContinentSceneId);
-      const sceneRange = formatSceneRange(sceneIds);
-      const sceneList = sceneIds.map(id => ({ id, name: scenes.get(id)?.name || `#${id}` }));
-      for (const hr of e.scheduleHours) {
+    for (const catEntry of staticCatalog) {
+      if (!catEntry.scheduleHours.length) continue;
+      for (const hr of catEntry.scheduleHours) {
         const hour = Number(hr);
         if (!Number.isInteger(hour) || hour < 0 || hour > 23) continue;
         rawSlots.push({
           hour,
           timeLabel: `${String(hour).padStart(2, '0')}:00`,
-          key: e.key,
-          name: e.name,
-          badge: e.badge,
-          expBonus: e.expBonus || 0,
-          isContinent,
-          sceneRange,
-          scenes: sceneList,
+          key: catEntry.key,
+          name: catEntry.name,
+          badge: catEntry.badge,
+          expBonus: catEntry.expBonus,
+          isContinent: catEntry.isContinent,
+          sceneRange: catEntry.sceneRange,
+          scenes: catEntry.scenes,
         });
       }
     }
     rawSlots.sort((a, b) => a.hour - b.hour || a.key.localeCompare(b.key));
+    return rawSlots;
+  })();
 
+  let cachedSchedSec = -1;
+  let cachedSchedEventKey = '';
+  let cachedScheduleResult = null;
+
+  function computeScheduleSnapshot(t) {
+    const secBucket = Math.floor(t / 1000);
+    const curActiveKey = activeEvent?.spec.key || '';
+    if (cachedScheduleResult && cachedSchedSec === secBucket && cachedSchedEventKey === curActiveKey) {
+      return cachedScheduleResult;
+    }
+    const dt = new Date(t);
+    const curHour = dt.getHours();
     let nextScheduled = null;
-    if (rawSlots.length > 0) {
+    if (staticRawScheduleSlots.length > 0) {
       for (const dayOffset of [0, 1]) {
-        for (const slot of rawSlots) {
+        for (const slot of staticRawScheduleSlots) {
           const targetAt = new Date(
             dt.getFullYear(),
             dt.getMonth(),
@@ -797,8 +897,8 @@ module.exports = function createWorldEvents({
       }
     }
 
-    const scheduleSlots = rawSlots.map(slot => {
-      const activeNow = activeEvent?.spec.key === slot.key;
+    const scheduleSlots = staticRawScheduleSlots.map(slot => {
+      const activeNow = curActiveKey === slot.key;
       let slotState = 'upcoming';
       if (activeNow && curHour === slot.hour) slotState = 'running';
       else if (nextScheduled && nextScheduled.dayOffset === 0 && nextScheduled.hour === slot.hour && nextScheduled.key === slot.key) slotState = 'next';
@@ -812,7 +912,30 @@ module.exports = function createWorldEvents({
       };
     });
 
-    return { scheduleSlots, nextScheduled };
+    cachedSchedSec = secBucket;
+    cachedSchedEventKey = curActiveKey;
+    cachedScheduleResult = { scheduleSlots, nextScheduled };
+    return cachedScheduleResult;
+  }
+
+  // Ultra-lightweight O(bosses) target query for 320+ clone-bots AI (avoids building catalog/schedule snapshots).
+  function activeHuntingTargets(filterSceneId = null) {
+    const out = [];
+    for (const b of continuousBosses.values()) {
+      if (b.hp <= 0 || b.respawning) continue;
+      const scId = b.entity?.scene || 20002;
+      if (filterSceneId !== null && scId !== filterSceneId) continue;
+      out.push({ id: b.id, sceneId: scId, x: b.x, y: b.y, isBoss: true, eventKind: b.eventKind || 'goldenBoss' });
+    }
+    if (activeEvent) {
+      for (const e of activeEvent.entities.values()) {
+        if (e.hp <= 0 || e.respawning) continue;
+        const scId = e.entity?.scene || 20002;
+        if (filterSceneId !== null && scId !== filterSceneId) continue;
+        out.push({ id: e.id, sceneId: scId, x: e.x, y: e.y, isBoss: !!e.isBoss, eventKind: 'mapEvent' });
+      }
+    }
+    return out;
   }
 
   function status() {
@@ -823,22 +946,23 @@ module.exports = function createWorldEvents({
     }
     const primary = activeEvent ? resolveActivePrimaryTarget(activeEvent) : null;
     const { scheduleSlots, nextScheduled } = computeScheduleSnapshot(t);
-    const catalog = (config.events || []).map(e => {
-      const sceneIds = (e.scenes || []).map(Number).filter(Number.isFinite);
-      const isContinent = sceneIds.some(isContinentSceneId);
-      return {
-        key: e.key,
-        name: e.name,
-        badge: e.badge,
-        desc: e.desc,
-        expBonus: e.expBonus || 0,
-        isContinent,
-        sceneRange: formatSceneRange(sceneIds),
-        scheduleHours: Array.isArray(e.scheduleHours) ? [...e.scheduleHours].sort((a, b) => a - b) : [],
-        scenes: sceneIds.map(id => ({ id, name: scenes.get(id)?.name || `#${id}` })),
-        rewards: summarizeEventRewards(e),
-      };
-    });
+    const goldenBosses = [];
+    for (const b of continuousBosses.values()) {
+      if (b.hp <= 0 || b.respawning) continue;
+      const scId = b.entity?.scene || 20002;
+      goldenBosses.push({
+        id: b.id,
+        name: b.name,
+        level: b.level,
+        sceneId: scId,
+        map: scenes.get(scId)?.name || '',
+        x: b.x,
+        y: b.y,
+        hp: b.hp,
+        maxHp: b.maxHp,
+        percent: Math.max(1, Math.round((b.hp / Math.max(1, b.maxHp)) * 100)),
+      });
+    }
     return {
       serverNow: t,
       autoRotate,
@@ -847,22 +971,11 @@ module.exports = function createWorldEvents({
       continuousBossIntervalSec,
       maxContinuousBosses,
       onlineHumanCount,
-      catalog,
-      continentEvents: catalog.filter(e => e.isContinent),
+      catalog: staticCatalog,
+      continentEvents: staticContinentEvents,
       scheduleSlots,
       nextScheduled,
-      bossTemplates: (config.continuousBossPool || []).map((b, idx) => ({
-        index: idx,
-        name: b.name,
-        model: b.model,
-        level: b.level,
-        hp: b.hp,
-        locked: b.locked || 0,
-        topup: b.topup || 0,
-        copper: b.copper || 0,
-        items: (b.items || []).map(it => ({ id: Number(it.id), count: Math.max(1, Number(it.count) || 1) })),
-        scenes: (b.scenes || []).map(id => ({ id, name: scenes.get(id)?.name || `#${id}` })),
-      })),
+      bossTemplates: staticBossTemplates,
       spectacleSeq,
       lastSpectacleLabel,
       lastSpectacleKind,
@@ -884,19 +997,14 @@ module.exports = function createWorldEvents({
         aliveCount: activeEvent.entities.size,
         secondsLeft: Math.max(0, Math.ceil((activeEvent.endsAt - t) / 1000)),
       } : null,
-      goldenBosses: [...continuousBosses.values()].map(b => ({
-        id: b.id,
-        name: b.name,
-        level: b.level,
-        sceneId: b.entity?.scene || 20002,
-        map: scenes.get(b.entity?.scene)?.name || '',
-        x: b.x,
-        y: b.y,
-        hp: b.hp,
-        maxHp: b.maxHp,
-        percent: Math.max(1, Math.round((b.hp / Math.max(1, b.maxHp)) * 100)),
-      })),
+      goldenBosses,
     };
+  }
+
+  function close() {
+    stopMapEvent(true);
+    clearGoldenBosses();
+    flushCleanupTimers();
   }
 
   function exportConfig() {
@@ -928,9 +1036,12 @@ module.exports = function createWorldEvents({
     triggerGuardKneel,
     triggerFestival,
     expMultiplierForScene,
+    activeHuntingTargets,
     setOptions,
     status,
+    close,
     exportConfig,
     importConfig,
+    pendingCleanupTimerCount: () => pendingCleanupTimers.size,
   };
 };

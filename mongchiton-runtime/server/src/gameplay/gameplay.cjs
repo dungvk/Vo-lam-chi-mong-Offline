@@ -103,10 +103,18 @@ const byId = new Map(definitions.map((d) => [d.id, d]));
 const starterByParty = new Map(
   [1, 2, 3, 4, 5, 6].map((p) => [p, definitions.find((d) => d.party === p && d.needLevel === 1 && d.mode === 1)]),
 );
-function hasOwnKey(obj) {
+function hasActiveTimedKey(obj, nowMs, pruneExpired = false) {
   if (!obj) return false;
-  for (const _ in obj) return true;
-  return false;
+  let active = false;
+  for (const k in obj) {
+    if ((obj[k]?.until || 0) > nowMs) {
+      active = true;
+      if (!pruneExpired) return true;
+    } else if (pruneExpired) {
+      delete obj[k];
+    }
+  }
+  return active;
 }
 function setHiddenCache(obj, key, value) {
   Object.defineProperty(obj, key, {
@@ -307,7 +315,13 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const status = (r,id) => (r.combat?.effects?.[id]?.until||0)>Date.now();
   // 53021 and the ám khí status 5001 "Ám Khí Trì" (its 0.7 is a LOCAL value, weapon.cjs) slow walking.
   function movementSpeed(ws) {return Math.floor((150+createMounts.bonuses(ws.role)[8]+createLianti.moveBonus(ws.role))*(status(ws.role,53021)||status(ws.role,5001)?.7:1));}
-  const online = id => id ? [...clients].find(p => p.ready && p.role?.id === id) : undefined;
+  const online = id => {
+    if (!id) return undefined;
+    for (const p of clients) {
+      if (p.ready && p.role?.id === id) return p;
+    }
+    return undefined;
+  };
   const monsterAI=createMonsterAI({world,collision,effects,send,
     alive:ws=>currentHp(ws.role)>0,
     hurt:(ws,d)=>{
@@ -344,17 +358,26 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     if (!killerWs || !killerWs.isBot) return killerWs;
     const team = social?.team?.(killerWs);
     if (!team) return null;
-    const samePlaceHumans = [...clients].filter(p =>
-      !p.isBot && p.ready && p.role && team.members?.includes(p.role.id) && (p.entity?.place ?? where(p)) === dPlace,
-    );
-    if (!samePlaceHumans.length) return null;
-    return samePlaceHumans.find(p => p.role.id === team.leader) || samePlaceHumans[0];
+    let firstMatch = null;
+    for (const p of clients) {
+      if (!p.isBot && p.ready && p.role && team.members?.includes(p.role.id) && (p.entity?.place ?? where(p)) === dPlace) {
+        if (p.role.id === team.leader) return p;
+        if (!firstMatch) firstMatch = p;
+      }
+    }
+    return firstMatch;
   }
   function killed(d,killer) {
     if(d.respawning)return;d.respawning=true;effects.clear(d.entity);
     broadcast(d,111,w=>w.u32(d.id).u32(killer));
     const dPlace = d.entity.place ?? d.entity.scene;
-    const rawKillerWs = [...clients].find(peer => peer.ready && peer.role?.id === killer && (peer.entity?.place ?? where(peer)) === dPlace);
+    let rawKillerWs = undefined;
+    for (const peer of clients) {
+      if (peer.ready && peer.role?.id === killer && (peer.entity?.place ?? where(peer)) === dPlace) {
+        rawKillerWs = peer;
+        break;
+      }
+    }
     const beneficiaryWs = resolveKillBeneficiary(rawKillerWs, dPlace);
     const creditKillerId = beneficiaryWs ? beneficiaryWs.role.id : killer;
     if (d.exp) {
@@ -941,6 +964,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     scenes,
     ensureSceneLoaded: scId => { if (!dummies.has(scId) && scenes.has(scId)) dummy({ role: { scene: scId } }); },
     actorsOf: scId => dummies.get(scId),
+    ownerOf: id => online(id),
     clearEffects: ent => effects.clear(ent),
     rewardExp: (r, exp, copper) => reward(r, exp, copper),
     grant: (r, id, n) => inventory.grant(r, id, n),
@@ -1047,13 +1071,13 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     if (r.isClone === true) setHiddenCache(r, "_cloneInited", true);
   }
   function stats(r) {
+    const nowMs = now();
     const cloneStatic =
       r.isClone === true &&
-      !hasOwnKey(r.combat?.buffs) &&
-      !hasOwnKey(r.combat?.effects);
+      !hasActiveTimedKey(r.combat?.buffs, nowMs, true) &&
+      !hasActiveTimedKey(r.combat?.effects, nowMs, true);
     if (cloneStatic && r._cloneStats) return r._cloneStats;
     init(r);
-    const nowMs = now();
     const stamp = !r.isClone ? statsStamp(r, nowMs) : null;
     if (stamp !== null && r._liveStats && r._liveStats.stamp === stamp) {
       return r._liveStats.value;
@@ -1108,10 +1132,11 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   }
   // Lực chiến (combat power)
   function power(r) {
+    const nowMs = now();
     const cloneStatic =
       r.isClone === true &&
-      !hasOwnKey(r.combat?.buffs) &&
-      !hasOwnKey(r.combat?.effects);
+      !hasActiveTimedKey(r.combat?.buffs, nowMs, true) &&
+      !hasActiveTimedKey(r.combat?.effects, nowMs, true);
     if (cloneStatic && r._clonePower !== undefined) return r._clonePower;
     const st = stats(r);
     if (!r.isClone && r._liveStats && r._livePower && r._livePower.stamp === r._liveStats.stamp) {
