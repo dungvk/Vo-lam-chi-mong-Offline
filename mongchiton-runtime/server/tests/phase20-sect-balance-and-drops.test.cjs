@@ -126,16 +126,16 @@ test('Phase 20: High-level divine gear extra drops stay dormant below Lv 220 and
     [],
   );
 
-  // Lv 450 boss with guaranteed low RNG drops sect-specific weapon (Bạch Đà 101751, Minh Giáo 101761)
+  // Lv 450–500 boss with guaranteed low RNG drops sect-specific Hong Hoang Divine Weapon (Bạch Đà 101975, Minh Giáo 101976)
   const bdDrop = sectBalance.rollHighTierGearDrops({ party: 5 }, { level: 450, maxHp: 8_000_000, isBoss: true }, 20325, () => 0.05);
   assert.equal(bdDrop.length, 1);
-  assert.equal(bdDrop[0].itemId, 101751);
+  assert.equal(bdDrop[0].itemId, 101975);
   assert.equal(bdDrop[0].rare, true);
 
   const mgDrop = sectBalance.rollHighTierGearDrops({ party: 6 }, { level: 500, maxHp: 9_800_000, isBoss: true }, 20326, () => 0.05);
   assert.equal(mgDrop.length, 1);
-  assert.equal(mgDrop[0].itemId, 101761);
-  assert.equal(mgDrop[0].quality, 4);
+  assert.equal(mgDrop[0].itemId, 101976);
+  assert.equal(mgDrop[0].quality, 6);
 
   // High RNG produces no drop even on Lv 500 boss
   assert.deepEqual(

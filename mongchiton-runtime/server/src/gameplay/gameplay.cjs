@@ -1492,9 +1492,15 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
         skill: def,
         skillLevel: skillLevel(r, skill),
         hasPoison: !!(d.entity && effects.has(d.entity, 53012)),
+        advanceCombo: d === victims[0],
       });
       let damage = Math.floor((stats(r).atk + skillLevel(r,skill) * 10)*sectHit.multiplier*runtime.beforeHit(r,d.entity,def)*runtime.mix(r,d.entity,mix));
       if(sectHit.applyPoison && d.entity && d.hp > 0) runtime.poison(r, d.entity);
+      if(sectHit.weaponProc?.healPct > 0){
+        const maxHp = stats(r).hp;
+        r.combat.hp = Math.min(maxHp, currentHp(r) + Math.max(1, Math.floor(maxHp * sectHit.weaponProc.healPct)));
+        self(ws);
+      }
       if(d.player){const removed=pvp.hit(ws,d.player,damage,skill);
         if(drains){r.combat.hp=Math.min(stats(r).hp,currentHp(r)+drainAmount(r,d.player.role,removed));self(ws);}
         if(currentHp(d.player.role)>0&&removed){if(runtime.onHit(r,d.entity,def))pvp.hit(ws,d.player,damage,skill);
@@ -1514,6 +1520,12 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       }
       broadcast(d, 109, (w) => writeAttack(w, { attacker: r.id, target: d.id, skill, dmg: removedHp, hp: d.hp }));
       broadcast(d, 110, (w) => w.u32(d.id).i32(d.hp).i32(d.maxHp));
+      if (d.hp > 0 && sectHit.weaponProc?.burst && sectHit.weaponProc.swordQiShare > 0) {
+        const qiDmg = Math.min(d.hp, Math.max(1, Math.floor(damage * sectHit.weaponProc.swordQiShare)));
+        d.hp -= qiDmg;
+        broadcast(d, 109, (w) => writeAttack(w, { attacker: r.id, target: d.id, skill, dmg: qiDmg, hp: d.hp }));
+        broadcast(d, 110, (w) => w.u32(d.id).i32(d.hp).i32(d.maxHp));
+      }
       if (d.hp > 0) {
         const double=runtime.onHit(r,d.entity,def);
         if(double){const extra=Math.min(d.hp,damage);d.hp-=extra;broadcast(d,109,w=>writeAttack(w,{attacker:r.id,target:d.id,skill,dmg:extra,hp:d.hp}));broadcast(d,110,w=>w.u32(d.id).i32(d.hp).i32(d.maxHp));}

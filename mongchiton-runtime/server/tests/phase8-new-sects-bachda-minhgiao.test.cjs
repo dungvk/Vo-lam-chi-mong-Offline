@@ -37,10 +37,10 @@ test('Bạch Đà (party 5, Nữ) & Minh Giáo (party 6, Nam) catalog completene
     assert.equal(sk.party, id < 51060 ? 5 : 6);
   }
 
-  // Both party 5 & party 6 have the exact 38-item progression matching parties 1..4 (3 books + 7 tiers * 5 slots)
+  // All 6 sects share the exact 41-item progression (3 books + 7 tiers * 5 slots + 3 Hong Hoang Divine Weapons)
   for (const party of [1, 2, 3, 4, 5, 6]) {
     const pItems = createInventory.itemDefinitions.filter((d) => d.party === party);
-    assert.equal(pItems.length, 38, `party ${party} has all 38 items`);
+    assert.equal(pItems.length, 41, `party ${party} has all 41 items`);
     for (const tier of [1, 20, 40, 60, 80, 100, 120]) {
       for (const pos of [1, 3, 4, 5, 6]) {
         assert.ok(

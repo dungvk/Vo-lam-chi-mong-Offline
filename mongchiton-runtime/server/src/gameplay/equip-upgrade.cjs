@@ -85,6 +85,8 @@ const SIZES = {
 
 // opt / gem attribute type (1-7) -> the stat key this server adds in combat.
 const TYPE_STAT = { 1: "atk", 2: "def", 3: "crit", 4: "dodge", 5: "hp", 6: "mp", 7: "pp" };
+// hidden attribute type (`gt` in chunk-JDZN5XQZ: 1 atk, 2 def, 3 crit, 4 dodge, 5 hp, 6 pp, 7 mp).
+const HIDDEN_TYPE_STAT = { 1: "atk", 2: "def", 3: "crit", 4: "dodge", 5: "hp", 6: "pp", 7: "mp" };
 
 const clampInt = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.floor(Number(n) || 0)));
 const cum = (arr, n) => { let s = 0; for (let i = 0; i < n && i < arr.length; i++) s += arr[i] || 0; return s; };
@@ -216,6 +218,12 @@ function bonuses(role) {
     if (inn > 0) { const g = innateBonus(d, inn); for (const k of Object.keys(g)) out[k] += g[k]; }
     const asc = Math.min(it.ascend || 0, cfg.ascend.maxLevel);
     if (asc > 0) { const g = ascendBonus(asc); out.atk += g.atk; out.def += g.def; out.hp += g.hp; }
+    for (const h of it.hidden || []) {
+      if (h && h.on !== false) {
+        const hk = HIDDEN_TYPE_STAT[h.type];
+        if (hk) out[hk] += Math.max(0, h.val || 0);
+      }
+    }
   }
   return out;
 }
@@ -630,6 +638,7 @@ module.exports = function createEquipUpgrade({
     if (ok) {
       const nextDef = defsById.get(info.reward);
       it.id = info.reward;
+      if (nextDef?.quality > (it.quality || 0)) it.quality = nextDef.quality;
       if (nextDef?.durability) { it.dur = nextDef.durability; it.durMax = nextDef.durability; }
       if (!hasStar) {
         delete it.stars;
@@ -637,6 +646,9 @@ module.exports = function createEquipUpgrade({
         delete it.ascend;
         delete it.opts;
         delete it.gems;
+      }
+      if (Array.isArray(nextDef?.presetHidden) && nextDef.presetHidden.length) {
+        it.hidden = nextDef.presetHidden.map((h) => ({ type: h.type | 0, val: h.val | 0, on: h.on !== false }));
       }
       notice(ws, `Ghép tiến bậc thành công: [${nextDef?.name || info.reward}]${hasStar ? " (Tinh Phù đã kế thừa toàn bộ sao, ngọc & thuộc tính)" : ""}!`);
     } else {

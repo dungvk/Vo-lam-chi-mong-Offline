@@ -117,6 +117,10 @@ function presetTail(d){
   if(Array.isArray(d.presetStars)&&d.presetStars.length)t.stars=d.presetStars.map(s=>s|0);
   if(Array.isArray(d.presetOpts)&&d.presetOpts.length)t.opts=d.presetOpts.map(o=>({type:o.type||0,val:o.val||0}));
   if(d.presetInnate)t.innate=d.presetInnate|0;
+  if(Array.isArray(d.presetHidden)&&d.presetHidden.length){
+    t.hidden=d.presetHidden.map(h=>({type:h.type|0,val:h.val|0,on:h.on!==false}));
+    if(d.quality>0)t.quality=d.quality|0;
+  }
   return t;
 }
 // The client's own "can this role wear it" rule, Ut() in chunk-JDZN5XQZ (it greys out unfit gear but
@@ -144,6 +148,9 @@ const clampI32=v=>Math.max(-2147483648,Math.min(2147483647,Math.trunc(Number(v)|
 const plainUnbound=it=>!!it&&Object.keys(it).every(k=>k==='slot'||k==='id'||k==='count');
 const plainStack=it=>!!it&&Object.keys(it).every(k=>k==='slot'||k==='id'||k==='count'||k==='bind');
 const canMergeStacks=(a,b)=>!!a&&!!b&&a.id===b.id&&plainStack(a)&&plainStack(b)&&Boolean(a.bind)===Boolean(b.bind);
+const FLAG_HIDDEN=16; // chunk-QG56HPWB `y` (`aj` in chunk-LTSCT4IL: instance hidden[] & skillAppend)
+const hasHiddenLines=it=>Array.isArray(it?.hidden)&&it.hidden.length>0;
+const instanceFlags=(it,bound=true)=>(bound?1:0)|(hasHiddenLines(it)?FLAG_HIDDEN:0);
 function writeInstanceTail(w,it){
   w.i32(clampI32(it.dur)).u8((it.innate||0)&0xff);
   const stars=Array.isArray(it.stars)?it.stars:[];w.u8(Math.min(255,stars.length));for(const s of stars.slice(0,255))w.u8((s||0)&0xff);
@@ -151,6 +158,11 @@ function writeInstanceTail(w,it){
   w.i32(clampI32(it.durMax));
   const gems=Array.isArray(it.gems)?it.gems:[];w.u8(Math.min(255,gems.length));for(const g of gems.slice(0,255))w.i32(clampI32(g.id)).u8((g.type||0)&0xff).i32(clampI32(g.val));
   w.u8((it.cvType||0)&0x3f).u8((it.cvVal||0)&0xff).u8((it.ascend||0)&0xff);
+  if(hasHiddenLines(it)){
+    const hid=it.hidden.slice(0,255);
+    w.u8((it.skillAppend||0)&0xff).u8(hid.length);
+    for(const h of hid)w.u8((h.type||0)&0xff).i32(clampI32(h.val)).u8(h.on===false?0:1);
+  }
 }
 module.exports = function inventory({ send, save, stats, mana, self, sheet, useBuff, useMount, useWeapon, useSkillBook, transfer, resources, look, publisherShops, onSpend, vipMall = null }) {
   const valid = (r, slot) => Number.isInteger(slot) && slot >= 100 && slot < 100 + r.inventory.pages * 30;
@@ -208,9 +220,25 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
   // Sent once the scene is ready (app.cjs, for the login defs) and after a C1663 DefAsk (for the asked
   // ids). `list` defaults to the login defs, the only ones the client holds at scene-ready.
   function qualities(ws, list = ws.defsSent ? [...ws.defsSent].map(id=>defById.get(id)).filter(Boolean) : loginDefs) {
-    const known=list.filter(d=>d.quality>0);
+    const known=list.filter(d=>d.quality>0||d.presetHidden?.length);
     if(!known.length)return;
-    send(ws,1442,w=>{w.u16(known.length);for(const d of known)w.i32(d.id).u16(d.grade||0);for(const d of known)w.u8(d.quality);for(let i=0;i<known.length;i++)w.u8(0).u8(0).u8(0);});
+    send(ws,1442,w=>{
+      w.u16(known.length);
+      for(const d of known)w.i32(d.id).u16(d.grade||0);
+      for(const d of known)w.u8(d.quality||0);
+      for(const d of known){
+        if(Array.isArray(d.presetHidden)&&d.presetHidden.length){
+          const stars=Array.isArray(d.presetStars)?d.presetStars.slice(0,255):[];
+          w.u8(stars.length);for(const s of stars)w.u8((s||0)&0xff);
+          const opts=Array.isArray(d.presetOpts)?d.presetOpts.slice(0,255):[];
+          w.u8(opts.length);for(const o of opts)w.u8((o.type||0)&0xff).i32(clampI32(o.val));
+          const hid=d.presetHidden.slice(0,255);
+          w.u8(hid.length);for(const h of hid)w.u8((h.type||0)&0xff).i32(clampI32(h.val));
+        }else{
+          w.u8(0).u8(0).u8(0);
+        }
+      }
+    });
   }
   function snapshot(ws) {
     init(ws.role);
@@ -218,7 +246,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     held(ws, inv.slots.filter(it=>it.slot>=100));
     send(ws, 241, w => {
       w.u8(2).u8(inv.pages).u16(inv.slots.filter(it=>it.slot>=100).length);
-      for(const it of inv.slots.filter(it=>it.slot>=100)) { w.i16(it.slot).i32(it.id).i32(it.count).u8(qualityOf(it)).u8(1); writeInstanceTail(w,it); }
+      for(const it of inv.slots.filter(it=>it.slot>=100)) { w.i16(it.slot).i32(it.id).i32(it.count).u8(qualityOf(it)).u8(instanceFlags(it,true)); writeInstanceTail(w,it); }
     });
   }
   function body(ws) {
@@ -226,7 +254,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     held(ws, worn);
     send(ws,241,w=>{
       w.u8(1).u8(1).u16(worn.length);
-      for(const it of worn) { w.i16(it.slot).i32(it.id).i32(1).u8(qualityOf(it)).u8(1); writeInstanceTail(w,it); }
+      for(const it of worn) { w.i16(it.slot).i32(it.id).i32(1).u8(qualityOf(it)).u8(instanceFlags(it,true)); writeInstanceTail(w,it); }
     });
   }
   function bonuses(r) {
@@ -478,12 +506,12 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
         if(!fits(d,r)) return true;
         const old=slots.find(it=>it.slot===d.position);
         if(old)old.slot=slot;item.slot=d.position;
-        save();snapshot(ws);body(ws);self(ws);sheet(ws);if(d.look||defById.get(old?.id)?.look)look?.(ws);return true;
+        save();snapshot(ws);body(ws);self(ws);sheet(ws);if(d.look||d.model||defById.get(old?.id)?.look||defById.get(old?.id)?.model)look?.(ws);return true;
       }
       if(slot<100 && b[2]===2) {
         let target=b.readInt16BE(3);if(target===0)target=empty();
         if(valid(r,target)&&!slots.some(it=>it.slot===target)){
-          item.slot=target;save();snapshot(ws);body(ws);self(ws);sheet(ws);if(d?.look)look?.(ws);
+          item.slot=target;save();snapshot(ws);body(ws);self(ws);sheet(ws);if(d?.look||d?.model)look?.(ws);
         }
         return true;
       }
@@ -548,7 +576,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     inv.slots=inv.slots.filter(it=>it.count>0);
     save();snapshot(ws);return true;
   }
-  function writeItem(w,it){w.i16(it.slot).i32(it.id).i32(it.count||1).u8(qualityOf(it)).u8(1);writeInstanceTail(w,it);}
+  function writeItem(w,it){w.i16(it.slot).i32(it.id).i32(it.count||1).u8(qualityOf(it)).u8(instanceFlags(it,true));writeInstanceTail(w,it);}
   function mountGear(ws,m,slot,equip){
     const r=ws.role;init(r);const inv=r.inventory;
     if(equip){const it=inv.slots.find(v=>v.slot===slot&&slot>=100),d=defById.get(it?.id);
@@ -622,6 +650,7 @@ module.exports.itemDefinitions=defs;
 module.exports.coreDefinitions=coreDefs;
 // Exported so equip-upgrade.cjs and its tests can read/emit the same variable-length instance record.
 module.exports.writeInstanceTail=writeInstanceTail;
+module.exports.instanceFlags=instanceFlags;
 // The catalog layering (captured > publisher > project), the client's wear rule and the preset forge
 // state of a fresh instance, shared with the admin panel and the tests.
 module.exports.layerCatalog=layerCatalog;

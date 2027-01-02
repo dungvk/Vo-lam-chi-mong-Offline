@@ -1018,6 +1018,23 @@ module.exports = function createChatCommands({
       echo(ws, '【Tỷ Võ】', 'Đã từ chối lời mời tỷ võ.');
       return true;
     }
+    if (['thanbinh', 'honghoang', 'divine'].includes(cmd)) {
+      const sectBal = require('../combat/sect-balance.cjs');
+      const r = ws.role;
+      const party = Number(r.party) || 1;
+      const sectName = sectBal.SECT_BALANCE[party]?.name || `Phái ${party}`;
+      const equipped = sectBal.getEquippedDivineWeapon(r);
+      const ladder = sectBal.DIVINE_WEAPONS_BY_SECT.get(party) || [];
+      const lines = [
+        equipped
+          ? `⚔ Đang cầm Thần Binh: 【${equipped.name}】 (Bậc ${equipped.grade} · +${Math.round(equipped.dmgBonus * 100)}% uy lực phái · Kiếm Khí [${equipped.passiveName}] mỗi ${equipped.cadence} chiêu chém thêm +${Math.round(equipped.swordQiShare * 100)}% sát thương)!`
+          : `⚔ Chưa trang bị Thần Binh Hồng Hoang môn phái ${sectName} ở ô Vũ Khí (slot 1).`,
+        `📜 Lộ trình Thần Binh Trấn Phái ${sectName} (rơi từ Quái/BOSS Cấp 220–500 hoặc Ghép Tiến Bậc C713 từ vũ khí cấp 120):`,
+        ...ladder.map((w) => `   • [Bậc ${w.grade}] ${w.name} (#${w.id}) — Nội tại [${w.passiveName}]: +${Math.round(w.dmgBonus * 100)}% sát thương, Kiếm Khí +${Math.round(w.swordQiShare * 100)}% mỗi ${w.cadence} đòn${w.healPct > 0 ? `, hồi ${Math.round(w.healPct * 100)}% HP` : ''}${w.forcePoison ? ', tất trung Ngũ Độc' : ''}${w.fastSacredFire ? ', Thánh Hỏa mỗi 2 chiêu' : ''}.`),
+      ];
+      echo(ws, '【Thần Binh Hồng Hoang】', lines);
+      return true;
+    }
     if (cmd === 'boss') {
       handleBossCommand(ws);
       return true;
