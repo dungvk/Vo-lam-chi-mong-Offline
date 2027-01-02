@@ -26,7 +26,7 @@ Tài liệu điều phối cho Automation chạy định kỳ trên repo `C:\Use
 ## Nhóm 3: `[GAMEPLAY-VNG]` — Sự Kiện Chuẩn VNG, BOSS Liên Tục & Quản Trị GM Studio
 - [x] `[GAMEPLAY-VNG]` Bổ sung tính năng Xem Trước Quà & Trạng Thái Sự Kiện Trực Tiếp ngay trên bảng GM Admin (`server/public/admin.html`) kèm nút kích hoạt nhanh lễ hội Pháo Hoa & Mưa Hoa toàn máy chủ với phản hồi tức thì.
 - [x] `[GAMEPLAY-VNG]` Mở rộng chuỗi Sự Kiện Giang Hồ Biến Động theo khung giờ trên các đại lục `20315..20326` (Thiên Kiếp Bảo Rương & Tinh Hà Thần Thú) với thông báo tọa độ click-bay-ngay từ banner sự kiện.
-- [ ] `[GAMEPLAY-VNG]` Tinh chỉnh cân bằng sát thương, hiệu ứng buff và tỷ lệ rơi thần trang của 6 môn phái (đặc biệt combo Linh Xà Bạch Đà & Thánh Hỏa Minh Giáo ở cấp 250–500) kèm bộ test regression chiến đấu.
+- [x] `[GAMEPLAY-VNG]` Tinh chỉnh cân bằng sát thương, hiệu ứng buff và tỷ lệ rơi thần trang của 6 môn phái (đặc biệt combo Linh Xà Bạch Đà & Thánh Hỏa Minh Giáo ở cấp 250–500) kèm bộ test regression chiến đấu.
 - [ ] `[GAMEPLAY-VNG]` Bổ sung bảng Lịch Sự Kiện Khung Giờ (`10h..23h`) và đồng hồ đếm ngược đợt kế tiếp ngay trong GM Admin (`server/public/admin.html`) kèm nút kích hoạt nhanh các sự kiện Đại Lục `20315..20326`.
 - [ ] `[GAMEPLAY-VNG]` Thêm cơ chế Thưởng Tham Gia Lần Đầu & Chuỗi Điểm Danh Chiến Trường khi người chơi hạ gục BOSS Hoàng Kim hoặc mục tiêu Sự Kiện Đại Lục (`world-events.cjs`), gửi quà tự động qua Phi Cáp Truyền Thư kèm test E2E.
 - [ ] `[GAMEPLAY-VNG]` Bổ sung tiện ích `/boss tp <số>` và nút bay nhanh tới từng BOSS Hoàng Kim trong bảng Tình Báo BOSS (`chat-commands.cjs`) giúp săn BOSS liên hoàn trên 26 bản đồ mở rộng.
