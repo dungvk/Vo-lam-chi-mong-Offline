@@ -6976,12 +6976,14 @@
     {
       "id": 1213,
       "name": "Long Châu",
-      "icon": 3910
+      "icon": 3910,
+      "iconBig": 3912
     },
     {
       "id": 1215,
       "name": "Chân Long Đồng Nhân",
-      "icon": 3929
+      "icon": 3929,
+      "iconBig": 3951
     },
     {
       "id": 9101,
@@ -7006,12 +7008,14 @@
     {
       "id": 9736,
       "name": "Khí Chân Long Hộ Thể",
-      "icon": 7278
+      "icon": 7278,
+      "iconBig": 7277
     },
     {
       "id": 30403,
       "name": "Hắc Ngọc Đoạn Tục Cao",
-      "icon": 4742
+      "icon": 4742,
+      "iconBig": 4745
     }
   ]
 }

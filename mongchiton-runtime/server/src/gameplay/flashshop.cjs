@@ -3,6 +3,7 @@
 //   C 2841 Buy  (i32 rowId, u16 qty)  -> S 2850 List + S 112 notice + S 850 wallet + S 241 bag
 //   S 2851 On   (u8 show)             -> bật biểu tượng HUD "Trân Phẩm" (ev-flashshop)
 const defaultConfig = require('../../data/flashshop.json');
+const itemAssets = require('../data/items.cjs');
 
 const C = Object.freeze({ List: 2840, Buy: 2841 });
 const S = Object.freeze({ List: 2850, On: 2851 });
@@ -25,6 +26,7 @@ module.exports = function createFlashShop({
   onSpend = () => {},
   onChange = () => {},
   broadcast = () => {},
+  heldDefs = null,
   itemDefs = require('./inventory.cjs').itemDefinitions,
   config = defaultConfig,
   now = () => Date.now(),
@@ -62,6 +64,7 @@ module.exports = function createFlashShop({
   function sendList(ws, t = now()) {
     if (!ws?.role) return;
     ensureDay(ws.role, t);
+    if (heldDefs && rows.length) heldDefs(ws, rows.map(r => r.item));
     const bought = ws.role.flashShop.bought;
     const resetIn = secondsToMidnight(t);
     send(ws, S.List, w => {
@@ -76,7 +79,7 @@ module.exports = function createFlashShop({
         w.i32(row.id)
           .i32(row.item)
           .str(d?.name || `#${row.item}`)
-          .i32(d?.iconBig || d?.icon || 4003)
+          .i32(itemAssets.resolveIconBig(d))
           .u8(row.money === 2 ? 2 : 1)
           .i32(row.price)
           .i32(total)

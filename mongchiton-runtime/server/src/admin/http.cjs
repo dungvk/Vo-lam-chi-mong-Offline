@@ -42,7 +42,7 @@ const skillById = new Map(skills.map(s => [s.id, s]));
 const itemById = new Map(itemDefinitions.map(d => [d.id, d]));
 // Icon URL (every catalog item has its small icon in the mirror) and the client's quality colour.
 const itemAssets = require('../data/items.cjs');
-const itemLook = d => ({ iconUrl: itemAssets.iconUrl(d), color: d?.quality ? itemAssets.assets.qualityColors[d.quality] : '' });
+const itemLook = d => ({ iconUrl: itemAssets.iconUrl(d), iconBigUrl: itemAssets.iconBigUrl(d), color: d?.quality ? itemAssets.assets.qualityColors[d.quality] : '' });
 
 module.exports = function createAdmin({
   token, allowRemote = false, local = false, roles, save, flush, init, grant, online, refresh, kick, notice,
@@ -60,7 +60,7 @@ module.exports = function createAdmin({
 
   const catalog = {
     maxLevel: MAX_LEVEL,
-    items: itemDefinitions.map(d => ({ id: d.id, name: d.name, kind: d.kind ?? 1, position: d.position || 0, stack: d.stack || 99, limitGrade: d.limitGrade ?? 1, icon: d.iconBig ?? d.icon, ...itemLook(d) })),
+    items: itemDefinitions.map(d => ({ id: d.id, name: d.name, kind: d.kind ?? 1, position: d.position || 0, stack: d.stack || 99, limitGrade: d.limitGrade ?? 1, icon: itemAssets.resolveIconBig(d), ...itemLook(d) })),
     skills: skills.map(s => ({ id: s.id, name: s.name, party: s.party, tab: s.tab })),
     skillGroups: SKILL_GROUPS.map(g => ({ key: g.key, name: g.name, tabs: g.tabs })),
     upgradeItems: upgradeItems.map(d => d.id),
@@ -133,7 +133,7 @@ module.exports = function createAdmin({
       name: d?.name || `#${it.id}`,
       kind: d?.kind ?? 1,
       position: d?.position || 0,
-      icon: d ? d.iconBig ?? d.icon : 0,
+      icon: d ? itemAssets.resolveIconBig(d) : 0,
       stars: Array.isArray(it.stars) ? it.stars.filter(s => s > 0).length : 0,
       innate: it.innate || 0,
       ascend: it.ascend || 0,

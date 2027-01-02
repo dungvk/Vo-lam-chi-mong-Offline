@@ -9,6 +9,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const resenc = require('../assets/resenc.cjs');
+const { BIG_ICON_REMAP, SMALL_ICON_REMAP } = require('../data/items.cjs');
 
 const ROOT = path.resolve(__dirname, '../../..');
 const BUILD_DIR = 'v/7c1bebf98598/';
@@ -404,6 +405,60 @@ function createVirtualMapAssets({
         staticRel.set(vresRel, encEntry);
         staticRel.set(BUILD_DIR + vresRel, encEntry);
         virtualLogicalSet.add(relPath);
+      }
+    }
+
+    // 2d. Bí danh & fallback zero-404 cho biểu tượng vật phẩm lớn/nhỏ (res/data/ico_big/ico<N>.png & ico_jpg/icon_<N>.jpg)
+    //     Đảm bảo cả khi client JS (bảng Động Tiêu weapon.json 5165..5171, S851/S2850/S1260..) gọi thẳng ID icon nhỏ
+    //     vào đường dẫn ico_big thì vẫn nhận ảnh PNG/JPG thật từ mirror, tuyệt đối không sinh lỗi 404.
+    if (enabled) {
+      const registerIconAlias = (dstRel, srcRel, contentType, tag) => {
+        if (staticRel.has(dstRel) || fs.existsSync(path.join(cdn, dstRel))) return;
+        const srcFull = path.join(cdn, srcRel);
+        if (!fs.existsSync(srcFull)) return;
+        const buf = fs.readFileSync(srcFull);
+        const rawEntry = {
+          data: buf,
+          etag: makeEtag(tag, buf),
+          contentType,
+          immutable: true,
+        };
+        staticRel.set(dstRel, rawEntry);
+        staticRel.set(BUILD_DIR + dstRel, rawEntry);
+        staticPath.set('/' + dstRel, rawEntry);
+        virtualLogicalSet.add(dstRel.toLowerCase());
+        const encBuf = resenc.encrypt(key, buf, { rounds: 20, gzip: false });
+        const encEntry = {
+          data: encBuf,
+          etag: makeEtag(tag + '-vres', encBuf),
+          contentType: 'application/octet-stream',
+          immutable: true,
+        };
+        for (const logical of [dstRel, dstRel.replace(/^res\//, '')]) {
+          const vresRel = resAssetFileName(key, logical);
+          if (!staticRel.has(vresRel)) {
+            staticRel.set(vresRel, encEntry);
+            staticRel.set(BUILD_DIR + vresRel, encEntry);
+          }
+          virtualLogicalSet.add(logical.toLowerCase());
+        }
+      };
+
+      for (const [fromId, toId] of Object.entries(BIG_ICON_REMAP)) {
+        registerIconAlias(
+          `res/data/ico_big/ico${fromId}.png`,
+          `res/data/ico_big/ico${toId}.png`,
+          'image/png',
+          `icobig-${fromId}`,
+        );
+      }
+      for (const [fromId, toId] of Object.entries({ 0: 4003, ...SMALL_ICON_REMAP })) {
+        registerIconAlias(
+          `res/data/ico_jpg/icon_${fromId}.jpg`,
+          `res/data/ico_jpg/icon_${toId}.jpg`,
+          'image/jpeg',
+          `icosml-${fromId}`,
+        );
       }
     }
 
