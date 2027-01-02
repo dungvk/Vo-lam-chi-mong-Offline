@@ -569,7 +569,57 @@ const EXTRA_MAP_SPECS = Object.freeze([
       { cfgId: 932602, name: 'Tam Thiên Đại Đạo Sát Phạt Ma Thần', model: 10103, level: 468, maxHp: 385000, exp: 2650000, copper: 280000, zhenqi: 4200, locked: 45, count: 34 },
       { cfgId: 932603, name: 'Tạo Hóa Thanh Liên Chu Tước Đế Quân', model: 10120, level: 485, maxHp: 455000, exp: 3250000, copper: 340000, zhenqi: 5100, locked: 58, count: 30 },
       { cfgId: 932604, name: '【Linh Thú EXP】Hỗn Độn Sáng Thế Hồng Mông Kỳ Lân', model: 351, level: 495, maxHp: 210000, exp: 4600000, copper: 480000, zhenqi: 7200, locked: 96, count: 12 },
-      { cfgId: 932605, name: '【Sáng Thế Thần Đế】Bàn Cổ Khai Thiên Đạo Tổ', model: 10130, level: 500, maxHp: 780000, exp: 5800000, copper: 600000, zhenqi: 9200, locked: 145, count: 10 },
+      { cfgId: 932605, name: '【Sáng Thế Thần Đế】Bàn Cổ Khai Thiên Đạo Tổ', model: 10130, level: 500, maxHp: 780000, exp: 5800000, copper: 600000, zhenqi: 9200, locked: 145, isBoss: true, count: 10 },
+    ],
+  },
+  {
+    id: 20327,
+    code: 'kiemmo',
+    isMega: true,
+    isSecretRealm: true,
+    realmGroup: 'vutru',
+    realmGroupLabel: 'Bí Cảnh Kiếm Đạo',
+    sizeLabel: '320×320 Bí Cảnh',
+    aliases: ['27', '20327', 'kiemmo', 'docco', 'kiemmodocco', 'cuukiem', 'doccocuukiem'],
+    name: 'Kiếm Mộ Độc Cô · Tuyệt Đỉnh Kiếm Trủng',
+    sect: 0,
+    sectLabel: 'Bí Cảnh Kiếm Đạo 320×320 · Kiếm Trủng Trọng Kiếm · Hoa Sơn Đỉnh & Thần Điêu Cốc',
+    minRecLv: 418,
+    recLevel: '200 (Phi Thăng 2–5)',
+    expTag: 'Kiếm Mộ X14.5 EXP',
+    theme: 'Kiếm Trủng Tử Vi · Huyền Thiết Trọng Kiếm · Mộc Kiếm Vô Phong & Tổng Quyết Thức',
+    shrineTitle: 'Độc Cô Cầu Bại Huyền Thiết Trọng Kiếm',
+    monsters: [
+      { cfgId: 932701, name: 'Kiếm Mộ Hộ Trủng Kiếm Linh', model: 10024, level: 268, maxHp: 172000, exp: 1120000, copper: 118000, zhenqi: 1850, locked: 22, count: 28 },
+      { cfgId: 932702, name: 'Tử Vi Huyền Thiết Trọng Kiếm Vệ', model: 10033, level: 312, maxHp: 218000, exp: 1420000, copper: 148000, zhenqi: 2280, locked: 28, count: 26 },
+      { cfgId: 932703, name: 'Phá Khí Thức Vô Ảnh Kiếm Tôn', model: 777787, level: 356, maxHp: 268000, exp: 1780000, copper: 185000, zhenqi: 2760, locked: 36, count: 24 },
+      { cfgId: 932704, name: '【Linh Thú EXP】Thái Cổ Thần Điêu Kiếm Bằng', model: 10120, level: 382, maxHp: 132000, exp: 2480000, copper: 260000, zhenqi: 3850, locked: 58, count: 12 },
+      { cfgId: 932705, name: '【Kiếm Ma Trấn Mộ】Độc Cô Cầu Bại Pháp Ảnh', model: 10005, level: 395, maxHp: 460000, exp: 3150000, copper: 325000, zhenqi: 4950, locked: 88, isBoss: true, count: 8 },
+    ],
+  },
+  {
+    id: 20328,
+    code: 'longmach',
+    isMega: true,
+    isSecretRealm: true,
+    realmGroup: 'honghoang',
+    realmGroupLabel: 'Bí Cảnh Long Mạch',
+    sizeLabel: '320×320 Long Mạch',
+    aliases: ['28', '20328', 'longmach', 'cuuulongmach', 'cuuu', 'tolong', 'diamach'],
+    name: 'Cửu U Long Mạch · Tổ Long Địa Cung',
+    sect: 0,
+    sectLabel: 'Bí Cảnh Tổ Long 320×320 · Hàn Ngọc Cổ Mộ · Luận Kiếm Long Đài & Bích Nguyệt Hàn Đàm',
+    minRecLv: 522,
+    recLevel: '200 (Phi Thăng 5–6)',
+    expTag: 'Long Mạch X19.0 EXP',
+    theme: 'Chín Mạch Tổ Long Hội Tụ · Hàn Ngọc Cổ Mộ · Long Đài Chư Thiên & Hàn Đàm Hóa Long',
+    shrineTitle: 'Cửu U Trấn Thế Tổ Long Thần Trụ',
+    monsters: [
+      { cfgId: 932801, name: 'Cửu U Huyền Minh Long Giáp Vệ', model: 10095, level: 398, maxHp: 278000, exp: 1850000, copper: 195000, zhenqi: 2950, locked: 32, count: 30 },
+      { cfgId: 932802, name: 'Địa Mạch Nghịch Lân Cuồng Long Tướng', model: 10119, level: 438, maxHp: 338000, exp: 2320000, copper: 245000, zhenqi: 3650, locked: 42, count: 28 },
+      { cfgId: 932803, name: 'Thái Âm Hàn Uyên Chúc Long Vương', model: 10102, level: 474, maxHp: 412000, exp: 2880000, copper: 305000, zhenqi: 4600, locked: 54, count: 26 },
+      { cfgId: 932804, name: '【Linh Thú EXP】Cửu U Tổ Long Thụy Thánh Lân', model: 351, level: 492, maxHp: 198000, exp: 4250000, copper: 445000, zhenqi: 6800, locked: 92, count: 12 },
+      { cfgId: 932805, name: '【Trấn Mạch Thần Đế】Cửu U Tổ Long Đế Quân', model: 10130, level: 500, maxHp: 760000, exp: 5600000, copper: 580000, zhenqi: 8900, locked: 140, isBoss: true, count: 8 },
     ],
   },
 ]);
@@ -579,7 +629,7 @@ const SANCTUARY_DESTINATIONS = Object.freeze([
   {
     id: 20026,
     code: 'toanchan',
-    aliases: ['27', '20026', 'toanchan', 'trungduong', 'trungduongcung'],
+    aliases: ['29', '20026', 'toanchan', 'trungduong', 'trungduongcung'],
     name: 'Trùng Dương Cung-Điện',
     sect: 2,
     sectLabel: 'Thánh Địa Toàn Chân (Nam)',
@@ -590,7 +640,7 @@ const SANCTUARY_DESTINATIONS = Object.freeze([
   {
     id: 20014,
     code: 'como',
-    aliases: ['28', '20014', 'como', 'hoatuminh'],
+    aliases: ['30', '20014', 'como', 'hoatuminh'],
     name: 'Cổ Mộ',
     sect: 3,
     sectLabel: 'Thánh Địa Cổ Mộ (Nữ)',
@@ -601,7 +651,7 @@ const SANCTUARY_DESTINATIONS = Object.freeze([
   {
     id: 20009,
     code: 'daohoa',
-    aliases: ['29', '20009', 'daohoa', 'daohoadao'],
+    aliases: ['31', '20009', 'daohoa', 'daohoadao'],
     name: 'Đào Hoa',
     sect: 4,
     sectLabel: 'Thánh Địa Đào Hoa Đảo (Nữ)',
@@ -612,7 +662,7 @@ const SANCTUARY_DESTINATIONS = Object.freeze([
   {
     id: 20002,
     code: 'tuongduong',
-    aliases: ['30', '20002', 'tuongduong', 'kinhthanh', 'td'],
+    aliases: ['32', '20002', 'tuongduong', 'kinhthanh', 'td'],
     name: 'Tương Dương',
     sect: 0,
     sectLabel: 'Kinh Thành Giao Thương Trung Tâm',
@@ -695,7 +745,8 @@ function spawns(sceneId, grid, rewardFn = (r) => r) {
           copper: m.copper,
           zhenqiBonus: m.zhenqi || 0,
           lockedBonus: m.locked || 0,
-          respawnMs: 2200,
+          isBoss: !!m.isBoss,
+          respawnMs: m.isBoss ? 8000 : 2200,
           extraMap: true,
           x: pt.x,
           y: pt.y,
@@ -837,27 +888,143 @@ function resolveDestination(raw) {
 
 function describeMaps(currentSceneId) {
   const lines = [
-    '🌌 【26 Bản Đồ Mở Rộng: Nhân Giới · Tam Giới · 33 Thiên · Vũ Trụ · Hồng Hoang · Thiên Địa (Quái Cấp 95–500, X2.5–X20.0 EXP)】:',
+    '🌌 【28 Bản Đồ Mở Rộng & Bí Cảnh: Nhân Giới · Tam Giới · 33 Thiên · Vũ Trụ · Hồng Hoang · Kiếm Mộ · Long Mạch (Quái Cấp 95–500, X2.5–X20.0 EXP)】:',
   ];
   SANCTUARY_DESTINATIONS.forEach((d, idx) => {
     const here = d.id === currentSceneId ? ' ★ [Đang đứng]' : '';
-    const tag = d.realmGroup === 'honghoang'
-      ? `🪐 ${d.sizeLabel || 'HỒNG HOANG'}`
-      : d.realmGroup === 'vutru'
-        ? `🌌 ${d.sizeLabel || 'VŨ TRỤ 33 THIÊN'}`
-        : d.realmGroup === 'tamgioi'
-          ? `☯️ ${d.sizeLabel || 'TAM GIỚI'}`
-          : d.isMega
-            ? '🌍 ĐẠI LỤC 320×320'
-            : d.id >= 20306
-              ? '⚡ ĐỈNH PHONG'
-              : d.id >= 20301
-                ? '🔥 MAP MỚI'
-                : '🏯 Thánh Địa';
+    const tag = d.isSecretRealm
+      ? `🗡️ ${d.sizeLabel || 'BÍ CẢNH'}`
+      : d.realmGroup === 'honghoang'
+        ? `🪐 ${d.sizeLabel || 'HỒNG HOANG'}`
+        : d.realmGroup === 'vutru'
+          ? `🌌 ${d.sizeLabel || 'VŨ TRỤ 33 THIÊN'}`
+          : d.realmGroup === 'tamgioi'
+            ? `☯️ ${d.sizeLabel || 'TAM GIỚI'}`
+            : d.isMega
+              ? '🌍 ĐẠI LỤC 320×320'
+              : d.id >= 20306
+                ? '⚡ ĐỈNH PHONG'
+                : d.id >= 20301
+                  ? '🔥 MAP MỚI'
+                  : '🏯 Thánh Địa';
     lines.push(`  ${idx + 1}. [${tag}] ${d.name} (#${d.id} · Cấp ${d.recLevel} · ${d.expTag}) — ${d.theme}${here}`);
   });
-  lines.push('👉 Gõ /bando <1..30 | tên_map> để bay miễn phí, bấm phím M mở Đại Bản Đồ 5 Cõi, /phithang để độ kiếp Tam Giới, hoặc /lencap bay!');
+  lines.push('👉 Gõ /bando <1..32 | kiemmo | longmach | tên_map> để bay miễn phí, bấm phím M mở Đại Bản Đồ 5 Cõi, /phithang để độ kiếp Tam Giới, hoặc /lencap bay!');
   return lines;
+}
+
+// Bảng rơi đặc thù của 2 bí cảnh Kiếm Mộ Độc Cô (20327) & Cửu U Long Mạch (20328):
+// rơi trực tiếp Hỗn Nguyên Đơn (1231), Bí Tịch Độc Cô Cửu Kiếm Thượng/Hạ (9494/9495),
+// Nguyên liệu cao cấp (9298), Mảnh Thần Thiết / Lệnh Bài Võ Lâm (912101/912103) và Thần Binh Hồng Hoang 6 phái!
+const SECRET_REALM_DIVINE_BY_SECT = Object.freeze({
+  1: [101811, 101911, 101971],
+  2: [101821, 101921, 101972],
+  3: [101831, 101931, 101973],
+  4: [101841, 101941, 101974],
+  5: [101851, 101951, 101975],
+  6: [101861, 101961, 101976],
+});
+
+function rollSecretRealmDrops(role, monster, sceneId = 0, random = Math.random) {
+  const sc = Number(sceneId || monster?.entity?.scene || 0);
+  if (sc !== 20327 && sc !== 20328) return [];
+  const boss = !!(monster?.isBoss || monster?.cfgId === 932705 || monster?.cfgId === 932805);
+  const party = Number(role?.party) || 1;
+  const divine = SECRET_REALM_DIVINE_BY_SECT[party] || SECRET_REALM_DIVINE_BY_SECT[1];
+  const out = [];
+
+  if (sc === 20327) {
+    if (boss) {
+      out.push({
+        itemId: 1231,
+        count: 3 + Math.floor(random() * 4),
+        quality: 4,
+        rare: true,
+        category: 'material',
+      });
+      out.push({
+        itemId: random() < 0.5 ? 9494 : 9495,
+        count: 8 + Math.floor(random() * 11),
+        quality: 5,
+        rare: true,
+        category: 'material',
+      });
+      if (random() < 0.55) {
+        const pickTier = random() < 0.35 ? 1 : 0;
+        out.push({
+          itemId: divine[pickTier],
+          count: 1,
+          quality: 5,
+          rare: true,
+          category: 'equip',
+        });
+      } else {
+        out.push({
+          itemId: 912101,
+          count: 2 + Math.floor(random() * 3),
+          quality: 4,
+          rare: true,
+          category: 'material',
+        });
+      }
+    } else if (random() < 0.22) {
+      const r = random();
+      if (r < 0.55) {
+        out.push({ itemId: 1231, count: 1 + Math.floor(random() * 2), quality: 3, rare: false, category: 'material' });
+      } else if (r < 0.85) {
+        out.push({ itemId: random() < 0.5 ? 9494 : 9495, count: 1 + Math.floor(random() * 3), quality: 4, rare: true, category: 'material' });
+      } else {
+        out.push({ itemId: 912101, count: 1, quality: 4, rare: true, category: 'material' });
+      }
+    }
+    return out;
+  }
+
+  // Scene 20328: Cửu U Long Mạch · Tổ Long Địa Cung (Lv 398–500)
+  if (boss) {
+    out.push({
+      itemId: random() < 0.5 ? 9494 : 9495,
+      count: 12 + Math.floor(random() * 14),
+      quality: 5,
+      rare: true,
+      category: 'material',
+    });
+    out.push({
+      itemId: 9298,
+      count: 2 + Math.floor(random() * 3),
+      quality: 4,
+      rare: true,
+      category: 'material',
+    });
+    if (random() < 0.65) {
+      const pickTier = random() < 0.45 ? 2 : 1;
+      out.push({
+        itemId: divine[pickTier],
+        count: 1,
+        quality: pickTier === 2 ? 6 : 5,
+        rare: true,
+        category: 'equip',
+      });
+    } else {
+      out.push({
+        itemId: 912103,
+        count: 1 + Math.floor(random() * 2),
+        quality: 5,
+        rare: true,
+        category: 'material',
+      });
+    }
+  } else if (random() < 0.25) {
+    const r = random();
+    if (r < 0.45) {
+      out.push({ itemId: 1231, count: 1 + Math.floor(random() * 3), quality: 3, rare: false, category: 'material' });
+    } else if (r < 0.78) {
+      out.push({ itemId: 9298, count: 1, quality: 4, rare: true, category: 'material' });
+    } else {
+      out.push({ itemId: 912101, count: 1 + Math.floor(random() * 2), quality: 4, rare: true, category: 'material' });
+    }
+  }
+  return out;
 }
 
 module.exports = {
@@ -868,4 +1035,5 @@ module.exports = {
   recommendTrainingMap,
   resolveDestination,
   describeMaps,
+  rollSecretRealmDrops,
 };

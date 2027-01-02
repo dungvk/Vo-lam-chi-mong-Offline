@@ -574,6 +574,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       ...createCurios.rollMonsterDrops(ws.role,d,sceneId,rand),
       ...sectBalance.rollHighTierGearDrops(ws.role,d,sceneId,rand),
       ...createJianghuTreasure.rollMonsterDrops(ws.role,d,sceneId,rand),
+      ...extraMapsCatalog.rollSecretRealmDrops(ws.role,d,sceneId,rand),
     ],
   });
   // Systems read out of the original client; each one's protocol and provenance is in docs/PROTOCOL-*.md.

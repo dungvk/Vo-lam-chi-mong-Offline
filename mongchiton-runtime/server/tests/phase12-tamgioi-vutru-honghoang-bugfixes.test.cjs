@@ -63,9 +63,9 @@ test('8 new Tam Giới · 33 Thiên · Vũ Trụ · Hồng Hoang · Thiên Đị
     path.join(ROOT, 'resolved-data/scene-29ee050459b0'),
     EXTRA_SCENES_DIR,
   ]);
-  assert.equal(scenes.size, 185, '144 base + 15 layer-29ee + 26 expansion maps = 185 scenes');
-  assert.equal(extraMaps.EXTRA_MAP_SPECS.length, 26);
-  assert.equal(extraMaps.SANCTUARY_DESTINATIONS.length, 30);
+  assert.equal(scenes.size, 187, '144 base + 15 layer-29ee + 28 expansion maps = 187 scenes');
+  assert.equal(extraMaps.EXTRA_MAP_SPECS.length, 28);
+  assert.equal(extraMaps.SANCTUARY_DESTINATIONS.length, 32);
 
   const collision = new CollisionMaps(scenes, path.join(ROOT, 'resolved-data/map'), [
     path.join(ROOT, 'resolved-data/map-29ee050459b0'),
@@ -312,12 +312,12 @@ test('Map Engine Bug Fixes Audit: 43 non-overlapping World Map nodes, Octile A*,
   while ((m = nodeRe.exec(atlasOut.text)) !== null) {
     boxes.push({ id: +m[1], x: +m[2], y: +m[3], w: +m[4], h: +m[5] });
   }
-  assert.equal(boxes.length, 43, 'World Map Pt atlas has all 43 nodes (17 classic + 26 expansion/cosmic)');
+  assert.equal(boxes.length, 45, 'World Map Pt atlas has all 45 nodes (17 classic + 28 expansion/cosmic)');
   for (const b of boxes) {
     assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.w <= 812 && b.y + b.h <= 550, `node ${b.id} fits inside 812x550`);
   }
   const expBoxes = boxes.filter((b) => b.id >= 20301);
-  assert.equal(expBoxes.length, 26);
+  assert.equal(expBoxes.length, 28);
   for (let i = 0; i < expBoxes.length; i++) {
     for (let j = i + 1; j < expBoxes.length; j++) {
       const a = expBoxes[i], b = expBoxes[j];
@@ -359,7 +359,7 @@ test('Map Engine Bug Fixes Audit: 43 non-overlapping World Map nodes, Octile A*,
     const key = resenc.loadKey(path.join(ROOT, 'server/config/resources.json'));
 
     const worldDoc = await (await fetch(`${base}/data/world.json`)).json();
-    assert.equal(worldDoc.scenes.length, 170, '144 base + 26 expansion/cosmic scenes in world.json');
+    assert.equal(worldDoc.scenes.length, 172, '144 base + 28 expansion/cosmic scenes in world.json');
     const td = worldDoc.scenes.find((s) => s.id === 20002);
     assert.equal(
       td.trans.some((t) => t.target >= 20301),

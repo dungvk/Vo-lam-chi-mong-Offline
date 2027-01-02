@@ -1,0 +1,152 @@
+{
+  "bgSound": "9919",
+  "h": 320,
+  "id": 20328,
+  "name": "Cửu U Long Mạch · Tổ Long Địa Cung",
+  "npcs": [
+    {
+      "id": 93281,
+      "name": "Cửu U Trấn Mạch Long Tôn",
+      "nickname": "Chưởng Quản Cửu U Long Mạch",
+      "sceneId": 20328,
+      "x": 160,
+      "y": 160,
+      "model": 292,
+      "type": 2,
+      "direction": 0,
+      "talk": "Chín mạch Tổ Long ẩn dưới cửu tuyền hội tụ linh khí Hồng Hoang, trấn giữ Thần Binh Chí Tôn cùng bí tịch Độc Cô thượng cổ!",
+      "icon": 2149
+    },
+    {
+      "id": 93282,
+      "name": "Long Lân Thần Thiết Luyện Sư",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20328,
+      "x": 154,
+      "y": 165,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Lửa địa tâm Cửu U nung chảy vảy Tổ Long, đoán tạo tuyệt thế Thần Binh Hồng Hoang!",
+      "icon": 2163
+    },
+    {
+      "id": 93283,
+      "name": "U Minh Giao Nhân Chức Nữ",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20328,
+      "x": 165,
+      "y": 163,
+      "model": 299,
+      "type": 3,
+      "direction": 0,
+      "talk": "Lụa Giao Nhân dưới đầm hàn ngọc tỏa ánh trăng lạnh ngàn năm không phai!",
+      "icon": 2173
+    },
+    {
+      "id": 93284,
+      "name": "Long Diên Linh Đan Các",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20328,
+      "x": 160,
+      "y": 166,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Long Diên Hỗn Nguyên Đan ngưng kết từ tinh huyết long mạch, tẩy tủy phạt mao!",
+      "icon": 2167
+    },
+    {
+      "id": 93285,
+      "name": "Hàn Ngọc Cổ Mộ Trấn Sứ",
+      "nickname": "Long Trụ Tây Bắc",
+      "sceneId": 20328,
+      "x": 80,
+      "y": 80,
+      "model": 291,
+      "type": 1,
+      "direction": 0,
+      "talk": "Mạch Hàn Ngọc phương Tây Bắc nối thẳng mật thất Cổ Mộ ngàn năm băng giá!",
+      "icon": 2147
+    },
+    {
+      "id": 93286,
+      "name": "Thiên Long Luận Đài Hộ Pháp",
+      "nickname": "Long Trụ Đông Bắc",
+      "sceneId": 20328,
+      "x": 240,
+      "y": 80,
+      "model": 292,
+      "type": 1,
+      "direction": 0,
+      "talk": "Đài Rồng phương Đông Bắc là nơi quần hùng Tam Giới tranh đoạt long khí!",
+      "icon": 2149
+    },
+    {
+      "id": 93287,
+      "name": "Huyền Nguyệt Địa Mạch Chân Nhân",
+      "nickname": "Long Trụ Tây Nam",
+      "sceneId": 20328,
+      "x": 80,
+      "y": 240,
+      "model": 135,
+      "type": 1,
+      "direction": 0,
+      "talk": "Phương Tây Nam ánh trăng Viên Nguyệt chiếu rọi long văn cổ đại!",
+      "icon": 2140
+    },
+    {
+      "id": 93288,
+      "name": "Hàn Đàm Hóa Long Tiên Sứ",
+      "nickname": "Long Trụ Đông Nam",
+      "sceneId": 20328,
+      "x": 240,
+      "y": 240,
+      "model": 295,
+      "type": 1,
+      "direction": 0,
+      "talk": "Đầm Bích Nguyệt phương Đông Nam ẩn chứa Tổ Long vẫy vùng vượt Vũ Môn!",
+      "icon": 2160
+    }
+  ],
+  "pathName": "mega_cuuu_longmach",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94281,
+      "x": 160,
+      "y": 76,
+      "target": 20326,
+      "targetName": "Hỗn Độn Khai Thiên · Bàn Cổ Thánh Vực"
+    },
+    {
+      "id": 94282,
+      "x": 76,
+      "y": 160,
+      "target": 20327,
+      "targetName": "Kiếm Mộ Độc Cô · Tuyệt Đỉnh Kiếm Trủng"
+    },
+    {
+      "id": 94283,
+      "x": 160,
+      "y": 244,
+      "target": 20321,
+      "targetName": "Tu La Huyết Hải · Ma Giới Chiến Trường"
+    },
+    {
+      "id": 94284,
+      "x": 244,
+      "y": 160,
+      "target": 20325,
+      "targetName": "Thiên Địa Huyền Hoàng · Càn Khôn Giới"
+    },
+    {
+      "id": 94285,
+      "x": 160,
+      "y": 152,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 320
+}
