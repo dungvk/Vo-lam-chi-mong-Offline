@@ -91,6 +91,12 @@ function spawnableCfgIds(root = ROOT) {
   const models = read('resolved-data/volamcm/monster-models.json');
   for (const list of Object.values(read('resolved-data/volamcm/monster-points.json')))
     for (const p of list) if (Number.isInteger(p.monsterId) && models[p.monsterId]?.avatarId > 0 && models[p.monsterId].hp > 0) ids.add(p.monsterId);
+  try {
+    const extraMaps = require('./gameplay/extra-maps.cjs');
+    for (const spec of extraMaps.EXTRA_MAP_SPECS || []) {
+      for (const m of spec.monsters || []) if (m.cfgId > 0) ids.add(m.cfgId);
+    }
+  } catch { /* optional extra-maps layer */ }
   return ids;
 }
 

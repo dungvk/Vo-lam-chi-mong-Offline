@@ -55,7 +55,7 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
   const groundByPlace = new Map(); // place -> Set<item>
   let nextId = FIRST_ID, lastSweep = 0, lastKilledSweep = 0;
   const distance = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
-  const isBoss = d => bossIds.has(d.cfgId);
+  const isBoss = d => Boolean(d?.isBoss || d?.domainBoss || bossIds.has(d?.cfgId));
 
   function write(w, item, fresh) {
     w.u32(item.id).u8(fresh ? 1 : 0).i16(item.x).i16(item.y).i32(item.itemId).i32(item.count)
@@ -111,17 +111,17 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
   }
 
   // Tiles around the corpse, nearest first, that are walkable and free of other drops.
-  function places(scene, x, y, n, place = scene) {
+  function places(scene, x, y, n, place = scene, maxRadius = 3) {
     const grid = collision?.maps?.get(scene), placeSet = groundByPlace.get(place);
     const taken = new Set();
     if (placeSet) for (const i of placeSet) taken.add(i.x + ':' + i.y);
     const out = [];
-    for (let r = 0; r <= 3 && out.length < n; r++)
+    for (let r = 0; r <= maxRadius && out.length < n; r++)
       for (let dy = -r; dy <= r && out.length < n; dy++)
         for (let dx = -r; dx <= r && out.length < n; dx++) {
           if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
           const px = x + dx, py = y + dy, key = px + ':' + py;
-          if (px < 0 || py < 0 || taken.has(key) || (grid && grid.solid(px, py))) continue;
+          if (px < 0 || py < 0 || taken.has(key) || (grid && (px >= grid.w || py >= grid.h || grid.solid(px, py)))) continue;
           taken.add(key); out.push({ x: px, y: py });
         }
     return out;
@@ -295,7 +295,17 @@ module.exports = function drops({ send, world, save, collision, notice, changed 
     lastSweep = t; sweep(t);
   }
 
-  return { handle, killed, pickup, autoPick, tick, sweep, roll, items: ground, isBoss, rules, tables, bandFor: d => bandByCfg.get(d.cfgId) };
+  // Spawns a burst of special battlefield chests/treasures (e.g. 3–5 Rương Phong Ấn Hoàng Kim around a slain Domain Boss)
+  // on distinct walkable tiles around `center` (preferring ring r >= 1 around the corpse).
+  function spawnBurst(scene, center, dropList, owners = [], place = scene) {
+    if (!Array.isArray(dropList) || !dropList.length || !center) return [];
+    const ringCandidates = places(scene, center.x, center.y, dropList.length + 1, place, 5);
+    const ringSpots = ringCandidates.filter((pt) => pt.x !== center.x || pt.y !== center.y);
+    const spots = ringSpots.length >= dropList.length ? ringSpots : ringCandidates;
+    return dropList.slice(0, spots.length).map((drop, i) => spawn(scene, spots[i], drop, owners, place));
+  }
+
+  return { handle, killed, spawnBurst, pickup, autoPick, tick, sweep, roll, items: ground, isBoss, rules, tables, bandFor: d => bandByCfg.get(d.cfgId) };
 };
 module.exports.rules = rules;
 module.exports.tables = tables;

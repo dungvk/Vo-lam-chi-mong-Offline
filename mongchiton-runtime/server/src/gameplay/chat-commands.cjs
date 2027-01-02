@@ -914,7 +914,7 @@ module.exports = function createChatCommands({
 
     if (['help', '?', 'lenh'].includes(cmd)) {
       const lines = [
-        '🌌 26 Map Mở Rộng (Tam Giới · 33 Thiên · Vũ Trụ · Hồng Hoang · Thiên Địa): /bando [1..30|diaphu|thiendinh|tamthaptamthien|tinhha|batchuson|thiendia|khaitien] · /lencap [bay] · /sukien [tp]',
+        '🌌 26 Map Mở Rộng (Tam Giới · 33 Thiên · Vũ Trụ · Hồng Hoang · Thiên Địa): /bando [1..30|diaphu|thiendinh|tamthaptamthien|tinhha|batchuson|thiendia|khaitien] · /hovuc [bay|mo] · /lencap [bay] · /sukien [tp]',
         '🎨 Đồ họa & Ngoại trang: /haoquang [phai|1..6|tat] · /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] · /tanghoa <tên> [sl] · /doiten <tên_mới>',
         '☯️ Môn phái, Luân Hồi & Phi Thăng: /doiphai [1..6] · /chuyensinh [ok] · /phithang [ok|bay] · /phoban [thienquan|tkc|mecung] [anhhung|honghoang] · /renbinhkhi [thangbac|duchon|ghep|bay] · /binhkhi [thuctinh|cheten|napten] · /thanbinh · /luyenthe · /doco · /truyna · /thiluyen',
         '📜 Luyện công & PK: /luyendan [nhan|luyen|dung|bay] · /tambao [nhan|mo|bay|dao] · /hopthanh · /maxskill · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
@@ -1100,6 +1100,25 @@ module.exports = function createChatCommands({
     if (['tuchoi', 'deny', 'decline'].includes(cmd)) {
       gameplay.duel.respond(ws, false);
       echo(ws, '【Tỷ Võ】', 'Đã từ chối lời mời tỷ võ.');
+      return true;
+    }
+    if (['hovuc', 'bosshovuc', 'ruongphong'].includes(cmd)) {
+      const dboss = gameplay.domainBosses;
+      if (!dboss) {
+        echo(ws, '【BOSS Hộ Vực】', 'Hệ sinh thái BOSS Hộ Vực & Rương Phong Ấn hiện chưa sẵn sàng.');
+        return true;
+      }
+      const sub = String(args[0] || '').toLowerCase();
+      if (['bay', 'tp', 'san', 'go'].includes(sub)) {
+        if (!canSafeTeleport(ws, '【BOSS Hộ Vực】')) return true;
+        dboss.flyToDomainBoss(ws, args.slice(1).join(' '));
+        return true;
+      }
+      if (['mo', 'open', 'ruong'].includes(sub) || (cmd === 'ruongphong' && !sub)) {
+        dboss.openFromBagCommand(ws, args[1] || (sub === 'all' ? 'all' : '1'));
+        return true;
+      }
+      echo(ws, '【BOSS Hộ Vực】', dboss.statusLines(ws));
       return true;
     }
     if (['kyngo', 'kiembia', 'linhtuyen', 'tamma'].includes(cmd)) {

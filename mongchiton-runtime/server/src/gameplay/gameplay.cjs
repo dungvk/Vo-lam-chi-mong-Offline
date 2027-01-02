@@ -87,6 +87,8 @@ const createTreasureHunt = require("./treasure-hunt.cjs");
 const createTerrainEncounters = require("./terrain-encounters.cjs");
 const createLegendaryForge = require("./legendary-forge.cjs");
 const createAlchemyFurnace = require("./alchemy-furnace.cjs");
+const createDomainBosses = require("./domain-bosses.cjs");
+const createMobSpeech = require("./mob-speech.cjs");
 const createTenmau = require("./tenmau.cjs");
 const createWorldEvents = require("./world-events.cjs");
 const createAchievements = require("./achievements.cjs");
@@ -242,11 +244,11 @@ const plainJunkForAutoRecycle = (it, def) => {
 const CHUONG = new Set(createGl18.rows.map((v) => v.skill).filter(Boolean));
 const chuongMp = (id, level) =>
   CHUONG.has(id) ? Math.round(10 + ((byId.get(id)?.depValue || 0) * (level || 0)) / 10) : null;
-module.exports = function gameplay({ send, clients, save, world, collision, roles = () => [...clients].map(p=>p.role).filter(Boolean), scenes = new Map(), transfer, landing = () => null, trainingDummy = !scenes.size, createRole = null, enableSystemEvents = false, now = () => Date.now() }) {
+module.exports = function gameplay({ send, clients, save, world, collision, roles = () => [...clients].map(p=>p.role).filter(Boolean), scenes = new Map(), transfer, landing = () => null, trainingDummy = !scenes.size, createRole = null, enableSystemEvents = false, mobtalkTable = null, now = () => Date.now() }) {
   const dummies = new Map();
   // Monsters are kept per world place: the scene ID, or a private dungeon copy (instances.cjs).
   const where = ws => ws.place?.scene === ws.role.scene ? ws.place.key : ws.role.scene;
-  let vngEvents, flashshop, twitchgift, tuinhuy, cisha, tetEvents, jianghuTreasure, treasureHunt, terrainEncounter, legendaryForge, alchemyFurnace, tenmau, worldEvents, reincarnation, bounty, waveTrial;
+  let vngEvents, flashshop, twitchgift, tuinhuy, cisha, tetEvents, jianghuTreasure, treasureHunt, terrainEncounter, legendaryForge, alchemyFurnace, domainBosses, tenmau, worldEvents, reincarnation, bounty, waveTrial;
   const combo = createCombo({
     send,
     changed: ws => {
@@ -330,7 +332,8 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     alive:ws=>currentHp(ws.role)>0,
     hurt:(ws,d)=>{
       if(jump.flying(ws))return;
-      let damage=Math.max(1,Math.floor((12+(d.level||1)*3-stats(ws.role).def*.2)*itemBuffRules.damageTakenMultiplier(ws.role,now())));
+      const rageMult=d.rageAtkMult>1?d.rageAtkMult:1;
+      let damage=Math.max(1,Math.floor((12+(d.level||1)*3*rageMult-stats(ws.role).def*.2)*itemBuffRules.damageTakenMultiplier(ws.role,now())));
       let thornsReflect=0;
       if(d.waveTrial&&waveTrial?.inTrial(ws)){
         const th=waveTrial.onMonsterAttack(ws,d,damage);
@@ -427,6 +430,8 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       }
     }
     if(d.waveTrial&&waveTrial?.killed(d,beneficiaryWs||rawKillerWs))return;
+    const domKill=domainBosses?.onEntityKilled(d,beneficiaryWs||rawKillerWs);
+    if(domKill?.handledAsGuard)return;
     activity.killed(d,creditKillerId);
     if(d.worldEvent&&worldEvents?.killed(d,creditKillerId))return;
     if(d.arenaBot){arena.botDown(d,killer);return;}
@@ -436,6 +441,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       // The client removes monster corpses after 3 seconds. S115 only revives
       // an entity still in its cache, so respawn needs a full AOI leave/enter.
       world.remove(d.entity);
+      domainBosses?.resetBossState(d);
       d.hp=d.maxHp||DUMMY_MAX_HP;d.respawning=false;d.ai=null;
       d.x=d.spawnX;d.y=d.spawnY;d.entity.x=d.x;d.entity.y=d.y;
       world.add(d.entity);
@@ -543,7 +549,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     onSpend: (ws, cost) => vngEvents?.recordSpend(ws, cost),
     vipMall: enableSystemEvents ? vipMallCatalog : null,
     // Items that open a panel or grant a weapon, tried before the generic buff rules.
-    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item)||jianghuTreasure?.use(ws,item)||treasureHunt?.use(ws,item)||waveTrial?.use(ws,item)||legendaryForge?.use(ws,item)||alchemyFurnace?.use(ws,item),
+    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item)||jianghuTreasure?.use(ws,item)||treasureHunt?.use(ws,item)||waveTrial?.use(ws,item)||legendaryForge?.use(ws,item)||alchemyFurnace?.use(ws,item)||domainBosses?.use(ws,item),
     // A bow / Động Tiêu (kind 2, position 19) activated from the bag arrives as C261 equip.
     useWeapon:(ws,item)=>weapon.use(ws,item),
     useBuff: (ws,item,def,desc,count,notice) => equipUpgrade?.use(ws,item,count) || jumpAppearanceModule.use(ws,item,count,{notify:notice,save,changed:syncJumpAppearance}) || itemBuffs.use(ws,item,def,desc,count,notice),
@@ -601,7 +607,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       targets:ws=>dummies.get(where(ws))?.values()||[],
       canAct:ws=>ws.ready&&!jump.flying(ws)&&!effects.blocked(ws.entity)&&currentHp(ws.role)>0,
       heal:(ws,id,n)=>{if(id===55001){if(!inventory.grant(ws.role,900025,1)){notice(ws,'Túi đầy, không thể nhận sữa ngựa.');return;}inventory.snapshot(ws);}else if(id===55006)ws.role.combat.mp=Math.min(stats(ws.role).mp,mana(ws)+n);else if(id===55007)ws.role.combat.pp=Math.min(stats(ws.role).pp,jump.pp(ws)+n);else ws.role.combat.hp=Math.min(stats(ws.role).hp,currentHp(ws.role)+n);resources(ws);self(ws);save();},
-      hurt:(ws,d,id,n)=>{monsterAI.engage(d,ws);n=Math.min(combo.damage(ws,d,n),d.hp);d.hp-=n;broadcast(d,109,w=>writeAttack(w,{attacker:ws.role.id,target:d.id,skill:id,dmg:n,hp:d.hp}));broadcast(d,110,w=>w.u32(d.id).i32(d.hp).i32(d.maxHp));if(d.hp===0)killed(d,ws.role.id);save();}
+      hurt:(ws,d,id,n)=>{monsterAI.engage(d,ws);n=Math.min(combo.damage(ws,d,n),d.hp);d.hp-=n;broadcast(d,109,w=>writeAttack(w,{attacker:ws.role.id,target:d.id,skill:id,dmg:n,hp:d.hp}));broadcast(d,110,w=>w.u32(d.id).i32(d.hp).i32(d.maxHp));if(d.hp===0)killed(d,ws.role.id);else if(d.domainBoss)domainBosses?.onBossDamaged(ws,d);save();}
     }),
     wildDefinitions:(()=>{const grid=collision?.maps?.get(20030);const horses=monstersCatalog.allSpawns(20030,grid).filter(row=>wildHorsesCatalog.horseId(20030,row.cfgId)).map(row=>({entityId:row.id,scene:20030,cfgId:row.cfgId,horseId:wildHorsesCatalog.horseId(20030,row.cfgId),model:row.model,x:row.x,y:row.y}));return [...localWildMounts,...horses];})(),
     canRide:ws=>!jump.flying(ws)&&!effects.blocked(ws.entity)&&currentHp(ws.role)>0,
@@ -674,7 +680,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
         broadcast(t,109,w=>writeAttack(w,{attacker:r.id,target:t.id,skill:shot.skill,dmg:n,hp:t.hp}));
         broadcast(t,110,w=>w.u32(t.id).i32(t.hp).i32(t.maxHp||DUMMY_MAX_HP));
         if(t.hp===0){if(t.cfgId)weapon.counted(ws,'kill');killed(t,r.id);}
-        else for(const b of shot.buffs)effects.apply(t.entity,b);
+        else{if(t.domainBoss)domainBosses?.onBossDamaged(ws,t);for(const b of shot.buffs)effects.apply(t.entity,b);}
       }
     }
     const bowShot=weapon.fireBow(ws,{atk:stats(r).atk,primary:main&&visible(main)?main:null,others:[...monsters,...pvp.candidates(ws)]});
@@ -698,6 +704,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       broadcast(t,110,w=>w.u32(t.id).i32(t.hp).i32(t.maxHp||DUMMY_MAX_HP));
       if(t.hp===0)killed(t,r.id);
       else{
+        if(t.domainBoss)domainBosses?.onBossDamaged(ws,t);
         for(const b of bowShot.buffs)effects.apply(t.entity,b);
         if(bowShot.element==='doc')runtime.poison(r,t.entity);
       }
@@ -990,6 +997,50 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       meridian.qi(ws);
     },
     broadcast: (text) => systemEvents?.broadcast?.(text),
+  });
+  const bossSpeech = createMobSpeech({
+    send,
+    world,
+    table: mobtalkTable || new Map(),
+    now,
+    random: () => runtime.random(),
+  });
+  domainBosses = createDomainBosses({
+    send,
+    save,
+    world,
+    scenes,
+    collision,
+    dummies,
+    monsterAI,
+    drops,
+    inventory,
+    defsById: itemDefById,
+    mobtalkTable,
+    mobSpeech: bossSpeech,
+    members: (ws) => social.members(ws),
+    stats: (r) => stats(r),
+    currentHp: (r) => currentHp(r),
+    deliverMail: (r, opts) => economy.mail.deliver(r, opts),
+    transfer,
+    moveEntity: (ent, nx, ny) => world?.move?.(ent, nx, ny),
+    canTeleport: (ws) => {
+      if ((currentHp(ws.role) || 0) <= 0) { notice(ws, 'Nhân vật đang trọng thương, hãy hồi sinh trước!'); return false; }
+      if (duel.inDuel(ws) || waveTrial?.inTrial?.(ws) || ws.place) { notice(ws, 'Không thể truyền tống săn BOSS Hộ Vực khi đang ở Phó Bản / Lôi Đài / Tỷ Võ!'); return false; }
+      return true;
+    },
+    ensureSceneSpawns: (ws) => dummy(ws),
+    emitBreakthroughVfx,
+    onChange: (ws) => {
+      invalidateRoleCache(ws.role);
+      inventory.snapshot(ws);
+      inventory.wallet(ws);
+      sheet(ws);
+      self(ws);
+      resources(ws);
+      meridian.qi(ws);
+    },
+    random: () => runtime.random(),
   });
   flashshop = createFlashshop({
     send,
@@ -1803,6 +1854,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
           effects.apply(d.entity, proc);
           broadcast(d, 216, (w) => w.u32(d.id).i32(53010));
         }
+        if (d.domainBoss && d.hp > 0) domainBosses?.onBossDamaged(ws, d);
       }
       if (d.hp === 0) killed(d,r.id);
       }
@@ -1912,6 +1964,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     terrainEncounter,
     legendaryForge,
     alchemyFurnace,
+    domainBosses,
     tenmau,
     worldEvents,
     hasActiveEventMob: (sceneId, x, y, radius = 26) => {
