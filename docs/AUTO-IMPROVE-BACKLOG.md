@@ -12,7 +12,7 @@ Tài liệu điều phối cho Automation chạy định kỳ trên repo `C:\Use
 ## Nhóm 1: `[GFX-UPGRADE]` — Đồ Họa WebGL2, Hiệu Ứng Thời Tiết & Giao Diện Kiếm Hiệp
 - [x] Nâng cấp shader WebGL2 GLSL ES 3.00 với 5-tap Contrast-Adaptive Sharpening (CAS), Filmic S-Curve HDR, Hero Torchlight Vignette và hạt thời tiết đa lớp (hoa sen 5 cánh, bông tuyết 6 nhánh, hồn hỏa sao chổi).
 - [x] `[GFX-UPGRADE]` Bổ sung chế độ Chu Kỳ Ngày/Đêm Động (Bình Minh · Chính Ngọ · Hoàng Hôn · Nguyệt Dạ) trong `STUDIO_JS` tự động pha màu WebGL2 `u_grade` + đom đóm đêm mượt mà không tụt FPS.
-- [ ] `[GFX-UPGRADE]` Nâng cấp hiệu ứng thị giác trên HUD khi BOSS Hoàng Kim xuất hiện hoặc người chơi đột phá Cảnh Giới / Phi Thăng (viền kim quang chấn động nhẹ & mưa kim liên 60fps trên `#vl-weather-canvas`).
+- [x] `[GFX-UPGRADE]` Nâng cấp hiệu ứng thị giác trên HUD khi BOSS Hoàng Kim xuất hiện hoặc người chơi đột phá Cảnh Giới / Phi Thăng (viền kim quang chấn động nhẹ & mưa kim liên 60fps trên `#vl-weather-canvas`).
 - [ ] `[GFX-UPGRADE]` Chuẩn hóa và nâng cấp thẩm mỹ Cổng Đăng Ký (`/dang-ky/`) và Cổng Nạp VIP (`/nap-tien/`) đồng bộ chất liệu ngọc bích – hoàng kim Võ Lâm VNG, hiển thị `tabular-nums` sắc nét trên cả màn hình PC và 390px.
 - [ ] `[GFX-UPGRADE]` Thêm hiệu ứng hào quang chân nhân vật / la bàn hướng mục tiêu tinh gọn trên Minimap Radar lớn (`chunk-YGQD45YV.js` patch) giúp nhìn rõ hướng di chuyển và vị trí BOSS trên đại lục `320×320` / `360×360`.
 
