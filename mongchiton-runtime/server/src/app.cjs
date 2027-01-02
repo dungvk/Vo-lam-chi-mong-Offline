@@ -420,6 +420,10 @@ const server = http.createServer(async (req, res) => {
         goldenBosses: (st.goldenBosses || []).slice(0, 6),
       });
     }
+    if (p === "/api/player-gfx") {
+      const { handlePlayerGfxHttp } = require("./gameplay/player-gfx.cjs");
+      return handlePlayerGfxHttp(req, u, { roles: () => db.roles, save, json });
+    }
     if (p.startsWith("/api/") || p.startsWith("/lapi/")) {
       let raw = "";
       for await (const c of req) {

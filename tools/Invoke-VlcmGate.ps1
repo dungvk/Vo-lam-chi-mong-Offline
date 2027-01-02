@@ -78,7 +78,8 @@ console.log(`[VLCM-GATE] Verified ${PATCHES.length} serve-time patches across ${
     'server/tests/phase31-sacred-weapons-awakening-arrows.test.cjs',
     'server/tests/phase32-treasure-map-compass-excavation.test.cjs',
     'server/tests/phase33-terrain-encounters-kiembia-linhtuyen.test.cjs',
-    'server/tests/phase34-cuutrung-tower-20-affixes.test.cjs'
+    'server/tests/phase34-cuutrung-tower-20-affixes.test.cjs',
+    'server/tests/phase35-landscape-color-filter-webgl2.test.cjs'
   )
   if (-not $Quick) {
     $TestFiles += @(
@@ -87,7 +88,7 @@ console.log(`[VLCM-GATE] Verified ${PATCHES.length} serve-time patches across ${
     )
   }
 
-  & node --test @TestFiles
+  & node --test --test-concurrency=6 @TestFiles
   if ($LASTEXITCODE -ne 0) {
     Write-Host "GATE_STATUS=FAIL"
     exit 1

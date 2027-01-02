@@ -46,7 +46,7 @@ Tài liệu điều phối cho Automation `vlcm-game-auto-improve` chạy liên 
 - [x] `[GFX-UPGRADE]` Chuẩn hóa và nâng cấp thẩm mỹ Cổng Đăng Ký (`/dang-ky/`) và Cổng Nạp VIP (`/nap-tien/`) đồng bộ chất liệu ngọc bích – hoàng kim Võ Lâm VNG, `tabular-nums` sắc nét trên PC và 390px.
 - [x] `[GFX-UPGRADE]` Thêm hiệu ứng hào quang chân nhân vật / la bàn hướng mục tiêu tinh gọn trên Minimap Radar lớn (`chunk-YGQD45YV.js` patch) giúp nhìn rõ hướng di chuyển và vị trí BOSS trên đại lục `320×320` / `360×360`.
 - [x] `[GFX-UPGRADE]` Nâng cấp thẩm mỹ Trung Tâm GM Admin (`server/public/admin.html`) đồng bộ chất liệu ngọc bích – hoàng kim Võ Lâm VNG, chuẩn hóa bảng số liệu `tabular-nums` và bố cục đáp ứng mượt từ màn hình PC xuống 390px.
-- [ ] `[GFX-UPGRADE]` Bổ sung chế độ Lọc Màu Cảnh Sắc Giang Hồ (Preset Ngọc Bích · Hoàng Kim · Thủy Mặc · Cổ Điển VNG) trong bảng Đồ Họa HD (`STUDIO_JS` / `client-patches.cjs`) điều biến trực tiếp uniform WebGL2 `u_grade` và lưu cấu hình theo người chơi.
+- [x] `[GFX-UPGRADE]` Bổ sung chế độ Lọc Màu Cảnh Sắc Giang Hồ (Preset Ngọc Bích · Hoàng Kim · Thủy Mặc · Cổ Điển VNG) trong bảng Đồ Họa HD (`STUDIO_JS` / `client-patches.cjs`) điều biến trực tiếp uniform WebGL2 `u_grade` và lưu cấu hình theo người chơi.
 - [ ] `[GFX-UPGRADE]` Thêm hiệu ứng hạt Sương Lam Tiên Cảnh & Bụi Sao Hồng Hoang 60fps trên `#vl-weather-canvas` tự động kích hoạt khi tiến vào các bản đồ Tiên Giới / Vũ Trụ / Hồng Hoang (`20315..20326`) và hiệu ứng tia sáng hoàng kim khi nhặt/khai quật Thần Binh & Kho Báu.
 - [ ] `[GFX-UPGRADE]` Bổ sung thanh hiển thị nhanh Độ Khó Phó Bản, Tiến Độ Bí Cảnh & Hào Quang Thần Binh Đang Cầm ngay trong ngăn Lối Chơi của `STUDIO_JS` (`client-patches.cjs`) với giao diện ngọc bích – hoàng kim sắc nét, `tabular-nums` và 0 cấp phát rác.
 
