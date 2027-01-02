@@ -29,6 +29,7 @@ const localDefs = [...gear,...vipGear,
 const extraSectDefs = [
   ...require('../../data/extra-sect-items.json').items,
   ...require('./jianghu-treasure.cjs').ITEMS,
+  ...require('./treasure-hunt.cjs').ITEMS,
 ];
 const originalIds = new Set(originalMall.items.map(d=>d.id));
 const mountItems=require('../../../resolved-data/mount-items.json');
@@ -355,6 +356,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     7100, 7101, 7102, 7103, 7104, 7105, 7822, 7823, 9180, 9221, 9222, 9319,
     710589, 710590, 710591,
     912101, 912102, 912103, 912104, 912105, 912106,
+    912201, 912202, 912203,
   ].map(id => ({ id }));
   function login(ws) {
     init(ws.role); definitions(ws);menus(ws);

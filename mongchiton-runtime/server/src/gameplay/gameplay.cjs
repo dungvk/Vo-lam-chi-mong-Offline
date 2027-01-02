@@ -82,6 +82,7 @@ const createTuinhuy = require("./tuinhuy.cjs");
 const createCisha = require("./cisha.cjs");
 const createTetEvents = require("./tet-events.cjs");
 const createJianghuTreasure = require("./jianghu-treasure.cjs");
+const createTreasureHunt = require("./treasure-hunt.cjs");
 const createTenmau = require("./tenmau.cjs");
 const createWorldEvents = require("./world-events.cjs");
 const createAchievements = require("./achievements.cjs");
@@ -226,7 +227,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const dummies = new Map();
   // Monsters are kept per world place: the scene ID, or a private dungeon copy (instances.cjs).
   const where = ws => ws.place?.scene === ws.role.scene ? ws.place.key : ws.role.scene;
-  let vngEvents, flashshop, twitchgift, tuinhuy, cisha, tetEvents, jianghuTreasure, tenmau, worldEvents, reincarnation, bounty, waveTrial;
+  let vngEvents, flashshop, twitchgift, tuinhuy, cisha, tetEvents, jianghuTreasure, treasureHunt, tenmau, worldEvents, reincarnation, bounty, waveTrial;
   const combo = createCombo({
     send,
     changed: ws => {
@@ -488,7 +489,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     onSpend: (ws, cost) => vngEvents?.recordSpend(ws, cost),
     vipMall: enableSystemEvents ? vipMallCatalog : null,
     // Items that open a panel or grant a weapon, tried before the generic buff rules.
-    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item)||jianghuTreasure?.use(ws,item),
+    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item)||jianghuTreasure?.use(ws,item)||treasureHunt?.use(ws,item),
     // A bow / Động Tiêu (kind 2, position 19) activated from the bag arrives as C261 equip.
     useWeapon:(ws,item)=>weapon.use(ws,item),
     useBuff: (ws,item,def,desc,count,notice) => equipUpgrade?.use(ws,item,count) || jumpAppearanceModule.use(ws,item,count,{notify:notice,save,changed:syncJumpAppearance}) || itemBuffs.use(ws,item,def,desc,count,notice),
@@ -578,6 +579,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       ...extraMapsCatalog.rollSecretRealmDrops(ws.role,d,sceneId,rand),
       ...createInstances.rollMonsterDrops(ws.role,d,sceneId,rand),
       ...createWeapon.rollWeaponMasterDrops(ws.role,d,sceneId,rand),
+      ...createTreasureHunt.rollMonsterDrops(ws.role,d,sceneId,rand),
     ],
   });
   // Systems read out of the original client; each one's protocol and provenance is in docs/PROTOCOL-*.md.
@@ -809,6 +811,27 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     },
     broadcast: text => systemEvents.broadcast(text),
     onChange: ws => { sheet(ws); self(ws); resources(ws); meridian.qi(ws); inventory.snapshot(ws); inventory.wallet(ws); vngEvents?.sendGiftDots?.(ws); },
+  });
+  treasureHunt = createTreasureHunt({
+    send,
+    save,
+    now,
+    random: () => runtime.random(),
+    scenes,
+    collision,
+    inventory,
+    transfer,
+    moveEntity: (ent, nx, ny) => world?.move?.(ent, nx, ny),
+    canTeleport: (ws) => {
+      if ((currentHp(ws.role) || 0) <= 0) { notice(ws, 'Nhân vật đang trọng thương, hãy hồi sinh trước!'); return false; }
+      if (duel.inDuel(ws) || waveTrial?.inTrial?.(ws) || ws.place) { notice(ws, 'Không thể dùng La Bàn truyền tống khi đang ở Phó Bản / Lôi Đài / Tỷ Võ!'); return false; }
+      return true;
+    },
+    deliverMail: (r, opts) => economy.mail.deliver(r, opts),
+    spawnGuardian: (spec) => worldEvents?.spawnTreasureGuardian?.(spec),
+    onTopupBonus: (ws, pts, src) => vngEvents?.recordTopup?.(ws, pts, { creditWallet: true, source: src }),
+    broadcast: (text) => systemEvents.broadcast(text),
+    onChange: (ws) => { sheet(ws); self(ws); resources(ws); meridian.qi(ws); inventory.snapshot(ws); inventory.wallet(ws); vngEvents?.sendGiftDots?.(ws); },
   });
   flashshop = createFlashshop({
     send,
@@ -1700,6 +1723,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     cisha,
     tetEvents,
     jianghuTreasure,
+    treasureHunt,
     tenmau,
     worldEvents,
     hasActiveEventMob: (sceneId, x, y, radius = 26) => {

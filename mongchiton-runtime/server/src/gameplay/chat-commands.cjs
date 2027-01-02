@@ -912,7 +912,7 @@ module.exports = function createChatCommands({
         '🌌 26 Map Mở Rộng (Tam Giới · 33 Thiên · Vũ Trụ · Hồng Hoang · Thiên Địa): /bando [1..30|diaphu|thiendinh|tamthaptamthien|tinhha|batchuson|thiendia|khaitien] · /lencap [bay] · /sukien [tp]',
         '🎨 Đồ họa & Ngoại trang: /haoquang [phai|1..6|tat] · /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] · /tanghoa <tên> [sl] · /doiten <tên_mới>',
         '☯️ Môn phái, Luân Hồi & Phi Thăng: /doiphai [1..6] · /chuyensinh [ok] · /phithang [ok|bay] · /phoban [thienquan|tkc|mecung] [anhhung|honghoang] · /binhkhi [thuctinh|cheten|napten] · /thanbinh · /luyenthe · /doco · /truyna · /thiluyen',
-        '📜 Luyện công & PK: /maxskill · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
+        '📜 Luyện công & PK: /tambao [nhan|mo|bay|dao] · /hopthanh · /maxskill · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
       ];
       if (isGm) lines.push('⚡ Máy chủ Local/GM: gõ /gm để xem bộ lệnh GM (/nap, /item, /level, /tp, /x2, /clone, /summonboss).');
       echo(ws, '【Cẩm Nang】', lines);
@@ -1065,6 +1065,60 @@ module.exports = function createChatCommands({
     if (['tuchoi', 'deny', 'decline'].includes(cmd)) {
       gameplay.duel.respond(ws, false);
       echo(ws, '【Tỷ Võ】', 'Đã từ chối lời mời tỷ võ.');
+      return true;
+    }
+    if (['tambao', 'baodo', 'laban', 'khaiquat'].includes(cmd)) {
+      const th = gameplay.treasureHunt;
+      if (!th) {
+        echo(ws, '【Tầm Bảo Cổ Đồ】', 'Hệ thống Tầm Bảo Cổ Đồ hiện chưa sẵn sàng.');
+        return true;
+      }
+      const sub = String(args[0] || '').toLowerCase();
+      if (['nhan', 'daily', 'loc', 'free'].includes(sub)) {
+        th.claimDailyExplorerPack(ws);
+        return true;
+      }
+      if (['mo', 'dinhvi', 'xem', 'locate'].includes(sub)) {
+        const TH = require('./treasure-hunt.cjs');
+        const mapIt = (ws.role.inventory?.slots || []).find(
+          (it) => it && it.slot >= 100 && (it.id === TH.ITEM_IDS.TREASURE_MAP || it.id === TH.ITEM_IDS.LEGACY_MAP) && it.count > 0,
+        );
+        if (!mapIt && !ws.role.treasureHunt?.active) {
+          echo(ws, '【Tầm Bảo Cổ Đồ】', 'Trong túi chưa có [Tầm Bảo Đồ Cổ]. Gõ /tambao nhan để nhận miễn phí Hành Trang Tầm Bảo Ngày!');
+          return true;
+        }
+        if (!ws.role.treasureHunt?.active) th.locateTarget(ws);
+        else echo(ws, '【Tầm Bảo Cổ Đồ】', th.statusLines(ws));
+        return true;
+      }
+      if (['bay', 'tp', 'go', 'laban'].includes(sub)) {
+        if (!canSafeTeleport(ws, '【La Bàn Khai Quật】')) return true;
+        th.useCompass(ws);
+        return true;
+      }
+      if (['dao', 'dig', 'khaiquat'].includes(sub)) {
+        th.excavate(ws, null);
+        return true;
+      }
+      if (['doi', 'reroll'].includes(sub)) {
+        const TH = require('./treasure-hunt.cjs');
+        const hasMap = (ws.role.inventory?.slots || []).some(
+          (it) => it && it.slot >= 100 && (it.id === TH.ITEM_IDS.TREASURE_MAP || it.id === TH.ITEM_IDS.LEGACY_MAP) && it.count > 0,
+        );
+        if (!hasMap) {
+          echo(ws, '【Tầm Bảo Cổ Đồ】', 'Cần có [Tầm Bảo Đồ Cổ] trong túi mới có thể đổi tọa độ long mạch.');
+          return true;
+        }
+        if ((ws.role.copper || 0) < 50_000) {
+          echo(ws, '【Tầm Bảo Cổ Đồ】', 'Cần 50.000 Đồng để xoay La Bàn định vị lại tọa độ kho báu mới.');
+          return true;
+        }
+        ws.role.copper -= 50_000;
+        gameplay.self?.(ws);
+        th.locateTarget(ws, { reroll: true });
+        return true;
+      }
+      echo(ws, '【Tầm Bảo Cổ Đồ】', th.statusLines(ws));
       return true;
     }
     if (['hopthanh', 'baovat', 'ghepsukien'].includes(cmd)) {

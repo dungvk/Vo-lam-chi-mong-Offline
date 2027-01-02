@@ -412,6 +412,47 @@ module.exports = function createWorldEvents({
     return actor;
   }
 
+  // Triệu hồi BOSS 【Thủ Bảo Nhân】 khi người chơi khai quật Tầm Bảo Đồ Cổ trên 26 bản đồ mở rộng (20301..20326)
+  function spawnTreasureGuardian({ scene = 20301, x = 80, y = 80, openerName = 'Đại Hiệp', openerLevel = 150, lucky = false } = {}) {
+    if (!scenes.has(scene)) return null;
+    const lv = Math.max(100, Math.min(500, Math.round(Number(openerLevel) || 150)));
+    const pt = nearestWalkable(scene, x + 1, y + 1);
+    const title = lv >= 350
+      ? '【Thủ Bảo Nhân】Thái Cổ Long Mạch Thần Tướng'
+      : lv >= 220
+        ? '【Thủ Bảo Nhân】Thượng Cổ Khôi Lỗi Vương'
+        : '【Thủ Bảo Nhân】Hộ Mộ Cổ Tướng';
+    const model = lv >= 350 ? 10119 : lv >= 220 ? 10089 : 311;
+    const hp = Math.max(350_000, Math.round(lv * lv * (lucky ? 38 : 30)));
+    const gemId = lv >= 260 || lucky ? 6801 : 6701;
+    const actor = spawnCombatActor({
+      scene,
+      x: pt.x,
+      y: pt.y,
+      name: title,
+      model,
+      level: lv,
+      hp,
+      isBoss: true,
+      eventKind: 'treasureGuardian',
+      topup: lucky ? 160 : 120,
+      locked: lucky ? 800 : 600,
+      copper: lucky ? 4_000_000 : 2_800_000,
+      items: [
+        { id: 912203, count: lucky ? 2 : 1 },
+        { id: gemId, count: 1 },
+        { id: 912103, count: 2 },
+      ],
+      talk: `To gan! ${openerName} dám động tới long mạch cổ bảo ngàn năm của bản tọa?!`,
+    });
+    if (!actor) return null;
+    continuousBosses.set(actor.id, actor);
+    const mapName = scenes.get(scene)?.name || `#${scene}`;
+    broadcast(`【Thủ Bảo Nhân Thức Tỉnh】Đại hiệp [${openerName}] khai quật Tầm Bảo Đồ tại [${mapName} (${actor.x}:${actor.y})], đánh thức ${actor.name} (Cấp ${actor.level})! Tiêu diệt nhận Rương Cổ Vật Hoàng Kim & Bảo Thạch Cấp 7–10!`);
+    broadcastBossTalk(actor, actor.talk);
+    return actor;
+  }
+
   function spawnBossWave(count = 4) {
     const spawned = [];
     for (let i = 0; i < count; i++) {
@@ -806,6 +847,7 @@ module.exports = function createWorldEvents({
     startMapEvent,
     stopMapEvent,
     spawnGoldenBoss,
+    spawnTreasureGuardian,
     spawnBossWave,
     clearGoldenBosses,
     triggerGuardKneel,
