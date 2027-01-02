@@ -314,6 +314,25 @@ const STUDIO_JS = `
     applyCamZoom(camZoom + (ev.deltaY > 0 ? -0.06 : 0.06));
   }, { passive: false });
 
+  const CAS_PRESETS = [
+    { key: "off", label: "Gốc (Tắt)", fx: [0.0, 0.0, 0.0, 0.0] },
+    { key: "hd", label: "Sắc Nét HD", fx: [0.42, 0.20, 0.14, 0.0] },
+    { key: "ultra", label: "4K CAS+HDR", fx: [0.72, 0.34, 0.24, 0.0] },
+  ];
+  let casKey = readStore("vlcm_cas_hdr", "ultra");
+
+  function applyCasHdr(key) {
+    const cp = CAS_PRESETS.find((x) => x.key === key) || CAS_PRESETS[2];
+    casKey = cp.key;
+    writeStore("vlcm_cas_hdr", casKey);
+    const glRenderer = window.__vlcmGlRenderer;
+    if (glRenderer && typeof glRenderer.setFx === "function") {
+      const fx = gfxKey === "orig" && cp.key === "off" ? [0, 0, 0, 0] : cp.fx;
+      glRenderer.setFx(fx[0], fx[1], fx[2], fx[3]);
+    }
+    syncButtons();
+  }
+
   function applyGfx(key) {
     const p = GFX_PRESETS.find((x) => x.key === key) || GFX_PRESETS[1];
     gfxKey = p.key;
@@ -325,6 +344,11 @@ const STUDIO_JS = `
     const glRenderer = window.__vlcmGlRenderer;
     if (glRenderer && typeof glRenderer.setGrade === "function") {
       glRenderer.setGrade(grade[0], grade[1], grade[2], grade[3]);
+      const cp = CAS_PRESETS.find((x) => x.key === casKey) || CAS_PRESETS[2];
+      if (typeof glRenderer.setFx === "function") {
+        const fx = p.key === "orig" ? [0, 0, 0, 0] : cp.fx;
+        glRenderer.setFx(fx[0], fx[1], fx[2], fx[3]);
+      }
       gameCanvas.style.filter = "";
     } else {
       gameCanvas.style.filter = filter === "none" ? "" : filter;
@@ -701,10 +725,23 @@ const STUDIO_JS = `
         ctx.closePath();
         ctx.fill();
       } else if (kind === "lotus") {
-        const pulse = p.a * (0.65 + 0.35 * Math.sin(nowMs * 0.006 + p.ph));
-        ctx.fillStyle = "rgba(255,218,110," + pulse.toFixed(2) + ")";
+        const pulse = p.a * (0.68 + 0.32 * Math.sin(nowMs * 0.006 + p.ph));
+        ctx.rotate(p.rot);
+        const petalCol = p.tone === 0
+          ? "rgba(255,214,102," + (pulse * 0.88).toFixed(2) + ")"
+          : "rgba(255,168,204," + (pulse * 0.86).toFixed(2) + ")";
+        ctx.fillStyle = petalCol;
+        for (let k = 0; k < 5; k++) {
+          ctx.save();
+          ctx.rotate((Math.PI * 2 * k) / 5);
+          ctx.beginPath();
+          ctx.ellipse(0, -p.r * 0.72, p.r * 0.42, p.r * 0.78, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        ctx.fillStyle = "rgba(255,248,196," + Math.min(1, pulse * 1.1).toFixed(2) + ")";
         ctx.beginPath();
-        ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+        ctx.arc(0, 0, p.r * 0.34, 0, Math.PI * 2);
         ctx.fill();
       } else if (kind === "peach") {
         ctx.rotate(p.rot);
@@ -713,10 +750,24 @@ const STUDIO_JS = `
         ctx.ellipse(0, 0, p.r, p.r * 0.58, 0, 0, Math.PI * 2);
         ctx.fill();
       } else if (kind === "snow") {
-        ctx.fillStyle = "rgba(240,248,255," + p.a.toFixed(2) + ")";
-        ctx.beginPath();
-        ctx.arc(0, 0, p.r, 0, Math.PI * 2);
-        ctx.fill();
+        if (p.tone === 0 && p.r >= 2.3) {
+          ctx.rotate(p.rot);
+          ctx.strokeStyle = "rgba(235,248,255," + (p.a * 0.92).toFixed(2) + ")";
+          ctx.lineWidth = 1.05;
+          for (let k = 0; k < 3; k++) {
+            const ang = (Math.PI * k) / 3;
+            const dx = Math.cos(ang) * p.r * 1.35, dy = Math.sin(ang) * p.r * 1.35;
+            ctx.beginPath();
+            ctx.moveTo(-dx, -dy);
+            ctx.lineTo(dx, dy);
+            ctx.stroke();
+          }
+        } else {
+          ctx.fillStyle = "rgba(240,248,255," + p.a.toFixed(2) + ")";
+          ctx.beginPath();
+          ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       } else if (kind === "cosmic_nebula") {
         if (p.tone === 2) {
           ctx.rotate(Math.atan2(p.vy, p.vx));
@@ -759,13 +810,26 @@ const STUDIO_JS = `
         ctx.fill();
       } else if (kind === "underworld_soul") {
         const pulse = p.a * (0.55 + 0.45 * Math.sin(nowMs * 0.006 + p.ph));
-        ctx.fillStyle = p.tone === 0 ? "rgba(64,245,215," + pulse.toFixed(2) + ")" : "rgba(245,56,88," + pulse.toFixed(2) + ")";
+        const rgb = p.tone === 0 ? "64,245,215" : "245,56,88";
+        ctx.fillStyle = "rgba(" + rgb + "," + (pulse * 0.32).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.ellipse(-p.vx * 2.2, -p.vy * 3.4, p.r * 0.72, p.r * 1.9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(" + rgb + "," + pulse.toFixed(2) + ")";
         ctx.beginPath();
         ctx.arc(0, 0, p.r, 0, Math.PI * 2);
         ctx.fill();
+        ctx.fillStyle = "rgba(255,252,240," + (pulse * 0.85).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(0, 0, p.r * 0.42, 0, Math.PI * 2);
+        ctx.fill();
       } else if (kind === "ember") {
         const pulse = p.a * (0.65 + 0.35 * Math.sin(nowMs * 0.008 + p.ph));
-        ctx.fillStyle = "rgba(255,165,52," + pulse.toFixed(2) + ")";
+        ctx.fillStyle = "rgba(255,112,28," + (pulse * 0.36).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.ellipse(-p.vx * 1.8, -p.vy * 2.6, p.r * 0.65, p.r * 1.65, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,186,64," + pulse.toFixed(2) + ")";
         ctx.beginPath();
         ctx.arc(0, 0, p.r, 0, Math.PI * 2);
         ctx.fill();
@@ -917,6 +981,7 @@ const STUDIO_JS = `
   pill.addEventListener("click", () => panel.classList.toggle("hidden"));
 
   const gfxBtns = new Map();
+  const casBtns = new Map();
   const weatherBtns = new Map();
   const zoomBtns = new Map();
   let mmSizeBtn = null;
@@ -975,6 +1040,20 @@ const STUDIO_JS = `
     g1.appendChild(b);
   }
   s1.appendChild(g1);
+
+  const s1b = makeSec("Độ Sắc Nét CAS & Đèn HDR", "FidelityFX");
+  const g1b = document.createElement("div");
+  g1b.className = "vl-studio-grid3";
+  for (const cp of CAS_PRESETS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "vl-studio-btn";
+    b.textContent = cp.label;
+    b.addEventListener("click", () => applyCasHdr(cp.key));
+    casBtns.set(cp.key, b);
+    g1b.appendChild(b);
+  }
+  s1b.appendChild(g1b);
 
   const s2 = makeSec("Thời Tiết Động & Mưa Hoa");
   const g2 = document.createElement("div");
@@ -1067,6 +1146,7 @@ const STUDIO_JS = `
 
   function syncButtons() {
     for (const [k, b] of gfxBtns) b.classList.toggle("is-on", k === gfxKey);
+    for (const [k, b] of casBtns) b.classList.toggle("is-on", k === casKey);
     for (const [k, b] of weatherBtns) b.classList.toggle("is-on", k === weatherMode);
     for (const [z, b] of zoomBtns) b.classList.toggle("is-on", Math.abs(z - camZoom) < 0.03);
     if (mmSizeBtn) mmSizeBtn.classList.toggle("is-on", mmLarge);
@@ -1292,17 +1372,40 @@ const STUDIO_JS = `
 })();`;
 
 const GLSL_FRAG_GRADE = [
+  'if (u_fx.x > 0.005 && s.a > 0.65) {',
+  '  vec2 casStep = clamp(duv * 0.68, vec2(0.00015), vec2(0.008));',
+  '  vec3 nN = vlSample(v_texIdx, uv + vec2(0.0, -casStep.y)).rgb;',
+  '  vec3 nS = vlSample(v_texIdx, uv + vec2(0.0,  casStep.y)).rgb;',
+  '  vec3 nW = vlSample(v_texIdx, uv + vec2(-casStep.x, 0.0)).rgb;',
+  '  vec3 nE = vlSample(v_texIdx, uv + vec2( casStep.x, 0.0)).rgb;',
+  '  vec3 mnRGB = min(s.rgb, min(min(nN, nS), min(nW, nE)));',
+  '  vec3 mxRGB = max(s.rgb, max(max(nN, nS), max(nW, nE)));',
+  '  vec3 amp = clamp(min(mnRGB, max(vec3(s.a) - mxRGB, vec3(0.0))) / max(mxRGB, vec3(1e-4)), 0.0, 1.0);',
+  '  vec3 wCas = -sqrt(amp) * (0.11 + 0.16 * u_fx.x);',
+  '  s.rgb = clamp((s.rgb + (nN + nS + nW + nE) * wCas) / (1.0 + 4.0 * wCas), mnRGB, mxRGB);',
+  '}',
   'float a = s.a * v_color.a;',
   'vec3 col = s.rgb * v_color.rgb;',
   'if (a > 0.0001) {',
-  '  float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));',
-  '  col = mix(vec3(luma), col, u_grade.y);',
-  '  col = (col - 0.5 * a) * u_grade.x + 0.5 * a;',
-  '  col *= u_grade.z;',
-  '  float hi = smoothstep(0.52 * a, 0.96 * a, luma);',
+  '  vec3 norm = clamp(col / a, 0.0, 1.0);',
+  '  float luma = dot(norm, vec3(0.2126, 0.7152, 0.0722));',
+  '  norm = mix(vec3(luma), norm, u_grade.y);',
+  '  norm = clamp((norm - 0.5) * u_grade.x + 0.5, 0.0, 1.0);',
+  '  if (u_fx.y > 0.005) {',
+  '    vec3 filmic = norm * norm * (3.0 - 2.0 * norm);',
+  '    norm = mix(norm, filmic, u_fx.y * 0.28);',
+  '  }',
+  '  norm *= u_grade.z;',
+  '  float hi = smoothstep(0.52, 0.96, luma);',
   '  vec3 tint = u_grade.w >= 0.0 ? vec3(1.06, 0.97, 0.84) : vec3(0.86, 0.95, 1.10);',
-  '  col = mix(col, col * tint, abs(u_grade.w) * 0.42) + hi * abs(u_grade.w) * 0.075 * a * tint;',
-  '  col = clamp(col, vec3(0.0), vec3(max(a, 1.0)));',
+  '  norm = mix(norm, norm * tint, abs(u_grade.w) * 0.42) + hi * (abs(u_grade.w) * 0.075 + u_fx.y * 0.055) * tint;',
+  '  if (u_fx.z > 0.005 && u_res.x > 1.0) {',
+  '    vec2 scr = gl_FragCoord.xy / u_res - vec2(0.5, 0.48);',
+  '    float r2 = dot(scr * vec2(1.12, 1.0), scr * vec2(1.12, 1.0));',
+  '    float torch = 1.0 + u_fx.z * (0.068 * exp(-r2 * 5.2) - 0.20 * smoothstep(0.18, 0.70, r2));',
+  '    norm *= torch;',
+  '  }',
+  '  col = clamp(norm, 0.0, 1.0) * a;',
   '}',
   'fragColor = vec4(col, a);',
 ].join('\\n');
@@ -1327,22 +1430,28 @@ const PATCHES = Object.freeze([
     replace: '{ name: "Cổng Nạp TPoint & Gói VIP VNG", host: "Cổng Nạp Trực Tiếp", url: "/nap-tien/" },\n    { name: "Trung Tâm GM Studio & Phát Quà", host: "Quản Trị Máy Chủ", url: "/admin/" },' },
   { id: 'webgl2-ultra-hd', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
     find: '(this.maxDpr = 2),',
-    replace: '(this.maxDpr = 3), (this._grade = [1, 1, 1, 0]), (typeof window < "u" && (window.__vlcmGlRenderer = this)),' },
+    replace: '(this.maxDpr = 3), (this._grade = [1, 1, 1, 0]), (this._fx = [0.72, 0.34, 0.24, 0]), (typeof window < "u" && (window.__vlcmGlRenderer = this)),' },
+  { id: 'webgl2-glsl-sampler-loop', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
+    find: '((d += h + " (v_texIdx == " + g + ") s = texture(u_tex[" + g + "], uv);\\n"),',
+    replace: '((d += h + " (idx == " + g + ") return texture(u_tex[" + g + "], p);\\n"),' },
   { id: 'webgl2-glsl-shader', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
     find: '"];\\nflat in int  v_texIdx;',
-    replace: '"];\\nuniform vec4 u_grade;\\nflat in int  v_texIdx;' },
+    replace: '"];\\nuniform vec4 u_grade;\\nuniform vec4 u_fx;\\nuniform vec2 u_res;\\nflat in int  v_texIdx;' },
+  { id: 'webgl2-glsl-sampler-fn', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
+    find: 'out vec4 fragColor;\\nvoid main() {',
+    replace: 'out vec4 fragColor;\\nvec4 vlSample(int idx, vec2 p) {\\n" + d + "    return vec4(0.0);\\n}\\nvoid main() {' },
   { id: 'webgl2-glsl-grade', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
-    find: '"\\nfragColor = vec4(s.rgb * v_color.rgb, s.a * v_color.a);\\n}\\n"',
-    replace: `"\\n${GLSL_FRAG_GRADE}\\n}\\n"` },
+    find: 'vec4 s = vec4(0.0);\\n" +\n    d +\n    "\\nfragColor = vec4(s.rgb * v_color.rgb, s.a * v_color.a);\\n}\\n"',
+    replace: `vec4 s = vlSample(v_texIdx, uv);\\n${GLSL_FRAG_GRADE}\\n}\\n"` },
   { id: 'webgl2-glsl-uniform', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
     find: 'this._uScale = c.getUniformLocation(this._prog, "u_scale");',
-    replace: '(this._uScale = c.getUniformLocation(this._prog, "u_scale")), (this._uGrade = c.getUniformLocation(this._prog, "u_grade"));' },
+    replace: '(this._uScale = c.getUniformLocation(this._prog, "u_scale")), (this._uGrade = c.getUniformLocation(this._prog, "u_grade")), (this._uFx = c.getUniformLocation(this._prog, "u_fx")), (this._uRes = c.getUniformLocation(this._prog, "u_res"));' },
   { id: 'webgl2-glsl-bind', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
     find: '(g.uniform2f(this._uScale, 2 / (h / this.dpr), 2 / (i / this.dpr)),',
-    replace: '(this._uGrade !== null && g.uniform4fv(this._uGrade, this._grade || [1, 1, 1, 0]), g.uniform2f(this._uScale, 2 / (h / this.dpr), 2 / (i / this.dpr)),' },
+    replace: '(this._uGrade !== null && g.uniform4fv(this._uGrade, this._grade || [1, 1, 1, 0]), this._uFx !== null && g.uniform4fv(this._uFx, this._fx || [0.72, 0.34, 0.24, 0]), this._uRes !== null && g.uniform2f(this._uRes, h, i), g.uniform2f(this._uScale, 2 / (h / this.dpr), 2 / (i / this.dpr)),' },
   { id: 'webgl2-glsl-api', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
     find: '  ["setCamera"](c, d) {\n    ((this._camX = c), (this._camY = d));\n  }',
-    replace: '  ["setCamera"](c, d) {\n    ((this._camX = c), (this._camY = d));\n  }\n  ["setGrade"](c, d, f, g) {\n    this._grade = [c, d, f, g];\n  }' },
+    replace: '  ["setCamera"](c, d) {\n    ((this._camX = Math.round(c)), (this._camY = Math.round(d)));\n  }\n  ["setGrade"](c, d, f, g) {\n    this._grade = [c, d, f, g];\n  }\n  ["setFx"](c, d, f, g = 0) {\n    this._fx = [c, d, f, g];\n  }' },
   { id: 'hud-hd-css', file: 'v/7c1bebf98598/css/game.css',
     find: '.hud-exp>.hud-bar-num{display:none}',
     replace: '.hud-exp>.hud-bar-num{display:none}' + STUDIO_CSS },
@@ -1428,9 +1537,18 @@ const PATCHES = Object.freeze([
   { id: 'webgl2-wide-zoom', file: BUILD + 'chunk-ORW3IGBX.js', variant: 'readable',
     find: '  q = 0.5,\n  $ = 2,\n  H = 0.5,\n  k = 1.5,\n  W = 0.4,',
     replace: '  q = 0.35,\n  $ = 2,\n  H = 0.5,\n  k = 1.5,\n  W = 0.35,' },
+  { id: 'modern-6sects-vars', file: BUILD + 'chunk-L26IDQ3S.js', variant: 'readable',
+    find: '    "nv-p-gumu",\n    "nv-ps-gumu",',
+    replace: '    "nv-p-gumu",\n    "nv-ps-gumu",\n    "nv-p-baituoshan",\n    "nv-ps-baituoshan",\n    "nv-p-mingjiao",\n    "nv-ps-mingjiao",' },
+  { id: 'minimap-modern-fallback', file: BUILD + 'chunk-YGQD45YV.js', variant: 'readable',
+    find: '        (ft.textContent = "[" + ay.name + "]"),\n        ab())\n      ) {\n        let az = ak("img/brand/m-bd-" + ay.pathName + ".webp");\n        qt(ay.pathName) ? tt(Xt(ay.pathName), !1, 4, az) : tt(az, !0);\n      } else tt("smallMap/" + ay.pathName + ".jpg", !1);',
+    replace: '        (ft.textContent = "[" + ay.name + "]"),\n        ab() && !/^(custom_|mega_)/.test(ay.pathName))\n      ) {\n        let az = ak("img/brand/m-bd-" + ay.pathName + ".webp");\n        qt(ay.pathName) ? tt(Xt(ay.pathName), !1, 4, az) : tt(az, !0);\n      } else tt("smallMap/" + ay.pathName + ".jpg", !1);' },
+  { id: 'modern-worldmap-zero-guard', file: BUILD + 'm-bando-PEA54QVI.js', variant: 'readable',
+    find: '  let aE = () => {\n    let aK = Math.min(q.w / a5.offsetWidth, q.h / a5.offsetHeight);\n    ((a5.style.transform = "scale(" + aK + ")"),\n      (a5.style.transformOrigin = "0 0"),\n      (a5.style.position = "absolute"),\n      (a5.style.left = (q.w - a5.offsetWidth * aK) / 2 + "px"),\n      (a5.style.top = (q.h - a5.offsetHeight * aK) / 2 + "px"));\n  };',
+    replace: '  let aE = () => {\n    let ow = a5.offsetWidth || 812, oh = a5.offsetHeight || 550,\n      aK = Math.min(q.w / ow, q.h / oh);\n    ((a5.style.transform = "scale(" + aK + ")"),\n      (a5.style.transformOrigin = "0 0"),\n      (a5.style.position = "absolute"),\n      (a5.style.left = (q.w - ow * aK) / 2 + "px"),\n      (a5.style.top = (q.h - oh * aK) / 2 + "px"));\n  };' },
   { id: 'mega-smallmap-stitch', file: BUILD + 'chunk-ZJQM76WU.js', variant: 'readable',
     find: 'async function pe(a1, a2 = {}) {\n  let a3 = await le(a1, a2);\n  return a3.ok ? new Blob([a3.data], { type: de(k(a1)) }) : null;\n}',
-    replace: 'var __megaSmapQuads = { "smallmap/mega_tayvuc_dailuc.jpg": ["wanshoushanzhuang", "taohuadao", "jueqinggu", "shendiaogu"], "smallmap/mega_conluan_tienvuc.jpg": ["yuanyueshanzhuangdiyiceng", "yuanyueshanzhuangdierceng", "yuanyueshanzhuangdisanceng", "huashan"], "smallmap/mega_chienquoc_binhnguyen.jpg": ["xiangyangzhanchang", "dashengguan", "zhongnanshan", "niujiacun"], "smallmap/mega_cuuthien_thanhvuc.jpg": ["lunjiantai", "biwuleitai01", "yuanyueshanzhuangdierceng", "yuanyueshanzhuangdisanceng"] }, __megaSmapBlobs = new Map();\nasync function pe(a1, a2 = {}) {\n  let mk = k(a1).toLowerCase(), mq = __megaSmapQuads[mk];\n  if (mq && typeof document < "u" && typeof createImageBitmap == "function") {\n    if (__megaSmapBlobs.has(mk)) return __megaSmapBlobs.get(mk);\n    try {\n      let bms = await Promise.all(mq.map(async (qn) => { let r = await le("smallMap/" + qn + ".jpg", a2); if (!r.ok) throw 0; return createImageBitmap(new Blob([r.data], { type: "image/jpeg" })); }));\n      let cv = document.createElement("canvas"); cv.width = 800; cv.height = 800;\n      let cx = cv.getContext("2d");\n      cx.drawImage(bms[0], 0, 0, 400, 400); cx.drawImage(bms[1], 400, 0, 400, 400); cx.drawImage(bms[2], 0, 400, 400, 400); cx.drawImage(bms[3], 400, 400, 400, 400);\n      bms.forEach((bm) => bm.close && bm.close());\n      cx.strokeStyle = "rgba(255,216,115,0.42)"; cx.lineWidth = 5;\n      cx.strokeRect(198, 198, 404, 404);\n      cx.beginPath(); cx.moveTo(400, 185); cx.lineTo(400, 615); cx.moveTo(185, 400); cx.lineTo(615, 400); cx.stroke();\n      cx.fillStyle = "rgba(255,215,96,0.34)"; cx.fillRect(370, 370, 60, 60);\n      let bl = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.9));\n      if (bl) { __megaSmapBlobs.set(mk, bl); return bl; }\n    } catch {}\n  }\n  let a3 = await le(a1, a2);\n  return a3.ok ? new Blob([a3.data], { type: de(k(a1)) }) : null;\n}' },
+    replace: 'var __megaSmapQuads = { "smallmap/mega_tayvuc_dailuc.jpg": ["wanshoushanzhuang", "taohuadao", "jueqinggu", "shendiaogu"], "smallmap/mega_conluan_tienvuc.jpg": ["yuanyueshanzhuangdiyiceng", "yuanyueshanzhuangdierceng", "yuanyueshanzhuangdisanceng", "huashan"], "smallmap/mega_chienquoc_binhnguyen.jpg": ["xiangyangzhanchang", "dashengguan", "zhongnanshan", "niujiacun"], "smallmap/mega_cuuthien_thanhvuc.jpg": ["lunjiantai", "biwuleitai01", "yuanyueshanzhuangdierceng", "yuanyueshanzhuangdisanceng"] }, __megaSmapBlobs = new Map();\nasync function pe(a1, a2 = {}) {\n  let mk = k(a1).toLowerCase(), mq = __megaSmapQuads[mk];\n  if (mq && typeof document < "u" && typeof createImageBitmap == "function") {\n    if (__megaSmapBlobs.has(mk)) return __megaSmapBlobs.get(mk);\n    try {\n      let bms = await Promise.all(mq.map(async (qn) => { let r = await le("smallMap/" + qn + ".jpg", a2); if (!r.ok) throw 0; return createImageBitmap(new Blob([r.data], { type: "image/jpeg" })); }));\n      let cv = document.createElement("canvas"); cv.width = 800; cv.height = 800;\n      let cx = cv.getContext("2d");\n      cx.drawImage(bms[0], 0, 0, 400, 400); cx.drawImage(bms[1], 400, 0, 400, 400); cx.drawImage(bms[2], 0, 400, 400, 400); cx.drawImage(bms[3], 400, 400, 400, 400);\n      bms.forEach((bm) => bm.close && bm.close());\n      let bl = await new Promise((res) => cv.toBlob(res, "image/jpeg", 0.92));\n      if (bl) { __megaSmapBlobs.set(mk, bl); return bl; }\n    } catch {}\n  }\n  let a3 = await le(a1, a2);\n  return a3.ok ? new Blob([a3.data], { type: de(k(a1)) }) : null;\n}' },
   { id: 'minimap-wide-radar', file: BUILD + 'chunk-YGQD45YV.js', variant: 'readable',
     find: '  let am = Jt,\n    an = am ? $ * p * Ut : k.naturalWidth / V,\n    ao = am ? P * p * Ut : k.naturalHeight / V;\n  x = wt(an, ao, $, P, S, O);\n  let { scaleX: ap, scaleY: aq, cx: ar, cy: as, offX: au, offY: av } = x;\n  am || V > 1\n    ? ((b.imageSmoothingEnabled = !0), b.drawImage(k, -Math.round(au), -Math.round(av), an, ao))\n    : b.drawImage(k, -Math.round(au), -Math.round(av));',
     replace: '  typeof window < "u" && (window.__vlcmRedrawMinimap = I);\n  let am = Jt,\n    mz = (typeof window < "u" && window.__vlcmMmZoom) || 0.72,\n    an0 = am ? $ * p * Ut : k.naturalWidth / V,\n    ao0 = am ? P * p * Ut : k.naturalHeight / V,\n    ms = Math.max(mz, E / Math.max(1, an0), A / Math.max(1, ao0)),\n    an = Math.round(an0 * ms),\n    ao = Math.round(ao0 * ms);\n  x = wt(an, ao, $, P, S, O);\n  let { scaleX: ap, scaleY: aq, cx: ar, cy: as, offX: au, offY: av } = x;\n  ((b.imageSmoothingEnabled = !0), b.drawImage(k, -Math.round(au), -Math.round(av), an, ao));' },

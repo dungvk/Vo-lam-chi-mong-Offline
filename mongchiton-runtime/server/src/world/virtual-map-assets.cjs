@@ -310,7 +310,15 @@ function createVirtualMapAssets({
             const [off, len] = range;
             const buf = Buffer.alloc(len);
             if (fs.readSync(fd, buf, 0, len, dataStart + off) !== len) continue;
-            const ct = relPath.endsWith('.png') ? 'image/png' : 'image/jpeg';
+            const ct = relPath.endsWith('.png')
+              ? 'image/png'
+              : relPath.endsWith('.webp')
+                ? 'image/webp'
+                : relPath.endsWith('.avif')
+                  ? 'image/avif'
+                  : relPath.endsWith('.tse') || relPath.endsWith('.json')
+                    ? 'application/json; charset=utf-8'
+                    : 'image/jpeg';
             const entry = {
               data: buf,
               etag: makeEtag('wmatlas', buf),
@@ -365,6 +373,18 @@ function createVirtualMapAssets({
 
       const smallPlain = readPackSlice(pack, pack.meta.smallmap);
       if (smallPlain) {
+        const plainSmallEntry = {
+          data: smallPlain,
+          etag: makeEtag('smap-plain-' + customName, smallPlain),
+          contentType: 'image/jpeg',
+          immutable: true,
+        };
+        staticRel.set(`smallMap/${customName}.jpg`, plainSmallEntry);
+        staticRel.set(`smallmap/${customName}.jpg`, plainSmallEntry);
+        staticRel.set(`${BUILD_DIR}smallMap/${customName}.jpg`, plainSmallEntry);
+        staticRel.set(`img/brand/m-bd-${customName}.webp`, plainSmallEntry);
+        staticRel.set(`${BUILD_DIR}img/brand/m-bd-${customName}.webp`, plainSmallEntry);
+
         const encSmall = resenc.encrypt(key, smallPlain, { rounds: 20, gzip: false });
         const smallLogical = `smallmap/${customName}.jpg`;
         const smallRel = resAssetFileName(key, smallLogical);
@@ -376,6 +396,9 @@ function createVirtualMapAssets({
         };
         staticRel.set(smallRel, smallEntry);
         staticRel.set(BUILD_DIR + smallRel, smallEntry);
+        const brandSmapRel = resAssetFileName(key, `img/brand/m-bd-${customName}.webp`);
+        staticRel.set(brandSmapRel, smallEntry);
+        staticRel.set(BUILD_DIR + brandSmapRel, smallEntry);
         virtualLogicalSet.add(smallLogical);
       }
 
