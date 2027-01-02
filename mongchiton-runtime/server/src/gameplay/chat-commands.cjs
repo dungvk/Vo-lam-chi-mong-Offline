@@ -156,7 +156,7 @@ module.exports = function createChatCommands({
     ].join(' · ');
     const reincTag = r.reincarnation ? ` · Chuyển Sinh Tầng ${r.reincarnation}/9` : '';
     const ascTag = r.ascension ? ` · Phi Thăng Tầng ${r.ascension}/6` : '';
-    const trialTag = r.waveTrialBest ? ` · Thí Luyện Đợt ${r.waveTrialBest}/10` : '';
+    const trialTag = r.waveTrialBest ? ` · Cửu Trùng Tháp Tầng ${r.waveTrialBest}/20` : '';
     echo(ws, '【Đặc Quyền VIP】', [
       `Nhân vật ${r.name}: VIP ${vipLv}${reincTag}${ascTag}${trialTag} (Tổng nạp: ${totalPaid.toLocaleString('vi-VN')} TPoint${nextNeed > 0 ? ` · Còn ${nextNeed.toLocaleString('vi-VN')} TP lên VIP ${vipLv + 1}` : ' · Đạt Đỉnh Phong VIP 12'})`,
       `Ví hiện có: ${(r.wallet?.gold || 0).toLocaleString('vi-VN')} TPoint · ${(r.wallet?.locked || 0).toLocaleString('vi-VN')} TP Khóa · Hệ số EXP bản đồ: X${totalMult}`,
@@ -218,7 +218,7 @@ module.exports = function createChatCommands({
     gameplay.economy.mail.deliver(r, {
       from: 'Võ Lâm Minh Chủ',
       title: 'Đại Lễ Bao Tân Thủ Giang Hồ',
-      body: 'Chào mừng đại hiệp bước chân vào Võ Lâm Chí Mộng! Các lệnh cẩm nang đặc sắc: /truyna (Truy Nã 10 vòng), /thiluyen (Lôi Đài 10 đợt), /chuyensinh (Cửu Chuyển Luân Hồi), /maxskill, /automua, /autodon!',
+      body: 'Chào mừng đại hiệp bước chân vào Võ Lâm Chí Mộng! Các lệnh cẩm nang đặc sắc: /truyna (Truy Nã 10 vòng), /thiluyen (Cửu Trùng Tháp 20 tầng), /chuyensinh (Cửu Chuyển Luân Hồi), /maxskill, /automua, /autodon!',
       copper: 500000,
       locked: 500,
       items: [
@@ -686,23 +686,28 @@ module.exports = function createChatCommands({
     echo(ws, '【Sưu Tầm Đồ Cổ】', gameplay.curios.statusLines(ws.role));
   }
 
-  function handleWaveTrialCommand(ws, arg) {
+  function handleWaveTrialCommand(ws, args = []) {
     if (!gameplay.waveTrial) {
-      echo(ws, '【Thí Luyện】', 'Hệ thống Thí Luyện Sinh Tử chưa khả dụng.');
+      echo(ws, '【Cửu Trùng Tháp】', 'Hệ thống Cửu Trùng Tháp chưa khả dụng.');
       return;
     }
-    const sub = String(arg || '').toLowerCase();
+    const sub = String(args[0] || '').toLowerCase();
     if (['roi', 'leave', 'exit', 'thoat'].includes(sub)) {
       if (!gameplay.waveTrial.leave(ws)) {
-        echo(ws, '【Thí Luyện】', 'Đại hiệp hiện không ở trong Lôi Đài Thí Luyện Sinh Tử.');
+        echo(ws, '【Cửu Trùng Tháp】', 'Đại hiệp hiện không ở trong Cửu Trùng Tháp.');
       }
       return;
     }
     if (['top', 'rank', 'bxh'].includes(sub)) {
-      echo(ws, '【Thí Luyện Sinh Tử】', gameplay.waveTrial.topLines());
+      echo(ws, '【Cửu Trùng Tháp】', gameplay.waveTrial.topLines());
       return;
     }
-    echo(ws, '【Thí Luyện Sinh Tử】', gameplay.waveTrial.start(ws));
+    if (['phu', 'linhphu', 'affix', 'buff', 'chucphuc'].includes(sub)) {
+      const res = gameplay.waveTrial.selectAffix(ws, args[1]);
+      echo(ws, '【Cửu Trùng Tháp】', res.lines || res.message);
+      return;
+    }
+    echo(ws, '【Cửu Trùng Tháp】', gameplay.waveTrial.start(ws, sub));
   }
 
   function findItemByArg(arg) {
@@ -999,8 +1004,8 @@ module.exports = function createChatCommands({
       handleBountyCommand(ws, args[0]);
       return true;
     }
-    if (['thiluyen', 'loidai', 'trial'].includes(cmd)) {
-      handleWaveTrialCommand(ws, args[0]);
+    if (['thiluyen', 'cuutrung', 'cuutrungthap', 'thap', 'loidai', 'trial'].includes(cmd)) {
+      handleWaveTrialCommand(ws, args);
       return true;
     }
     if (['phoban', 'fuben', 'instance', 'pb'].includes(cmd)) {

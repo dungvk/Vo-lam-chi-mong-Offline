@@ -473,9 +473,9 @@ test('Group B2/B3/B4: Combo Streak Milestones (50/100/200), 10-Round Bounty (/tr
       hint: r675.str(),
     };
     assert.equal(r675.left, 0, 'S675 body matches client reader 100%');
-    assert.equal(hud.name, 'Thí Luyện Sinh Tử');
+    assert.equal(hud.name, 'Cửu Trùng Tháp · Thí Luyện');
     assert.equal(hud.round, 1);
-    assert.equal(hud.rounds, 10);
+    assert.equal(hud.rounds, 20);
     assert.ok(hud.total >= 3);
 
     // Drop player HP to 20%, then kill all Wave 1 monsters -> verifies 40% heal + Wave 2 advance + waveTrialBest = 1!

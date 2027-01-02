@@ -17,6 +17,7 @@ module.exports = ({send,roles,clients,writeItem,power=()=>0,guildName=null}) => 
     // Lực chiến: computed server-side (combat-power.cjs) from the same stats() the server already
     // calculates; the client only ever displays a supplied power number. docs/PROTOCOL-LUC-CHIEN.md.
     {id:8,name:'Lực chiến',column:'Lực chiến',value:r=>power(r)},
+    {id:9,name:'Cửu Trùng Tháp',column:'Tầng tháp',value:r=>r.waveTrialBest||0},
   ];
   function ranked(type, self, scope=0) {
     const board=boards.find(b=>b.id===type);

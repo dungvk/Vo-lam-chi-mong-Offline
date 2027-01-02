@@ -1,5 +1,5 @@
 // Client flags: 1 timer, 2 overhead icon, 4 personal buff bar.
-const personalBuffs = new Set([52008,52009,58001,58002,6003,90001,90101,90102,90103]);
+const personalBuffs = new Set([52008,52009,58001,58002,6003,90001,90101,90102,90103,90201,90202,90203,90204]);
 function displayFlags(e) {
   return (e.itemBuff || personalBuffs.has(e.id)) ? ((e.flags??1)|5)&~2 : (e.flags??1)|7;
 }
