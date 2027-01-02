@@ -81,6 +81,7 @@ const createTwitchgift = require("./twitchgift.cjs");
 const createTuinhuy = require("./tuinhuy.cjs");
 const createCisha = require("./cisha.cjs");
 const createTetEvents = require("./tet-events.cjs");
+const createJianghuTreasure = require("./jianghu-treasure.cjs");
 const createTenmau = require("./tenmau.cjs");
 const createWorldEvents = require("./world-events.cjs");
 const createAchievements = require("./achievements.cjs");
@@ -224,7 +225,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const dummies = new Map();
   // Monsters are kept per world place: the scene ID, or a private dungeon copy (instances.cjs).
   const where = ws => ws.place?.scene === ws.role.scene ? ws.place.key : ws.role.scene;
-  let vngEvents, flashshop, twitchgift, tuinhuy, cisha, tetEvents, tenmau, worldEvents, reincarnation, bounty, waveTrial;
+  let vngEvents, flashshop, twitchgift, tuinhuy, cisha, tetEvents, jianghuTreasure, tenmau, worldEvents, reincarnation, bounty, waveTrial;
   const combo = createCombo({
     send,
     changed: ws => {
@@ -486,7 +487,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     onSpend: (ws, cost) => vngEvents?.recordSpend(ws, cost),
     vipMall: enableSystemEvents ? vipMallCatalog : null,
     // Items that open a panel or grant a weapon, tried before the generic buff rules.
-    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item),
+    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item)||jianghuTreasure?.use(ws,item),
     // A bow / Động Tiêu (kind 2, position 19) activated from the bag arrives as C261 equip.
     useWeapon:(ws,item)=>weapon.use(ws,item),
     useBuff: (ws,item,def,desc,count,notice) => equipUpgrade?.use(ws,item,count) || jumpAppearanceModule.use(ws,item,count,{notify:notice,save,changed:syncJumpAppearance}) || itemBuffs.use(ws,item,def,desc,count,notice),
@@ -554,6 +555,8 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const tasks = createTasks({send,save,scenes,reward,inventory,onChange:ws=>{sheet(ws);self(ws);},
     extraFuncs: npcId => (enableSystemEvents && npcId === 1727)
       ? [
+          { id: 1137, name: 'Hợp Thành Bảo Vật Giang Hồ', kind: 0 },
+          { id: 1067, name: 'Nhận Túi Lộc Bảo Vật Ngày', kind: 0 },
           { id: 1042, name: 'Nồi Bánh Chưng Tết', kind: 0 },
           { id: 1174, name: 'Chúc Phúc Năm Mới', kind: 0 },
         ]
@@ -570,6 +573,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       ...createLianti.rollMonsterDrops(ws.role,d,rand),
       ...createCurios.rollMonsterDrops(ws.role,d,sceneId,rand),
       ...sectBalance.rollHighTierGearDrops(ws.role,d,sceneId,rand),
+      ...createJianghuTreasure.rollMonsterDrops(ws.role,d,sceneId,rand),
     ],
   });
   // Systems read out of the original client; each one's protocol and provenance is in docs/PROTOCOL-*.md.
@@ -754,7 +758,23 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     rewardExp: (r, exp, copper) => reward(r, exp, copper),
     power: r => power(r),
     broadcast: text => systemEvents.broadcast(text),
+    heldDefs: (ws, ids) => inventory.held(ws, ids.map(id => ({ id }))),
+    onNpcDailyStarter: (ws, t) => jianghuTreasure?.claimDailyStarter(ws, t),
     onChange: ws => { sheet(ws); self(ws); inventory.snapshot(ws); inventory.wallet(ws); },
+  });
+  jianghuTreasure = createJianghuTreasure({
+    send,
+    save,
+    now,
+    inventory,
+    deliverMail: (r, opts) => economy.mail.deliver(r, opts),
+    onTopupBonus: (ws, pts, src) => vngEvents.recordTopup(ws, pts, { creditWallet: true, source: src }),
+    onMountUnlocked: ws => {
+      mounts.login(ws);
+      if (ws.entity) for (const peer of world.observers(ws.entity)) send(peer, 116, w => { w.u32(ws.role.id); appearanceModule.write(w, ws.role); });
+    },
+    broadcast: text => systemEvents.broadcast(text),
+    onChange: ws => { sheet(ws); self(ws); resources(ws); meridian.qi(ws); inventory.snapshot(ws); inventory.wallet(ws); vngEvents?.sendGiftDots?.(ws); },
   });
   flashshop = createFlashshop({
     send,
@@ -1643,6 +1663,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     tuinhuy,
     cisha,
     tetEvents,
+    jianghuTreasure,
     tenmau,
     worldEvents,
     hasActiveEventMob: (sceneId, x, y, radius = 26) => {

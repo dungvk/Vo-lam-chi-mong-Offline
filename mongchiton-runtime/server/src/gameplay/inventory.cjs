@@ -26,7 +26,10 @@ const localDefs = [...gear,...vipGear,
   // (luckycard.json #属性打造卡); the id, icon and the general-store price are local (no captured record).
   { id: 900031, name: 'Bùa May Mắn', icon: 4003, kind: 1, stack: 99, drugType: 0, value: 0, buyPrice: 200000, salePrice: 0 },
 ];
-const extraSectDefs = require('../../data/extra-sect-items.json').items;
+const extraSectDefs = [
+  ...require('../../data/extra-sect-items.json').items,
+  ...require('./jianghu-treasure.cjs').ITEMS,
+];
 const originalIds = new Set(originalMall.items.map(d=>d.id));
 const mountItems=require('../../../resolved-data/mount-items.json');
 // Definitions generated from the captured tables (weapon/wedding/prestige/mentor) plus the ones the
@@ -351,6 +354,7 @@ module.exports = function inventory({ send, save, stats, mana, self, sheet, useB
     991402, 3011, 3012, 3013, 3014, 3015, 7004, 7006, 7011, 7012,
     7100, 7101, 7102, 7103, 7104, 7105, 7822, 7823, 9180, 9221, 9222, 9319,
     710589, 710590, 710591,
+    912101, 912102, 912103, 912104, 912105, 912106,
   ].map(id => ({ id }));
   function login(ws) {
     init(ws.role); definitions(ws);menus(ws);
