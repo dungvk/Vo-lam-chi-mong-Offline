@@ -911,7 +911,7 @@ module.exports = function createChatCommands({
       const lines = [
         '🌌 26 Map Mở Rộng (Tam Giới · 33 Thiên · Vũ Trụ · Hồng Hoang · Thiên Địa): /bando [1..30|diaphu|thiendinh|tamthaptamthien|tinhha|batchuson|thiendia|khaitien] · /lencap [bay] · /sukien [tp]',
         '🎨 Đồ họa & Ngoại trang: /haoquang [phai|1..6|tat] · /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] · /tanghoa <tên> [sl] · /doiten <tên_mới>',
-        '☯️ Môn phái, Luân Hồi & Phi Thăng: /doiphai [1..6] · /chuyensinh [ok] · /phithang [ok|bay] · /phoban [thienquan|tkc|mecung] [anhhung|honghoang] · /luyenthe · /doco · /truyna · /thiluyen',
+        '☯️ Môn phái, Luân Hồi & Phi Thăng: /doiphai [1..6] · /chuyensinh [ok] · /phithang [ok|bay] · /phoban [thienquan|tkc|mecung] [anhhung|honghoang] · /binhkhi [thuctinh|cheten|napten] · /thanbinh · /luyenthe · /doco · /truyna · /thiluyen',
         '📜 Luyện công & PK: /maxskill · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
       ];
       if (isGm) lines.push('⚡ Máy chủ Local/GM: gõ /gm để xem bộ lệnh GM (/nap, /item, /level, /tp, /x2, /clone, /summonboss).');
@@ -1084,6 +1084,41 @@ module.exports = function createChatCommands({
         '👉 Gõ /hopthanh <1|2|3> (hoặc nhấp đúp nguyên liệu trong túi / gặp Sứ Giả Hoạt Động Tương Dương 71:71 / mở bảng Nhận Quà #28) để hợp thành!',
       ];
       echo(ws, '【Sự Kiện Bảo Vật】', lines);
+      return true;
+    }
+    if (['binhkhi', 'amkhi', 'cung', 'ongtieu', 'muitten'].includes(cmd)) {
+      const Weapon = require('./weapon.cjs');
+      const r = ws.role;
+      const wp = Weapon.init(r);
+      const sub = String(args[0] || '').toLowerCase();
+      if (['thuctinh', 'awaken', 'khaitinh'].includes(sub)) {
+        const res = gameplay.weapon?.awaken?.(ws, args[1]);
+        echo(ws, '【Binh Khí Thức Tỉnh】', res?.message || 'Cú pháp: /binhkhi thuctinh <amkhi|cung|tieu>.');
+        return true;
+      }
+      if (['cheten', 'craft', 'che'].includes(sub)) {
+        const res = gameplay.weapon?.craftSpecialArrow?.(ws, args[1], args[2] || 1);
+        echo(ws, '【Chế Tạo Mũi Tên】', res?.message || 'Cú pháp: /binhkhi cheten <bang|hoa|doc> [số_lần].');
+        return true;
+      }
+      if (['napten', 'equip', 'lap'].includes(sub)) {
+        const res = gameplay.weapon?.equipSpecialArrow?.(ws, args[1], Number(args[2]) || 0);
+        echo(ws, '【Bao Tiễn Cung】', res?.message || 'Cú pháp: /binhkhi napten <bang|hoa|doc>.');
+        return true;
+      }
+      const hiddenName = Weapon.table.hidden.find(x => x.id === wp.hidden.id)?.name || 'Chưa mở (Nhiệm vụ 508)';
+      const bowName = Weapon.table.bow.find(x => x.id === wp.bow.id)?.name || 'Chưa mở (Nhiệm vụ 509)';
+      const xiaoRow = Weapon.table.dongxiao.find(x => x.id === wp.xiao.id);
+      const xiaoName = xiaoRow ? (xiaoRow.grade >= 7 ? 'Bạch Kim / Bích Ngọc Linh Tiêu' : xiaoRow.name) : 'Chưa mở (Cấp 68+)';
+      const slotsTxt = wp.bow.slots.map((sl, i) => `Ô${i + 1}: ${sl.item ? `${defById.get(sl.item)?.name || sl.item} ×${sl.count}` : 'Trống'}`).join(' · ');
+      const bagCnt = (id) => (r.inventory?.slots || []).filter(it => it.slot >= 100 && it.id === id).reduce((n, it) => n + it.count, 0);
+      echo(ws, '【Binh Khí — Ám Khí · Cung · Tiêu】', [
+        `🗡 Ám Khí (780): 【${hiddenName}】 (Tầng ${wp.hidden.id}) · Mở khóa 9654: ${wp.hidden.unsealed ? '✅' : 'Chưa'} · Thức Tỉnh: Tầng ${wp.awakening?.hidden || 0}/3`,
+        `🏹 Cung Tiễn (784): 【${bowName}】 (Bậc ${wp.bow.id}) · Bí Kíp: ${wp.bow.books.length}/7 · Thức Tỉnh: Tầng ${wp.awakening?.bow || 0}/3 · ${slotsTxt}`,
+        `🪈 Ống Tiêu (788): 【${xiaoName}】 (Đoạn ${wp.xiao.id}) · Kháng tiễn: ${xiaoRow?.percentCounter || 0}% · Thức Tỉnh: Tầng ${wp.awakening?.xiao || 0}/3`,
+        `📦 Kho: Đá Mở Khóa(9654)×${bagCnt(9654)} · Bia Thần Kỳ(9107)×${bagCnt(9107)} · Long Thú Cân Thần(9393)×${bagCnt(9393)} · Thăng Đoạn(9142)×${bagCnt(9142)} · Cao Cấp(9298)×${bagCnt(9298)}`,
+        '👉 Dùng /binhkhi thuctinh <amkhi|cung|tieu> · /binhkhi cheten <bang|hoa|doc> [sl] · /binhkhi napten <bang|hoa|doc>',
+      ]);
       return true;
     }
     if (['thanbinh', 'honghoang', 'divine'].includes(cmd)) {
