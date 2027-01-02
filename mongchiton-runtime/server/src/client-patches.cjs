@@ -1445,6 +1445,9 @@ const STUDIO_JS = `
   evTag.className = "vl-ev-tag";
   const evText = document.createElement("span");
   evText.className = "vl-ev-text";
+  evText.style.cursor = "pointer";
+  evText.title = "Click bay ngay tới tọa độ sự kiện";
+  evText.addEventListener("click", () => sendCmd("/sukien tp"));
   const evJoinBtn = document.createElement("button");
   evJoinBtn.type = "button";
   evJoinBtn.className = "vl-ev-act";
@@ -1502,14 +1505,20 @@ const STUDIO_JS = `
         hasLiveEventData = true;
         const mins = Math.max(1, Math.ceil((ev.secondsLeft || 0) / 60));
         const bonus = ev.expBonus ? " · +" + Math.round(ev.expBonus * 100) + "% EXP" : "";
+        const coord = Number.isFinite(ev.primaryX) && Number.isFinite(ev.primaryY)
+          ? " (" + ev.primaryX + ":" + ev.primaryY + ")"
+          : "";
         evTag.textContent = "🎆 " + (ev.badge || "SỰ KIỆN");
-        evText.textContent = ev.name + " [" + (ev.primaryMap || "Giang Hồ") + "]" + bonus + " · " + mins + "p";
+        evText.textContent = ev.name + " [" + (ev.primaryMap || "Giang Hồ") + coord + "]" + bonus + " · " + mins + "p";
+        evJoinBtn.title = "Click bay ngay tới " + (ev.primaryMap || "sự kiện") + coord;
         evBanner.classList.remove("hidden");
       } else if (bosses.length > 0) {
         hasLiveEventData = true;
         const b0 = bosses[0];
+        const bCoord = " (" + b0.x + ":" + b0.y + ")";
         evTag.textContent = "🔥 BOSS HOÀNG KIM (" + bosses.length + ")";
-        evText.textContent = b0.name + " tại " + (b0.map || "#" + b0.sceneId) + " (" + b0.x + ":" + b0.y + ")";
+        evText.textContent = b0.name + " tại " + (b0.map || "#" + b0.sceneId) + bCoord;
+        evJoinBtn.title = "Click bay ngay tới BOSS " + (b0.map || "") + bCoord;
         evBanner.classList.remove("hidden");
       } else {
         hasLiveEventData = false;

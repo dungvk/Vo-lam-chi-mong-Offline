@@ -607,14 +607,21 @@ module.exports = function createChatCommands({
         echo(ws, '【Sự Kiện Giang Hồ】', `Không thể dịch chuyển tới ${sc.name} lúc này.`);
         return;
       }
-      if (golden.length > 0 && !ev && golden[0].sceneId === sc.id) {
+      const targetSpot = ev && Number.isFinite(ev.primaryX) && Number.isFinite(ev.primaryY)
+        ? { x: ev.primaryX, y: ev.primaryY }
+        : (golden.length > 0 && golden[0].sceneId === sc.id ? { x: golden[0].x, y: golden[0].y } : null);
+      if (targetSpot) {
         const grid = collision?.maps?.get(sc.id);
-        const gx = Math.max(2, Math.min(sc.w - 3, golden[0].x + 2));
-        const gy = Math.max(2, Math.min(sc.h - 3, golden[0].y + 2));
-        if (!grid || !grid.solid(gx, gy)) {
-          r.x = gx;
-          r.y = gy;
-          if (ws.entity) gameplay.effects?.world?.move?.(ws.entity, gx, gy);
+        let land = null;
+        for (const [ox, oy] of [[2, 2], [-2, 2], [2, -2], [-2, -2], [0, 2], [2, 0], [0, -2], [-2, 0], [0, 0]]) {
+          const gx = Math.max(2, Math.min(sc.w - 3, Math.round(targetSpot.x) + ox));
+          const gy = Math.max(2, Math.min(sc.h - 3, Math.round(targetSpot.y) + oy));
+          if (!grid || !grid.solid(gx, gy)) { land = { x: gx, y: gy }; break; }
+        }
+        if (land) {
+          r.x = land.x;
+          r.y = land.y;
+          if (ws.entity) gameplay.effects?.world?.move?.(ws.entity, land.x, land.y);
           send(ws, 102, w => w.i32(r.scene).i16(r.x).i16(r.y).u8(0));
         }
       }
@@ -624,8 +631,8 @@ module.exports = function createChatCommands({
         ws,
         '【Sự Kiện Giang Hồ】',
         ev
-          ? `🎆 Đã phi thân tham chiến 【${ev.name}】 tại [${sc.name}] (+${Math.round((ev.expBonus || 0) * 100)}% EXP · còn ${Math.ceil((ev.secondsLeft || 0) / 60)} phút)!`
-          : `🔥 Đã phi thân săn BOSS Hoàng Kim tại [${sc.name}]!`,
+          ? `🎆 Đã phi thân tham chiến 【${ev.name}】 tại [${sc.name} (${r.x}:${r.y})] (+${Math.round((ev.expBonus || 0) * 100)}% EXP · còn ${Math.ceil((ev.secondsLeft || 0) / 60)} phút)!`
+          : `🔥 Đã phi thân săn BOSS Hoàng Kim tại [${sc.name} (${r.x}:${r.y})]!`,
       );
       return;
     }

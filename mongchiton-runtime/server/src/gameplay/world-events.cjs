@@ -43,6 +43,7 @@ module.exports = function createWorldEvents({
   let lastBonfireTickAt = 0;
   let lastGuardKneelAt = 0;
   let lastTalkTickAt = 0;
+  let lastScheduledSlot = '';
   let spectacleSeq = 1;
   let lastSpectacleLabel = '';
   let lastSpectacleKind = 'fireworks';
@@ -356,8 +357,13 @@ module.exports = function createWorldEvents({
       bannerEntities,
     };
 
+    const stNow = status();
+    const ae = stNow.activeEvent;
+    const coordStr = ae && Number.isFinite(ae.primaryX) && Number.isFinite(ae.primaryY)
+      ? ` (${ae.primaryX}:${ae.primaryY})`
+      : '';
     const sceneNames = (spec.scenes || []).map(id => scenes.get(id)?.name || `#${id}`).join(', ');
-    broadcast(`【Sự Kiện Bản Đồ — ${spec.badge}】${spec.name} vừa bùng nổ tại [${sceneNames}]! Mau tới tham chiến nhận TPoint Khóa, mốc Nạp VNG & Rương Chí Tôn!`);
+    broadcast(`【Sự Kiện Bản Đồ — ${spec.badge}】${spec.name} vừa bùng nổ tại [${ae?.primaryMap || sceneNames}${coordStr}]! Bấm Tham Chiến trên banner hoặc gõ /sukien tp để bay ngay nhận TPoint Khóa, mốc Nạp VNG & Rương Chí Tôn!`);
 
     if (spec.key === 'mongol_siege') {
       triggerGuardKneel('Khẩn cấp! Đại quân Mông Cổ công thành, thỉnh cầu quần hùng bảo vệ Tương Dương!', 8000);
@@ -365,7 +371,7 @@ module.exports = function createWorldEvents({
       triggerGuardKneel('Cung nghênh chư vị Anh Hùng Chí Tôn dự Đại Hội Võ Lâm & Đại Yến Hoàng Gia!', 8000);
     }
     emitSceneSpectacle(spec.scenes || [20002], spec.name);
-    return status();
+    return stNow;
   }
 
   // Spawns 1 or more Continuous Golden Bosses across popular maps (or a custom GM summon!)
@@ -503,7 +509,17 @@ module.exports = function createWorldEvents({
     if (!enabled) return;
     const t = now();
 
-    // 1. Auto-rotate map-changing events
+    // 1. Hourly scheduled continent events (takes priority once per matching hour) & auto-rotate fallback
+    if (autoRotate && (config.events || []).length > 0) {
+      const dt = new Date(t);
+      const hr = dt.getHours();
+      const slotKey = `${dt.getFullYear()}-${dt.getMonth() + 1}-${dt.getDate()}-${hr}`;
+      const scheduled = config.events.find(e => Array.isArray(e.scheduleHours) && e.scheduleHours.includes(hr));
+      if (scheduled && lastScheduledSlot !== `${slotKey}:${scheduled.key}`) {
+        lastScheduledSlot = `${slotKey}:${scheduled.key}`;
+        startMapEvent(scheduled.key, rotateMinutes);
+      }
+    }
     if (activeEvent && t >= activeEvent.endsAt) {
       stopMapEvent(false);
     }
@@ -575,12 +591,37 @@ module.exports = function createWorldEvents({
     return status();
   }
 
+  function resolveActivePrimaryTarget(ev) {
+    const preferred = (ev.spec.scenes || [])[0] || 20002;
+    const entities = [...ev.entities.values()];
+    const pickEnt = entities.find(e => (e.entity?.scene || preferred) === preferred) || entities[0] || null;
+    if (pickEnt) {
+      const sceneId = pickEnt.entity?.scene || preferred;
+      return {
+        sceneId,
+        map: scenes.get(sceneId)?.name || `#${sceneId}`,
+        x: pickEnt.x,
+        y: pickEnt.y,
+      };
+    }
+    if (ev.spec.bonfire && scenes.has(ev.spec.bonfire.scene)) {
+      const bf = ev.spec.bonfire;
+      return { sceneId: bf.scene, map: scenes.get(bf.scene)?.name || `#${bf.scene}`, x: bf.x, y: bf.y };
+    }
+    const sp0 = (ev.spec.spawns || [])[0];
+    if (sp0 && scenes.has(sp0.scene)) {
+      return { sceneId: sp0.scene, map: scenes.get(sp0.scene)?.name || `#${sp0.scene}`, x: sp0.x, y: sp0.y };
+    }
+    return { sceneId: preferred, map: scenes.get(preferred)?.name || 'Tương Dương', x: null, y: null };
+  }
+
   function status() {
     const t = now();
     let onlineHumanCount = 0;
     for (const peer of clients || []) {
       if (!peer.isBot && peer.ready && peer.role?.id) onlineHumanCount++;
     }
+    const primary = activeEvent ? resolveActivePrimaryTarget(activeEvent) : null;
     return {
       autoRotate,
       rotateMinutes,
@@ -594,6 +635,7 @@ module.exports = function createWorldEvents({
         badge: e.badge,
         desc: e.desc,
         expBonus: e.expBonus || 0,
+        scheduleHours: Array.isArray(e.scheduleHours) ? [...e.scheduleHours] : [],
         scenes: (e.scenes || []).map(id => ({ id, name: scenes.get(id)?.name || `#${id}` })),
         rewards: summarizeEventRewards(e),
       })),
@@ -621,8 +663,11 @@ module.exports = function createWorldEvents({
         badge: activeEvent.spec.badge,
         desc: activeEvent.spec.desc,
         expBonus: activeEvent.spec.expBonus || 0,
-        primaryScene: (activeEvent.spec.scenes || [])[0] || 20002,
-        primaryMap: scenes.get((activeEvent.spec.scenes || [])[0] || 20002)?.name || 'Tương Dương',
+        scheduleHours: Array.isArray(activeEvent.spec.scheduleHours) ? [...activeEvent.spec.scheduleHours] : [],
+        primaryScene: primary.sceneId,
+        primaryMap: primary.map,
+        primaryX: primary.x,
+        primaryY: primary.y,
         scenes: (activeEvent.spec.scenes || []).map(id => ({ id, name: scenes.get(id)?.name || `#${id}` })),
         aliveCount: activeEvent.entities.size,
         secondsLeft: Math.max(0, Math.ceil((activeEvent.endsAt - t) / 1000)),

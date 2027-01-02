@@ -209,6 +209,46 @@
         { "scene": 20324, "x": 180, "y": 170, "name": "【Thái Cổ Tổ Long】Bất Chu Sơn Chúc Cửu Âm", "model": 10119, "level": 430, "hp": 7800000, "isBoss": true, "topup": 390, "locked": 1850, "copper": 29000000, "talk": "Mắt mở là ban ngày, mắt nhắm là màn đêm — Thái Cổ Hồng Hoang vĩnh hằng!", "items": [{ "id": 3015, "count": 5 }, { "id": 9222, "count": 5 }, { "id": 3006, "count": 5 }] },
         { "scene": 20323, "x": 160, "y": 150, "name": "【Vũ Trụ Tinh Hoàng】Ngân Hà Tử Vi Đại Đế", "model": 10089, "level": 395, "hp": 7200000, "isBoss": true, "topup": 360, "locked": 1680, "copper": 26000000, "talk": "Vạn ức vì sao trong Chu Thiên Tinh Hà đều nằm trong bàn tay ta!", "items": [{ "id": 2042, "count": 8 }, { "id": 9222, "count": 5 }, { "id": 740860, "count": 1 }] }
       ]
+    },
+    {
+      "key": "thien_kiep_ruong",
+      "name": "Thiên Kiếp Bảo Rương · Tứ Châu Đại Lục (X3.5 EXP)",
+      "badge": "BẢO RƯƠNG X3.5 EXP",
+      "expBonus": 2.5,
+      "scheduleHours": [10, 14, 18, 22],
+      "scenes": [20318, 20317, 20316, 20315],
+      "bonfire": { "scene": 20318, "x": 160, "y": 160, "radius": 58, "lockedGold": 120, "copper": 800000, "zhenqi": 8000 },
+      "desc": "Thiên lôi giáng xuống 4 Đại Lục 320×320 (20315..20318) theo khung giờ 10h · 14h · 18h · 22h! Thiên Kiếp Bảo Rương & Hộ Bảo Thủ Vệ xuất hiện rải rác quanh tọa độ trung tâm, cộng +250% EXP toàn bản đồ!",
+      "banners": [
+        { "scene": 20318, "x": 153, "y": 167, "name": "Thiên Kiếp Tầm Bảo Kỳ Đông", "model": 10056 },
+        { "scene": 20318, "x": 170, "y": 166, "name": "Thiên Kiếp Tầm Bảo Kỳ Tây", "model": 10057 }
+      ],
+      "spawns": [
+        { "scene": 20318, "x": 160, "y": 160, "name": "【Thiên Kiếp】Chí Tôn Bảo Rương Vân Mộng", "model": 4778, "level": 310, "hp": 1200000, "count": 4, "spread": 16, "isBoss": true, "topup": 180, "locked": 950, "copper": 14000000, "talk": "Bảo rương Thiên Kiếp khai mở, ai nhanh tay đoạt thần bảo!", "items": [{ "id": 3015, "count": 2 }, { "id": 9222, "count": 4 }, { "id": 740860, "count": 1 }] },
+        { "scene": 20317, "x": 160, "y": 156, "name": "【Thiên Kiếp】Hoàng Kim Bảo Rương Nhạn Môn", "model": 4777, "level": 285, "hp": 980000, "count": 4, "spread": 16, "isBoss": true, "topup": 150, "locked": 820, "copper": 12000000, "items": [{ "id": 9222, "count": 3 }, { "id": 40826, "count": 3 }, { "id": 1213, "count": 25 }] },
+        { "scene": 20316, "x": 160, "y": 156, "name": "【Thiên Kiếp】Hàn Băng Bảo Rương Trường Bạch", "model": 4778, "level": 265, "hp": 860000, "count": 3, "spread": 14, "isBoss": true, "topup": 130, "locked": 720, "copper": 10000000, "items": [{ "id": 9222, "count": 2 }, { "id": 7012, "count": 3 }, { "id": 3300, "count": 3 }] },
+        { "scene": 20315, "x": 160, "y": 156, "name": "【Thiên Kiếp】Lâu Lan Thánh Hỏa Bảo Rương", "model": 4777, "level": 240, "hp": 720000, "count": 3, "spread": 14, "topup": 110, "locked": 620, "copper": 8500000, "items": [{ "id": 9221, "count": 3 }, { "id": 9150, "count": 15 }, { "id": 3006, "count": 2 }] }
+      ]
+    },
+    {
+      "key": "tinh_ha_than_thu",
+      "name": "Tinh Hà Thần Thú · Vũ Trụ & Hỗn Độn (X4.5 EXP)",
+      "badge": "TINH HÀ X4.5 EXP",
+      "expBonus": 3.5,
+      "scheduleHours": [12, 16, 20, 23],
+      "scenes": [20323, 20324, 20325, 20326],
+      "bonfire": { "scene": 20323, "x": 160, "y": 156, "radius": 62, "lockedGold": 180, "copper": 1500000, "zhenqi": 15000 },
+      "desc": "Tinh Hà Thần Thú & Hỗn Độn Thánh Thú đồng loạt giáng thế trên 4 đại lục Vũ Trụ (20323..20326) vào khung giờ 12h · 16h · 20h · 23h kèm Hồng Mông Linh Khí +350% EXP (X4.5 EXP)!",
+      "banners": [
+        { "scene": 20323, "x": 154, "y": 150, "name": "Tinh Hà Triệu Hồi Thánh Kỳ Đông", "model": 10052 },
+        { "scene": 20323, "x": 166, "y": 150, "name": "Tinh Hà Triệu Hồi Thánh Kỳ Tây", "model": 10053 }
+      ],
+      "spawns": [
+        { "scene": 20323, "x": 160, "y": 156, "name": "【Tinh Hà Thần Thú】Tử Vi Tinh Lân Chí Tôn", "model": 10130, "level": 390, "hp": 6800000, "isBoss": true, "topup": 350, "locked": 1650, "copper": 26000000, "talk": "Ánh sao Ngân Hà hội tụ, bản tôn giáng thế ban thần bảo!", "items": [{ "id": 3015, "count": 5 }, { "id": 9222, "count": 6 }, { "id": 740860, "count": 2 }] },
+        { "scene": 20324, "x": 180, "y": 176, "name": "【Thái Cổ Thần Thú】Bất Chu Hồng Hoang Kỳ Lân", "model": 10119, "level": 430, "hp": 7600000, "isBoss": true, "topup": 390, "locked": 1850, "copper": 30000000, "talk": "Chấn động Bất Chu Sơn — Thần Thú thức tỉnh!", "items": [{ "id": 9222, "count": 6 }, { "id": 40826, "count": 5 }, { "id": 3006, "count": 5 }] },
+        { "scene": 20325, "x": 160, "y": 156, "name": "【Huyền Hoàng Thần Thú】Càn Khôn Bạch Hổ Đế", "model": 10103, "level": 460, "hp": 8400000, "isBoss": true, "topup": 430, "locked": 2100, "copper": 34000000, "items": [{ "id": 2042, "count": 7 }, { "id": 9222, "count": 6 }, { "id": 1213, "count": 45 }] },
+        { "scene": 20326, "x": 184, "y": 186, "name": "【Hỗn Độn Thần Thú】Thanh Liên Sáng Thế Long", "model": 10130, "level": 500, "hp": 9600000, "isBoss": true, "topup": 520, "locked": 2600, "copper": 42000000, "talk": "Hỗn Độn sơ khai, Thanh Liên Thần Long tái xuất!", "items": [{ "id": 3015, "count": 6 }, { "id": 9222, "count": 8 }, { "id": 740860, "count": 2 }] }
+      ]
     }
   ],
   "continuousBossPool": [
