@@ -60,7 +60,8 @@ console.log(`[VLCM-GATE] Verified ${PATCHES.length} serve-time patches across ${
     'server/tests/phase13-cas-hdr-graphics-and-portal-fixes.test.cjs',
     'server/tests/phase14-admin-event-preview-festival.test.cjs',
     'server/tests/phase15-day-night-cycle.test.cjs',
-    'server/tests/phase16-extra-scenes-collision-audit.test.cjs'
+    'server/tests/phase16-extra-scenes-collision-audit.test.cjs',
+    'server/tests/phase17-continent-events-banner-tp.test.cjs'
   )
   if (-not $Quick) {
     $TestFiles += @(
