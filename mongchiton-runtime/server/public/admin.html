@@ -477,6 +477,64 @@
     border-color: #9f1239;
   }
 
+  /* Hourly Schedule 10h..23h & Continent 20315..20326 Quick Launch */
+  .schedule-countdown-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    border-radius: 8px;
+    border: 1px solid #bae6fd;
+    background: linear-gradient(90deg, #f0f9ff, #eff6ff);
+  }
+  .countdown-clock {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .continent-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .continent-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+  }
+  .continent-card.is-running {
+    border-color: #22c55e;
+    background: #f0fdf4;
+  }
+  .slot-time {
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .slot-row-next {
+    background: #eff6ff;
+  }
+  .slot-row-running {
+    background: #f0fdf4;
+  }
+
   /* Toast */
   #toast { position: fixed; right: 20px; bottom: 20px; max-width: 420px; display: flex; flex-direction: column; gap: 8px; z-index: 60; }
   #toast div {
@@ -625,6 +683,41 @@ let festivalCustomText = '';
 let lastFestivalFeedback = null;
 let autoLiveRefresh = true;
 let lastLiveLatencyMs = 0;
+let liveServerClockOffsetMs = 0;
+
+function syncServerClock(we) {
+  const srv = Number(we?.serverNow);
+  if (Number.isFinite(srv) && srv > 0) {
+    liveServerClockOffsetMs = srv - Date.now();
+  }
+}
+
+function nowServerMs() {
+  return Date.now() + liveServerClockOffsetMs;
+}
+
+function fmtClockHms(secs) {
+  const s = Math.max(0, Math.floor(Number(secs) || 0));
+  const hrs = Math.floor(s / 3600);
+  const mins = Math.floor((s % 3600) / 60);
+  const rem = s % 60;
+  const pad = n => String(n).padStart(2, '0');
+  return `${pad(hrs)}:${pad(mins)}:${pad(rem)}`;
+}
+
+function tickScheduleCountdowns() {
+  const nowMs = nowServerMs();
+  for (const el of document.querySelectorAll('[data-countdown-target]')) {
+    const targetAt = Number(el.getAttribute('data-countdown-target'));
+    if (!Number.isFinite(targetAt) || targetAt <= 0) continue;
+    const secs = Math.max(0, Math.ceil((targetAt - nowMs) / 1000));
+    el.textContent = fmtClockHms(secs);
+  }
+  const clockEl = $('server-clock-now');
+  if (clockEl) {
+    clockEl.textContent = new Date(nowMs).toLocaleTimeString('vi-VN', { hour12: false });
+  }
+}
 
 // Character detail sub-tabs (9 focused tabs, no vertical stacking)
 let roleTab = 'stats';          // 'stats' | 'world' | 'vng' | 'items' | 'skills' | 'mounts' | 'cultivation' | 'social' | 'account'
@@ -773,6 +866,7 @@ let lastEventsFetchAt = 0;
 async function refreshEvents(showErr = true) {
   try {
     eventsData = await api('events');
+    syncServerClock(eventsData?.worldEvents);
     lastEventsFetchAt = Date.now();
   } catch (e) {
     if (showErr) toast(e.message, false);
@@ -867,6 +961,7 @@ async function worldEventAct(body) {
     const t0 = performance.now();
     const out = await api('world-events', body);
     lastLiveLatencyMs = Math.max(1, Math.round(performance.now() - t0));
+    syncServerClock(out.worldEvents);
     if (eventsData) eventsData.worldEvents = out.worldEvents;
     toast(out.message);
     renderAll();
@@ -909,6 +1004,7 @@ async function refreshLiveStatus(showToast = false) {
   const t0 = performance.now();
   try {
     eventsData = await api('events');
+    syncServerClock(eventsData?.worldEvents);
     lastEventsFetchAt = Date.now();
     lastLiveLatencyMs = Math.max(1, Math.round(performance.now() - t0));
     const tag = document.activeElement?.tagName;
@@ -1440,6 +1536,117 @@ function openEventRewardModal(ev) {
   modal.classList.remove('hidden');
 }
 
+function renderContinentSchedulePanel(we, getDurationMinutes) {
+  const catalogByKey = new Map((we.catalog || []).map(ev => [ev.key, ev]));
+  const continentList = (we.continentEvents && we.continentEvents.length)
+    ? we.continentEvents
+    : (we.catalog || []).filter(ev => (ev.scenes || []).some(s => s.id >= 20315 && s.id <= 20326));
+  const slots = we.scheduleSlots || [];
+  const next = we.nextScheduled || null;
+  const active = we.activeEvent || null;
+  const durOf = () => Math.max(2, Number(typeof getDurationMinutes === 'function' ? getDurationMinutes() : we.rotateMinutes) || 15);
+
+  const slotStatusLabel = s => {
+    if (s.slotState === 'running') return 'Đang diễn ra';
+    if (s.slotState === 'next') return next?.dayOffset === 1 ? 'Đợt kế tiếp (sáng mai)' : 'Đợt kế tiếp hôm nay';
+    if (s.slotState === 'current_hour') return s.activeNow ? 'Đang diễn ra' : 'Khung giờ hiện tại';
+    if (s.slotState === 'passed') return s.activeNow ? 'Đang mở thủ công' : 'Đã qua hôm nay';
+    return s.activeNow ? 'Đang mở sớm' : 'Sắp tới';
+  };
+
+  return h('div', { class: 'panel', id: 'continent-schedule-panel' },
+    h('div', { class: 'panel-head' },
+      h('div', {},
+        h('h2', { style: 'margin-bottom:2px', text: 'Lịch sự kiện khung giờ (10h..23h) & Kích hoạt nhanh Đại Lục 20315..20326' }),
+        h('div', { class: 'muted', text: 'Tự động khai mở mỗi đầu giờ từ 10:00 đến 23:00 trên 12 đại lục mở rộng (Tứ Châu · Tam Giới · Vũ Trụ · Hồng Hoang) hoặc kích hoạt tức thì 1-click.' })),
+      h('div', { style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap' },
+        h('span', { class: 'muted', text: 'Giờ máy chủ:' }),
+        h('strong', { id: 'server-clock-now', text: new Date(nowServerMs()).toLocaleTimeString('vi-VN', { hour12: false }) }))),
+
+    next ? h('div', { class: 'schedule-countdown-banner', id: 'next-wave-banner' },
+      h('div', {},
+        h('div', { style: 'font-weight:650;font-size:14px', text: `Đợt kế tiếp lúc ${next.timeLabel}${next.dayOffset === 1 ? ' (ngày mai)' : ''}: ${next.name}` }),
+        h('div', { class: 'muted', text: `Khu vực Đại Lục ${next.sceneRange || '20315..20326'}: ${(next.scenes || []).map(s => s.name).join(', ')} · +${Math.round((next.expBonus || 0) * 100)}% EXP` })),
+      h('div', { style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap' },
+        h('span', { class: 'muted', text: 'Đếm ngược:' }),
+        h('span', {
+          class: 'countdown-clock',
+          id: 'next-schedule-countdown',
+          'data-countdown-target': String(next.targetAt || (nowServerMs() + (next.secondsUntil || 0) * 1000)),
+          text: fmtClockHms(next.secondsUntil || 0),
+        }),
+        h('button', {
+          type: 'button',
+          class: 'primary',
+          text: `Kích hoạt sớm (${next.timeLabel})`,
+          onclick: () => worldEventAct({ action: 'start-event', key: next.key, minutes: durOf() }),
+        }))) : null,
+
+    h('h3', { text: `Kích hoạt nhanh ${continentList.length} sự kiện Đại Lục mở rộng (20315..20326)` }),
+    h('div', { class: 'continent-quick-grid', id: 'continent-quick-grid' }, continentList.map(ev => {
+      const running = active?.key === ev.key;
+      const hrsText = (ev.scheduleHours || []).length
+        ? ev.scheduleHours.map(hr => `${hr}h`).join(' · ')
+        : 'Thủ công';
+      const sceneRange = ev.sceneRange || (() => {
+        const ids = (ev.scenes || []).map(s => s.id).sort((a, b) => a - b);
+        return ids.length ? `${ids[0]}..${ids[ids.length - 1]}` : '20315..20326';
+      })();
+      return h('div', { class: 'continent-card' + (running ? ' is-running' : ''), 'data-continent-key': ev.key },
+        h('div', {},
+          h('div', { style: 'display:flex;justify-content:space-between;gap:6px;align-items:baseline' },
+            h('strong', { text: ev.badge || ev.name }),
+            h('span', { class: 'muted', text: `Map ${sceneRange}` })),
+          h('div', { style: 'font-weight:600;margin-top:3px', text: ev.name }),
+          h('div', { class: 'muted', style: 'margin-top:3px', text: `Khung giờ: ${hrsText} · +${Math.round((ev.expBonus || 0) * 100)}% EXP` })),
+        h('div', { class: 'row', style: 'margin-top:4px;justify-content:flex-end' },
+          h('button', { type: 'button', text: 'Xem quà', onclick: () => openEventRewardModal(catalogByKey.get(ev.key) || ev) }),
+          h('button', {
+            type: 'button',
+            class: running ? 'accent' : 'primary',
+            'data-continent-launch': ev.key,
+            text: running ? 'Làm mới Đại Lục' : '⚡ Mở Đại Lục',
+            onclick: () => worldEventAct({ action: 'start-event', key: ev.key, minutes: durOf() }),
+          })));
+    })),
+
+    h('h3', { text: 'Bảng lịch sự kiện khung giờ tự động (10:00 đến 23:00)' }),
+    slots.length ? h('div', { class: 'table-box table-scroll' }, h('table', { id: 'hourly-schedule-table' },
+      h('thead', {}, h('tr', {},
+        h('th', { text: 'Khung giờ' }),
+        h('th', { text: 'Sự kiện Đại Lục' }),
+        h('th', { text: 'Bản đồ (20315..20326)' }),
+        h('th', { class: 'num', text: 'Thưởng EXP' }),
+        h('th', { text: 'Trạng thái đợt' }),
+        h('th'))),
+      h('tbody', {}, slots.map(slot => {
+        const fullEv = catalogByKey.get(slot.key) || slot;
+        const isNext = slot.slotState === 'next';
+        const isRunning = slot.slotState === 'running' || slot.activeNow;
+        return h('tr', { class: isRunning ? 'slot-row-running' : isNext ? 'slot-row-next' : '' },
+          h('td', { class: 'slot-time', text: slot.timeLabel }),
+          h('td', {},
+            h('strong', { text: slot.name }),
+            h('div', { class: 'muted', text: slot.badge || '' })),
+          h('td', { class: 'muted', text: `${slot.sceneRange ? '[' + slot.sceneRange + '] ' : ''}${(slot.scenes || []).map(s => s.name).join(', ')}` }),
+          h('td', { class: 'num', text: slot.expBonus > 0 ? `+${Math.round(slot.expBonus * 100)}%` : 'Mặc định' }),
+          h('td', { style: 'white-space:nowrap' },
+            h('span', {
+              class: 'status-text ' + (isRunning ? 'on' : 'off'),
+              text: slotStatusLabel(slot),
+            })),
+          h('td', { class: 'actions' },
+            h('button', { type: 'button', text: 'Xem quà', onclick: () => openEventRewardModal(fullEv) }),
+            h('button', {
+              type: 'button',
+              class: isRunning ? '' : 'primary',
+              text: isRunning ? 'Làm mới' : 'Kích hoạt ngay',
+              onclick: () => worldEventAct({ action: 'start-event', key: slot.key, minutes: durOf() }),
+            })));
+      })))) : h('p', { class: 'muted', text: 'Chưa cấu hình khung giờ tự động.' }),
+  );
+}
+
 function renderMapEventsView(host) {
   const we = eventsData?.worldEvents || { catalog: [] };
   const active = we.activeEvent;
@@ -1463,12 +1670,19 @@ function renderMapEventsView(host) {
     ? `${fxKindName(we.lastSpectacleKind)} · #${we.spectacleSeq} (${new Date(we.lastSpectacleAt).toLocaleTimeString('vi-VN')})`
     : `Sẵn sàng (seq #${we.spectacleSeq || 1})`;
 
+  const nextSlot = we.nextScheduled;
+  const nextMetricVal = nextSlot
+    ? `${nextSlot.timeLabel} · ${nextSlot.badge || nextSlot.name}`
+    : 'Xoay vòng tự động';
+
   host.replaceChildren(
     h('div', { class: 'metrics' },
       metric('Sự kiện bản đồ trực tiếp', active ? `${active.badge} · còn ${fmtCountdown(active.secondsLeft)}` : 'Đang tạm nghỉ'),
-      metric('Mục tiêu & EXP', active ? `${fmt(active.aliveCount)} sống · ${active.expBonus > 0 ? '+' + Math.round(active.expBonus * 100) + '% EXP' : 'Mặc định'}` : 'Sẵn sàng kích hoạt'),
+      metric('Đợt khung giờ kế tiếp', nextMetricVal),
       metric('Trực tuyến nhận lễ hội', `${fmt(we.onlineHumanCount || 0)} người chơi · ${fmt((we.goldenBosses || []).length)} BOSS HK`),
       metric('Hiệu ứng lễ hội gần nhất', lastFxLabel)),
+
+    renderContinentSchedulePanel(we, () => Number(rotMinInput.value) || we.rotateMinutes || 15),
 
     h('div', { class: 'panel' },
       h('div', { class: 'panel-head' },
@@ -1832,25 +2046,27 @@ function renderSchedulesView(host) {
 
   let body;
   if (scheduleSubTab === 'daily') {
-    body = h('div', { class: 'panel' },
-      h('h2', { text: 'Lịch Giờ Vàng X2 EXP, Liên Đấu 3vs3 & Hoa Sơn Luận Kiếm' }),
-      h('div', { class: 'table-box' }, h('table', {},
-        h('thead', {}, h('tr', {}, h('th', { text: 'Hoạt động' }), h('th', { text: 'Khung giờ tự động' }), h('th', { text: 'Trạng thái' }), h('th', { text: 'Chế độ vận hành' }))),
-        h('tbody', {}, (d.events || []).map(ev => h('tr', {},
-          h('td', {}, h('strong', { text: ev.name })),
-          h('td', { class: 'muted', text: ev.schedule }),
-          h('td', {}, h('span', { class: 'status-text ' + (ev.open ? 'on' : 'off'), text: ev.open ? `Đang mở (${fmtCountdown(ev.secondsLeft)})` : 'Đang đóng' })),
-          h('td', {},
-            segControl([
-              ['auto', 'Theo lịch'],
-              ['open60', 'Mở 60p'],
-              ['open24', 'Mở 24h'],
-              ['closed', 'Đóng'],
-            ], ev.mode === 'auto' ? 'auto' : ev.mode === 'closed' ? 'closed' : 'open60', choice => {
-              if (choice === 'auto') eventAct({ action: 'override', event: ev.key, mode: 'auto' });
-              else if (choice === 'closed') eventAct({ action: 'override', event: ev.key, mode: 'closed' });
-              else eventAct({ action: 'override', event: ev.key, mode: 'open', minutes: choice === 'open24' ? 1440 : 60 });
-            }))))))));
+    body = h('div', {},
+      h('div', { class: 'panel' },
+        h('h2', { text: 'Lịch Giờ Vàng X2 EXP, Liên Đấu 3vs3 & Hoa Sơn Luận Kiếm' }),
+        h('div', { class: 'table-box' }, h('table', {},
+          h('thead', {}, h('tr', {}, h('th', { text: 'Hoạt động' }), h('th', { text: 'Khung giờ tự động' }), h('th', { text: 'Trạng thái' }), h('th', { text: 'Chế độ vận hành' }))),
+          h('tbody', {}, (d.events || []).map(ev => h('tr', {},
+            h('td', {}, h('strong', { text: ev.name })),
+            h('td', { class: 'muted', text: ev.schedule }),
+            h('td', {}, h('span', { class: 'status-text ' + (ev.open ? 'on' : 'off'), text: ev.open ? `Đang mở (${fmtCountdown(ev.secondsLeft)})` : 'Đang đóng' })),
+            h('td', {},
+              segControl([
+                ['auto', 'Theo lịch'],
+                ['open60', 'Mở 60p'],
+                ['open24', 'Mở 24h'],
+                ['closed', 'Đóng'],
+              ], ev.mode === 'auto' ? 'auto' : ev.mode === 'closed' ? 'closed' : 'open60', choice => {
+                if (choice === 'auto') eventAct({ action: 'override', event: ev.key, mode: 'auto' });
+                else if (choice === 'closed') eventAct({ action: 'override', event: ev.key, mode: 'closed' });
+                else eventAct({ action: 'override', event: ev.key, mode: 'open', minutes: choice === 'open24' ? 1440 : 60 });
+              })))))))),
+      d.worldEvents ? renderContinentSchedulePanel(d.worldEvents, () => d.worldEvents.rotateMinutes || 15) : null);
   } else if (scheduleSubTab === 'seasons' && vng) {
     const monthSel = h('select', {}, [
       h('option', { value: 'auto', text: 'Tự động theo tháng thực', selected: vng.monthMode === 'auto' }),
@@ -2940,9 +3156,15 @@ $('reload').addEventListener('click', async () => {
 });
 
 setInterval(() => {
+  if (document.visibilityState === 'hidden') return;
+  if ($('app').classList.contains('hidden')) return;
+  tickScheduleCountdowns();
+}, 1000);
+
+setInterval(() => {
   if (!autoLiveRefresh || document.visibilityState === 'hidden') return;
   if ($('app').classList.contains('hidden')) return;
-  if (viewMode !== 'map-events' && viewMode !== 'overview') return;
+  if (viewMode !== 'map-events' && viewMode !== 'overview' && viewMode !== 'schedules') return;
   refreshLiveStatus(false);
 }, 10000);
 

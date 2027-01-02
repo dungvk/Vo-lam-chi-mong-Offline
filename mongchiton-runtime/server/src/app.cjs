@@ -416,6 +416,7 @@ const server = http.createServer(async (req, res) => {
         spectacleAt: st.lastSpectacleAt || 0,
         lastSpectacleLabel: st.lastSpectacleLabel || "",
         activeEvent: st.activeEvent,
+        nextScheduled: st.nextScheduled || null,
         goldenBosses: (st.goldenBosses || []).slice(0, 6),
       });
     }
