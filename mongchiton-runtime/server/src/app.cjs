@@ -193,12 +193,16 @@ const clientErrorSeen = new Map();
 async function clientError(req, res) {
   if (req.method !== "POST") { res.writeHead(405, { Allow: "POST" }); return res.end(); }
   let raw = "";
-  for await (const c of req) { raw += c; if (raw.length > 16384) break; }
+  for await (const c of req) {
+    raw += c;
+    if (raw.length > 16384) { raw = raw.slice(0, 16384); break; }
+  }
+  const clean = raw.replace(/\s+/g, " ").trim().slice(0, 300);
   const ip = clientIp(req), now = Date.now();
-  if (now - (clientErrorSeen.get(ip) || 0) >= 10000) {
+  if (clean && now - (clientErrorSeen.get(ip) || 0) >= 10000) {
     if (clientErrorSeen.size > 1000) clientErrorSeen.clear();
     clientErrorSeen.set(ip, now);
-    console.warn("client error", ip, raw.replace(/\s+/g, " ").slice(0, 300));
+    console.warn("client error", ip, clean);
   }
   res.writeHead(204);
   res.end();
