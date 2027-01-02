@@ -1018,6 +1018,25 @@ module.exports = function createChatCommands({
       echo(ws, '【Tỷ Võ】', 'Đã từ chối lời mời tỷ võ.');
       return true;
     }
+    if (['hopthanh', 'baovat', 'ghepsukien'].includes(cmd)) {
+      const jt = require('./jianghu-treasure.cjs');
+      const r = ws.role;
+      if (args[0] && gameplay.jianghuTreasure) {
+        if (['loc', 'daily', 'nhan'].includes(String(args[0]).toLowerCase())) {
+          gameplay.jianghuTreasure.claimDailyStarter(ws);
+          return true;
+        }
+        const res = gameplay.jianghuTreasure.craftByKey(ws, args[0]);
+        if (res) return true;
+      }
+      const lines = [
+        `🎁 【Hợp Thành Bảo Vật Giang Hồ VNG】 — Nguyên liệu hiện có: Mảnh Thần Thiết ×${jt.bagCount(r, 912101)} · Túi Gấm Giang Hồ ×${jt.bagCount(r, 912102)} · Lệnh Bài Võ Lâm ×${jt.bagCount(r, 912103)}`,
+        ...jt.RECIPES.filter((rc) => !rc.view).map((rc) => `   ${rc.order}. [${rc.name}] — Tiến độ: ${jt.formatProgress(r, rc.costs)} ${jt.hasCosts(r, rc.costs) ? '✅ (Đủ ghép!)' : ''}`),
+        '👉 Gõ /hopthanh <1|2|3> (hoặc nhấp đúp nguyên liệu trong túi / gặp Sứ Giả Hoạt Động Tương Dương 71:71 / mở bảng Nhận Quà #28) để hợp thành!',
+      ];
+      echo(ws, '【Sự Kiện Bảo Vật】', lines);
+      return true;
+    }
     if (['thanbinh', 'honghoang', 'divine'].includes(cmd)) {
       const sectBal = require('../combat/sect-balance.cjs');
       const r = ws.role;

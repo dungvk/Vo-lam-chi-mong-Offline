@@ -11,6 +11,7 @@ const path = require('node:path');
 const defaultConfig = require('../../data/vng-events.json');
 const Unlocks = require('./unlocks.cjs');
 const { loadCatalog: loadAchievementCatalog } = require('./achievements.cjs');
+const jianghuTreasure = require('./jianghu-treasure.cjs');
 
 const codesFile = path.join(__dirname, '../../data/giftcodes.json');
 const defaultCodes = (() => {
@@ -165,6 +166,8 @@ module.exports = function createVngEvents({
   power = () => 0,
   onChange = () => {},
   broadcast = () => {},
+  heldDefs = null,
+  onNpcDailyStarter = null,
   itemDefs = require('./inventory.cjs').itemDefinitions,
   codes = defaultCodes,
   config = defaultConfig,
@@ -1704,6 +1707,46 @@ module.exports = function createVngEvents({
           }),
         ],
       },
+      // 17. Sự Kiện Thu Thập & Hợp Thành Bảo Vật Giang Hồ VNG (đổi lặp lại từ nguyên liệu đánh Quái & BOSS + NPC 1727)
+      {
+        id: jianghuTreasure.COLLECTION_EVENT_ID,
+        name: '[Hot] Hợp Thành Bảo Vật',
+        span: { start: Math.floor(qWin.startMs / 1000), end: Math.floor(qWin.endMs / 1000), now: nowSec },
+        entries: [
+          {
+            view: 51,
+            text: htmlBlock(
+              htmlLine('◆ Sự Kiện Thu Thập & Hợp Thành Bảo Vật Giang Hồ VNG ◆', '#ffcc00'),
+              htmlLine(
+                `Túi hiện có: Mảnh Thần Thiết ×${fmtNum(jianghuTreasure.bagCount(r, 912101))} · Túi Gấm Giang Hồ ×${fmtNum(jianghuTreasure.bagCount(r, 912102))} · Lệnh Bài Võ Lâm ×${fmtNum(jianghuTreasure.bagCount(r, 912103))}`,
+                '#00ff99',
+              ),
+              htmlLine(
+                'Đánh Quái, Tinh Anh & BOSS toàn cõi (hoặc gặp Sứ Giả Hoạt Động Tương Dương 71:71 / nhấp đúp nguyên liệu trong túi) để hợp thành không giới hạn!',
+                '#80d8ff',
+              ),
+            ),
+          },
+          ...jianghuTreasure.RECIPES.map((rec) => {
+            const ready = jianghuTreasure.hasCosts(r, rec.costs);
+            const prog = jianghuTreasure.formatProgress(r, rec.costs);
+            return {
+              view: rec.view || 3,
+              order: rec.order,
+              claimKey: `gf:28:recipe:${rec.order}`,
+              repeatable: true,
+              costs: rec.costs,
+              ready,
+              btn: rec.view === 9 ? 'Chọn rèn' : 'Hợp thành',
+              text: htmlBlock(
+                htmlLine(`【Công Thức ${rec.order}】${rec.name}`, ready ? '#00ff99' : '#ffcc00'),
+                htmlLine(`Tiến độ nguyên liệu: ${prog}`, ready ? '#9ef802' : '#ff9966'),
+              ),
+              awards: rec.rewards,
+            };
+          }),
+        ],
+      },
     ];
 
     // Append 4 Đua TOP Quý events (880001..880004) — automatically populates tab "Đua TOP" in client!
@@ -1842,7 +1885,8 @@ module.exports = function createVngEvents({
         const isNew = !s.seenEvents[ev.id] ? 1 : 0;
         w.i32(ev.id).str(ev.name).u8(isNew);
       }
-      w.u16(0); // npcEvents
+      // Map NPC 1727 (Sứ Giả Hoạt Động Tương Dương) -> Event 28 ([Hot] Hợp Thành Bảo Vật) for client `Oot` func 1137!
+      w.u16(1).i32(jianghuTreasure.COLLECTION_EVENT_ID).i32(jianghuTreasure.NPC_EVENT_ID);
     });
     sendGiftDots(ws, t, catalog);
   }
@@ -1920,6 +1964,10 @@ module.exports = function createVngEvents({
       return;
     }
     s.seenEvents[eventId] = 1;
+    if (heldDefs) {
+      const awardIds = ev.entries.flatMap((e) => (e.awards || []).map((a) => a.id).filter((id) => id > 0));
+      if (awardIds.length) heldDefs(ws, awardIds);
+    }
     const npcStates = [];
     send(ws, S.GiftInfo, w => {
       w.i32(ev.id);
@@ -1979,13 +2027,14 @@ module.exports = function createVngEvents({
     if (!ev) return;
     const entry = ev.entries.find(e => (e.view === 3 || e.view === 9) && e.order === order);
     if (!entry || !entry.claimKey) return;
-    if (s.claimed[entry.claimKey]) {
+    if (!entry.repeatable && s.claimed[entry.claimKey]) {
       notice(ws, 'Phần thưởng sự kiện này đại hiệp đã nhận rồi.');
       sendGiftInfo(ws, eventId, t);
       return;
     }
-    if (!entry.ready) {
-      notice(ws, 'Đại hiệp chưa đạt đủ điều kiện của mốc sự kiện này.');
+    if (!entry.ready || (Array.isArray(entry.costs) && !jianghuTreasure.hasCosts(r, entry.costs))) {
+      const extra = Array.isArray(entry.costs) ? ` (${jianghuTreasure.formatProgress(r, entry.costs)})` : '';
+      notice(ws, `Đại hiệp chưa đủ nguyên liệu của công thức hợp thành này${extra}.`);
       sendGiftInfo(ws, eventId, t);
       return;
     }
@@ -1996,7 +2045,30 @@ module.exports = function createVngEvents({
       if (!chosen) { notice(ws, 'Lựa chọn phần thưởng không hợp lệ.'); return; }
       toGrant = [chosen];
     }
-    if (!grantRewards(ws, toGrant)) {
+    if (heldDefs) {
+      const gIds = toGrant.map(a => a.id).filter(id => id > 0);
+      if (gIds.length) heldDefs(ws, gIds);
+    }
+    if (Array.isArray(entry.costs) && entry.costs.length > 0) {
+      const staged = stageBag(r);
+      if (!staged.inventory || !jianghuTreasure.consumeFromSlots(staged.inventory.slots, entry.costs)) {
+        notice(ws, 'Nguyên liệu trong túi không đủ để hợp thành.');
+        sendGiftInfo(ws, eventId, t);
+        return;
+      }
+      staged.inventory.slots = staged.inventory.slots.filter(it => (it.count || 0) > 0);
+      for (const it of toGrant.filter(x => x.id > 0)) {
+        if (!grant(staged, it.id, it.count)) {
+          notice(ws, 'Túi đồ đã đầy, vui lòng dọn túi trước khi hợp thành bảo vật!');
+          return;
+        }
+      }
+      r.inventory = staged.inventory;
+      for (const it of toGrant.filter(x => x.id < 0)) {
+        grantRewards(ws, [it]);
+      }
+      onChange(ws);
+    } else if (!grantRewards(ws, toGrant)) {
       notice(ws, 'Túi đồ đã đầy, vui lòng dọn túi trước khi nhận quà sự kiện!');
       return;
     }
@@ -2010,9 +2082,9 @@ module.exports = function createVngEvents({
       else r.titlesGranted = [...new Set([...(r.titlesGranted || []), entry.titleBonus])];
       bonusMsg += ' Nhận Danh Hiệu Độc Quyền VIP!';
     }
-    s.claimed[entry.claimKey] = t;
+    if (!entry.repeatable) s.claimed[entry.claimKey] = t;
     save();
-    notice(ws, `Nhận thưởng thành công sự kiện 【${ev.name}】!${bonusMsg}`);
+    notice(ws, `${entry.repeatable ? 'Hợp thành' : 'Nhận thưởng'} thành công sự kiện 【${ev.name}】!${bonusMsg}`);
     sendGiftInfo(ws, eventId, t);
     sendGiftDots(ws, t);
   }
@@ -2433,9 +2505,17 @@ module.exports = function createVngEvents({
       case C.SkillPill:
         send(ws, S.SkillPill, w => w.u8(0));
         return true;
-      case C.NpcClaim:
+      case C.NpcClaim: {
+        if (b.length === 8) {
+          const func = b.readInt32BE(4);
+          if (func === jianghuTreasure.NPC_FUNC_DAILY && onNpcDailyStarter) {
+            onNpcDailyStarter(ws, t);
+          }
+        }
         sendGiftList(ws, 1, t);
+        sendGiftInfo(ws, jianghuTreasure.COLLECTION_EVENT_ID, t);
         return true;
+      }
       case C.DuaTop:
         if (b.length !== 3) throw Error('vng-events length');
         sendDuaTop(ws, b.readUInt8(0), b.readUInt16BE(1), t);
