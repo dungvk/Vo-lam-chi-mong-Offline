@@ -40,7 +40,14 @@ const EFFECTS = [
 ];
 
 const defById = new Map(inventoryModule.itemDefinitions.map((d) => [d.id, d]));
-const gemTier = (id) => { const m = /\(loại (\d+)\)/.exec(defById.get(id)?.name || ''); return m ? Number(m[1]) : 0; };
+const gemTier = (id) => {
+  const name = defById.get(id)?.name || '';
+  const m = /\((?:loại|Cấp)\s*(\d+)\)/i.exec(name);
+  if (m) return Number(m[1]);
+  if (id >= 6801 && id <= 6806) return 10;
+  if (id >= 6101 && id <= 6706) return Math.floor((id - 6000) / 100);
+  return 0;
+};
 
 // The five counts for a role, in the client's order.
 function counts(role, { defs = defById, quality = inventoryModule.qualityOf } = {}) {
@@ -50,8 +57,26 @@ function counts(role, { defs = defById, quality = inventoryModule.qualityOf } = 
     return !!d && d.kind === 2 && d.position === it.slot;
   });
   const tiers = new Map();
-  for (const it of worn) { const g = defs.get(it.id).limitGrade || 0; tiers.set(g, (tiers.get(g) || 0) + 1); }
-  const sameTier = Math.max(0, ...tiers.values());
+  let transcendentWeapons = 0;
+  for (const it of worn) {
+    const d = defs.get(it.id);
+    const g = d?.limitGrade || 0;
+    // Divine / Legendary weapons (Bậc 220 · 320 · 450) transcend base Lv 120+ gear so ascending
+    // a Lv 120 weapon to Tiên Thiên / Hồng Hoang never breaks 12/12 "Hiệu quả trang bị cùng cấp" (S1214).
+    if (it.slot === 1 && ((d?.grade || 0) >= 220 || g > 120)) {
+      transcendentWeapons++;
+    } else {
+      tiers.set(g, (tiers.get(g) || 0) + 1);
+    }
+  }
+  let sameTier = Math.max(0, ...tiers.values());
+  if (transcendentWeapons > 0) {
+    let bestHighTier = 0;
+    for (const [tierGrade, cnt] of tiers.entries()) {
+      if (tierGrade >= 120 && cnt > bestHighTier) bestHighTier = cnt;
+    }
+    sameTier = Math.max(sameTier, bestHighTier + transcendentWeapons);
+  }
   const purple = worn.filter((it) => (quality(it) || 0) >= QUALITY_PURPLE).length;
   const stars = worn.filter((it) => upgrade.starLevel(it) >= upgrade.cfg.strengthen.maxLevel).length;
   const inlay = worn.filter((it) => Array.isArray(it.gems) && it.gems.filter((g) => gemTier(g.id) >= GEM_TIER).length >= GEMS_FULL).length;

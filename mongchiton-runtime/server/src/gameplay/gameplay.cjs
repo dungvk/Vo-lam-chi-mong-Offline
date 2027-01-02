@@ -85,6 +85,7 @@ const createTetEvents = require("./tet-events.cjs");
 const createJianghuTreasure = require("./jianghu-treasure.cjs");
 const createTreasureHunt = require("./treasure-hunt.cjs");
 const createTerrainEncounters = require("./terrain-encounters.cjs");
+const createLegendaryForge = require("./legendary-forge.cjs");
 const createTenmau = require("./tenmau.cjs");
 const createWorldEvents = require("./world-events.cjs");
 const createAchievements = require("./achievements.cjs");
@@ -158,7 +159,9 @@ function statsStamp(r, nowMs) {
       if (Array.isArray(it.gems)) for (let j = 0; j < it.gems.length; j++) gSum += (it.gems[j]?.id | 0) + (it.gems[j]?.val | 0);
       let oSum = 0;
       if (Array.isArray(it.opts)) for (let j = 0; j < it.opts.length; j++) oSum += ((it.opts[j]?.type | 0) * 97) + (it.opts[j]?.val | 0);
-      h = (h * 33 + (it.id | 0) + ((it.slot | 0) << 8) + (sSum << 4) + ((it.innate | 0) << 12) + ((it.ascend | 0) << 16) + gSum + oSum) | 0;
+      let hSum = 0;
+      if (Array.isArray(it.hidden)) for (let j = 0; j < it.hidden.length; j++) if (it.hidden[j]?.on !== false) hSum += ((it.hidden[j]?.type | 0) * 131) + (it.hidden[j]?.val | 0);
+      h = (h * 33 + (it.id | 0) + ((it.slot | 0) << 8) + ((it.quality | 0) << 2) + ((it.forgeSoul | 0) << 19) + (sSum << 4) + ((it.innate | 0) << 12) + ((it.ascend | 0) << 16) + gSum + oSum + hSum) | 0;
     }
     h = (h ^ (wornCount * 4099)) | 0;
   }
@@ -231,7 +234,7 @@ const plainJunkForAutoRecycle = (it, def) => {
   if (Array.isArray(it.stars) && it.stars.some(s => s > 0)) return false;
   if (Array.isArray(it.opts) && it.opts.length > 0) return false;
   if (Array.isArray(it.gems) && it.gems.length > 0) return false;
-  if (it.innate || it.ascend || it.cvType || it.cvVal) return false;
+  if (it.innate || it.ascend || it.cvType || it.cvVal || it.legendaryForged || it.forgeSoul || (Array.isArray(it.hidden) && it.hidden.length > 0)) return false;
   return true;
 };
 // MP cost of the Giáng Long chưởng tiers (88001-88003, gl18.cjs)
@@ -242,7 +245,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const dummies = new Map();
   // Monsters are kept per world place: the scene ID, or a private dungeon copy (instances.cjs).
   const where = ws => ws.place?.scene === ws.role.scene ? ws.place.key : ws.role.scene;
-  let vngEvents, flashshop, twitchgift, tuinhuy, cisha, tetEvents, jianghuTreasure, treasureHunt, terrainEncounter, tenmau, worldEvents, reincarnation, bounty, waveTrial;
+  let vngEvents, flashshop, twitchgift, tuinhuy, cisha, tetEvents, jianghuTreasure, treasureHunt, terrainEncounter, legendaryForge, tenmau, worldEvents, reincarnation, bounty, waveTrial;
   const combo = createCombo({
     send,
     changed: ws => {
@@ -531,7 +534,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     onSpend: (ws, cost) => vngEvents?.recordSpend(ws, cost),
     vipMall: enableSystemEvents ? vipMallCatalog : null,
     // Items that open a panel or grant a weapon, tried before the generic buff rules.
-    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item)||jianghuTreasure?.use(ws,item)||treasureHunt?.use(ws,item)||waveTrial?.use(ws,item),
+    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item)||jianghuTreasure?.use(ws,item)||treasureHunt?.use(ws,item)||waveTrial?.use(ws,item)||legendaryForge?.use(ws,item),
     // A bow / Động Tiêu (kind 2, position 19) activated from the bag arrives as C261 equip.
     useWeapon:(ws,item)=>weapon.use(ws,item),
     useBuff: (ws,item,def,desc,count,notice) => equipUpgrade?.use(ws,item,count) || jumpAppearanceModule.use(ws,item,count,{notify:notice,save,changed:syncJumpAppearance}) || itemBuffs.use(ws,item,def,desc,count,notice),
@@ -606,6 +609,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
             { id: 1174, name: 'Chúc Phúc Năm Mới', kind: 0 },
           ]
         : []),
+      ...createLegendaryForge.npcMenuRows(npcId),
       ...npcMenusCatalog.terrainEncounterRows(npc, npc?.sceneId),
     ],
     onComplete:(ws,d)=>{weapon.questDone(ws,d.id);dantian.questDone(ws,d.id);welfare.record(ws,{tasks:1,exp:d.reward?.exp||0});}});
@@ -625,6 +629,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       ...createInstances.rollMonsterDrops(ws.role,d,sceneId,rand),
       ...createWeapon.rollWeaponMasterDrops(ws.role,d,sceneId,rand),
       ...createTreasureHunt.rollMonsterDrops(ws.role,d,sceneId,rand),
+      ...createLegendaryForge.rollMonsterDrops(ws.role,d,sceneId,rand),
     ],
   });
   // Systems read out of the original client; each one's protocol and provenance is in docs/PROTOCOL-*.md.
@@ -780,6 +785,12 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const luckycard = createLuckycard({send,save,inventory,onChange:ws=>inventory.snapshot(ws)});
   equipUpgrade = createEquipUpgrade({
     send,save,inventory,self,sheet,resources,
+    invalidateRoleCache,
+    onLook: ws => {
+      const look = w => { w.u32(ws.role.id); appearanceModule.write(w, ws.role); };
+      if (ws.entity) for (const peer of world.observers(ws.entity)) send(peer, 116, look);
+      else send(ws, 116, look);
+    },
     onZhenqi: ws => { meridian.qi(ws); info(ws); },
     rewardExp: (ws, gain) => {
       const levels = reward(ws.role, gain, 0);
@@ -841,7 +852,8 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     broadcast: text => systemEvents.broadcast(text),
     heldDefs: (ws, ids) => inventory.held(ws, ids.map(id => ({ id }))),
     onNpcDailyStarter: (ws, t) => jianghuTreasure?.claimDailyStarter(ws, t),
-    onNpcClaim: (ws, npcId, func) => terrainEncounter?.handleNpcClaim(ws, npcId, func),
+    onNpcClaim: (ws, npcId, func) =>
+      legendaryForge?.handleNpcClaim(ws, npcId, func) || terrainEncounter?.handleNpcClaim(ws, npcId, func),
     onChange: ws => { sheet(ws); self(ws); inventory.snapshot(ws); inventory.wallet(ws); },
   });
   jianghuTreasure = createJianghuTreasure({
@@ -899,6 +911,41 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     spawnHeartDemon: (spec) => worldEvents?.spawnHeartDemonTrial?.(spec),
     emitBreakthroughVfx,
     onChange: (ws) => { sheet(ws); self(ws); resources(ws); meridian.qi(ws); inventory.wallet(ws); },
+  });
+  legendaryForge = createLegendaryForge({
+    send,
+    save,
+    defsById: itemDefById,
+    inventory,
+    equipSets,
+    transfer,
+    moveEntity: (ent, nx, ny) => world?.move?.(ent, nx, ny),
+    canTeleport: (ws) => {
+      if ((currentHp(ws.role) || 0) <= 0) { notice(ws, 'Nhân vật đang trọng thương, hãy hồi sinh trước!'); return false; }
+      if (duel.inDuel(ws) || waveTrial?.inTrial?.(ws) || ws.place) { notice(ws, 'Không thể truyền tống Lò Rèn khi đang ở Phó Bản / Lôi Đài / Tỷ Võ!'); return false; }
+      return true;
+    },
+    openNpcMenu: (ws, npcId) => {
+      const buf = Buffer.alloc(4);
+      buf.writeInt32BE(npcId, 0);
+      tasks.handle(ws, 300, buf);
+    },
+    invalidateRoleCache,
+    onForged: (ws, weaponIt) => {
+      inventory.snapshot(ws);
+      inventory.body(ws);
+      sheet(ws);
+      self(ws);
+      resources(ws);
+      meridian.qi(ws);
+      if (weaponIt && (weaponIt.slot || 0) < 100) {
+        const writeLook = (w) => { w.u32(ws.role.id); appearanceModule.write(w, ws.role); };
+        if (ws.entity) for (const peer of world.observers(ws.entity)) send(peer, 116, writeLook);
+        else send(ws, 116, writeLook);
+      }
+    },
+    emitBreakthroughVfx,
+    broadcast: (text) => systemEvents?.broadcast?.(text),
   });
   flashshop = createFlashshop({
     send,
@@ -1812,6 +1859,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     jianghuTreasure,
     treasureHunt,
     terrainEncounter,
+    legendaryForge,
     tenmau,
     worldEvents,
     hasActiveEventMob: (sceneId, x, y, radius = 26) => {

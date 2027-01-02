@@ -916,7 +916,7 @@ module.exports = function createChatCommands({
       const lines = [
         '🌌 26 Map Mở Rộng (Tam Giới · 33 Thiên · Vũ Trụ · Hồng Hoang · Thiên Địa): /bando [1..30|diaphu|thiendinh|tamthaptamthien|tinhha|batchuson|thiendia|khaitien] · /lencap [bay] · /sukien [tp]',
         '🎨 Đồ họa & Ngoại trang: /haoquang [phai|1..6|tat] · /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] · /tanghoa <tên> [sl] · /doiten <tên_mới>',
-        '☯️ Môn phái, Luân Hồi & Phi Thăng: /doiphai [1..6] · /chuyensinh [ok] · /phithang [ok|bay] · /phoban [thienquan|tkc|mecung] [anhhung|honghoang] · /binhkhi [thuctinh|cheten|napten] · /thanbinh · /luyenthe · /doco · /truyna · /thiluyen',
+        '☯️ Môn phái, Luân Hồi & Phi Thăng: /doiphai [1..6] · /chuyensinh [ok] · /phithang [ok|bay] · /phoban [thienquan|tkc|mecung] [anhhung|honghoang] · /renbinhkhi [thangbac|duchon|ghep|bay] · /binhkhi [thuctinh|cheten|napten] · /thanbinh · /luyenthe · /doco · /truyna · /thiluyen',
         '📜 Luyện công & PK: /tambao [nhan|mo|bay|dao] · /hopthanh · /maxskill · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
       ];
       if (isGm) lines.push('⚡ Máy chủ Local/GM: gõ /gm để xem bộ lệnh GM (/nap, /item, /level, /tp, /x2, /clone, /summonboss).');
@@ -1238,18 +1238,55 @@ module.exports = function createChatCommands({
       ]);
       return true;
     }
+    if (['renbinhkhi', 'doantao', 'thangbac', 'thoren'].includes(cmd)) {
+      const lf = gameplay.legendaryForge;
+      if (!lf) {
+        echo(ws, '【Thợ Rèn Thần Binh】', 'Lò Đoán Tạo Thần Binh Truyền Thuyết hiện chưa sẵn sàng.');
+        return true;
+      }
+      const sub = String(args[0] || '').toLowerCase();
+      if (['bay', 'tp', 'npc', 'go'].includes(sub)) {
+        if (!canSafeTeleport(ws, '【Thợ Rèn Thần Binh】')) return true;
+        lf.flyToBlacksmith(ws);
+        return true;
+      }
+      if (['thangbac', 'ren', 'duc', 'up', 'ok'].includes(sub)) {
+        const slotArg = args[1] !== undefined ? Number(args[1]) : null;
+        lf.ascendWeapon(ws, { slot: Number.isInteger(slotArg) ? slotArg : null });
+        return true;
+      }
+      if (['duchon', 'hon', 'soul', 'temper'].includes(sub)) {
+        const slotArg = args[1] !== undefined ? Number(args[1]) : null;
+        lf.temperSoul(ws, { slot: Number.isInteger(slotArg) ? slotArg : null });
+        return true;
+      }
+      if (['ghep', 'tinhluyen', 'thanthet', 'iron'].includes(sub)) {
+        const res = lf.refineDivineIron(ws, args[1] || 1);
+        echo(ws, '【Thợ Rèn Thần Binh】', res.message);
+        return true;
+      }
+      if (cmd === 'thangbac' && !sub) {
+        lf.ascendWeapon(ws);
+        return true;
+      }
+      const slotOpt = sub && Number.isInteger(Number(sub)) ? Number(sub) : null;
+      echo(ws, '【Thợ Rèn Thần Binh】', lf.statusLines(ws, slotOpt));
+      return true;
+    }
     if (['thanbinh', 'honghoang', 'divine'].includes(cmd)) {
       const sectBal = require('../combat/sect-balance.cjs');
       const r = ws.role;
       const party = Number(r.party) || 1;
       const sectName = sectBal.SECT_BALANCE[party]?.name || `Phái ${party}`;
       const equipped = sectBal.getEquippedDivineWeapon(r);
+      const wornIt = (r.inventory?.slots || []).find((it) => it && it.slot === 1);
+      const soulRank = wornIt?.forgeSoul ? ` · Đúc Hồn ${wornIt.forgeSoul}/5★ (+${wornIt.forgeSoul * 12}% dòng ẩn)` : '';
       const ladder = sectBal.DIVINE_WEAPONS_BY_SECT.get(party) || [];
       const lines = [
         equipped
-          ? `⚔ Đang cầm Thần Binh: 【${equipped.name}】 (Bậc ${equipped.grade} · +${Math.round(equipped.dmgBonus * 100)}% uy lực phái · Kiếm Khí [${equipped.passiveName}] mỗi ${equipped.cadence} chiêu chém thêm +${Math.round(equipped.swordQiShare * 100)}% sát thương)!`
+          ? `⚔ Đang cầm Thần Binh: 【${equipped.name}】 (Bậc ${equipped.grade}${soulRank} · +${Math.round(equipped.dmgBonus * 100)}% uy lực phái · Kiếm Khí [${equipped.passiveName}] mỗi ${equipped.cadence} chiêu chém thêm +${Math.round(equipped.swordQiShare * 100)}% sát thương)!`
           : `⚔ Chưa trang bị Thần Binh Hồng Hoang môn phái ${sectName} ở ô Vũ Khí (slot 1).`,
-        `📜 Lộ trình Thần Binh Trấn Phái ${sectName} (rơi từ Quái/BOSS Cấp 220–500 hoặc Ghép Tiến Bậc C713 từ vũ khí cấp 120):`,
+        `📜 Lộ trình Thần Binh Trấn Phái ${sectName} (Đoán Tạo bảo toàn 100% cường hóa/ngọc qua /renbinhkhi thangbac hoặc NPC Lôi Đại Thiết 26:97):`,
         ...ladder.map((w) => `   • [Bậc ${w.grade}] ${w.name} (#${w.id}) — Nội tại [${w.passiveName}]: +${Math.round(w.dmgBonus * 100)}% sát thương, Kiếm Khí +${Math.round(w.swordQiShare * 100)}% mỗi ${w.cadence} đòn${w.healPct > 0 ? `, hồi ${Math.round(w.healPct * 100)}% HP` : ''}${w.forcePoison ? ', tất trung Ngũ Độc' : ''}${w.fastSacredFire ? ', Thánh Hỏa mỗi 2 chiêu' : ''}.`),
       ];
       echo(ws, '【Thần Binh Hồng Hoang】', lines);
