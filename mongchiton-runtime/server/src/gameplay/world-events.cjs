@@ -45,18 +45,117 @@ module.exports = function createWorldEvents({
   let lastTalkTickAt = 0;
   let spectacleSeq = 1;
   let lastSpectacleLabel = '';
+  let lastSpectacleKind = 'fireworks';
+  let lastSpectacleAt = 0;
+  let lastSpectacleDurationMs = 13000;
+  let lastSpectacleRecipients = 0;
 
   const continuousBosses = new Map(); // entityId -> actor
 
-  function emitSceneSpectacle(sceneIds, label = '') {
+  const FESTIVAL_PRESETS = Object.freeze({
+    fireworks: {
+      label: 'Pháo Hoa Toàn Máy Chủ',
+      announcement: '【Lễ Hội Pháo Hoa】Ban Quản Trị khai pháo mừng đại hội! Pháo hoa rực sáng khắp bầu trời giang hồ!',
+    },
+    rose_rain: {
+      label: 'Mưa Hoa Hồng Toàn Máy Chủ',
+      announcement: '【Mưa Hoa Hồng】Ban Quản Trị ban phúc mưa hoa hồng ngập tràn khắp chốn Võ Lâm!',
+    },
+    festival: {
+      label: 'Đại Lễ Pháo Hoa & Mưa Hoa Hồng',
+      announcement: '【Đại Lễ Giang Hồ】Pháo hoa rực trời & Mưa hoa hồng toàn máy chủ! Chúc chư vị đại hiệp hành tẩu vui vẻ!',
+    },
+  });
+
+  function emitSceneSpectacle(sceneIds, label = '', opts = {}) {
+    const kind = Object.prototype.hasOwnProperty.call(FESTIVAL_PRESETS, opts.kind) ? opts.kind : 'fireworks';
+    const durationMs = Math.max(5000, Math.min(60000, Math.round(Number(opts.durationMs) || 13000)));
     spectacleSeq++;
     if (label) lastSpectacleLabel = label;
+    lastSpectacleKind = kind;
+    lastSpectacleAt = now();
+    lastSpectacleDurationMs = durationMs;
     const set = Array.isArray(sceneIds) && sceneIds.length ? new Set(sceneIds) : null;
+    let recipients = 0;
     for (const peer of clients || []) {
       if (peer.isBot || !peer.ready || !peer.role?.id) continue;
       if (set && !set.has(peer.role.scene)) continue;
       send(peer, 117, w => w.u32(peer.role.id));
+      recipients++;
     }
+    lastSpectacleRecipients = recipients;
+    return {
+      seq: spectacleSeq,
+      kind: lastSpectacleKind,
+      durationMs: lastSpectacleDurationMs,
+      label: lastSpectacleLabel,
+      at: lastSpectacleAt,
+      recipients,
+    };
+  }
+
+  function triggerFestival(kind = 'festival', opts = {}) {
+    const normalizedKind = Object.prototype.hasOwnProperty.call(FESTIVAL_PRESETS, kind) ? kind : 'festival';
+    const preset = FESTIVAL_PRESETS[normalizedKind];
+    const durationMs = Math.max(5000, Math.min(60000, Math.round(Number(opts.durationMs) || 15000)));
+    const customText = String(opts.text || '').trim().slice(0, 200);
+    const announcement = customText || preset.announcement;
+    const fx = emitSceneSpectacle(null, preset.label, { kind: normalizedKind, durationMs });
+    if (opts.announce !== false) broadcast(announcement);
+    return { ...fx, announcement: opts.announce !== false ? announcement : '' };
+  }
+
+  function summarizeEventRewards(spec) {
+    let bossCount = 0;
+    let mobCount = 0;
+    let totalLocked = 0;
+    let totalTopup = 0;
+    let totalCopper = 0;
+    const itemTotals = new Map();
+    const wavePreview = [];
+    for (const sp of spec.spawns || []) {
+      const count = Math.max(1, Number(sp.count) || 1);
+      if (sp.isBoss) bossCount += count;
+      else mobCount += count;
+      totalLocked += Math.max(0, Number(sp.locked) || 0) * count;
+      totalTopup += Math.max(0, Number(sp.topup) || 0) * count;
+      totalCopper += Math.max(0, Number(sp.copper) || 0) * count;
+      const items = (sp.items || []).map(it => ({
+        id: Number(it.id),
+        count: Math.max(1, Number(it.count) || 1),
+      })).filter(it => Number.isFinite(it.id) && it.id > 0);
+      for (const it of items) {
+        itemTotals.set(it.id, (itemTotals.get(it.id) || 0) + it.count * count);
+      }
+      wavePreview.push({
+        name: sp.name || 'Mục tiêu sự kiện',
+        scene: sp.scene,
+        sceneName: scenes.get(sp.scene)?.name || `#${sp.scene}`,
+        level: Number(sp.level) || 1,
+        hp: Number(sp.hp) || 0,
+        count,
+        isBoss: !!sp.isBoss,
+        locked: Number(sp.locked) || 0,
+        topup: Number(sp.topup) || 0,
+        copper: Number(sp.copper) || 0,
+        items,
+      });
+    }
+    const items = [...itemTotals.entries()]
+      .map(([id, count]) => ({ id, count }))
+      .sort((a, b) => b.count - a.count || a.id - b.id);
+    const bonfire = spec.bonfire ? {
+      scene: spec.bonfire.scene,
+      sceneName: scenes.get(spec.bonfire.scene)?.name || `#${spec.bonfire.scene}`,
+      x: spec.bonfire.x,
+      y: spec.bonfire.y,
+      radius: spec.bonfire.radius || 28,
+      lockedGold: Number(spec.bonfire.lockedGold) || 0,
+      copper: Number(spec.bonfire.copper) || 0,
+      zhenqi: Number(spec.bonfire.zhenqi) || 0,
+      intervalSec: 6,
+    } : null;
+    return { bossCount, mobCount, totalLocked, totalTopup, totalCopper, bonfire, items, wavePreview };
   }
 
   function randInt(min, max) {
@@ -478,12 +577,17 @@ module.exports = function createWorldEvents({
 
   function status() {
     const t = now();
+    let onlineHumanCount = 0;
+    for (const peer of clients || []) {
+      if (!peer.isBot && peer.ready && peer.role?.id) onlineHumanCount++;
+    }
     return {
       autoRotate,
       rotateMinutes,
       continuousBossEnabled,
       continuousBossIntervalSec,
       maxContinuousBosses,
+      onlineHumanCount,
       catalog: (config.events || []).map(e => ({
         key: e.key,
         name: e.name,
@@ -491,6 +595,7 @@ module.exports = function createWorldEvents({
         desc: e.desc,
         expBonus: e.expBonus || 0,
         scenes: (e.scenes || []).map(id => ({ id, name: scenes.get(id)?.name || `#${id}` })),
+        rewards: summarizeEventRewards(e),
       })),
       bossTemplates: (config.continuousBossPool || []).map((b, idx) => ({
         index: idx,
@@ -498,9 +603,18 @@ module.exports = function createWorldEvents({
         model: b.model,
         level: b.level,
         hp: b.hp,
+        locked: b.locked || 0,
+        topup: b.topup || 0,
+        copper: b.copper || 0,
+        items: (b.items || []).map(it => ({ id: Number(it.id), count: Math.max(1, Number(it.count) || 1) })),
+        scenes: (b.scenes || []).map(id => ({ id, name: scenes.get(id)?.name || `#${id}` })),
       })),
       spectacleSeq,
       lastSpectacleLabel,
+      lastSpectacleKind,
+      lastSpectacleAt,
+      lastSpectacleDurationMs,
+      lastSpectacleRecipients,
       activeEvent: activeEvent ? {
         key: activeEvent.spec.key,
         name: activeEvent.spec.name,
@@ -553,6 +667,7 @@ module.exports = function createWorldEvents({
     spawnBossWave,
     clearGoldenBosses,
     triggerGuardKneel,
+    triggerFestival,
     expMultiplierForScene,
     setOptions,
     status,

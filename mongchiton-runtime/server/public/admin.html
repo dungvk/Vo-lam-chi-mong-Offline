@@ -396,6 +396,86 @@
     padding: 22px 24px;
     box-shadow: 0 20px 40px rgba(15, 23, 42, 0.18);
   }
+  .modal.modal-wide {
+    max-width: 760px;
+    max-height: 86vh;
+    overflow-y: auto;
+  }
+  .reward-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .reward-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px 4px 6px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--surface-subtle);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .reward-chip img { margin-right: 2px !important; }
+  .reward-chip .qty { color: var(--text-secondary); font-weight: 600; margin-left: 2px; }
+  .festival-feedback {
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 6px;
+    border: 1px solid #86efac;
+    background: var(--ok-soft);
+    color: var(--ok);
+    font-size: 13px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .festival-feedback.err {
+    border-color: #fca5a5;
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+  .bonfire-strip {
+    margin: 12px 0;
+    padding: 10px 14px;
+    border-radius: 7px;
+    border: 1px solid #fcd34d;
+    background: #fffbeb;
+    color: #92400e;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .event-meta {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--primary);
+    font-weight: 500;
+  }
+  button.btn-festival {
+    background: #d97706;
+    border-color: #d97706;
+    color: #fff;
+    font-weight: 600;
+  }
+  button.btn-festival:hover:not(:disabled) {
+    background: #b45309;
+    border-color: #b45309;
+  }
+  button.btn-rose {
+    background: #be123c;
+    border-color: #be123c;
+    color: #fff;
+    font-weight: 600;
+  }
+  button.btn-rose:hover:not(:disabled) {
+    background: #9f1239;
+    border-color: #9f1239;
+  }
 
   /* Toast */
   #toast { position: fixed; right: 20px; bottom: 20px; max-width: 420px; display: flex; flex-direction: column; gap: 8px; z-index: 60; }
@@ -470,6 +550,7 @@
 
 <div id="create-modal" class="modal-backdrop hidden"></div>
 <div id="forge-modal" class="modal-backdrop hidden"></div>
+<div id="event-reward-modal" class="modal-backdrop hidden"></div>
 <div id="toast" aria-live="polite"></div>
 
 <script>
@@ -538,6 +619,12 @@ let scheduleSubTab = 'daily';   // 'daily' | 'seasons' | 'leaderboards'
 let shopSubTab = 'mall';        // 'mall' | 'flash' | 'publish'
 let shopMallTabFilter = 0;      // 0 = all, 1, 4, 5, 7
 let broadcastSubTab = 'mail';   // 'mail' | 'announce'
+let festivalDurSec = 15;
+let festivalAnnounce = true;
+let festivalCustomText = '';
+let lastFestivalFeedback = null;
+let autoLiveRefresh = true;
+let lastLiveLatencyMs = 0;
 
 // Character detail sub-tabs (9 focused tabs, no vertical stacking)
 let roleTab = 'stats';          // 'stats' | 'world' | 'vng' | 'items' | 'skills' | 'mounts' | 'cultivation' | 'social' | 'account'
@@ -777,11 +864,59 @@ async function eventAct(body) {
 
 async function worldEventAct(body) {
   try {
+    const t0 = performance.now();
     const out = await api('world-events', body);
+    lastLiveLatencyMs = Math.max(1, Math.round(performance.now() - t0));
     if (eventsData) eventsData.worldEvents = out.worldEvents;
     toast(out.message);
     renderAll();
-  } catch (e) { toast(e.message, false); }
+    return out;
+  } catch (e) { toast(e.message, false); return null; }
+}
+
+async function triggerFestival(kind) {
+  const t0 = performance.now();
+  try {
+    const out = await api('world-events', {
+      action: 'festival',
+      kind,
+      durationSec: festivalDurSec,
+      announce: festivalAnnounce,
+      text: festivalCustomText.trim(),
+    });
+    const latencyMs = Math.max(1, Math.round(performance.now() - t0));
+    lastLiveLatencyMs = latencyMs;
+    if (eventsData) eventsData.worldEvents = out.worldEvents;
+    lastFestivalFeedback = {
+      ok: true,
+      message: out.message,
+      at: Date.now(),
+      latencyMs,
+      kind,
+      seq: out.festival?.seq || out.worldEvents?.spectacleSeq || 0,
+      recipients: out.festival?.recipients ?? out.worldEvents?.onlineHumanCount ?? 0,
+    };
+    toast(out.message);
+    renderAll();
+  } catch (e) {
+    lastFestivalFeedback = { ok: false, message: e.message, at: Date.now(), latencyMs: Math.max(1, Math.round(performance.now() - t0)) };
+    toast(e.message, false);
+    renderAll();
+  }
+}
+
+async function refreshLiveStatus(showToast = false) {
+  const t0 = performance.now();
+  try {
+    eventsData = await api('events');
+    lastEventsFetchAt = Date.now();
+    lastLiveLatencyMs = Math.max(1, Math.round(performance.now() - t0));
+    const tag = document.activeElement?.tagName;
+    if (!['INPUT', 'SELECT', 'TEXTAREA'].includes(tag)) renderAll();
+    if (showToast) toast(`Đã cập nhật trạng thái trực tiếp (${lastLiveLatencyMs} ms).`);
+  } catch (e) {
+    if (showToast) toast(e.message, false);
+  }
 }
 
 async function shopAct(body) {
@@ -1213,23 +1348,160 @@ function renderPlayersView(host) {
 }
 
 // ============================================================================
-// 3. SỰ KIỆN BIẾN ĐỔI BẢN ĐỒ (FOCUSED SINGLE-PURPOSE VIEW)
+// 3. SỰ KIỆN BIẾN ĐỔI BẢN ĐỒ, XEM TRƯỚC QUÀ & LỄ HỘI PHÁO HOA / MƯA HOA
 // ============================================================================
+function resolveRewardItem(id) {
+  const def = catalogItemById.get(Number(id));
+  if (def) return def;
+  return { id: Number(id), name: `Vật phẩm #${id}`, color: '', iconUrl: '' };
+}
+
+function fmtCompactRewardLine(rw) {
+  if (!rw) return '';
+  const parts = [];
+  if (rw.bossCount) parts.push(`${rw.bossCount} BOSS`);
+  if (rw.mobCount) parts.push(`${rw.mobCount} quái`);
+  if (rw.totalLocked) parts.push(`+${fmt(rw.totalLocked)} TP Khóa`);
+  if (rw.totalTopup) parts.push(`+${fmt(rw.totalTopup)} điểm Nạp`);
+  if (rw.bonfire) parts.push(`Lửa trại +${fmt(rw.bonfire.lockedGold)} TP Khóa/6s`);
+  if (rw.items?.length) parts.push(`${rw.items.length} loại bảo vật`);
+  return parts.join(' · ');
+}
+
+function openEventRewardModal(ev) {
+  const modal = $('event-reward-modal');
+  const rw = ev.rewards || { bossCount: 0, mobCount: 0, totalLocked: 0, totalTopup: 0, totalCopper: 0, bonfire: null, items: [], wavePreview: [] };
+  const close = () => modal.classList.add('hidden');
+  modal.onclick = e => { if (e.target === modal) close(); };
+
+  const itemChips = (rw.items || []).length
+    ? h('div', { class: 'reward-chips' }, rw.items.map(it => {
+      const def = resolveRewardItem(it.id);
+      return h('span', { class: 'reward-chip', title: `#${it.id} ${def.name}` },
+        itemIcon(def),
+        h('span', { text: def.name, style: def.color ? `color:${def.color};font-weight:600` : '' }),
+        h('span', { class: 'qty', text: `×${fmt(it.count)}` }));
+    }))
+    : h('p', { class: 'muted', text: 'Sự kiện này không có vật phẩm rơi cố định.' });
+
+  const waveRows = (rw.wavePreview || []).map(sp => {
+    const dropsText = (sp.items || []).map(it => `${resolveRewardItem(it.id).name} ×${it.count}`).join(', ') || '—';
+    return h('tr', {},
+      h('td', {},
+        h('strong', { text: sp.name }),
+        h('div', { class: 'muted', text: `${sp.sceneName} · ${sp.isBoss ? 'BOSS' : 'Quái'} · Cấp ${sp.level}` })),
+      h('td', { class: 'num', text: fmt(sp.count) }),
+      h('td', { class: 'num', text: fmt(sp.hp) }),
+      h('td', { class: 'num', text: sp.locked ? fmt(sp.locked) : '—' }),
+      h('td', { class: 'num', text: sp.topup ? fmt(sp.topup) : '—' }),
+      h('td', { class: 'muted', style: 'font-size:13px', text: dropsText }));
+  });
+
+  modal.replaceChildren(
+    h('div', { class: 'modal modal-wide' },
+      h('div', { class: 'panel-head' },
+        h('div', {},
+          h('h2', { style: 'margin-bottom:2px', text: `Xem trước quà: ${ev.name}` }),
+          h('div', { class: 'muted', text: `${ev.badge || 'SỰ KIỆN'} · Khu vực: ${(ev.scenes || []).map(s => s.name).join(', ')} · Thưởng EXP: ${ev.expBonus > 0 ? '+' + Math.round(ev.expBonus * 100) + '%' : 'Mặc định'}` })),
+        h('button', { type: 'button', class: 'ghost', text: 'Đóng', onclick: close })),
+      h('p', { class: 'muted', text: ev.desc || '' }),
+      h('div', { class: 'metrics' },
+        metric('BOSS / Quái mỗi đợt', `${fmt(rw.bossCount)} BOSS · ${fmt(rw.mobCount)} quái`),
+        metric('Tổng TP Khóa rơi', fmt(rw.totalLocked)),
+        metric('Tổng điểm Nạp VNG', fmt(rw.totalTopup)),
+        metric('Tổng Đồng rơi', fmt(rw.totalCopper))),
+      rw.bonfire ? h('div', { class: 'bonfire-strip' },
+        `🔥 Lửa trại / Linh khí mỗi ${rw.bonfire.intervalSec || 6}s tại ${rw.bonfire.sceneName} (${rw.bonfire.x}:${rw.bonfire.y}, bán kính ${rw.bonfire.radius}): ` +
+        `+${fmt(rw.bonfire.lockedGold)} TP Khóa · +${fmt(rw.bonfire.copper)} Đồng · +${fmt(rw.bonfire.zhenqi)} Chân Khí · EXP theo cấp nhân vật.`) : null,
+      h('h3', { style: 'margin-top:8px', text: `Tổng hợp bảo vật rơi mỗi đợt (${(rw.items || []).length} loại)` }),
+      itemChips,
+      h('div', { class: 'divider' }),
+      h('h3', { text: 'Chi tiết từng đợt BOSS & Quái sự kiện' }),
+      waveRows.length ? h('div', { class: 'table-box table-scroll' }, h('table', {},
+        h('thead', {}, h('tr', {},
+          h('th', { text: 'Mục tiêu & Bản đồ' }),
+          h('th', { class: 'num', text: 'SL' }),
+          h('th', { class: 'num', text: 'HP' }),
+          h('th', { class: 'num', text: 'TP Khóa' }),
+          h('th', { class: 'num', text: 'Mốc Nạp' }),
+          h('th', { text: 'Bảo vật mỗi con' }))),
+        h('tbody', {}, waveRows))) : h('p', { class: 'muted', text: 'Chưa cấu hình quái cho sự kiện này.' }),
+      h('div', { class: 'row', style: 'justify-content:flex-end;margin-top:16px' },
+        h('button', { type: 'button', text: 'Đóng', onclick: close }),
+        h('button', {
+          type: 'button',
+          class: 'primary',
+          text: 'Kích hoạt sự kiện này ngay',
+          onclick: () => {
+            close();
+            worldEventAct({ action: 'start-event', key: ev.key, minutes: Number(eventsData?.worldEvents?.rotateMinutes) || 15 });
+          },
+        }))));
+  modal.classList.remove('hidden');
+}
+
 function renderMapEventsView(host) {
   const we = eventsData?.worldEvents || { catalog: [] };
   const active = we.activeEvent;
+  const catalogList = we.catalog || [];
   const rotMinInput = h('input', { type: 'number', class: 'small', min: '2', max: '180', value: String(we.rotateMinutes || 15) });
   const guardText = h('input', { class: 'grow', value: 'Cung nghênh Chí Tôn Đại Hiệp giá lâm Tương Dương thành!' });
 
+  const fxDurSel = h('select', { onchange: () => { festivalDurSec = Number(fxDurSel.value) || 15; } },
+    [10, 15, 25, 40].map(sec => h('option', { value: String(sec), text: `${sec} giây`, selected: festivalDurSec === sec })));
+  const fxAnnCheck = h('input', { type: 'checkbox', checked: festivalAnnounce, onchange: () => { festivalAnnounce = fxAnnCheck.checked; } });
+  const fxTextIn = h('input', {
+    class: 'grow',
+    maxlength: '200',
+    placeholder: 'Nội dung chữ chạy thông báo toàn server (bỏ trống dùng câu mẫu lễ hội)...',
+    value: festivalCustomText,
+    oninput: () => { festivalCustomText = fxTextIn.value; },
+  });
+
+  const fxKindName = k => k === 'rose_rain' ? 'Mưa Hoa Hồng' : k === 'festival' ? 'Pháo Hoa + Mưa Hoa' : 'Pháo Hoa';
+  const lastFxLabel = we.lastSpectacleAt
+    ? `${fxKindName(we.lastSpectacleKind)} · #${we.spectacleSeq} (${new Date(we.lastSpectacleAt).toLocaleTimeString('vi-VN')})`
+    : `Sẵn sàng (seq #${we.spectacleSeq || 1})`;
+
   host.replaceChildren(
+    h('div', { class: 'metrics' },
+      metric('Sự kiện bản đồ trực tiếp', active ? `${active.badge} · còn ${fmtCountdown(active.secondsLeft)}` : 'Đang tạm nghỉ'),
+      metric('Mục tiêu & EXP', active ? `${fmt(active.aliveCount)} sống · ${active.expBonus > 0 ? '+' + Math.round(active.expBonus * 100) + '% EXP' : 'Mặc định'}` : 'Sẵn sàng kích hoạt'),
+      metric('Trực tuyến nhận lễ hội', `${fmt(we.onlineHumanCount || 0)} người chơi · ${fmt((we.goldenBosses || []).length)} BOSS HK`),
+      metric('Hiệu ứng lễ hội gần nhất', lastFxLabel)),
+
     h('div', { class: 'panel' },
       h('div', { class: 'panel-head' },
-        h('h2', { text: 'Điều khiển 5 sự kiện biến đổi bản đồ' }),
+        h('div', {},
+          h('h2', { style: 'margin-bottom:2px', text: 'Kích hoạt nhanh lễ hội Pháo Hoa & Mưa Hoa toàn máy chủ' }),
+          h('div', { class: 'muted', text: 'Phát trực tiếp gói hiệu ứng S117 & tín hiệu Canvas 60fps tới mọi người chơi đang online cùng chữ chạy thông báo toàn server.' })),
+        h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' },
+          h('span', { class: 'muted', text: 'Thời lượng:' }),
+          fxDurSel,
+          h('label', { style: 'display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--text-secondary);cursor:pointer' },
+            fxAnnCheck, 'Kèm chữ chạy toàn server'))),
+      h('div', { class: 'row', style: 'margin-top:0' },
+        fxTextIn,
+        h('button', { type: 'button', class: 'btn-festival', text: '🎆 Bắn Pháo Hoa', onclick: () => triggerFestival('fireworks') }),
+        h('button', { type: 'button', class: 'btn-rose', text: '🌸 Thả Mưa Hoa Hồng', onclick: () => triggerFestival('rose_rain') }),
+        h('button', { type: 'button', class: 'primary', text: '🎇 Đại Lễ Pháo Hoa & Mưa Hoa', onclick: () => triggerFestival('festival') })),
+      lastFestivalFeedback ? h('div', { class: 'festival-feedback' + (lastFestivalFeedback.ok ? '' : ' err') },
+        h('span', { text: lastFestivalFeedback.message }),
+        h('span', { class: 'muted', style: 'color:inherit;font-weight:500', text: `Phản hồi ${lastFestivalFeedback.latencyMs} ms · ${new Date(lastFestivalFeedback.at).toLocaleTimeString('vi-VN')}` })) : null),
+
+    h('div', { class: 'panel' },
+      h('div', { class: 'panel-head' },
+        h('h2', { text: `Điều khiển ${catalogList.length} sự kiện biến đổi bản đồ` }),
         h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' },
           segControl([
             ['on', 'Xoay vòng tự động'],
             ['off', 'Chỉ bật thủ công'],
           ], we.autoRotate ? 'on' : 'off', v => worldEventAct({ action: 'options', autoRotate: v === 'on' })),
+          segControl([
+            ['on', 'Tự làm mới 10s'],
+            ['off', 'Tạm dừng'],
+          ], autoLiveRefresh ? 'on' : 'off', v => { autoLiveRefresh = v === 'on'; renderAll(); }),
+          h('button', { type: 'button', text: lastLiveLatencyMs ? `Làm mới (${lastLiveLatencyMs} ms)` : 'Làm mới ngay', onclick: () => refreshLiveStatus(true) }),
           h('span', { class: 'muted', text: 'Thời lượng (phút):' }),
           rotMinInput,
           h('button', { type: 'button', text: 'Lưu', onclick: () => worldEventAct({ action: 'options', rotateMinutes: Number(rotMinInput.value) || 15 }) }),
@@ -1237,17 +1509,19 @@ function renderMapEventsView(host) {
 
       h('div', { class: 'table-box' }, h('table', {},
         h('thead', {}, h('tr', {},
-          h('th', { text: 'Sự kiện bản đồ' }),
+          h('th', { text: 'Sự kiện bản đồ & Xem trước quà' }),
           h('th', { text: 'Khu vực ảnh hưởng' }),
           h('th', { class: 'num', text: 'Thưởng EXP' }),
           h('th', { text: 'Trạng thái' }),
           h('th'))),
-        h('tbody', {}, (we.catalog || []).map(ev => {
+        h('tbody', {}, catalogList.map(ev => {
           const running = active?.key === ev.key;
+          const rwSummary = fmtCompactRewardLine(ev.rewards);
           return h('tr', {},
             h('td', {},
               h('strong', { text: ev.name }),
-              h('div', { class: 'muted', text: ev.desc })),
+              h('div', { class: 'muted', text: ev.desc }),
+              rwSummary ? h('div', { class: 'event-meta', text: `🎁 ${rwSummary}` }) : null),
             h('td', { class: 'muted', style: 'white-space:nowrap', text: (ev.scenes || []).map(s => s.name).join(', ') }),
             h('td', { class: 'num', text: ev.expBonus > 0 ? `+${Math.round(ev.expBonus * 100)}%` : 'Mặc định' }),
             h('td', { style: 'white-space:nowrap' },
@@ -1256,6 +1530,7 @@ function renderMapEventsView(host) {
                 text: running ? `Đang diễn ra (${fmtCountdown(active.secondsLeft)} · ${active.aliveCount} mục tiêu)` : 'Sẵn sàng',
               })),
             h('td', { class: 'actions' },
+              h('button', { type: 'button', text: 'Xem quà', onclick: () => openEventRewardModal(ev) }),
               h('button', {
                 type: 'button',
                 class: running ? '' : 'primary',
@@ -2663,6 +2938,13 @@ $('reload').addEventListener('click', async () => {
   else renderAll();
   toast('Đã đồng bộ dữ liệu máy chủ mới nhất.');
 });
+
+setInterval(() => {
+  if (!autoLiveRefresh || document.visibilityState === 'hidden') return;
+  if ($('app').classList.contains('hidden')) return;
+  if (viewMode !== 'map-events' && viewMode !== 'overview') return;
+  refreshLiveStatus(false);
+}, 10000);
 
 start();
 </script>
