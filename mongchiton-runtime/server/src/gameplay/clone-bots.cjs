@@ -63,10 +63,84 @@ module.exports = function createCloneBots({
   now = () => Date.now(),
 }) {
   const activeBots = new Map(); // roleId -> bot runtime state
+  const botsByScene = new Map(); // sceneId -> Set<bot> (O(1) watched-scene lookup, zero full-roster scans!)
+  const watchedScratch = []; // reusable scratch buffer for per-tick watched bot sampling
   const getDb = () => (typeof dbSource === 'function' ? dbSource() : dbSource);
   let lastChatAt = 0;
   let nextChatGapMs = 11000;
   let sweepCursor = 0;
+  let statusDirty = true;
+  let cachedStatus = null;
+  let cachedRolesRef = null;
+  let cachedRolesLen = -1;
+
+  function markStatusDirty() {
+    statusDirty = true;
+    cachedStatus = null;
+  }
+
+  function unindexBotScene(bot) {
+    if (!bot || !bot.indexedScene) return;
+    const set = botsByScene.get(bot.indexedScene);
+    if (set) {
+      set.delete(bot);
+      if (set.size === 0) botsByScene.delete(bot.indexedScene);
+    }
+    bot.indexedScene = 0;
+  }
+
+  function indexBotScene(bot, sceneId) {
+    if (!bot || !sceneId) return;
+    if (bot.indexedScene === sceneId) return;
+    unindexBotScene(bot);
+    let set = botsByScene.get(sceneId);
+    if (!set) {
+      set = new Set();
+      botsByScene.set(sceneId, set);
+    }
+    set.add(bot);
+    bot.indexedScene = sceneId;
+    markStatusDirty();
+  }
+
+  function scheduleBotTimer(bot, fn, delayMs) {
+    if (!bot || bot.ws?.detached) return null;
+    bot.timers ||= new Set();
+    const timer = setTimeout(() => {
+      bot.timers?.delete(timer);
+      if (!bot.ws?.ready || bot.ws.detached) return;
+      fn();
+    }, delayMs);
+    timer.unref?.();
+    bot.timers.add(timer);
+    return timer;
+  }
+
+  function clearBotTimers(bot) {
+    if (!bot?.timers?.size) return;
+    for (const timer of bot.timers) clearTimeout(timer);
+    bot.timers.clear();
+  }
+
+  function pruneBotCombatState(r, t) {
+    const c = r?.combat;
+    if (!c) return;
+    if (c.cooldowns) {
+      for (const k in c.cooldowns) {
+        if ((c.cooldowns[k] || 0) <= t) delete c.cooldowns[k];
+      }
+    }
+    if (c.buffs) {
+      for (const k in c.buffs) {
+        if ((c.buffs[k]?.until || 0) <= t) delete c.buffs[k];
+      }
+    }
+    if (c.effects) {
+      for (const k in c.effects) {
+        if ((c.effects[k]?.until || 0) <= t) delete c.effects[k];
+      }
+    }
+  }
 
   function state() {
     const d = getDb();
@@ -324,9 +398,9 @@ module.exports = function createCloneBots({
       );
       if (p2 && (!grid || !grid.solid(p2.x, p2.y))) {
         const d2 = Math.hypot(p2.x - midX, p2.y - midY);
-        if (d2 >= 2 && d2 <= 17) {
-          const timer = setTimeout(() => {
-            if (!ws.ready || ws.detached || !gameplay.jump.flying(ws)) return;
+        if (d2 >= 2 && d2 <= 17 && bot) {
+          scheduleBotTimer(bot, () => {
+            if (!gameplay.jump.flying(ws)) return;
             r.combat.pp = st.pp;
             const pkt2 = Buffer.alloc(10);
             pkt2.writeInt16BE(midX, 0);
@@ -337,7 +411,6 @@ module.exports = function createCloneBots({
             pkt2[9] = 0;
             try { gameplay.handle(ws, 819, pkt2); } catch {}
           }, 320);
-          timer.unref?.();
         }
       }
     }
@@ -667,11 +740,16 @@ module.exports = function createCloneBots({
     }
   }
 
-  // Available world maps filtered by scenes actually loaded in this server instance.
+  // Available world maps filtered by scenes actually loaded in this server instance (cached after first lookup).
+  let cachedWorldPool = null;
+  let cachedWorldPoolSceneCount = -1;
   function availableWorldPool() {
+    if (cachedWorldPool && cachedWorldPoolSceneCount === scenes.size) return cachedWorldPool;
     const raw = botCatalog.worldMapPool || botCatalog.huntScenes || [];
     const valid = raw.filter(m => scenes.has(m.scene));
-    return valid.length ? valid : (botCatalog.huntScenes || []).filter(m => scenes.has(m.scene));
+    cachedWorldPool = valid.length ? valid : (botCatalog.huntScenes || []).filter(m => scenes.has(m.scene));
+    cachedWorldPoolSceneCount = scenes.size;
+    return cachedWorldPool;
   }
 
   // Assigns scene, coordinates, mode, and persona across all 24 maps!
@@ -744,6 +822,10 @@ module.exports = function createCloneBots({
 
   function placeBotInScene(ws, sceneId, x, y) {
     const r = ws.role;
+    const bot = activeBots.get(r?.id);
+    if (bot) clearBotTimers(bot);
+    ws.loot = null;
+    ws.lootSkip?.clear();
     gameplay.meditation.stop(ws);
     gameplay.auto.stop(ws);
     gameplay.jump.stop(ws);
@@ -755,6 +837,7 @@ module.exports = function createCloneBots({
     r.scene = sceneId;
     r.x = pt.x;
     r.y = pt.y;
+    if (bot) indexBotScene(bot, sceneId);
     ws.ready = true;
     // Only materialize monster spawns immediately if a human is already watching this scene;
     // otherwise app.cjs C2 Enter (or cloneBots.tick) loads them on demand, making 320-clone boot 150x faster!
@@ -774,21 +857,22 @@ module.exports = function createCloneBots({
 
   // Handles packets the server sends TO a virtual bot (auto-pathing S1135, friend requests S405, team invites S437, marriage S886).
   function onServerPacket(ws, buf) {
-    if (!ws.ready || !Buffer.isBuffer(buf) || buf.length < 6) return;
+    if (!ws.ready || ws.detached || !Buffer.isBuffer(buf) || buf.length < 6) return;
     const id = buf.readInt32BE(2);
+    const bot = activeBots.get(ws.role?.id);
     if (id === 1135 && buf.length >= 10) {
       const tx = buf.readInt16BE(6), ty = buf.readInt16BE(8);
       walkToward(ws, tx, ty, 11);
     } else if (id === 405 && buf.length >= 10) {
       const fromId = buf.readUInt32BE(6);
       const reply = new Writer().u32(fromId).u8(1).bytes();
-      setTimeout(() => { if (ws.ready && !ws.detached) gameplay.handle(ws, 394, reply); }, 350).unref?.();
+      if (bot) scheduleBotTimer(bot, () => gameplay.handle(ws, 394, reply), 350);
     } else if (id === 437 && buf.length >= 11) {
       const kind = buf.readUInt8(6);
       if (kind === 1) {
         const fromId = buf.readInt32BE(7);
         const reply = new Writer().u8(1).i32(fromId).bytes();
-        setTimeout(() => { if (ws.ready && !ws.detached) gameplay.handle(ws, 422, reply); }, 450).unref?.();
+        if (bot) scheduleBotTimer(bot, () => gameplay.handle(ws, 422, reply), 450);
       }
     } else if (id === 886 && buf.length >= 20) {
       try {
@@ -800,10 +884,10 @@ module.exports = function createCloneBots({
         const gLen = buf.readUInt16BE(p); p += 2 + gLen;
         p += 1;
         const jadeId = buf.readInt32BE(p);
-        const proposer = (getDb().roles || []).find(x => x && x.id === fromId);
+        const proposer = owners.get(fromId)?.role || (getDb().roles || []).find(x => x && x.id === fromId);
         if (proposer && (proposer.sex || 0) === (ws.role?.sex || 0)) return;
         const reply = new Writer().i32(fromId).i32(jadeId).u8(1).bytes();
-        setTimeout(() => { if (ws.ready && !ws.detached) gameplay.handle(ws, 887, reply); }, 550).unref?.();
+        if (bot) scheduleBotTimer(bot, () => gameplay.handle(ws, 887, reply), 550);
       } catch {}
     }
   }
@@ -864,8 +948,11 @@ module.exports = function createCloneBots({
       nextModeSwapAt: now() + randInt(160_000, 360_000),
       partnerId: 0,
       deadSince: 0,
+      indexedScene: 0,
+      timers: new Set(),
     };
     activeBots.set(role.id, bot);
+    markStatusDirty();
 
     placeBotInScene(ws, assign.scene, assign.x, assign.y);
     gameplay.social.login(ws);
@@ -884,16 +971,28 @@ module.exports = function createCloneBots({
   function disconnectBot(roleId) {
     const bot = activeBots.get(roleId);
     const ws = bot?.ws || owners.get(roleId);
+    if (bot) {
+      clearBotTimers(bot);
+      unindexBotScene(bot);
+    }
     activeBots.delete(roleId);
+    markStatusDirty();
+    for (let i = pendingReplies.length - 1; i >= 0; i--) {
+      if (pendingReplies[i].botId === roleId) pendingReplies.splice(i, 1);
+    }
     if (!ws || !ws.isBot || ws.detached) return false;
     ws.detached = true;
     ws.readyState = 3;
+    ws.loot = null;
+    ws.lootSkip?.clear();
+    if (ws.role) pruneBotCombatState(ws.role, Number.MAX_SAFE_INTEGER);
     gameplay.auto.stop(ws);
     gameplay.meditation.stop(ws);
     gameplay.jump.stop(ws);
     gameplay.death.stop(ws);
     if (ws.duel) gameplay.duel?.forfeit?.(ws);
     if (ws.role) {
+      gameplay.combo?.reset?.(ws);
       gameplay.economy?.logout?.(ws);
       gameplay.social.logout(ws);
       for (const m of [gameplay.mentor, gameplay.wedding, gameplay.arena, gameplay.huashan]) m.logout(ws);
@@ -960,6 +1059,36 @@ module.exports = function createCloneBots({
     return true;
   }
 
+  function collectOnlineHumans() {
+    const humans = [];
+    for (const p of clients) {
+      if (!p.isBot && p.ready && p.role) humans.push(p);
+    }
+    return humans;
+  }
+
+  function pickBotInScenes(sceneSet) {
+    let chosen = null;
+    let seen = 0;
+    for (const scId of sceneSet) {
+      const set = botsByScene.get(scId);
+      if (!set) continue;
+      for (const b of set) {
+        if (!b.ws.ready) continue;
+        seen++;
+        if (Math.floor(Math.random() * seen) === 0) chosen = b;
+      }
+    }
+    if (chosen) return chosen;
+    seen = 0;
+    for (const b of activeBots.values()) {
+      if (!b.ws.ready) continue;
+      seen++;
+      if (Math.floor(Math.random() * seen) === 0) chosen = b;
+    }
+    return chosen;
+  }
+
   function maybeChat(t) {
     const cfg = state();
     if (!cfg.chatEnabled || !cfg.autoRun || activeBots.size === 0) return;
@@ -967,12 +1096,12 @@ module.exports = function createCloneBots({
     lastChatAt = t;
     nextChatGapMs = randInt(10000, 20000);
 
-    const humans = [...clients].filter(p => !p.isBot && p.ready && p.role);
+    const humans = collectOnlineHumans();
     if (!humans.length) return;
 
-    const humanScenes = new Set(humans.map(h => h.role.scene));
-    const localCandidates = [...activeBots.values()].filter(b => b.ws.ready && humanScenes.has(b.ws.role.scene));
-    const speaker = pick(localCandidates.length ? localCandidates : [...activeBots.values()]);
+    const humanScenes = new Set();
+    for (let i = 0; i < humans.length; i++) humanScenes.add(humans[i].role.scene);
+    const speaker = pickBotInScenes(humanScenes);
     if (!speaker || !speaker.ws.ready) return;
 
     const r = speaker.ws.role;
@@ -1059,12 +1188,28 @@ module.exports = function createCloneBots({
     const line = buildHumanChatReply(ws.role.name, text);
     if (!line) return false;
 
-    const sameScene = [...activeBots.values()].filter(b => b.ws.ready && b.ws.role?.scene === ws.role.scene);
-    const speaker = pick(sameScene.length ? sameScene : (channel === 0 ? [...activeBots.values()].filter(b => b.ws.ready) : []));
+    const sameSceneSet = botsByScene.get(ws.role.scene);
+    let speaker = null;
+    let seenSame = 0;
+    if (sameSceneSet) {
+      for (const b of sameSceneSet) {
+        if (!b.ws.ready) continue;
+        seenSame++;
+        if (Math.floor(Math.random() * seenSame) === 0) speaker = b;
+      }
+    }
+    if (!speaker && channel === 0) {
+      let seenAny = 0;
+      for (const b of activeBots.values()) {
+        if (!b.ws.ready) continue;
+        seenAny++;
+        if (Math.floor(Math.random() * seenAny) === 0) speaker = b;
+      }
+    }
     if (!speaker) return false;
 
     lastHumanReplyAt = t;
-    const replyChannel = sameScene.length && channel !== 0 ? 1 : 0;
+    const replyChannel = seenSame > 0 && channel !== 0 ? 1 : 0;
     pendingReplies.push({
       dueAt: t + randInt(800, 1800),
       botId: speaker.ws.role.id,
@@ -1077,7 +1222,7 @@ module.exports = function createCloneBots({
 
   function flushChatReplies(t) {
     if (!pendingReplies.length) return;
-    const humans = [...clients].filter(p => !p.isBot && p.ready && p.role);
+    const humans = collectOnlineHumans();
     for (let i = pendingReplies.length - 1; i >= 0; i--) {
       const item = pendingReplies[i];
       if (t < item.dueAt) continue;
@@ -1092,7 +1237,7 @@ module.exports = function createCloneBots({
     }
   }
 
-  // Pairs up songtu bots (opposite sex in same scene) so they sit 1 tile apart in couple meditation!
+  // Pairs up songtu bots (opposite sex in same scene) using O(sceneBots) botsByScene index!
   function findSongTuPartner(bot) {
     const r = bot.ws.role;
     if (bot.partnerId) {
@@ -1100,7 +1245,9 @@ module.exports = function createCloneBots({
       if (p && p.ws.ready && p.ws.role.scene === r.scene) return p;
       bot.partnerId = 0;
     }
-    for (const other of activeBots.values()) {
+    const localBots = botsByScene.get(r.scene);
+    if (!localBots) return null;
+    for (const other of localBots) {
       if (other === bot || !other.ws.ready || other.ws.role.scene !== r.scene) continue;
       if (other.persona === 'songtu' && other.ws.role.sex !== r.sex && (!other.partnerId || other.partnerId === r.id)) {
         bot.partnerId = other.ws.role.id;
@@ -1115,6 +1262,7 @@ module.exports = function createCloneBots({
     const ws = bot.ws;
     const r = ws.role;
     if (!ws.ready || ws.detached || !r) return;
+    pruneBotCombatState(r, t);
 
     // 1. Recover if dead
     const maxHp = gameplay.stats(r).hp;
@@ -1149,10 +1297,11 @@ module.exports = function createCloneBots({
 
     if (t < bot.walkUntil || gameplay.jump.flying(ws)) return;
 
-    // 2. Follow human team leader if grouped with a real player (never follow into Arena, Hoa Sơn, or Dungeons)!
+    // 2. Follow human team leader if grouped with a real player (O(1) owners lookup, never follow into Arena, Hoa Sơn, or Dungeons)!
     const team = gameplay.social.team(ws);
     if (team && team.leader !== r.id) {
-      const leaderWs = [...clients].find(p => !p.isBot && p.ready && p.role?.id === team.leader);
+      const cand = owners.get(team.leader);
+      const leaderWs = (cand && !cand.isBot && cand.ready && cand.role?.id === team.leader) ? cand : null;
       const leaderScene = leaderWs?.role?.scene;
       const leaderInInstance = Boolean(leaderWs?.place || (leaderWs?.entity?.place && leaderWs.entity.place !== leaderScene));
       if (leaderWs && !leaderInInstance && !RESTRICTED_TEAM_SCENES.has(leaderScene)) {
@@ -1268,13 +1417,16 @@ module.exports = function createCloneBots({
       // --- D. DUELIST: 1v1 Friendly Sparring at Martial Plazas ---
       case 'duelist': {
         if (ws.auto) gameplay.auto.stop(ws);
-        // Look for another free duelist in the same scene within 16 tiles!
+        // Look for another free duelist in the same scene within 16 tiles via O(sceneBots) index!
         let rival = null;
-        for (const other of activeBots.values()) {
-          if (other === bot || !other.ws.ready || other.ws.duel || other.ws.role.scene !== r.scene) continue;
-          if (other.persona === 'duelist' && Math.max(Math.abs(other.ws.role.x - r.x), Math.abs(other.ws.role.y - r.y)) <= 16) {
-            rival = other;
-            break;
+        const localBots = botsByScene.get(r.scene);
+        if (localBots) {
+          for (const other of localBots) {
+            if (other === bot || !other.ws.ready || other.ws.duel || other.ws.role.scene !== r.scene) continue;
+            if (other.persona === 'duelist' && Math.max(Math.abs(other.ws.role.x - r.x), Math.abs(other.ws.role.y - r.y)) <= 16) {
+              rival = other;
+              break;
+            }
           }
         }
         if (rival && gameplay.duel) {
@@ -1363,11 +1515,13 @@ module.exports = function createCloneBots({
       case 'boss_hunter':
       case 'farm':
       default: {
-        // Boss hunters walk toward active Golden Bosses in the same scene (off-screen boss rallying runs in tick())!
+        // Boss hunters walk toward active Golden Bosses / Map Event bosses in the same scene via O(1) activeHuntingTargets!
         if (bot.persona === 'boss_hunter' && t >= bot.nextModeSwapAt) {
           bot.nextModeSwapAt = t + randInt(15_000, 35_000);
-          const weSt = gameplay.worldEvents?.status?.();
-          const localBoss = (weSt?.goldenBosses || []).find(b => b.sceneId === r.scene);
+          const targets = gameplay.worldEvents?.activeHuntingTargets
+            ? gameplay.worldEvents.activeHuntingTargets(r.scene)
+            : (gameplay.worldEvents?.status?.()?.goldenBosses || []).filter(b => b.sceneId === r.scene);
+          const localBoss = targets.find(b => b.isBoss) || targets[0] || null;
           if (localBoss && Math.max(Math.abs(localBoss.x - r.x), Math.abs(localBoss.y - r.y)) > 8) {
             walkToward(ws, localBoss.x + randInt(-3, 3), localBoss.y + randInt(-3, 3), 12);
             startBotAutoHunt(ws);
@@ -1405,22 +1559,36 @@ module.exports = function createCloneBots({
     if (t - lastBossRallyAt < 12000) return;
     lastBossRallyAt = t;
     if (state().distribution === 'tuongduong') return;
-    const bosses = (gameplay.worldEvents?.status?.()?.goldenBosses || [])
-      .filter(b => humanScenes.has(b.sceneId) && scenes.has(b.sceneId));
+    const rawTargets = gameplay.worldEvents?.activeHuntingTargets
+      ? gameplay.worldEvents.activeHuntingTargets(null)
+      : (gameplay.worldEvents?.status?.()?.goldenBosses || []);
+    const bosses = [];
+    for (let i = 0; i < rawTargets.length; i++) {
+      const b = rawTargets[i];
+      if (humanScenes.has(b.sceneId) && scenes.has(b.sceneId)) bosses.push(b);
+    }
     if (!bosses.length) return;
-    const targetBoss = pick(bosses);
+    const prioritized = bosses.filter(b => b.isBoss);
+    const targetBoss = pick(prioritized.length ? prioritized : bosses);
     let localHunters = 0;
-    const idleHunters = [];
+    const localSet = botsByScene.get(targetBoss.sceneId);
+    if (localSet) {
+      for (const b of localSet) {
+        if (b.persona === 'boss_hunter' && b.ws.ready && !b.ws.duel) localHunters++;
+      }
+    }
+    if (localHunters >= 4) return;
+    const need = Math.min(2, 4 - localHunters);
+    const recruits = [];
     for (const bot of activeBots.values()) {
       if (bot.persona !== 'boss_hunter' || !bot.ws.ready || bot.ws.duel) continue;
+      if (humanScenes.has(bot.ws.role.scene)) continue;
       if (gameplay.social?.team?.(bot.ws)) continue;
-      if (bot.ws.role.scene === targetBoss.sceneId) localHunters++;
-      else if (!humanScenes.has(bot.ws.role.scene)) idleHunters.push(bot);
+      recruits.push(bot);
+      if (recruits.length >= need) break;
     }
-    if (localHunters >= 4 || !idleHunters.length) return;
-    const recruitCount = Math.min(2, 4 - localHunters, idleHunters.length);
-    for (let i = 0; i < recruitCount; i++) {
-      const recruit = idleHunters[i];
+    for (let i = 0; i < recruits.length; i++) {
+      const recruit = recruits[i];
       placeBotInScene(recruit.ws, targetBoss.sceneId, targetBoss.x + randInt(-4, 4), targetBoss.y + randInt(-4, 4));
       startBotAutoHunt(recruit.ws);
     }
@@ -1433,36 +1601,44 @@ module.exports = function createCloneBots({
     const cfg = state();
     if (!cfg.enabled || !cfg.autoRun || activeBots.size === 0) return;
 
-    const humanScenes = watchedScenes || (() => {
-      const s = new Set();
-      for (const p of clients) if (!p.isBot && p.ready && p.role) s.add(p.role.scene);
-      return s;
-    })();
+    let humanScenes = watchedScenes;
+    if (!humanScenes) {
+      humanScenes = new Set();
+      for (const p of clients) if (!p.isBot && p.ready && p.role) humanScenes.add(p.role.scene);
+    }
     if (humanScenes.size === 0) return;
 
     rallyBossHuntersToWatchedScenes(humanScenes, t);
     flushChatReplies(t);
 
-    // Only animate bots in scenes where a human player is actually present!
-    const watchedBots = [];
-    const loadedWatched = new Set();
-    for (const bot of activeBots.values()) {
-      const sc = bot.ws.role?.scene;
-      if (humanScenes.has(sc)) {
-        if (!loadedWatched.has(sc)) {
-          loadedWatched.add(sc);
+    // O(watchedBots) lookup via botsByScene instead of scanning all 320–600 activeBots every 200ms!
+    watchedScratch.length = 0;
+    for (const scId of humanScenes) {
+      const set = botsByScene.get(scId);
+      if (!set || set.size === 0) continue;
+      let dummyChecked = false;
+      for (const bot of set) {
+        if (!bot.ws.ready || bot.ws.detached || !bot.ws.role) continue;
+        if (bot.ws.role.scene !== scId) {
+          // Sync index if an external caller mutated role.scene directly (e.g. test harness)
+          indexBotScene(bot, bot.ws.role.scene);
+          if (!humanScenes.has(bot.ws.role.scene)) continue;
+        }
+        if (!dummyChecked) {
+          dummyChecked = true;
           gameplay.dummy(bot.ws);
         }
-        watchedBots.push(bot);
+        watchedScratch.push(bot);
       }
     }
-    if (!watchedBots.length) return;
+    const totalWatched = watchedScratch.length;
+    if (!totalWatched) return;
 
-    const maxPerSweep = Math.min(watchedBots.length, 14);
+    const maxPerSweep = Math.min(totalWatched, 14);
     let processed = 0;
-    for (let i = 0; i < watchedBots.length && processed < maxPerSweep; i++) {
-      const idx = (sweepCursor + i) % watchedBots.length;
-      const bot = watchedBots[idx];
+    for (let i = 0; i < totalWatched && processed < maxPerSweep; i++) {
+      const idx = (sweepCursor + i) % totalWatched;
+      const bot = watchedScratch[idx];
       if (t < bot.nextThinkAt) continue;
       bot.nextThinkAt = t + randInt(1600, 3400);
       processed++;
@@ -1472,7 +1648,8 @@ module.exports = function createCloneBots({
         console.error('clone bot tick', e.message);
       }
     }
-    sweepCursor = (sweepCursor + maxPerSweep) % Math.max(1, watchedBots.length);
+    sweepCursor = (sweepCursor + maxPerSweep) % Math.max(1, totalWatched);
+    watchedScratch.length = 0; // release references immediately after sweep
     maybeChat(t);
   }
 
@@ -1535,6 +1712,7 @@ module.exports = function createCloneBots({
     });
 
     titles?.sync?.();
+    markStatusDirty();
     save();
     return status();
   }
@@ -1548,7 +1726,11 @@ module.exports = function createCloneBots({
     const cfg = state();
     cfg.enabled = false;
     cfg.targetCount = 0;
+    pendingReplies.length = 0;
     for (const id of [...activeBots.keys()]) disconnectBot(id);
+    botsByScene.clear();
+    watchedScratch.length = 0;
+    markStatusDirty();
     save();
     return status();
   }
@@ -1584,6 +1766,7 @@ module.exports = function createCloneBots({
     }
     state().distribution = sceneId === 20002 ? 'tuongduong' : 'hunting';
     titles?.sync?.();
+    markStatusDirty();
     save();
     return status();
   }
@@ -1611,6 +1794,7 @@ module.exports = function createCloneBots({
       }
     }
     for (const c of clones) removeRole(c);
+    markStatusDirty();
     save();
     return status();
   }
@@ -1631,6 +1815,7 @@ module.exports = function createCloneBots({
       cfg.distribution = distribution;
       if (activeBots.size > 0) spawnCount(activeBots.size, { distribution, reposition: true });
     }
+    markStatusDirty();
     save();
     return status();
   }
@@ -1647,7 +1832,14 @@ module.exports = function createCloneBots({
 
   function status() {
     const cfg = state();
-    const clones = cloneRoles();
+    const allRoles = getDb().roles || [];
+    if (!statusDirty && cachedStatus && cachedRolesRef === allRoles && cachedRolesLen === allRoles.length) {
+      return cachedStatus;
+    }
+    let totalClones = 0;
+    for (let i = 0; i < allRoles.length; i++) {
+      if (isCloneRole(allRoles[i])) totalClones++;
+    }
     const byScene = new Map();
     const byPersona = new Map();
     for (const meta of Object.values(PERSONA_META)) {
@@ -1655,28 +1847,52 @@ module.exports = function createCloneBots({
     }
     for (const bot of activeBots.values()) {
       const scId = bot.ws.role?.scene || 0;
-      const name = scenes.get(scId)?.name || `#${scId}`;
-      const cur = byScene.get(scId) || { sceneId: scId, name, count: 0 };
+      if (scId && bot.indexedScene !== scId) indexBotScene(bot, scId);
+      let cur = byScene.get(scId);
+      if (!cur) {
+        cur = { sceneId: scId, name: scenes.get(scId)?.name || `#${scId}`, count: 0 };
+        byScene.set(scId, cur);
+      }
       cur.count++;
-      byScene.set(scId, cur);
 
-      const pEntry = byPersona.get(bot.persona) || { key: bot.persona, label: bot.persona, count: 0 };
+      let pEntry = byPersona.get(bot.persona);
+      if (!pEntry) {
+        pEntry = { key: bot.persona, label: bot.persona, count: 0 };
+        byPersona.set(bot.persona, pEntry);
+      }
       pEntry.count++;
-      byPersona.set(bot.persona, pEntry);
     }
-    return {
+    cachedRolesRef = allRoles;
+    cachedRolesLen = allRoles.length;
+    statusDirty = false;
+    cachedStatus = {
       enabled: cfg.enabled,
       autoRun: cfg.autoRun !== false,
       chatEnabled: cfg.chatEnabled !== false,
       distribution: cfg.distribution || 'all_maps',
       targetCount: cfg.targetCount || 0,
-      totalClones: clones.length,
+      totalClones,
       onlineClones: activeBots.size,
       maxBots: botCatalog.maxBots || 600,
       mapCount: byScene.size,
       activities: [...byPersona.values()].filter(x => x.count > 0).sort((a, b) => b.count - a.count),
       scenes: [...byScene.values()].sort((a, b) => b.count - a.count),
     };
+    return cachedStatus;
+  }
+
+  function close() {
+    pendingReplies.length = 0;
+    for (const id of [...activeBots.keys()]) disconnectBot(id);
+    botsByScene.clear();
+    watchedScratch.length = 0;
+    markStatusDirty();
+  }
+
+  function pendingTimerCount() {
+    let total = 0;
+    for (const bot of activeBots.values()) total += bot.timers?.size || 0;
+    return total;
   }
 
   return {
@@ -1694,6 +1910,8 @@ module.exports = function createCloneBots({
     onHumanChat,
     connectBot,
     disconnectBot,
+    close,
+    pendingTimerCount,
   };
 };
 module.exports.isCloneRole = isCloneRole;

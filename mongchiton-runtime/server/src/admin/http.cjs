@@ -120,6 +120,29 @@ module.exports = function createAdmin({
     return cachedPageHtml;
   }
 
+  function findActiveHumanInWorld() {
+    for (const p of clients) {
+      if (!p.isBot && p.ready && p.role && !p.place) return p;
+    }
+    return null;
+  }
+
+  function safeEarnedTitle(fn, r) {
+    try { return fn(r) === true; } catch { return false; }
+  }
+
+  // O(1) per-role title ownership check for non-ranked titles, avoiding 14 × O(320+ roles) scans in detail(r)!
+  function roleOwnsTitle(d, r, allRoles, hasHumanRole) {
+    if (Array.isArray(r.titlesGranted) && r.titlesGranted.includes(d.id)) return true;
+    if (d.value) {
+      if (r.isClone && hasHumanRole) return false;
+      return titleHolders(d, allRoles).has(r.id);
+    }
+    if (d.flag) return r[d.flag] === true;
+    if (d.earned) return safeEarnedTitle(d.earned, r);
+    return false;
+  }
+
   function summary(r) {
     const isClone = r.isClone === true || String(r.account || '').startsWith('#clone:');
     return { id: r.id, name: r.name, account: r.account, party: r.party, level: r.level || 1, scene: r.scene, sceneName: scenes.get(r.scene)?.name || '', online: !!online(r), vipTitle: r.vipTitle === true, isClone };
@@ -158,7 +181,14 @@ module.exports = function createAdmin({
   function detail(r) {
     init(r);
     const allRoles = roles();
-    const allGuilds = allRoles.map(v => v.guildData).filter(Boolean);
+    const allGuilds = [];
+    let hasHumanRole = false;
+    for (let i = 0; i < allRoles.length; i++) {
+      const v = allRoles[i];
+      if (!v) continue;
+      if (!v.isClone) hasHumanRole = true;
+      if (v.guildData) allGuilds.push(v.guildData);
+    }
     const inv = r.inventory;
     return {
       ...summary(r),
@@ -233,7 +263,7 @@ module.exports = function createAdmin({
       titles: titleDefinitions.map(d => ({
         id: d.id, name: d.name,
         kind: d.value ? 'ranked' : d.earned ? 'earned' : 'granted',
-        owned: titleHolders(d, allRoles).has(r.id),
+        owned: roleOwnsTitle(d, r, allRoles, hasHumanRole),
         granted: d.flag ? r[d.flag] === true : (r.titlesGranted || []).includes(d.id),
         hidden: (r.titles?.hidden || []).includes(d.id),
       })),
@@ -501,7 +531,7 @@ module.exports = function createAdmin({
           let sceneId = b.scene !== undefined ? int(b.scene, 1, 2 ** 31 - 1, 'Bản đồ') : 20002;
           let cx = undefined, cy = undefined;
           if (b.aroundPlayer) {
-            const human = [...clients].find(p => !p.isBot && p.ready && p.role && !p.place);
+            const human = findActiveHumanInWorld();
             if (!human) throw new AdminError('Chưa có nhân vật người chơi thật nào đang đứng ở bản đồ chung.');
             sceneId = human.role.scene;
             cx = human.role.x + 3;
@@ -673,7 +703,7 @@ module.exports = function createAdmin({
           let sceneId = b.scene !== undefined ? int(b.scene, 1, 2 ** 31 - 1, 'Bản đồ') : 20002;
           let cx = null, cy = null, aroundLabel = '';
           if (b.aroundPlayer) {
-            const human = [...clients].find(p => !p.isBot && p.ready && p.role && !p.place);
+            const human = findActiveHumanInWorld();
             if (!human) throw new AdminError('Hiện chưa có nhân vật người chơi thật nào đang đứng ngoài bản đồ chung để triệu tập quanh.');
             sceneId = human.role.scene;
             cx = human.role.x;
@@ -821,11 +851,12 @@ module.exports = function createAdmin({
       }
       if (req.method === 'GET' && route === 'roles') {
         const q = String(new URL(req.url, 'http://x').searchParams.get('q') || '').trim().toLowerCase();
-        const isClone = r => !!(r.isClone || String(r.account || '').startsWith('#clone:'));
-        const list = roles()
-          .filter(r => !q || String(r.id) === q || r.name.toLowerCase().includes(q) || String(r.account).toLowerCase().includes(q))
-          .slice()
-          .sort((a, b) => Number(isClone(a)) - Number(isClone(b)) || a.id - b.id);
+        const isClone = r => r.isClone === true || String(r.account || '').startsWith('#clone:');
+        const src = roles();
+        const list = q
+          ? src.filter(r => String(r.id) === q || r.name.toLowerCase().includes(q) || String(r.account).toLowerCase().includes(q))
+          : src.slice();
+        list.sort((a, b) => Number(isClone(a)) - Number(isClone(b)) || a.id - b.id);
         return json({ ok: true, total: list.length, roles: list.slice(0, 650).map(summary) });
       }
       if (req.method === 'POST' && route === 'role-create') {

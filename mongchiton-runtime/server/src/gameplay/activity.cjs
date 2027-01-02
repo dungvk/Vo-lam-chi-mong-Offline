@@ -54,7 +54,12 @@ module.exports = function activity({
 }) {
   const rows = bossRows(), killers = new Map(), levels = new Map();
   const cfg = events?.config || defaultEventsCfg;
-  const online = id => [...(clients || [])].some(p => p.readyState === 1 && p.role?.id === id);
+  const online = id => {
+    for (const p of clients || []) {
+      if (p.readyState === 1 && p.role?.id === id) return true;
+    }
+    return false;
+  };
 
   function level(row) {
     if (!levels.has(row.id)) {
