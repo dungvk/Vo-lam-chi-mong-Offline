@@ -27,7 +27,10 @@ const STUDIO_CSS = [
   '.vl-epic-ribbon.is-show{ opacity:1;transform:translateX(-50%) translateY(0) }',
   '.vl-er-title{ font-size:14px;font-weight:900;letter-spacing:.07em;color:#ffe9a4;text-shadow:0 2px 10px rgba(0,0,0,.95),0 0 16px rgba(255,204,72,.55) }',
   '.vl-er-sub{ margin-top:2px;font-size:11px;font-weight:700;color:#fff4d4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 6px rgba(0,0,0,.95) }',
-  '@media (prefers-reduced-motion:reduce){ #game.vl-shake-active,#vl-epic-aura.is-break,#vl-epic-aura.is-boss,.vl-studio-pill,.vl-studio-btn,.vl-cf-seg-btn{ animation:none !important;transition:none !important } }',
+  '.vl-treasure-toast{ position:fixed;bottom:108px;left:50%;transform:translateX(-50%) translateY(8px);z-index:29;max-width:min(460px,88vw);padding:7px 20px 8px;border-top:1px solid rgba(255,222,126,.88);border-bottom:1px solid rgba(66,227,180,.62);border-radius:4px;background:linear-gradient(90deg,rgba(8,22,18,0),rgba(12,34,28,.93) 18%,rgba(44,30,10,.95) 50%,rgba(12,34,28,.93) 82%,rgba(8,22,18,0));color:#fff3cc;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(0,0,0,.95);pointer-events:none;opacity:0;transition:opacity .2s cubic-bezier(.22,1,.36,1),transform .2s cubic-bezier(.22,1,.36,1) }',
+  '.vl-treasure-toast.is-divine{ border-bottom-color:rgba(255,214,98,.92);color:#ffe99e }',
+  '.vl-treasure-toast.is-show{ opacity:1;transform:translateX(-50%) translateY(0) }',
+  '@media (prefers-reduced-motion:reduce){ #game.vl-shake-active,#vl-epic-aura.is-break,#vl-epic-aura.is-boss,.vl-studio-pill,.vl-studio-btn,.vl-cf-seg-btn,.vl-treasure-toast{ animation:none !important;transition:none !important } }',
   '.vl-studio-wrap{ position:absolute;right:8px;top:184px;z-index:28;pointer-events:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;transition:top .2s ease }',
   'html.vl-mm-large .minimap-panel:not(.is-collapsed){ transform:scale(1.34);transform-origin:top right }',
   'html.vl-mm-large .minimap-panel:not(.is-collapsed)~.vl-studio-wrap{ top:246px }',
@@ -124,33 +127,48 @@ const STUDIO_JS = `
   }
 
   const MAP_VISUALS = [
-    { re: /hỗn độn khai thiên|bàn cổ/, icon: "🪐", title: "HỖN ĐỘN KHAI THIÊN · BÀN CỔ THÁNH VỰC", meta: "SIÊU VŨ TRỤ 360×360 (9000×9000px) · 120 Thần Ma Cấp 450–500 · X20.0 EXP", sub: "Khai Thiên Thần Phủ Bàn Cổ · Hỗn Độn Thanh Liên 36 Cánh & Đại Đạo Tinh Vân", weather: "primordial_chaos", grade: [1.13, 1.30, 1.05, 0.56], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(255,205,86,.18) 84%,rgba(48,18,76,.36) 100%)" },
-    { re: /thiên địa huyền hoàng|càn khôn giới/, icon: "☯️", title: "THIÊN ĐỊA HUYỀN HOÀNG · CÀN KHÔN GIỚI", meta: "ĐẠI LỤC THIÊN ĐỊA 320×320 · 104 Quái Cấp 412–460 · X17.5 EXP", sub: "Thác Huyền Hoàng Mẫu Khí Từ Chín Tầng Trời · Lưỡng Giới Âm Dương Thái Sơ", weather: "primordial_chaos", grade: [1.12, 1.28, 1.04, 0.48], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,214,96,.17) 86%,rgba(24,52,64,.32) 100%)" },
-    { re: /thái cổ hồng hoang|bất chu sơn/, icon: "🌋", title: "THÁI CỔ HỒNG HOANG · BẤT CHU SƠN", meta: "SIÊU ĐẠI LỤC 360×360 (9000×9000px) · 114 Cự Thần Cấp 382–425 · X15.0 EXP", sub: "Trụ Trời Bất Chu Sơn · Thần Thụ Phù Tang · Cầu Xương Tổ Long & Bộ Lạc Vu Yêu", weather: "primordial_chaos", grade: [1.12, 1.27, 1.04, 0.52], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,176,72,.17) 86%,rgba(56,28,10,.34) 100%)" },
-    { re: /cửu thiên tinh hà|vũ trụ tinh đấu/, icon: "🌌", title: "CỬU THIÊN TINH HÀ · VŨ TRỤ TINH ĐẤU", meta: "ĐẠI VŨ TRỤ 320×320 · 100 Tinh Linh Cấp 352–390 · X13.0 EXP", sub: "Dải Ngân Hà Tinh Lộ · Di Tích Hỗn Thiên Nghi & Bắc Đẩu Thất Tinh Đài", weather: "cosmic_nebula", grade: [1.13, 1.26, 1.04, -0.44], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(96,195,255,.18) 84%,rgba(16,12,56,.38) 100%)" },
-    { re: /tam thập tam thiên|đâu suất|tử tiêu/, icon: "✨", title: "TAM THẬP TAM THIÊN · ĐÂU SUẤT TỬ TIÊU", meta: "CHƯ THIÊN 320×320 · 98 Chân Tiên Cấp 328–365 · X11.5 EXP", sub: "33 Tầng Đảo Ngọc Treo Tinh Hà · Lò Bát Quái Đâu Suất & Tử Tiêu Đạo Cung", weather: "cosmic_nebula", grade: [1.11, 1.26, 1.04, -0.22], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(196,148,255,.17) 86%,rgba(28,16,64,.34) 100%)" },
-    { re: /tu la huyết hải|ma giới chiến trường/, icon: "🩸", title: "TU LA HUYẾT HẢI · MA GIỚI CHIẾN TRƯỜNG", meta: "TAM GIỚI MA VỰC 320×320 · 96 Chiến Ma Cấp 308–345 · X10.0 EXP", sub: "Sông Dung Nham Huyết Hải · Vòm Xương Cổ Long · Cự Kiếm Trận & Thành Hắc Thiết", weather: "sacred_fire", grade: [1.14, 1.28, 1.02, 0.58], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 55%,rgba(235,58,96,.18) 85%,rgba(48,8,24,.38) 100%)" },
-    { re: /nam thiên môn|linh tiêu thiên đình/, icon: "👑", title: "NAM THIÊN MÔN · LINH TIÊU THIÊN ĐÌNH", meta: "TAM GIỚI THIÊN ĐÌNH 240×240 · 58 Thiên Binh Cấp 288–325 · X9.2 EXP", sub: "Nam Thiên Môn Cầu Bạch Ngọc · Vườn Bàn Đào Tiên & Dao Trì Linh Tiêu Điện", weather: "lotus", grade: [1.10, 1.25, 1.05, 0.46], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(255,222,120,.17) 88%,rgba(64,44,12,.28) 100%)" },
-    { re: /u minh địa phủ|hoàng tuyền/, icon: "🏮", title: "U MINH ĐỊA PHỦ · HOÀNG TUYỀN NẠI HÀ", meta: "TAM GIỚI MINH GIỚI 240×240 · 55 Minh Tướng Cấp 268–305 · X8.5 EXP", sub: "Sông Hoàng Tuyền Cầu Nại Hà · Hoa Bỉ Ngạn Đỏ · Tam Sinh Thạch & Diêm La Điện", weather: "underworld_soul", grade: [1.13, 1.24, 1.01, -0.48], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 55%,rgba(56,232,205,.17) 85%,rgba(8,28,34,.38) 100%)" },
-    { re: /vân mộng tiên cảnh|cửu châu vân mộng/, icon: "🌍", title: "CỬU CHÂU VÂN MỘNG TIÊN CẢNH", meta: "ĐẠI LỤC 320×320 (86.862 Ô Mở) · 92 Quái Tứ Linh Cấp 272–300 · X8.0 EXP", sub: "Thác Đôi Suối Sen Cầu Tre · Rừng Ngân Hạnh Vàng & Đạo Quán Cổ", weather: "lotus", grade: [1.10, 1.24, 1.04, 0.36], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(255,212,92,.15) 88%,rgba(32,58,24,.28) 100%)" },
-    { re: /nhạn môn quan|biên tái thảo nguyên/, icon: "🌍", title: "NHẠN MÔN QUAN BIÊN TÁI THẢO NGUYÊN", meta: "ĐẠI LỤC 320×320 (91.441 Ô Mở) · 88 Quái Cấp 248–286 · X7.2 EXP", sub: "Vạn Lý Trường Thành · Thảo Nguyên Bát Ngát & Trại Lều Du Mục", weather: "sword_qi", grade: [1.09, 1.22, 1.03, 0.28], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(225,188,92,.14) 88%,rgba(48,42,16,.28) 100%)" },
-    { re: /trường bạch thiên trì|tuyết lĩnh/, icon: "🌍", title: "TRƯỜNG BẠCH THIÊN TRÌ TUYẾT LĨNH", meta: "ĐẠI LỤC 320×320 (75.291 Ô Mở) · 85 Quái Cấp 225–268 · X6.5 EXP", sub: "Hồ Thiên Trì Đỉnh Tuyết · Suối Khoáng Bậc Thang & Nhà Gỗ Ấm Đèn", weather: "snow", grade: [1.09, 1.18, 1.03, -0.34], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(145,225,255,.16) 88%,rgba(18,44,68,.30) 100%)" },
-    { re: /lâu lan sa châu|tây vực lâu lan/, icon: "🌍", title: "TÂY VỰC LÂU LAN SA CHÂU", meta: "ĐẠI LỤC 320×320 (87.985 Ô Mở) · 82 Quái Cấp 170–222 · X4.8 EXP", sub: "Cổng Vòm Đá Đỏ Cổ Thành · Cồn Cát Vàng & Hồ Ốc Đảo Ngọc Bích", weather: "ember", grade: [1.10, 1.25, 1.03, 0.52], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(255,192,88,.16) 88%,rgba(78,44,12,.30) 100%)" },
-    { re: /kiếm các thục đạo/, icon: "🍁", title: "KIẾM CÁC THỤC ĐẠO QUAN", meta: "Quái Cấp 225–258 · Liên Trảm X5.8 EXP · 42 Tinh Binh Biên Ải", sub: "Cửa Ải Thành Đá Cổ · Rừng Phong Thu Đỏ & Tửu Quán Giang Hồ", weather: "peach", grade: [1.10, 1.24, 1.03, 0.44], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,142,68,.15) 88%,rgba(62,26,10,.30) 100%)" },
-    { re: /vạn độc miêu cương/, icon: "🍄", title: "VẠN ĐỘC MIÊU CƯƠNG CỐC", meta: "Quái Cấp 205–242 · Siêu EXP X5.3 · Rừng Cổ Thụ & Bản Nhà Sàn", sub: "Đàn Đá Rắn Rêu Phong · Cầu Ván Gỗ & Đầm Nấm Phát Sáng", weather: "venom", grade: [1.10, 1.25, 1.02, -0.28], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(62,235,175,.16) 88%,rgba(10,42,32,.32) 100%)" },
-    { re: /bồng lai đông hải/, icon: "🏝️", title: "BỒNG LAI ĐÔNG HẢI ĐẢO", meta: "Quái Cấp 182–220 · Siêu EXP X4.6 · Vịnh Biển San Hô & Rừng Đào", sub: "Bến Thuyền Cát Vàng · Rạn San Hô Đa Sắc & Thác Nước Ngọt", weather: "dragon_mist", grade: [1.08, 1.24, 1.03, 0.16], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(78,232,225,.15) 88%,rgba(10,48,58,.28) 100%)" },
-    { re: /giang nam yên vũ/, icon: "🌿", title: "GIANG NAM YÊN VŨ TRẤN", meta: "Quái Cấp 145–180 · Linh Khí X3.4 EXP · Thủy Hương Cổ Trấn", sub: "Bến Thuyền Sông Xanh · Cầu Đá Vòm · Cối Xay Nước & Đồi Chè", weather: "firefly", grade: [1.08, 1.22, 1.03, 0.18], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(125,235,180,.14) 88%,rgba(14,46,34,.26) 100%)" },
-    { re: /thiên đế|vạn thần điện/, icon: "⚡", title: "THIÊN ĐẾ VẠN THẦN ĐIỆN", meta: "Quái Cấp 235–260 · Đỉnh Phong X6.0 EXP · Linh Thú & Thần Phạt", sub: "Cửu Thiên Thần Lôi · Hào Quang Vạn Thần", weather: "divine_thunder", grade: [1.12, 1.28, 1.05, 0.62], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(255,195,65,.18) 86%,rgba(95,52,10,.34) 100%)" },
-    { re: /hoàng lăng|địa cung/, icon: "🔮", title: "HOÀNG LĂNG ĐỊA CUNG", meta: "Quái Cấp 215–248 · Siêu EXP X5.5 · Linh Thú & Minh Hoàng", sub: "U Minh Thần Lôi · Thượng Cổ Đế Lăng", weather: "divine_thunder", grade: [1.13, 1.22, 1.01, -0.46], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 54%,rgba(148,82,255,.18) 86%,rgba(28,10,56,.38) 100%)" },
-    { re: /hoa sơn tuyệt đỉnh/, icon: "⚔️", title: "HOA SƠN TUYỆT ĐỈNH", meta: "Quái Cấp 196–230 · Siêu EXP X5.0 · Linh Thú & Kiếm Ảnh", sub: "Kiếm Khí Tuyệt Đỉnh · Vân Hải Ngũ Tuyệt", weather: "sword_qi", grade: [1.11, 1.20, 1.03, -0.22], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(165,220,255,.17) 86%,rgba(24,48,78,.32) 100%)" },
-    { re: /tàng long|bích thủy/, icon: "🐉", title: "TÀNG LONG BÍCH THỦY ĐÀM", meta: "Quái Cấp 178–216 · Siêu EXP X4.5 · Ngọc Long Lân", sub: "Sương Rồng Bích Thủy · Nguyệt Chiếu Long Đàm", weather: "dragon_mist", grade: [1.09, 1.24, 1.02, -0.38], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(48,225,210,.17) 86%,rgba(8,48,54,.34) 100%)" },
-    { re: /lưỡng nghi|thái cực/, icon: "☯️", title: "THÁI CỰC LƯỠNG NGHI TRẬN", meta: "Quái Cấp 165–202 · Siêu EXP X4.0 · Thánh Kỳ Lân", sub: "Tinh Hà Bát Quái · Lưỡng Nghi Kiếm Trận", weather: "taiji_stars", grade: [1.10, 1.22, 1.02, -0.26], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(92,195,255,.16) 86%,rgba(18,34,68,.32) 100%)" },
-    { re: /lễ hội đài|hoàng thành/, icon: "🎆", title: "HOÀNG THÀNH LỄ HỘI ĐÀI", meta: "Quái Cấp 155–195 · Linh Khí X3.6 EXP · Đại Hội Lục Phái", sub: "Pháo Hoa Hoàng Cung · Đèn Trời Khổng Minh", weather: "fireworks", grade: [1.11, 1.26, 1.04, 0.58], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,172,56,.16) 88%,rgba(74,28,8,.30) 100%)" },
-    { re: /côn luân|băng tuyết/, icon: "❄️", title: "CÔN LUÂN BĂNG TUYẾT CỐC", meta: "Quái Cấp 140–185 · Linh Khí X3.3 EXP · Cực Quang Tuyết Lộc", sub: "Băng Tuyết Cực Quang · Đỉnh Côn Luân", weather: "snow", grade: [1.10, 1.15, 1.02, -0.52], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(145,225,255,.17) 86%,rgba(16,42,68,.32) 100%)" },
-    { re: /đạt ma viện|thiếu lâm/, icon: "🪷", title: "THIẾU LÂM ĐẠT MA VIỆN", meta: "Quái Cấp 125–168 · Linh Khí X3.0 EXP · Phật Quang Kim Sư", sub: "Phật Quang Kim Liên · Tàng Kinh Cổ Tự", weather: "lotus", grade: [1.09, 1.22, 1.03, 0.50], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,202,80,.15) 88%,rgba(62,38,8,.28) 100%)" },
-    { re: /quang minh đỉnh|minh giáo/, icon: "🔥", title: "QUANG MINH ĐỈNH", meta: "Quái Cấp 108–152 · Linh Khí X2.8 EXP · Tổng Đàn Minh Giáo", sub: "Thánh Hỏa Lưu Tinh · Quang Minh Thánh Hỏa", weather: "sacred_fire", grade: [1.12, 1.27, 1.04, 0.72], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(255,98,36,.17) 86%,rgba(68,16,6,.34) 100%)" },
-    { re: /bạch đà/, icon: "🐍", title: "BẠCH ĐÀ SƠN TRANG", meta: "Quái Cấp 95–138 · Linh Khí X2.5 EXP · Thánh Địa Bạch Đà", sub: "Độc Vụ Lục Bảo · Tây Vực Linh Xà", weather: "venom", grade: [1.09, 1.25, 1.02, -0.32], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(48,232,172,.16) 86%,rgba(6,44,34,.34) 100%)" },
+    { sceneId: 20328, re: /cửu u long mạch|tổ long địa cung/, icon: "🐉", title: "CỬU U LONG MẠCH · TỔ LONG ĐỊA CUNG", meta: "BÍ CẢNH ĐẠI LỤC 320×320 · Tổ Long Cấp 398–500 · Long Mạch Thần Binh", sub: "Long Cốt Cửu U · Hàn Ngọc Trì & Tế Đàn Tổ Long Huyền Thiết", weather: "dragon_mist", grade: [1.12, 1.26, 1.03, -0.32], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(66,227,180,.18) 84%,rgba(8,36,42,.36) 100%)" },
+    { sceneId: 20327, re: /kiếm mộ độc cô|tuyệt đỉnh kiếm trủng/, icon: "⚔️", title: "KIẾM MỘ ĐỘC CÔ · TUYỆT ĐỈNH KIẾM TRỦNG", meta: "BÍ CẢNH ĐẠI LỤC 320×320 · Kiếm Linh Cấp 268–395 · Độc Cô Cửu Kiếm", sub: "Vạn Kiếm Quy Tông · Trọng Kiếm Vô Phong & Thạch Thất Huyền Điêu", weather: "sword_qi", grade: [1.12, 1.22, 1.03, -0.18], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(165,222,255,.18) 84%,rgba(18,32,56,.36) 100%)" },
+    { sceneId: 20326, re: /hỗn độn khai thiên|bàn cổ/, icon: "🪐", title: "HỖN ĐỘN KHAI THIÊN · BÀN CỔ THÁNH VỰC", meta: "SIÊU VŨ TRỤ 360×360 (9000×9000px) · 120 Thần Ma Cấp 450–500 · X20.0 EXP", sub: "Khai Thiên Thần Phủ Bàn Cổ · Hỗn Độn Thanh Liên 36 Cánh & Đại Đạo Tinh Vân", weather: "primordial_chaos", grade: [1.13, 1.30, 1.05, 0.56], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(255,205,86,.18) 84%,rgba(48,18,76,.36) 100%)" },
+    { sceneId: 20325, re: /thiên địa huyền hoàng|càn khôn giới/, icon: "☯️", title: "THIÊN ĐỊA HUYỀN HOÀNG · CÀN KHÔN GIỚI", meta: "ĐẠI LỤC THIÊN ĐỊA 320×320 · 104 Quái Cấp 412–460 · X17.5 EXP", sub: "Thác Huyền Hoàng Mẫu Khí Từ Chín Tầng Trời · Lưỡng Giới Âm Dương Thái Sơ", weather: "primordial_chaos", grade: [1.12, 1.28, 1.04, 0.48], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,214,96,.17) 86%,rgba(24,52,64,.32) 100%)" },
+    { sceneId: 20324, re: /thái cổ hồng hoang|bất chu sơn/, icon: "🌋", title: "THÁI CỔ HỒNG HOANG · BẤT CHU SƠN", meta: "SIÊU ĐẠI LỤC 360×360 (9000×9000px) · 114 Cự Thần Cấp 382–425 · X15.0 EXP", sub: "Trụ Trời Bất Chu Sơn · Thần Thụ Phù Tang · Cầu Xương Tổ Long & Bộ Lạc Vu Yêu", weather: "primordial_chaos", grade: [1.12, 1.27, 1.04, 0.52], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,176,72,.17) 86%,rgba(56,28,10,.34) 100%)" },
+    { sceneId: 20323, re: /cửu thiên tinh hà|vũ trụ tinh đấu/, icon: "🌌", title: "CỬU THIÊN TINH HÀ · VŨ TRỤ TINH ĐẤU", meta: "ĐẠI VŨ TRỤ 320×320 · 100 Tinh Linh Cấp 352–390 · X13.0 EXP", sub: "Dải Ngân Hà Tinh Lộ · Di Tích Hỗn Thiên Nghi & Bắc Đẩu Thất Tinh Đài", weather: "cosmic_nebula", grade: [1.13, 1.26, 1.04, -0.44], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(96,195,255,.18) 84%,rgba(16,12,56,.38) 100%)" },
+    { sceneId: 20322, re: /tam thập tam thiên|đâu suất|tử tiêu/, icon: "✨", title: "TAM THẬP TAM THIÊN · ĐÂU SUẤT TỬ TIÊU", meta: "CHƯ THIÊN 320×320 · 98 Chân Tiên Cấp 328–365 · X11.5 EXP", sub: "33 Tầng Đảo Ngọc Treo Tinh Hà · Lò Bát Quái Đâu Suất & Tử Tiêu Đạo Cung", weather: "cosmic_nebula", grade: [1.11, 1.26, 1.04, -0.22], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(196,148,255,.17) 86%,rgba(28,16,64,.34) 100%)" },
+    { sceneId: 20321, re: /tu la huyết hải|ma giới chiến trường/, icon: "🩸", title: "TU LA HUYẾT HẢI · MA GIỚI CHIẾN TRƯỜNG", meta: "TAM GIỚI MA VỰC 320×320 · 96 Chiến Ma Cấp 308–345 · X10.0 EXP", sub: "Sông Dung Nham Huyết Hải · Vòm Xương Cổ Long · Cự Kiếm Trận & Thành Hắc Thiết", weather: "sacred_fire", grade: [1.14, 1.28, 1.02, 0.58], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 55%,rgba(235,58,96,.18) 85%,rgba(48,8,24,.38) 100%)" },
+    { sceneId: 20320, re: /nam thiên môn|linh tiêu thiên đình/, icon: "👑", title: "NAM THIÊN MÔN · LINH TIÊU THIÊN ĐÌNH", meta: "TAM GIỚI THIÊN ĐÌNH 240×240 · 58 Thiên Binh Cấp 288–325 · X9.2 EXP", sub: "Nam Thiên Môn Cầu Bạch Ngọc · Vườn Bàn Đào Tiên & Dao Trì Linh Tiêu Điện", weather: "lotus", grade: [1.10, 1.25, 1.05, 0.46], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(255,222,120,.17) 88%,rgba(64,44,12,.28) 100%)" },
+    { sceneId: 20319, re: /u minh địa phủ|hoàng tuyền/, icon: "🏮", title: "U MINH ĐỊA PHỦ · HOÀNG TUYỀN NẠI HÀ", meta: "TAM GIỚI MINH GIỚI 240×240 · 55 Minh Tướng Cấp 268–305 · X8.5 EXP", sub: "Sông Hoàng Tuyền Cầu Nại Hà · Hoa Bỉ Ngạn Đỏ · Tam Sinh Thạch & Diêm La Điện", weather: "underworld_soul", grade: [1.13, 1.24, 1.01, -0.48], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 55%,rgba(56,232,205,.17) 85%,rgba(8,28,34,.38) 100%)" },
+    { sceneId: 20318, re: /vân mộng tiên cảnh|cửu châu vân mộng/, icon: "🌍", title: "CỬU CHÂU VÂN MỘNG TIÊN CẢNH", meta: "ĐẠI LỤC 320×320 (86.862 Ô Mở) · 92 Quái Tứ Linh Cấp 272–300 · X8.0 EXP", sub: "Thác Đôi Suối Sen Cầu Tre · Rừng Ngân Hạnh Vàng & Đạo Quán Cổ", weather: "lotus", grade: [1.10, 1.24, 1.04, 0.36], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(255,212,92,.15) 88%,rgba(32,58,24,.28) 100%)" },
+    { sceneId: 20317, re: /nhạn môn quan|biên tái thảo nguyên/, icon: "🌍", title: "NHẠN MÔN QUAN BIÊN TÁI THẢO NGUYÊN", meta: "ĐẠI LỤC 320×320 (91.441 Ô Mở) · 88 Quái Cấp 248–286 · X7.2 EXP", sub: "Vạn Lý Trường Thành · Thảo Nguyên Bát Ngát & Trại Lều Du Mục", weather: "sword_qi", grade: [1.09, 1.22, 1.03, 0.28], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(225,188,92,.14) 88%,rgba(48,42,16,.28) 100%)" },
+    { sceneId: 20316, re: /trường bạch thiên trì|tuyết lĩnh/, icon: "🌍", title: "TRƯỜNG BẠCH THIÊN TRÌ TUYẾT LĨNH", meta: "ĐẠI LỤC 320×320 (75.291 Ô Mở) · 85 Quái Cấp 225–268 · X6.5 EXP", sub: "Hồ Thiên Trì Đỉnh Tuyết · Suối Khoáng Bậc Thang & Nhà Gỗ Ấm Đèn", weather: "snow", grade: [1.09, 1.18, 1.03, -0.34], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(145,225,255,.16) 88%,rgba(18,44,68,.30) 100%)" },
+    { sceneId: 20315, re: /lâu lan sa châu|tây vực lâu lan/, icon: "🌍", title: "TÂY VỰC LÂU LAN SA CHÂU", meta: "ĐẠI LỤC 320×320 (87.985 Ô Mở) · 82 Quái Cấp 170–222 · X4.8 EXP", sub: "Cổng Vòm Đá Đỏ Cổ Thành · Cồn Cát Vàng & Hồ Ốc Đảo Ngọc Bích", weather: "ember", grade: [1.10, 1.25, 1.03, 0.52], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(255,192,88,.16) 88%,rgba(78,44,12,.30) 100%)" },
+    { sceneId: 20314, re: /kiếm các thục đạo/, icon: "🍁", title: "KIẾM CÁC THỤC ĐẠO QUAN", meta: "Quái Cấp 225–258 · Liên Trảm X5.8 EXP · 42 Tinh Binh Biên Ải", sub: "Cửa Ải Thành Đá Cổ · Rừng Phong Thu Đỏ & Tửu Quán Giang Hồ", weather: "peach", grade: [1.10, 1.24, 1.03, 0.44], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,142,68,.15) 88%,rgba(62,26,10,.30) 100%)" },
+    { sceneId: 20313, re: /vạn độc miêu cương/, icon: "🍄", title: "VẠN ĐỘC MIÊU CƯƠNG CỐC", meta: "Quái Cấp 205–242 · Siêu EXP X5.3 · Rừng Cổ Thụ & Bản Nhà Sàn", sub: "Đàn Đá Rắn Rêu Phong · Cầu Ván Gỗ & Đầm Nấm Phát Sáng", weather: "venom", grade: [1.10, 1.25, 1.02, -0.28], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(62,235,175,.16) 88%,rgba(10,42,32,.32) 100%)" },
+    { sceneId: 20312, re: /bồng lai đông hải/, icon: "🏝️", title: "BỒNG LAI ĐÔNG HẢI ĐẢO", meta: "Quái Cấp 182–220 · Siêu EXP X4.6 · Vịnh Biển San Hô & Rừng Đào", sub: "Bến Thuyền Cát Vàng · Rạn San Hô Đa Sắc & Thác Nước Ngọt", weather: "dragon_mist", grade: [1.08, 1.24, 1.03, 0.16], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(78,232,225,.15) 88%,rgba(10,48,58,.28) 100%)" },
+    { sceneId: 20311, re: /giang nam yên vũ/, icon: "🌿", title: "GIANG NAM YÊN VŨ TRẤN", meta: "Quái Cấp 145–180 · Linh Khí X3.4 EXP · Thủy Hương Cổ Trấn", sub: "Bến Thuyền Sông Xanh · Cầu Đá Vòm · Cối Xay Nước & Đồi Chè", weather: "firefly", grade: [1.08, 1.22, 1.03, 0.18], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 60%,rgba(125,235,180,.14) 88%,rgba(14,46,34,.26) 100%)" },
+    { sceneId: 20310, re: /thiên đế|vạn thần điện/, icon: "⚡", title: "THIÊN ĐẾ VẠN THẦN ĐIỆN", meta: "Quái Cấp 235–260 · Đỉnh Phong X6.0 EXP · Linh Thú & Thần Phạt", sub: "Cửu Thiên Thần Lôi · Hào Quang Vạn Thần", weather: "divine_thunder", grade: [1.12, 1.28, 1.05, 0.62], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(255,195,65,.18) 86%,rgba(95,52,10,.34) 100%)" },
+    { sceneId: 20309, re: /hoàng lăng|địa cung/, icon: "🔮", title: "HOÀNG LĂNG ĐỊA CUNG", meta: "Quái Cấp 215–248 · Siêu EXP X5.5 · Linh Thú & Minh Hoàng", sub: "U Minh Thần Lôi · Thượng Cổ Đế Lăng", weather: "divine_thunder", grade: [1.13, 1.22, 1.01, -0.46], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 54%,rgba(148,82,255,.18) 86%,rgba(28,10,56,.38) 100%)" },
+    { sceneId: 20308, re: /hoa sơn tuyệt đỉnh/, icon: "⚔️", title: "HOA SƠN TUYỆT ĐỈNH", meta: "Quái Cấp 196–230 · Siêu EXP X5.0 · Linh Thú & Kiếm Ảnh", sub: "Kiếm Khí Tuyệt Đỉnh · Vân Hải Ngũ Tuyệt", weather: "sword_qi", grade: [1.11, 1.20, 1.03, -0.22], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(165,220,255,.17) 86%,rgba(24,48,78,.32) 100%)" },
+    { sceneId: 20307, re: /tàng long|bích thủy/, icon: "🐉", title: "TÀNG LONG BÍCH THỦY ĐÀM", meta: "Quái Cấp 178–216 · Siêu EXP X4.5 · Ngọc Long Lân", sub: "Sương Rồng Bích Thủy · Nguyệt Chiếu Long Đàm", weather: "dragon_mist", grade: [1.09, 1.24, 1.02, -0.38], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(48,225,210,.17) 86%,rgba(8,48,54,.34) 100%)" },
+    { sceneId: 20306, re: /lưỡng nghi|thái cực/, icon: "☯️", title: "THÁI CỰC LƯỠNG NGHI TRẬN", meta: "Quái Cấp 165–202 · Siêu EXP X4.0 · Thánh Kỳ Lân", sub: "Tinh Hà Bát Quái · Lưỡng Nghi Kiếm Trận", weather: "taiji_stars", grade: [1.10, 1.22, 1.02, -0.26], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(92,195,255,.16) 86%,rgba(18,34,68,.32) 100%)" },
+    { sceneId: 20305, re: /lễ hội đài|hoàng thành/, icon: "🎆", title: "HOÀNG THÀNH LỄ HỘI ĐÀI", meta: "Quái Cấp 155–195 · Linh Khí X3.6 EXP · Đại Hội Lục Phái", sub: "Pháo Hoa Hoàng Cung · Đèn Trời Khổng Minh", weather: "fireworks", grade: [1.11, 1.26, 1.04, 0.58], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,172,56,.16) 88%,rgba(74,28,8,.30) 100%)" },
+    { sceneId: 20304, re: /côn luân|băng tuyết/, icon: "❄️", title: "CÔN LUÂN BĂNG TUYẾT CỐC", meta: "Quái Cấp 140–185 · Linh Khí X3.3 EXP · Cực Quang Tuyết Lộc", sub: "Băng Tuyết Cực Quang · Đỉnh Côn Luân", weather: "snow", grade: [1.10, 1.15, 1.02, -0.52], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(145,225,255,.17) 86%,rgba(16,42,68,.32) 100%)" },
+    { sceneId: 20303, re: /đạt ma viện|thiếu lâm/, icon: "🪷", title: "THIẾU LÂM ĐẠT MA VIỆN", meta: "Quái Cấp 125–168 · Linh Khí X3.0 EXP · Phật Quang Kim Sư", sub: "Phật Quang Kim Liên · Tàng Kinh Cổ Tự", weather: "lotus", grade: [1.09, 1.22, 1.03, 0.50], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 58%,rgba(255,202,80,.15) 88%,rgba(62,38,8,.28) 100%)" },
+    { sceneId: 20302, re: /quang minh đỉnh|minh giáo/, icon: "🔥", title: "QUANG MINH ĐỈNH", meta: "Quái Cấp 108–152 · Linh Khí X2.8 EXP · Tổng Đàn Minh Giáo", sub: "Thánh Hỏa Lưu Tinh · Quang Minh Thánh Hỏa", weather: "sacred_fire", grade: [1.12, 1.27, 1.04, 0.72], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(255,98,36,.17) 86%,rgba(68,16,6,.34) 100%)" },
+    { sceneId: 20301, re: /bạch đà/, icon: "🐍", title: "BẠCH ĐÀ SƠN TRANG", meta: "Quái Cấp 95–138 · Linh Khí X2.5 EXP · Thánh Địa Bạch Đà", sub: "Độc Vụ Lục Bảo · Tây Vực Linh Xà", weather: "venom", grade: [1.09, 1.25, 1.02, -0.32], atmo: "radial-gradient(circle at 50% 45%,rgba(0,0,0,0) 56%,rgba(48,232,172,.16) 86%,rgba(6,44,34,.34) 100%)" },
   ];
+
+  let activeSceneId = 0;
+  function currentSceneId() {
+    const direct = Number(
+      activeSceneId ||
+      (vl.game && (vl.game.sceneId || (vl.game.scene && vl.game.scene.id))) ||
+      (vl.scene && vl.scene.id) ||
+      0,
+    );
+    if (direct > 0) return direct;
+    const mv = matchMapVisual(currentSceneName());
+    return mv && mv.sceneId ? mv.sceneId : 0;
+  }
 
   function currentSceneName() {
     const scEl = uiRoot.querySelector(".minimap-scene-name");
@@ -174,6 +192,8 @@ const STUDIO_JS = `
   ];
   const WEATHER_MODES = [
     { key: "auto", label: "Tự Động" },
+    { key: "azure_mist", label: "🌫️ Sương Lam" },
+    { key: "primordial_stardust", label: "✨ Bụi Sao" },
     { key: "cosmic_nebula", label: "🌌 Tinh Vân" },
     { key: "primordial_chaos", label: "🪐 Hồng Hoang" },
     { key: "underworld_soul", label: "🏮 Bỉ Ngạn" },
@@ -299,7 +319,21 @@ const STUDIO_JS = `
   let roseBurstUntil = 0;
   let fireworkBurstUntil = 0;
   let goldenLotusUntil = 0;
+  let treasureRayStart = 0;
+  let treasureRayUntil = 0;
+  let treasureRayTier = "treasure";
+  let treasureRayLabel = "";
+  let treasureRayCount = 0;
+  let lastTreasureRayAt = 0;
   let liveEventKey = "";
+
+  function isReducedMotion() {
+    try {
+      return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    } catch {
+      return false;
+    }
+  }
 
   const CAM_PRESETS = [
     { val: 0.62, label: "Đại Cảnh 62%" },
@@ -648,8 +682,9 @@ const STUDIO_JS = `
     if (nowMs < roseBurstUntil) return "rose_storm";
     if (weatherMode !== "auto") return weatherMode;
     const raw = currentSceneName();
-    if (!raw) return "off";
-    const mv = matchMapVisual(raw);
+    const scId = currentSceneId();
+    if (!raw && !(scId >= 20315 && scId <= 20328)) return "off";
+    const mv = matchMapVisual(raw) || (scId ? MAP_VISUALS.find((m) => m.sceneId === scId) : null);
     if (mv && mv.weather) return mv.weather;
     const name = raw.toLowerCase();
     if (/hoa sơn|tuyết|băng|hàn/.test(name)) return "snow";
@@ -687,6 +722,289 @@ const STUDIO_JS = `
     ph: idx * 0.57 + Math.random() * 2.4,
     tone: idx % 3,
   }));
+
+  // Pre-allocated 60fps Sương Lam Tiên Cảnh (16 mist ribbons) & Bụi Sao Hồng Hoang (38 cosmic star motes)
+  // tự động kích hoạt trên 12 bản đồ Tiên Giới / Vũ Trụ / Hồng Hoang (20315..20326) + Tia Sáng Hoàng Kim khi nhặt Thần Binh & Kho Báu (0 GC).
+  const REALM_MIST_COUNT = 16;
+  const realmMists = Array.from({ length: REALM_MIST_COUNT }, (_, idx) => ({
+    x: (idx / REALM_MIST_COUNT) * 1280 + Math.random() * 90,
+    y: 70 + ((idx * 137) % 580),
+    vx: (idx % 2 === 0 ? 1 : -1) * (0.28 + (idx % 5) * 0.08),
+    vy: -0.06 + (idx % 3) * 0.06,
+    rx: 72 + (idx % 5) * 26,
+    ry: 16 + (idx % 4) * 7,
+    a: 0.12 + (idx % 4) * 0.035,
+    ph: idx * 0.81,
+    tone: idx % 3,
+  }));
+
+  const STARDUST_COUNT = 38;
+  const stardustPool = Array.from({ length: STARDUST_COUNT }, (_, idx) => ({
+    x: ((idx * 173) % 1280) + Math.random() * 40,
+    y: ((idx * 97) % 720) + Math.random() * 30,
+    vx: idx % 7 === 0 ? -(1.9 + (idx % 3) * 0.55) : (-0.24 + (idx % 5) * 0.12),
+    vy: idx % 7 === 0 ? (1.05 + (idx % 3) * 0.35) : -(0.28 + (idx % 4) * 0.18),
+    r: idx % 7 === 0 ? (13 + (idx % 4) * 4) : (1.7 + (idx % 4) * 0.75),
+    a: 0.48 + (idx % 4) * 0.12,
+    rot: (idx * 0.62) % (Math.PI * 2),
+    vr: (idx % 2 === 0 ? 1 : -1) * 0.018,
+    ph: idx * 0.67,
+    tone: idx % 4,
+    isComet: idx % 7 === 0,
+  }));
+
+  const TREASURE_SPARK_COUNT = 32;
+  const treasureSparks = Array.from({ length: TREASURE_SPARK_COUNT }, (_, idx) => ({
+    x: 640,
+    y: 380,
+    vx: 0,
+    vy: 0,
+    r: 2.2 + (idx % 4) * 0.85,
+    a: 0.85,
+    rot: (idx * 0.45) % (Math.PI * 2),
+    ph: idx * 0.53,
+    tone: idx % 3,
+  }));
+
+  let lastRealmAtmosphere = { active: false, sceneId: 0, tier: "off", mist: 0, stardust: 0 };
+
+  function resolveRealmAtmosphere() {
+    const scId = currentSceneId();
+    if (weatherMode === "off") {
+      lastRealmAtmosphere = { active: false, sceneId: scId, tier: "off", mist: 0, stardust: 0 };
+      return lastRealmAtmosphere;
+    }
+    if (weatherMode === "azure_mist") {
+      lastRealmAtmosphere = { active: true, sceneId: scId, tier: "immortal", mist: 1.0, stardust: 0.42 };
+      return lastRealmAtmosphere;
+    }
+    if (weatherMode === "primordial_stardust") {
+      lastRealmAtmosphere = { active: true, sceneId: scId, tier: "primordial", mist: 0.68, stardust: 1.0 };
+      return lastRealmAtmosphere;
+    }
+    if (weatherMode === "auto" && scId >= 20315 && scId <= 20326) {
+      if (scId <= 20320) {
+        lastRealmAtmosphere = { active: true, sceneId: scId, tier: "immortal", mist: 1.0, stardust: 0.54 };
+      } else {
+        lastRealmAtmosphere = { active: true, sceneId: scId, tier: "primordial", mist: 0.76, stardust: 1.0 };
+      }
+      return lastRealmAtmosphere;
+    }
+    lastRealmAtmosphere = { active: false, sceneId: scId, tier: "off", mist: 0, stardust: 0 };
+    return lastRealmAtmosphere;
+  }
+
+  function drawAzureImmortalMist(nowMs, intensity) {
+    if (!ctx || intensity <= 0.04) return;
+    const maxW = vw || 1280;
+    const maxH = vh || 720;
+    const count = Math.max(6, Math.round(REALM_MIST_COUNT * Math.min(1, intensity)));
+    for (let i = 0; i < count; i++) {
+      const m = realmMists[i];
+      m.x += m.vx + Math.sin(nowMs * 0.0009 + m.ph) * 0.22;
+      m.y += m.vy + Math.cos(nowMs * 0.0011 + m.ph) * 0.14;
+      if (m.x < -m.rx - 20) m.x = maxW + m.rx + 10;
+      if (m.x > maxW + m.rx + 20) m.x = -m.rx - 10;
+      if (m.y < 36) m.y = maxH - 42;
+      if (m.y > maxH - 24) m.y = 44;
+      const breath = intensity * m.a * (0.62 + 0.38 * (0.5 + 0.5 * Math.sin(nowMs * 0.0018 + m.ph)));
+      const outerCol = m.tone === 0
+        ? "rgba(74,212,248," + (breath * 0.85).toFixed(3) + ")"
+        : (m.tone === 1
+            ? "rgba(62,230,196," + (breath * 0.82).toFixed(3) + ")"
+            : "rgba(132,196,255," + (breath * 0.76).toFixed(3) + ")");
+      const coreCol = m.tone === 1
+        ? "rgba(186,255,238," + Math.min(0.45, breath * 1.28).toFixed(3) + ")"
+        : "rgba(195,244,255," + Math.min(0.45, breath * 1.25).toFixed(3) + ")";
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.fillStyle = outerCol;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, m.rx, m.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = coreCol;
+      ctx.beginPath();
+      ctx.ellipse(0, -m.ry * 0.12, m.rx * 0.54, m.ry * 0.48, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawPrimordialStardust(nowMs, intensity) {
+    if (!ctx || intensity <= 0.04) return;
+    const maxW = vw || 1280;
+    const maxH = vh || 720;
+    const count = Math.max(10, Math.round(STARDUST_COUNT * Math.min(1, intensity)));
+    for (let i = 0; i < count; i++) {
+      const s = stardustPool[i];
+      s.x += s.vx + (s.isComet ? 0 : Math.sin(nowMs * 0.0019 + s.ph) * 0.28);
+      s.y += s.vy;
+      s.rot += s.vr;
+      if (s.isComet) {
+        if (s.x < -40 || s.y > maxH + 36) {
+          s.x = maxW * (0.35 + Math.random() * 0.65) + 30;
+          s.y = -20 - Math.random() * 80;
+        }
+      } else {
+        if (s.x < -18) s.x = maxW + 14;
+        if (s.x > maxW + 18) s.x = -14;
+        if (s.y < -18) s.y = maxH + 14;
+        if (s.y > maxH + 18) s.y = -14;
+      }
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      const twinkle = intensity * s.a * (0.38 + 0.62 * (0.5 + 0.5 * Math.sin(nowMs * 0.0054 + s.ph)));
+      if (s.isComet) {
+        ctx.rotate(Math.atan2(s.vy, s.vx));
+        const grad = ctx.createLinearGradient(-s.r, 0, s.r, 0);
+        grad.addColorStop(0, "rgba(110,218,255,0)");
+        grad.addColorStop(0.58, "rgba(142,232,255," + (twinkle * 0.78).toFixed(2) + ")");
+        grad.addColorStop(1, "rgba(255,236,162," + Math.min(0.96, twinkle * 1.1).toFixed(2) + ")");
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-s.r, 0);
+        ctx.lineTo(s.r, 0);
+        ctx.stroke();
+      } else {
+        const rgb = s.tone === 0 ? "255,220,112" : (s.tone === 1 ? "118,234,255" : "202,164,255");
+        ctx.fillStyle = "rgba(" + rgb + "," + (twinkle * 0.28).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.arc(0, 0, s.r * 2.1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.rotate(s.rot);
+        ctx.fillStyle = "rgba(" + rgb + "," + Math.min(0.96, twinkle).toFixed(2) + ")";
+        ctx.beginPath();
+        ctx.moveTo(0, -s.r * 1.35);
+        ctx.lineTo(s.r * 0.38, -s.r * 0.38);
+        ctx.lineTo(s.r * 1.35, 0);
+        ctx.lineTo(s.r * 0.38, s.r * 0.38);
+        ctx.lineTo(0, s.r * 1.35);
+        ctx.lineTo(-s.r * 0.38, s.r * 0.38);
+        ctx.lineTo(-s.r * 1.35, 0);
+        ctx.lineTo(-s.r * 0.38, -s.r * 0.38);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function resetTreasureSparks(cx, cy, isDivine) {
+    for (let i = 0; i < TREASURE_SPARK_COUNT; i++) {
+      const sp = treasureSparks[i];
+      const ang = (Math.PI * 2 * i) / TREASURE_SPARK_COUNT + (i % 3) * 0.09;
+      const speed = (isDivine ? 1.8 : 1.35) + (i % 5) * 0.52;
+      sp.x = cx + Math.cos(ang) * 10;
+      sp.y = cy + Math.sin(ang) * 8;
+      sp.vx = Math.cos(ang) * speed;
+      sp.vy = Math.sin(ang) * speed * 0.72 - (0.65 + (i % 4) * 0.32);
+      sp.a = 0.88;
+      sp.tone = isDivine ? (i % 3 === 2 ? 1 : 0) : (i % 3);
+    }
+  }
+
+  function drawGoldenTreasureRays(nowMs) {
+    if (!ctx || nowMs >= treasureRayUntil) return;
+    const total = Math.max(400, treasureRayUntil - treasureRayStart);
+    const elapsed = Math.max(0, nowMs - treasureRayStart);
+    const prog = Math.min(1, elapsed / total);
+    const fadeIn = Math.min(1, Math.max(0.18, elapsed / 200));
+    const fadeOut = Math.min(1, (treasureRayUntil - nowMs) / 780);
+    const alpha = fadeIn * fadeOut;
+    if (alpha <= 0.03) return;
+
+    const maxW = vw || 1280;
+    const maxH = vh || 720;
+    const cx = maxW * 0.5;
+    const cy = maxH * 0.54;
+    const isDivine = treasureRayTier === "divine_weapon";
+    const rayCount = isDivine ? 14 : 10;
+    const rayLen = (isDivine ? 250 : 195) * (0.68 + 0.32 * Math.sin(prog * Math.PI * 0.85));
+
+    // 1. Cột Quang Trụ Hoàng Kim Xuyên Vân (Vertical Celestial Loot Pillar)
+    ctx.save();
+    const pillarH = Math.min(cy + 40, isDivine ? 440 : 340);
+    const pillarW = (isDivine ? 36 : 26) * (0.72 + 0.28 * fadeOut);
+    const pGrad = ctx.createLinearGradient(cx, cy + 16, cx, cy - pillarH);
+    pGrad.addColorStop(0, "rgba(255,232,142," + (alpha * 0.78).toFixed(2) + ")");
+    pGrad.addColorStop(0.45, isDivine ? "rgba(255,196,74," + (alpha * 0.44).toFixed(2) + ")" : "rgba(66,227,180," + (alpha * 0.36).toFixed(2) + ")");
+    pGrad.addColorStop(1, "rgba(255,224,120,0)");
+    ctx.fillStyle = pGrad;
+    ctx.beginPath();
+    ctx.moveTo(cx - pillarW, cy + 14);
+    ctx.lineTo(cx + pillarW, cy + 14);
+    ctx.lineTo(cx + pillarW * 0.32, cy - pillarH);
+    ctx.lineTo(cx - pillarW * 0.32, cy - pillarH);
+    ctx.closePath();
+    ctx.fill();
+
+    // 2. Chùm Tia Sáng Hoàng Kim Xoay Tỏa 360° (Rotating Golden Sunburst Rays)
+    ctx.translate(cx, cy);
+    const baseRot = nowMs * 0.00085;
+    for (let i = 0; i < rayCount; i++) {
+      const ang = baseRot + (Math.PI * 2 * i) / rayCount;
+      const len = rayLen * (i % 2 === 0 ? 1.0 : 0.72);
+      const halfSpread = isDivine ? 0.085 : 0.068;
+      ctx.save();
+      ctx.rotate(ang);
+      const rGrad = ctx.createLinearGradient(0, 0, len, 0);
+      rGrad.addColorStop(0, "rgba(255,248,205," + (alpha * 0.85).toFixed(2) + ")");
+      rGrad.addColorStop(0.55, i % 3 === 1 ? "rgba(92,240,204," + (alpha * 0.42).toFixed(2) + ")" : "rgba(255,204,76," + (alpha * 0.48).toFixed(2) + ")");
+      rGrad.addColorStop(1, "rgba(255,204,76,0)");
+      ctx.fillStyle = rGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(len, -len * halfSpread);
+      ctx.lineTo(len, len * halfSpread);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 3. Vòng Kim Quang Khuếch Tán (Expanding Golden-Jade Shockwave Halos)
+    const ringR1 = 22 + prog * (isDivine ? 168 : 128);
+    ctx.strokeStyle = "rgba(255,224,116," + (alpha * 0.72).toFixed(2) + ")";
+    ctx.lineWidth = isDivine ? 2.2 : 1.7;
+    ctx.beginPath();
+    ctx.arc(0, 0, ringR1, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const ringR2 = 12 + prog * (isDivine ? 104 : 80);
+    ctx.strokeStyle = "rgba(86,238,196," + (alpha * 0.56).toFixed(2) + ")";
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(0, 0, ringR2, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+
+    // 4. Hạt Kim Tinh Bắn Tỏa (32 Rising Golden-Jade Star Sparks)
+    for (let i = 0; i < TREASURE_SPARK_COUNT; i++) {
+      const sp = treasureSparks[i];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.vx *= 0.968;
+      sp.vy = sp.vy * 0.972 - 0.016;
+      const spAlpha = alpha * (0.5 + 0.5 * Math.sin(nowMs * 0.012 + sp.ph));
+      const rgb = sp.tone === 0 ? "255,224,104" : (sp.tone === 1 ? "94,242,202" : "255,248,214");
+      ctx.save();
+      ctx.translate(sp.x, sp.y);
+      ctx.rotate(sp.rot + nowMs * 0.003);
+      ctx.fillStyle = "rgba(" + rgb + "," + Math.max(0.05, spAlpha).toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.moveTo(0, -sp.r * 1.4);
+      ctx.lineTo(sp.r * 0.42, -sp.r * 0.42);
+      ctx.lineTo(sp.r * 1.4, 0);
+      ctx.lineTo(sp.r * 0.42, sp.r * 0.42);
+      ctx.lineTo(0, sp.r * 1.4);
+      ctx.lineTo(-sp.r * 0.42, sp.r * 0.42);
+      ctx.lineTo(-sp.r * 1.4, 0);
+      ctx.lineTo(-sp.r * 0.42, -sp.r * 0.42);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
 
   function resetGoldenLotusPool() {
     const maxW = vw || 1280;
@@ -935,15 +1253,21 @@ const STUDIO_JS = `
     if (!ctx || document.visibilityState === "hidden") return;
     const dn = pushWebglGradeAndFx(nowMs, false);
     const cpuSoft = document.documentElement.classList.contains("cpu-soft");
-    const kind = cpuSoft && nowMs >= roseBurstUntil && nowMs >= fireworkBurstUntil ? "off" : resolveWeatherKind(nowMs);
+    const reducedMotion = isReducedMotion();
+    const pauseParticles = cpuSoft || reducedMotion;
+    const kind = pauseParticles && nowMs >= roseBurstUntil && nowMs >= fireworkBurstUntil ? "off" : resolveWeatherKind(nowMs);
     const hud = uiRoot.querySelector(".hud");
     const hudActive = !!(hud && !hud.classList.contains("hidden"));
-    const drawNightFlies = hudActive && !cpuSoft && gfxKey !== "orig" && dn.firefly > 0.04 && kind !== "rose_storm" && kind !== "firefly";
+    const realmAtmo = hudActive && !pauseParticles ? resolveRealmAtmosphere() : { active: false, sceneId: currentSceneId(), tier: "off", mist: 0, stardust: 0 };
+    if (!hudActive || pauseParticles) lastRealmAtmosphere = realmAtmo;
+    const drawRealmOverlay = realmAtmo.active && (realmAtmo.mist > 0.04 || realmAtmo.stardust > 0.04);
+    const drawTreasureRays = hudActive && !pauseParticles && nowMs < treasureRayUntil;
+    const drawNightFlies = hudActive && !pauseParticles && gfxKey !== "orig" && dn.firefly > 0.04 && kind !== "rose_storm" && kind !== "firefly";
     const glRem = goldenLotusUntil - nowMs;
-    const drawGoldenLotus = hudActive && !cpuSoft && glRem > 0;
+    const drawGoldenLotus = hudActive && !pauseParticles && glRem > 0;
     const glFade = drawGoldenLotus ? Math.min(1, glRem / 1400) : 0;
     if (kind === "off") {
-      if (!drawNightFlies && !drawGoldenLotus) {
+      if (!drawNightFlies && !drawGoldenLotus && !drawRealmOverlay && !drawTreasureRays) {
         if (curKind !== "off") {
           ctx.clearRect(0, 0, vw, vh);
           curKind = "off";
@@ -951,18 +1275,30 @@ const STUDIO_JS = `
         return;
       }
       ctx.clearRect(0, 0, vw, vh);
-      curKind = drawGoldenLotus ? "golden_lotus" : "night_ff";
+      curKind = drawTreasureRays ? "treasure_rays" : (drawGoldenLotus ? "golden_lotus" : (drawRealmOverlay ? "realm_atmo" : "night_ff"));
+      if (drawRealmOverlay) {
+        drawAzureImmortalMist(nowMs, realmAtmo.mist);
+        drawPrimordialStardust(nowMs, realmAtmo.stardust);
+      }
       if (drawNightFlies) drawNightFireflies(nowMs, dn.firefly);
       if (drawGoldenLotus) drawGoldenLotusRain(nowMs, glFade);
+      if (drawTreasureRays) drawGoldenTreasureRays(nowMs);
       return;
     }
+    const dedicatedRealmMode = kind === "azure_mist" || kind === "primordial_stardust";
     if (kind !== curKind) {
       curKind = kind;
-      const limit = kind === "rose_storm" ? MAX_P : (kind === "fireworks" ? 24 : 38);
-      for (let i = 0; i < limit; i++) seedParticle(parts[i], kind, true);
+      if (!dedicatedRealmMode) {
+        const limit = kind === "rose_storm" ? MAX_P : (kind === "fireworks" ? 24 : 38);
+        for (let i = 0; i < limit; i++) seedParticle(parts[i], kind, true);
+      }
     }
-    const activeCount = kind === "rose_storm" ? MAX_P : (kind === "rose" ? 48 : (kind === "fireworks" ? 24 : 38));
+    const activeCount = dedicatedRealmMode ? 0 : (kind === "rose_storm" ? MAX_P : (kind === "rose" ? 48 : (kind === "fireworks" ? 24 : 38)));
     ctx.clearRect(0, 0, vw, vh);
+    if (drawRealmOverlay) {
+      drawAzureImmortalMist(nowMs, realmAtmo.mist);
+      drawPrimordialStardust(nowMs, realmAtmo.stardust);
+    }
     if (drawNightFlies) drawNightFireflies(nowMs, dn.firefly);
     if (drawGoldenLotus) drawGoldenLotusRain(nowMs, glFade);
 
@@ -1240,6 +1576,7 @@ const STUDIO_JS = `
       }
       ctx.restore();
     }
+    if (drawTreasureRays) drawGoldenTreasureRays(nowMs);
   }
   requestAnimationFrame(tickWeather);
 
@@ -1560,6 +1897,7 @@ const STUDIO_JS = `
     ["🔒 Khóa Rương", openBagLockWindow],
     ["🌸 Thử Mưa Hoa", () => triggerRoseRain(9000)],
     ["🪷 Mưa Kim Liên", () => triggerEpicMoment("breakthrough", "✨ KIM LIÊN KHAI HOA", "Hiệu ứng Đột Phá Cảnh Giới & Phi Thăng 60fps", 9500)],
+    ["🌟 Tia Hoàng Kim", () => triggerTreasureRays("divine_weapon", "Thần Binh Hồng Hoang Xuất Thế", { force: true, durationMs: 4200 })],
   ].forEach(([txt, fn]) => {
     const b = document.createElement("button");
     b.type = "button";
@@ -1769,7 +2107,88 @@ const STUDIO_JS = `
   const erSub = document.createElement("div");
   erSub.className = "vl-er-sub";
   epicRibbon.append(erTitle, erSub);
-  uiRoot.append(epicAura, epicRibbon);
+  const treasureToast = document.createElement("div");
+  treasureToast.className = "vl-treasure-toast";
+  uiRoot.append(epicAura, epicRibbon, treasureToast);
+
+  let treasureToastTimer = 0;
+  const TREASURE_ITEM_IDS = new Set([
+    9221, 9222,
+    912104, 912105, 912106,
+    912201, 912202, 912203,
+    912301,
+    912401, 912402, 912403,
+    912504, 912505, 912506,
+    912601,
+    912701, 912703,
+  ]);
+
+  function classifyTreasureItem(itemId, quality, name, position) {
+    const id = Number(itemId) || 0;
+    const q = Number(quality) || 0;
+    const nm = String(name || "");
+    if ((id >= 101811 && id <= 101863) || (Number(position) === 1 && (q >= 5 || /Thần Binh|Hồng Hoang|Tiên Thiên|Thái Cổ/i.test(nm)))) {
+      return "divine_weapon";
+    }
+    if (TREASURE_ITEM_IDS.has(id) || (id >= 6701 && id <= 6899) || q >= 5 || /Rương Phong Ấn|Rương Cổ Vật|Rương Thần|Tinh Hồn Thần Binh|Đúc Hồn Thạch|Thần Thiết Tinh Luyện/i.test(nm)) {
+      return "treasure";
+    }
+    return "";
+  }
+
+  function triggerTreasureRays(tier, label, opts) {
+    const options = opts || {};
+    const nowMs = performance.now();
+    if (!options.force && nowMs - lastTreasureRayAt < 850) return false;
+    lastTreasureRayAt = nowMs;
+    const isDivine = tier === "divine_weapon";
+    const dur = Math.max(1800, Math.min(9000, Number(options.durationMs) || (isDivine ? 4200 : 3400)));
+    treasureRayTier = isDivine ? "divine_weapon" : "treasure";
+    treasureRayLabel = String(label || (isDivine ? "Thần Binh Xuất Thế" : "Khai Quật Kho Báu Hoàng Kim")).trim();
+    treasureRayStart = nowMs;
+    treasureRayUntil = nowMs + dur;
+    treasureRayCount++;
+    resetTreasureSparks((vw || 1280) * 0.5, (vh || 720) * 0.54, isDivine);
+
+    treasureToast.textContent = (isDivine ? "⚔️ Thần binh kim quang: " : "✨ Bảo vật hoàng kim: ") + treasureRayLabel;
+    treasureToast.classList.toggle("is-divine", isDivine);
+    treasureToast.classList.add("is-show");
+    if (treasureToastTimer) clearTimeout(treasureToastTimer);
+    treasureToastTimer = setTimeout(() => treasureToast.classList.remove("is-show"), Math.min(3400, dur));
+    return true;
+  }
+
+  let bagWatcherBound = false;
+  function bindBagLootWatcher() {
+    if (bagWatcherBound) return;
+    const itemsApi = vl.game && vl.game.items;
+    if (!itemsApi || typeof itemsApi.onChange !== "function") return;
+    bagWatcherBound = true;
+    itemsApi.onChange((changeKind, list) => {
+      if (changeKind !== "added" || !Array.isArray(list)) return;
+      let bestTier = "";
+      let bestName = "";
+      for (let i = 0; i < list.length; i++) {
+        const it = list[i];
+        if (!it) continue;
+        const def = itemsApi.store && typeof itemsApi.store.def === "function" ? itemsApi.store.def(it.id) : null;
+        const nm = (def && def.name) || it.name || "";
+        const q = Math.max(Number(it.quality) || 0, Number(def && def.quality) || 0);
+        const pos = def && def.position;
+        const tier = classifyTreasureItem(it.id, q, nm, pos);
+        if (tier === "divine_weapon") {
+          bestTier = "divine_weapon";
+          bestName = nm || "Thần Binh Hồng Hoang";
+          break;
+        }
+        if (tier && !bestTier) {
+          bestTier = tier;
+          bestName = nm || "Kho Báu Hoàng Kim";
+        }
+      }
+      if (bestTier) triggerTreasureRays(bestTier, bestName);
+    });
+  }
 
   let epicAuraTimer = 0;
   let epicRibbonTimer = 0;
@@ -1918,9 +2337,25 @@ const STUDIO_JS = `
     getState: () => window.__vlcmLastRadarState || null,
     getIntel: () => window.__vlcmRadarIntel || null,
   };
+  window.__vlcmRealmTreasureFx = {
+    getSceneId: () => currentSceneId(),
+    setSceneId: (id) => { activeSceneId = Number(id) || 0; return resolveRealmAtmosphere(); },
+    getRealmState: () => resolveRealmAtmosphere(),
+    triggerTreasureRays: (tier, label, opts) => triggerTreasureRays(tier, label, opts),
+    classifyItem: classifyTreasureItem,
+    getTreasureState: () => ({
+      active: performance.now() < treasureRayUntil,
+      tier: treasureRayTier,
+      label: treasureRayLabel,
+      start: treasureRayStart,
+      until: treasureRayUntil,
+      count: treasureRayCount,
+    }),
+  };
 
   // Only reveal the Studio pill & Sect HUD once the in-game HUD is active
   const checkHud = () => {
+    bindBagLootWatcher();
     const hud = uiRoot.querySelector(".hud");
     const active = !!(hud && !hud.classList.contains("hidden"));
     wrap.classList.toggle("hidden", !active);
@@ -1931,6 +2366,7 @@ const STUDIO_JS = `
       mapScroll.classList.remove("is-show");
       epicAura.classList.remove("is-boss", "is-break");
       epicRibbon.classList.remove("is-show");
+      treasureToast.classList.remove("is-show");
       atmoEl.style.background = "none";
       dnTintEl.style.background = "none";
       dnTintEl.style.opacity = "0";
@@ -1948,7 +2384,14 @@ const STUDIO_JS = `
   };
   checkHud();
   if (vl.bus && typeof vl.bus.on === "function") {
-    vl.bus.on("scene:enter", () => { lastAnnouncedMap = ""; setTimeout(syncMapAtmosphere, 120); checkHud(); pollLiveEvent(); });
+    vl.bus.on("scene:enter", (sc) => {
+      const nextId = Number((sc && sc.id) || sc || 0);
+      if (nextId > 0) activeSceneId = nextId;
+      lastAnnouncedMap = "";
+      setTimeout(syncMapAtmosphere, 120);
+      checkHud();
+      pollLiveEvent();
+    });
     vl.bus.on("self:info", (info) => {
       if (info && info.party) syncSectBadge(Number(info.party));
       const pid = (info && (info.id || info.name)) || (vl.game && vl.game.self && (vl.game.self.id || vl.game.self.name));
@@ -1958,6 +2401,12 @@ const STUDIO_JS = `
     });
     // Automatic full-screen Rose Petal Rain whenever flowers are sent or received!
     vl.bus.on("social:flower", () => triggerRoseRain(12000));
+    vl.bus.on("item:rare-drop", (ev) => {
+      const nm = (ev && ev.name) || "";
+      const q = Number(ev && ev.quality) || 0;
+      const tier = classifyTreasureItem(0, q, nm, /Thần Binh|Kiếm|Đao|Côn|Hoàn|Thích|Phiến/i.test(nm) ? 1 : 0);
+      if (tier) triggerTreasureRays(tier, nm || "Bảo Vật Xuất Hiện");
+    });
     let lastKnownLv = 0;
     vl.bus.on("attr:info", (info) => {
       const lv = Number(info && info.level) || 0;
@@ -1973,6 +2422,10 @@ const STUDIO_JS = `
         triggerEpicMoment("boss", "🔥 BOSS HOÀNG KIM GIÁNG THẾ", txt.replace(/【[^】]*】/g, "").trim(), 9500);
       } else if (/Đột Phá|Phi Thăng|Chuyển Sinh.*thành công|Cảnh Giới.*thăng/i.test(txt)) {
         triggerEpicMoment("breakthrough", "✨ ĐỘT PHÁ CẢNH GIỚI · PHI THĂNG", txt.replace(/【[^】]*】/g, "").trim(), 10500);
+      } else if (/Thần Binh Xuất Thế|Rương Thần Binh|Thăng Bậc.*Thành Công|Đúc Hồn.*Thành Công|rước về Thần Binh|đoạt được 【/i.test(txt)) {
+        triggerTreasureRays("divine_weapon", txt.replace(/【[^】]*】/g, "").trim().slice(0, 72));
+      } else if (/Khai Quật|Kho Báu Cổ|Rương Cổ Vật Hoàng Kim|Rương Phong Ấn Hoàng Kim|Rương Thần Vật Hiệp Nghĩa|Rương Thần Khí Cửu Trùng|Đổi Thần Vật Thành Công/i.test(txt)) {
+        triggerTreasureRays("treasure", txt.replace(/【[^】]*】/g, "").trim().slice(0, 72));
       }
     });
   }

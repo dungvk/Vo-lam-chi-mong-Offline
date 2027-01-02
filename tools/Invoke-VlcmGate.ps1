@@ -83,7 +83,8 @@ console.log(`[VLCM-GATE] Verified ${PATCHES.length} serve-time patches across ${
     'server/tests/phase37-legendary-weapon-forge-ascend.test.cjs',
     'server/tests/phase38-alchemy-furnace-combat-elixirs.test.cjs',
     'server/tests/phase39-domain-bosses-enrage-sealed-chests.test.cjs',
-    'server/tests/phase40-bounty-5star-warlord-chivalry.test.cjs'
+    'server/tests/phase40-bounty-5star-warlord-chivalry.test.cjs',
+    'server/tests/phase41-immortal-mist-stardust-treasure-rays.test.cjs'
   )
   if (-not $Quick) {
     $TestFiles += @(
