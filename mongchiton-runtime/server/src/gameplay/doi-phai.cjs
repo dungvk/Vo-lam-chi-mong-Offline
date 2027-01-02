@@ -88,8 +88,15 @@ function resolveCrossPartyEquip(itemId, targetParty) {
   if (!src || src.kind !== 2 || !(src.party >= 1 && src.party <= 6) || src.party === targetParty) return null;
   const dst = sectEquipByKey.get(`${targetParty}:${src.position}:${src.limitGrade || 1}`);
   if (!dst) return null;
-  const matCount = (src.limitGrade || 1) >= 120 ? 3 : (src.limitGrade || 1) >= 80 ? 2 : 1;
+  const matCount = (src.limitGrade || 1) >= 150 ? 5 : (src.limitGrade || 1) >= 120 ? 3 : (src.limitGrade || 1) >= 80 ? 2 : 1;
   return { src, dst, matCount, copper: rules.equip.copper || 100000, rate: rules.equip.rate || 10000 };
+}
+
+function syncConvertedHidden(it, dst) {
+  if (dst?.quality > (it.quality || 0)) it.quality = dst.quality;
+  if (Array.isArray(dst?.presetHidden) && dst.presetHidden.length) {
+    it.hidden = dst.presetHidden.map((h) => ({ type: h.type | 0, val: h.val | 0, on: h.on !== false }));
+  }
 }
 
 function convertWornSectGear(r, targetParty) {
@@ -100,6 +107,7 @@ function convertWornSectGear(r, targetParty) {
     const match = resolveCrossPartyEquip(it.id, targetParty);
     if (match) {
       it.id = match.dst.id;
+      syncConvertedHidden(it, match.dst);
       converted++;
     }
   }
@@ -225,6 +233,7 @@ module.exports = function createDoiPhai({ send, save = () => {}, onChange = () =
     spendBagItem(r, rules.equip.material, q.matCount);
     r.copper = (r.copper || 0) - q.copper;
     it.id = q.dst.id;
+    syncConvertedHidden(it, q.dst);
     save();
     send(ws, S_EQUIP_RESULT, (w) => w.u8(1));
     notice(ws, `Đã chuyển hóa [${q.src.name}] → [${q.dst.name}] (giữ nguyên 100% cường hóa & ngọc)!`);

@@ -1,5 +1,5 @@
 {
-  "_about": "Full 7-tier sect equipment (Lv 1..120 weapons, armors, bracers, belts, boots), sect skill books (51051..51063), and sect-change tokens for Bạch Đà (party 5, Nữ) and Minh Giáo (party 6, Nam). Every icon, iconBig, and .vres clothes model is verified present in the local mirror and free of Hoa Sơn carrier flags.",
+  "_about": "Full 7-tier sect equipment (Lv 1..120 weapons, armors, bracers, belts, boots) + 18 Hong Hoang Divine Weapons (Grades 220/320/450 across all 6 sects), sect skill books (51051..51063), and sect-change tokens. Every icon, iconBig, and .vres clothes model is verified present in the local mirror and free of Hoa Sơn carrier flags.",
   "items": [
     {
       "id": 740860,
@@ -2858,6 +2858,1380 @@
         0
       ],
       "grade": 7
+    },
+    {
+      "id": 101811,
+      "name": "Đạt Ma Phục Ma Trượng",
+      "desc": "<font color=\"#ffd700\">【Thái Cổ Thần Binh · Bậc 220】</font><br>Thần trượng Đạt Ma trấn giữ Thiếu Lâm.<br><font color=\"#08ff19\">Nội tại [Kim Cang Phật Nộ]:</font> Khuếch đại +10% uy lực chiêu thức môn phái; mỗi đòn thứ 3 bộc phát Phật Quang Kiếm Khí gây thêm 24% sát thương và hồi 2% Sinh Lực tối đa.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 150,
+      "party": 1,
+      "stack": 1,
+      "icon": 2896,
+      "iconBig": 2902,
+      "model": 219,
+      "durability": 500,
+      "attack": 7800,
+      "defence": 900,
+      "crit": 420,
+      "dodge": 0,
+      "hp": 22000,
+      "mp": 5000,
+      "sp": 150,
+      "attackSpeed": 10,
+      "moveSpeed": 0,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        1100,
+        350,
+        380,
+        0,
+        6500,
+        2200,
+        300
+      ],
+      "grade": 220,
+      "quality": 5,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 35,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 650
+        },
+        {
+          "type": 5,
+          "val": 4200
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 1600
+        },
+        {
+          "type": 5,
+          "val": 25000
+        }
+      ]
+    },
+    {
+      "id": 101821,
+      "name": "Thái Cực Chân Vũ Kiếm",
+      "desc": "<font color=\"#ffd700\">【Thái Cổ Thần Binh · Bậc 220】</font><br>Chân Vũ cổ kiếm hội tụ linh khí Toàn Chân.<br><font color=\"#08ff19\">Nội tại [Thất Tinh Kiếm Khí]:</font> Khuếch đại +11% uy lực kiếm pháp; mỗi đòn thứ 3 phóng thêm luồng Thất Tinh Kiếm Khí gây 26% sát thương xuyên phá.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 150,
+      "party": 2,
+      "stack": 1,
+      "icon": 2872,
+      "iconBig": 2878,
+      "model": 206,
+      "durability": 500,
+      "attack": 8200,
+      "defence": 450,
+      "crit": 520,
+      "dodge": 180,
+      "hp": 18000,
+      "mp": 6000,
+      "sp": 150,
+      "attackSpeed": 12,
+      "moveSpeed": 0,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        1150,
+        0,
+        420,
+        180,
+        6000,
+        2500,
+        300
+      ],
+      "grade": 220,
+      "quality": 5,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 35,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 720
+        },
+        {
+          "type": 3,
+          "val": 260
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 1800
+        },
+        {
+          "type": 3,
+          "val": 320
+        }
+      ]
+    },
+    {
+      "id": 101831,
+      "name": "Băng Phách Hàn Ngọc Hoàn",
+      "desc": "<font color=\"#ffd700\">【Thái Cổ Thần Binh · Bậc 220】</font><br>Song hoàn đúc từ ngàn năm Hàn Ngọc đáy Cổ Mộ.<br><font color=\"#08ff19\">Nội tại [Ngọc Nữ Hàn Sương]:</font> Khuếch đại +11% uy lực võ học Cổ Mộ; mỗi đòn thứ 3 chém ra Hàn Sương Kiếm Khí gây thêm 26% sát thương băng giá.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 150,
+      "party": 3,
+      "stack": 1,
+      "icon": 2880,
+      "iconBig": 2886,
+      "model": 208,
+      "durability": 500,
+      "attack": 8100,
+      "defence": 450,
+      "crit": 480,
+      "dodge": 260,
+      "hp": 18500,
+      "mp": 5800,
+      "sp": 150,
+      "attackSpeed": 12,
+      "moveSpeed": 0,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        1150,
+        0,
+        400,
+        240,
+        6000,
+        2400,
+        300
+      ],
+      "grade": 220,
+      "quality": 5,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 35,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 700
+        },
+        {
+          "type": 4,
+          "val": 240
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 1750
+        },
+        {
+          "type": 4,
+          "val": 340
+        }
+      ]
+    },
+    {
+      "id": 101841,
+      "name": "Bích Hải Triều Sinh Thích",
+      "desc": "<font color=\"#ffd700\">【Thái Cổ Thần Binh · Bậc 220】</font><br>Thần thích Đông Tà mang âm luật Bích Hải Triều Sinh.<br><font color=\"#08ff19\">Nội tại [Lạc Anh Kiếm Vũ]:</font> Khuếch đại +11% uy lực chiêu thức Đào Hoa; mỗi đòn thứ 3 tung Lạc Anh Kiếm Khí gây thêm 26% sát thương liên hoàn.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 150,
+      "party": 4,
+      "stack": 1,
+      "icon": 2907,
+      "iconBig": 2913,
+      "model": 223,
+      "durability": 500,
+      "attack": 8100,
+      "defence": 450,
+      "crit": 500,
+      "dodge": 220,
+      "hp": 18000,
+      "mp": 5800,
+      "sp": 150,
+      "attackSpeed": 14,
+      "moveSpeed": 0,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        1150,
+        0,
+        420,
+        200,
+        6000,
+        2400,
+        300
+      ],
+      "grade": 220,
+      "quality": 5,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 35,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 700
+        },
+        {
+          "type": 3,
+          "val": 250
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 1750
+        },
+        {
+          "type": 8,
+          "val": 12
+        }
+      ]
+    },
+    {
+      "id": 101851,
+      "name": "Vạn Độc Linh Xà Phiến",
+      "desc": "<font color=\"#ffd700\">【Thái Cổ Thần Binh · Bậc 220】</font><br>Bảo phiến Bạch Đà Sơn luyện từ tinh huyết Kim Xà Tây Vực.<br><font color=\"#08ff19\">Nội tại [Huyết Xà Thực Tâm]:</font> Khuếch đại +11% uy lực phiến pháp; mỗi đòn thứ 3 phát Huyết Xà Độc Khí gây thêm 26% sát thương và ấn thẳng Ngũ Độc.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 150,
+      "party": 5,
+      "stack": 1,
+      "icon": 2880,
+      "iconBig": 2886,
+      "model": 777831,
+      "durability": 500,
+      "attack": 8300,
+      "defence": 480,
+      "crit": 520,
+      "dodge": 200,
+      "hp": 19000,
+      "mp": 6000,
+      "sp": 150,
+      "attackSpeed": 12,
+      "moveSpeed": 0,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        1180,
+        0,
+        430,
+        200,
+        6200,
+        2500,
+        300
+      ],
+      "grade": 220,
+      "quality": 5,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 35,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 730
+        },
+        {
+          "type": 3,
+          "val": 260
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 1850
+        },
+        {
+          "type": 3,
+          "val": 330
+        }
+      ]
+    },
+    {
+      "id": 101861,
+      "name": "Cửu Dương Liệt Diễm Đao",
+      "desc": "<font color=\"#ffd700\">【Thái Cổ Thần Binh · Bậc 220】</font><br>Thánh đao Quang Minh Đỉnh rực cháy chân hỏa Cửu Dương.<br><font color=\"#08ff19\">Nội tại [Càn Khôn Liệt Hỏa]:</font> Khuếch đại +11% uy lực đao pháp Minh Giáo; mỗi đòn thứ 3 bùng nổ Liệt Diễm Đao Khí gây thêm 27% sát thương.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 150,
+      "party": 6,
+      "stack": 1,
+      "icon": 3982,
+      "iconBig": 3983,
+      "model": 10063,
+      "durability": 500,
+      "attack": 8400,
+      "defence": 550,
+      "crit": 520,
+      "dodge": 160,
+      "hp": 20000,
+      "mp": 5600,
+      "sp": 150,
+      "attackSpeed": 12,
+      "moveSpeed": 0,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        1200,
+        200,
+        430,
+        0,
+        6500,
+        2300,
+        300
+      ],
+      "grade": 220,
+      "quality": 5,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 35,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 750
+        },
+        {
+          "type": 3,
+          "val": 260
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 1900
+        },
+        {
+          "type": 5,
+          "val": 22000
+        }
+      ]
+    },
+    {
+      "id": 101911,
+      "name": "Đại Nhật Như Lai Thần Trượng",
+      "desc": "<font color=\"#ffd700\">【Tiên Thiên Thần Binh · Bậc 320】</font><br>Phật bảo Tiên Thiên ánh kim quang chiếu rọi Tam Giới.<br><font color=\"#08ff19\">Nội tại [Đại Nhật Kim Cang Khí]:</font> Khuếch đại +17% sát thương môn phái; mỗi đòn thứ 3 giáng Đại Nhật Phật Ấn gây thêm 34% sát thương và hồi 3% Sinh Lực.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 180,
+      "party": 1,
+      "stack": 1,
+      "icon": 4789,
+      "iconBig": 4802,
+      "model": 777829,
+      "durability": 500,
+      "attack": 16200,
+      "defence": 2100,
+      "crit": 900,
+      "dodge": 0,
+      "hp": 48000,
+      "mp": 10000,
+      "sp": 300,
+      "attackSpeed": 18,
+      "moveSpeed": 6,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        2400,
+        800,
+        820,
+        0,
+        15000,
+        4800,
+        600
+      ],
+      "grade": 320,
+      "quality": 5,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 60,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 1500
+        },
+        {
+          "type": 3,
+          "val": 500
+        },
+        {
+          "type": 5,
+          "val": 10000
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 3600
+        },
+        {
+          "type": 2,
+          "val": 1800
+        },
+        {
+          "type": 5,
+          "val": 55000
+        }
+      ]
+    },
+    {
+      "id": 101921,
+      "name": "Thuần Dương Tiên Thiên Thần Kiếm",
+      "desc": "<font color=\"#ffd700\">【Tiên Thiên Thần Binh · Bậc 320】</font><br>Tiên kiếm Thuần Dương dẫn động thiên lôi bắc đẩu.<br><font color=\"#08ff19\">Nội tại [Vạn Kiếm Quy Tông]:</font> Khuếch đại +18% sát thương kiếm pháp; mỗi đòn thứ 3 triệu hồi Tiên Thiên Kiếm Khí gây thêm 36% sát thương.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 180,
+      "party": 2,
+      "stack": 1,
+      "icon": 4791,
+      "iconBig": 4804,
+      "model": 777831,
+      "durability": 500,
+      "attack": 17000,
+      "defence": 1100,
+      "crit": 1050,
+      "dodge": 380,
+      "hp": 41000,
+      "mp": 12000,
+      "sp": 300,
+      "attackSpeed": 20,
+      "moveSpeed": 6,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        2500,
+        0,
+        880,
+        380,
+        14000,
+        5200,
+        600
+      ],
+      "grade": 320,
+      "quality": 5,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 60,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 1620
+        },
+        {
+          "type": 3,
+          "val": 560
+        },
+        {
+          "type": 5,
+          "val": 8800
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 4000
+        },
+        {
+          "type": 3,
+          "val": 680
+        },
+        {
+          "type": 7,
+          "val": 12000
+        }
+      ]
+    },
+    {
+      "id": 101931,
+      "name": "Cửu Âm Huyền Thiên Thần Hoàn",
+      "desc": "<font color=\"#ffd700\">【Tiên Thiên Thần Binh · Bậc 320】</font><br>Thần hoàn Cửu Âm ngưng tụ hàn phách thượng cổ.<br><font color=\"#08ff19\">Nội tại [Cửu Âm Tuyệt Ảnh Khí]:</font> Khuếch đại +18% sát thương Cổ Mộ; mỗi đòn thứ 3 phóng Tuyệt Ảnh Hàn Khí gây thêm 36% sát thương chí mạng.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 180,
+      "party": 3,
+      "stack": 1,
+      "icon": 4793,
+      "iconBig": 4806,
+      "model": 777829,
+      "durability": 500,
+      "attack": 16800,
+      "defence": 1100,
+      "crit": 980,
+      "dodge": 520,
+      "hp": 42000,
+      "mp": 11500,
+      "sp": 300,
+      "attackSpeed": 20,
+      "moveSpeed": 8,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        2480,
+        0,
+        850,
+        480,
+        14000,
+        5000,
+        600
+      ],
+      "grade": 320,
+      "quality": 5,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 60,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 1580
+        },
+        {
+          "type": 4,
+          "val": 520
+        },
+        {
+          "type": 5,
+          "val": 9000
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 3900
+        },
+        {
+          "type": 4,
+          "val": 700
+        },
+        {
+          "type": 8,
+          "val": 18
+        }
+      ]
+    },
+    {
+      "id": 101941,
+      "name": "Đông Tà Tinh Hà Thần Thích",
+      "desc": "<font color=\"#ffd700\">【Tiên Thiên Thần Binh · Bậc 320】</font><br>Thần thích dẫn tinh quang Cửu Thiên Tinh Hà nhập trận.<br><font color=\"#08ff19\">Nội tại [Tinh Hà Kỳ Môn Vũ]:</font> Khuếch đại +18% sát thương Đào Hoa; mỗi đòn thứ 3 kích hoạt Tinh Hà Kiếm Vũ gây thêm 36% sát thương.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 180,
+      "party": 4,
+      "stack": 1,
+      "icon": 2907,
+      "iconBig": 2913,
+      "model": 777831,
+      "durability": 500,
+      "attack": 16800,
+      "defence": 1100,
+      "crit": 1020,
+      "dodge": 450,
+      "hp": 41500,
+      "mp": 11500,
+      "sp": 300,
+      "attackSpeed": 22,
+      "moveSpeed": 8,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        2480,
+        0,
+        860,
+        420,
+        14000,
+        5000,
+        600
+      ],
+      "grade": 320,
+      "quality": 5,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 60,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 1580
+        },
+        {
+          "type": 3,
+          "val": 540
+        },
+        {
+          "type": 5,
+          "val": 9000
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 3900
+        },
+        {
+          "type": 3,
+          "val": 660
+        },
+        {
+          "type": 8,
+          "val": 20
+        }
+      ]
+    },
+    {
+      "id": 101951,
+      "name": "Tây Độc Thiên Yêu Thần Phiến",
+      "desc": "<font color=\"#ffd700\">【Tiên Thiên Thần Binh · Bậc 320】</font><br>Tiên phiến Tây Vực phong ấn yêu hồn Thiên Xà vạn năm.<br><font color=\"#08ff19\">Nội tại [Thiên Yêu Độc Long Khí]:</font> Khuếch đại +18% sát thương Bạch Đà; mỗi đòn thứ 3 hóa Độc Long công kích thêm 36% sát thương và chắc chắn phát độc.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 180,
+      "party": 5,
+      "stack": 1,
+      "icon": 21317,
+      "iconBig": 21313,
+      "model": 777831,
+      "durability": 500,
+      "attack": 17200,
+      "defence": 1150,
+      "crit": 1040,
+      "dodge": 420,
+      "hp": 43000,
+      "mp": 11800,
+      "sp": 300,
+      "attackSpeed": 20,
+      "moveSpeed": 6,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        2520,
+        0,
+        880,
+        400,
+        14500,
+        5000,
+        600
+      ],
+      "grade": 320,
+      "quality": 5,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 60,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 1640
+        },
+        {
+          "type": 3,
+          "val": 560
+        },
+        {
+          "type": 5,
+          "val": 9200
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 4100
+        },
+        {
+          "type": 3,
+          "val": 700
+        },
+        {
+          "type": 5,
+          "val": 48000
+        }
+      ]
+    },
+    {
+      "id": 101961,
+      "name": "Quang Minh Càn Khôn Thần Đao",
+      "desc": "<font color=\"#ffd700\">【Tiên Thiên Thần Binh · Bậc 320】</font><br>Thần đao trấn tông Minh Giáo chuyển động Càn Khôn.<br><font color=\"#08ff19\">Nội tại [Quang Minh Phần Thiên Trảm]:</font> Khuếch đại +18% sát thương Minh Giáo; mỗi đòn thứ 3 trảm ra Phần Thiên Đao Khí gây thêm 37% sát thương.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 180,
+      "party": 6,
+      "stack": 1,
+      "icon": 5308,
+      "iconBig": 5305,
+      "model": 777827,
+      "durability": 500,
+      "attack": 17400,
+      "defence": 1300,
+      "crit": 1060,
+      "dodge": 350,
+      "hp": 45000,
+      "mp": 11200,
+      "sp": 300,
+      "attackSpeed": 20,
+      "moveSpeed": 6,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        2550,
+        400,
+        900,
+        0,
+        15000,
+        4800,
+        600
+      ],
+      "grade": 320,
+      "quality": 5,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 60,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 1680
+        },
+        {
+          "type": 3,
+          "val": 560
+        },
+        {
+          "type": 5,
+          "val": 9600
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 4200
+        },
+        {
+          "type": 3,
+          "val": 680
+        },
+        {
+          "type": 5,
+          "val": 52000
+        }
+      ]
+    },
+    {
+      "id": 101971,
+      "name": "Hồng Hoang Hỗn Độn Phật Hoàng Trượng",
+      "desc": "<font color=\"#ffd700\">【Hồng Hoang Chí Tôn Thần Binh · Bậc 450】</font><br>Chí bảo khai thiên lập địa của Phật Môn.<br><font color=\"#08ff19\">Nội tại [Hồng Hoang Vạn Phật Triều Tông]:</font> Khuếch đại +26% sát thương môn phái; mỗi đòn thứ 2 giáng Vạn Phật Kiếm Khí gây thêm 45% sát thương và hồi 4% Sinh Lực.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 200,
+      "party": 1,
+      "stack": 1,
+      "icon": 4795,
+      "iconBig": 4808,
+      "model": 777833,
+      "durability": 500,
+      "attack": 31500,
+      "defence": 4500,
+      "crit": 1800,
+      "dodge": 0,
+      "hp": 98000,
+      "mp": 20000,
+      "sp": 600,
+      "attackSpeed": 28,
+      "moveSpeed": 12,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        4800,
+        1600,
+        1600,
+        0,
+        32000,
+        9600,
+        1200
+      ],
+      "grade": 450,
+      "quality": 6,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 100,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 3800
+        },
+        {
+          "type": 2,
+          "val": 1200
+        },
+        {
+          "type": 5,
+          "val": 26000
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 8500
+        },
+        {
+          "type": 2,
+          "val": 4200
+        },
+        {
+          "type": 5,
+          "val": 120000
+        }
+      ]
+    },
+    {
+      "id": 101972,
+      "name": "Hồng Hoang Khai Thiên Thái Thượng Kiếm",
+      "desc": "<font color=\"#ffd700\">【Hồng Hoang Chí Tôn Thần Binh · Bậc 450】</font><br>Thái Thượng thần kiếm chẻ đôi thanh trọc thời Khai Thiên.<br><font color=\"#08ff19\">Nội tại [Thái Thượng Khai Thiên Kiếm]:</font> Khuếch đại +27% sát thương Toàn Chân; mỗi đòn thứ 2 chém Khai Thiên Kiếm Khí gây thêm 48% sát thương trảm thần.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 200,
+      "party": 2,
+      "stack": 1,
+      "icon": 4795,
+      "iconBig": 4808,
+      "model": 777833,
+      "durability": 500,
+      "attack": 33000,
+      "defence": 2200,
+      "crit": 2050,
+      "dodge": 750,
+      "hp": 86000,
+      "mp": 24000,
+      "sp": 600,
+      "attackSpeed": 30,
+      "moveSpeed": 12,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        5000,
+        0,
+        1750,
+        750,
+        29000,
+        10500,
+        1200
+      ],
+      "grade": 450,
+      "quality": 6,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 100,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 4000
+        },
+        {
+          "type": 3,
+          "val": 1350
+        },
+        {
+          "type": 5,
+          "val": 23000
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 9200
+        },
+        {
+          "type": 3,
+          "val": 1500
+        },
+        {
+          "type": 8,
+          "val": 25
+        }
+      ]
+    },
+    {
+      "id": 101973,
+      "name": "Hồng Hoang Thái Âm Tuyệt Thần Hoàn",
+      "desc": "<font color=\"#ffd700\">【Hồng Hoang Chí Tôn Thần Binh · Bậc 450】</font><br>Thần hoàn hội tụ bản nguyên Thái Âm Nguyệt Hoa.<br><font color=\"#08ff19\">Nội tại [Thái Âm Tuyệt Thần Khí]:</font> Khuếch đại +27% sát thương Cổ Mộ; mỗi đòn thứ 2 phóng Thái Âm Hàn Kiếm gây thêm 48% sát thương và hồi 2% Sinh Lực.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 200,
+      "party": 3,
+      "stack": 1,
+      "icon": 4793,
+      "iconBig": 4806,
+      "model": 777833,
+      "durability": 500,
+      "attack": 32600,
+      "defence": 2200,
+      "crit": 1950,
+      "dodge": 1050,
+      "hp": 88000,
+      "mp": 23000,
+      "sp": 600,
+      "attackSpeed": 30,
+      "moveSpeed": 15,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        4950,
+        0,
+        1700,
+        960,
+        29500,
+        10000,
+        1200
+      ],
+      "grade": 450,
+      "quality": 6,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 100,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 3900
+        },
+        {
+          "type": 4,
+          "val": 1100
+        },
+        {
+          "type": 5,
+          "val": 24000
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 9000
+        },
+        {
+          "type": 3,
+          "val": 1400
+        },
+        {
+          "type": 4,
+          "val": 1500
+        }
+      ]
+    },
+    {
+      "id": 101974,
+      "name": "Hồng Hoang Chu Thiên Tinh Đấu Thích",
+      "desc": "<font color=\"#ffd700\">【Hồng Hoang Chí Tôn Thần Binh · Bậc 450】</font><br>Thần thích khống chế đại trận Chu Thiên Tinh Đấu.<br><font color=\"#08ff19\">Nội tại [Chu Thiên Tinh Đấu Sát]:</font> Khuếch đại +27% sát thương Đào Hoa; mỗi đòn thứ 2 giáng Tinh Đấu Kiếm Vũ gây thêm 48% sát thương.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 200,
+      "party": 4,
+      "stack": 1,
+      "icon": 21317,
+      "iconBig": 21313,
+      "model": 777833,
+      "durability": 500,
+      "attack": 32600,
+      "defence": 2200,
+      "crit": 2000,
+      "dodge": 900,
+      "hp": 87000,
+      "mp": 23000,
+      "sp": 600,
+      "attackSpeed": 32,
+      "moveSpeed": 15,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        4950,
+        0,
+        1720,
+        860,
+        29500,
+        10000,
+        1200
+      ],
+      "grade": 450,
+      "quality": 6,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 100,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 3900
+        },
+        {
+          "type": 3,
+          "val": 1320
+        },
+        {
+          "type": 5,
+          "val": 23500
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 9000
+        },
+        {
+          "type": 3,
+          "val": 1450
+        },
+        {
+          "type": 9,
+          "val": 18
+        }
+      ]
+    },
+    {
+      "id": 101975,
+      "name": "Hồng Hoang Vạn Cổ Tổ Xà Thần Phiến",
+      "desc": "<font color=\"#ffd700\">【Hồng Hoang Chí Tôn Thần Binh · Bậc 450】</font><br>Thần phiến đúc từ nghịch lân Tổ Xà thời Hồng Hoang.<br><font color=\"#08ff19\">Nội tại [Hồng Hoang Tổ Xà Phệ Thiên]:</font> Khuếch đại +28% sát thương Bạch Đà; mỗi đòn thứ 2 bộc phát Tổ Xà Độc Khí gây thêm 48% sát thương và tất trung Ngũ Độc.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 200,
+      "party": 5,
+      "stack": 1,
+      "icon": 21317,
+      "iconBig": 21313,
+      "model": 777831,
+      "durability": 500,
+      "attack": 33400,
+      "defence": 2300,
+      "crit": 2050,
+      "dodge": 850,
+      "hp": 90000,
+      "mp": 23500,
+      "sp": 600,
+      "attackSpeed": 30,
+      "moveSpeed": 12,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        5050,
+        0,
+        1760,
+        800,
+        30000,
+        10200,
+        1200
+      ],
+      "grade": 450,
+      "quality": 6,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 100,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 4050
+        },
+        {
+          "type": 3,
+          "val": 1360
+        },
+        {
+          "type": 5,
+          "val": 24500
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 9400
+        },
+        {
+          "type": 3,
+          "val": 1500
+        },
+        {
+          "type": 5,
+          "val": 105000
+        }
+      ]
+    },
+    {
+      "id": 101976,
+      "name": "Hồng Hoang Bất Diệt Thánh Hỏa Thần Đao",
+      "desc": "<font color=\"#ffd700\">【Hồng Hoang Chí Tôn Thần Binh · Bậc 450】</font><br>Thần đao Bất Diệt Thánh Hỏa thiêu rụi vạn tà Hỗn Độn.<br><font color=\"#08ff19\">Nội tại [Bất Diệt Thánh Viêm]:</font> Khuếch đại +28% sát thương Minh Giáo, rút ngắn Thánh Hỏa Bộc Phát xuống mỗi 2 chiêu và chém thêm 50% Thánh Viêm Đao Khí.",
+      "kind": 2,
+      "position": 1,
+      "limitGrade": 200,
+      "party": 6,
+      "stack": 1,
+      "icon": 5308,
+      "iconBig": 5305,
+      "model": 777833,
+      "durability": 500,
+      "attack": 33800,
+      "defence": 2600,
+      "crit": 2100,
+      "dodge": 700,
+      "hp": 94000,
+      "mp": 22000,
+      "sp": 600,
+      "attackSpeed": 30,
+      "moveSpeed": 12,
+      "buyPrice": 0,
+      "salePrice": 0,
+      "shopType": 99,
+      "flags": 11,
+      "drugType": 0,
+      "value": 0,
+      "optMax": [
+        5100,
+        800,
+        1800,
+        0,
+        31000,
+        9800,
+        1200
+      ],
+      "grade": 450,
+      "quality": 6,
+      "presetStars": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "presetInnate": 100,
+      "presetOpts": [
+        {
+          "type": 1,
+          "val": 4150
+        },
+        {
+          "type": 3,
+          "val": 1380
+        },
+        {
+          "type": 5,
+          "val": 25000
+        }
+      ],
+      "presetHidden": [
+        {
+          "type": 1,
+          "val": 9600
+        },
+        {
+          "type": 3,
+          "val": 1550
+        },
+        {
+          "type": 5,
+          "val": 115000
+        }
+      ]
     }
   ]
 }
