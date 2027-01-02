@@ -50,7 +50,7 @@ function mainComponent(grid) {
   return { comp, bestId, bestSize };
 }
 
-test('Phase 16: All 26 extra scenes (20301..20326) keep 100% NPCs, portals, monsters & decorations off solid tiles', () => {
+test('Phase 16: All 28 extra scenes (20301..20328) keep 100% NPCs, portals, monsters & decorations off solid tiles', () => {
   const { scenes } = loadScenes(
     path.join(ROOT, 'resolved-data/scene'),
     [path.join(ROOT, 'resolved-data/scene-29ee050459b0'), EXTRA_DIR].filter((d) => fs.existsSync(d)),
@@ -67,7 +67,7 @@ test('Phase 16: All 26 extra scenes (20301..20326) keep 100% NPCs, portals, mons
   let decorCount = 0;
   const failures = [];
 
-  for (let id = 20301; id <= 20326; id++) {
+  for (let id = 20301; id <= 20328; id++) {
     const file = path.join(EXTRA_DIR, `${id}.json`);
     assert.ok(fs.existsSync(file), `missing extra-scene JSON ${id}.json`);
     const doc = JSON.parse(fs.readFileSync(file, 'utf8'));

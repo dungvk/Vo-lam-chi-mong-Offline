@@ -1,0 +1,152 @@
+{
+  "bgSound": "9918",
+  "h": 320,
+  "id": 20327,
+  "name": "Kiếm Mộ Độc Cô · Tuyệt Đỉnh Kiếm Trủng",
+  "npcs": [
+    {
+      "id": 93271,
+      "name": "Kiếm Ma Độc Cô Truyền Nhân",
+      "nickname": "Thủ Mộ Kiếm Tôn",
+      "sceneId": 20327,
+      "x": 160,
+      "y": 160,
+      "model": 291,
+      "type": 2,
+      "direction": 0,
+      "talk": "Tung hoành giang hồ hơn ba mươi năm, giết hết cừu nhân, bại hết anh hùng, thiên hạ chẳng còn ai xứng làm đối thủ, đành ẩn cư chốn Kiếm Mộ cùng Thần Điêu!",
+      "icon": 2147
+    },
+    {
+      "id": 93272,
+      "name": "Huyền Thiết Trọng Kiếm Chú Sư",
+      "nickname": "Thợ Rèn",
+      "sceneId": 20327,
+      "x": 154,
+      "y": 165,
+      "model": 233,
+      "type": 3,
+      "direction": 0,
+      "talk": "Trọng kiếm vô phong, đại xảo bất công! Rèn binh khí từ Huyền Thiết dưới đáy Kiếm Trủng sắc bén vô song!",
+      "icon": 2163
+    },
+    {
+      "id": 93273,
+      "name": "Kiếm Cốc Vũ Y Tiên Tử",
+      "nickname": "Gấm Vóc",
+      "sceneId": 20327,
+      "x": 165,
+      "y": 163,
+      "model": 299,
+      "type": 3,
+      "direction": 0,
+      "talk": "Cẩm bào dệt từ tơ băng Tuyệt Tình Cốc cùng lông vũ Thần Điêu, đao kiếm khó phạm!",
+      "icon": 2173
+    },
+    {
+      "id": 93274,
+      "name": "Thần Điêu Xà Đan Dược Sư",
+      "nickname": "Tạp Hóa",
+      "sceneId": 20327,
+      "x": 160,
+      "y": 166,
+      "model": 143,
+      "type": 3,
+      "direction": 0,
+      "talk": "Bồ Tư Khúc Xà Đan luyện giữa linh khí Hoa Sơn giúp nội lực đại tăng, lĩnh ngộ Cửu Kiếm!",
+      "icon": 2167
+    },
+    {
+      "id": 93275,
+      "name": "Tử Vi Nhuyễn Kiếm Bia Sứ",
+      "nickname": "Kiếm Bia Tây Bắc",
+      "sceneId": 20327,
+      "x": 80,
+      "y": 80,
+      "model": 292,
+      "type": 1,
+      "direction": 0,
+      "talk": "Tử Vi Nhuyễn Kiếm dùng trước năm ba mươi tuổi, lỡ đả thương nghĩa sĩ nên ném xuống vực sâu!",
+      "icon": 2149
+    },
+    {
+      "id": 93276,
+      "name": "Trọng Kiếm Vô Phong Bia Sứ",
+      "nickname": "Kiếm Bia Đông Bắc",
+      "sceneId": 20327,
+      "x": 240,
+      "y": 80,
+      "model": 291,
+      "type": 1,
+      "direction": 0,
+      "talk": "Huyền Thiết Trọng Kiếm nặng tám mươi mốt cân, trước tuổi bốn mươi dùng nó tung hoành thiên hạ!",
+      "icon": 2147
+    },
+    {
+      "id": 93277,
+      "name": "Mộc Kiếm Trúc Thạch Đạo Nhân",
+      "nickname": "Kiếm Bia Tây Nam",
+      "sceneId": 20327,
+      "x": 80,
+      "y": 240,
+      "model": 135,
+      "type": 1,
+      "direction": 0,
+      "talk": "Sau bốn mươi tuổi không trệ nơi vật, cỏ cây trúc đá đều có thể hóa thành thần kiếm!",
+      "icon": 2140
+    },
+    {
+      "id": 93278,
+      "name": "Vô Kiếm Thắng Hữu Kiếm Tôn",
+      "nickname": "Kiếm Bia Đông Nam",
+      "sceneId": 20327,
+      "x": 240,
+      "y": 240,
+      "model": 295,
+      "type": 1,
+      "direction": 0,
+      "talk": "Tổng Quyết Thức biến hóa ba trăm sáu mươi tư thế — phá tận thiên hạ vạn ban võ học!",
+      "icon": 2160
+    }
+  ],
+  "pathName": "mega_kiemmo_docco",
+  "permitPvp": true,
+  "trans": [
+    {
+      "id": 94271,
+      "x": 160,
+      "y": 76,
+      "target": 20328,
+      "targetName": "Cửu U Long Mạch · Tổ Long Địa Cung"
+    },
+    {
+      "id": 94272,
+      "x": 76,
+      "y": 160,
+      "target": 20313,
+      "targetName": "Kiếm Trủng Vô Song Cốc"
+    },
+    {
+      "id": 94273,
+      "x": 160,
+      "y": 244,
+      "target": 20306,
+      "targetName": "Lưỡng Nghi Thái Cực Đỉnh"
+    },
+    {
+      "id": 94274,
+      "x": 244,
+      "y": 160,
+      "target": 20322,
+      "targetName": "Tam Thập Tam Thiên · Đâu Suất Tử Tiêu"
+    },
+    {
+      "id": 94275,
+      "x": 160,
+      "y": 152,
+      "target": 20002,
+      "targetName": "Tương Dương"
+    }
+  ],
+  "w": 320
+}

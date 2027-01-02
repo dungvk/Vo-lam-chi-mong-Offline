@@ -49,6 +49,16 @@ const MEGA_MAP_DEFS = Object.freeze({
     h: 320,
     quads: ['lunjiantai', 'biwuleitai01', 'yuanyueshanzhuangdierceng', 'yuanyueshanzhuangdisanceng'],
   },
+  mega_kiemmo_docco: {
+    w: 320,
+    h: 320,
+    quads: ['shendiaogu', 'jueqingshenjian', 'huashan', 'zhongnanhoushan'],
+  },
+  mega_cuuu_longmach: {
+    w: 320,
+    h: 320,
+    quads: ['gumu', 'kuafulunjiantai', 'yuanyueshanzhuangdisanceng', 'hushuitiaoyue'],
+  },
 });
 
 const packHeaderCache = new Map();
@@ -340,6 +350,26 @@ function createVirtualMapAssets({
             staticRel.set(BUILD_DIR + vresRel, vresUiEntry);
             virtualLogicalSet.add(relPath.toLowerCase());
           }
+          // Bí danh biểu tượng địa danh Đại Bản Đồ cho Kiếm Mộ Độc Cô (wm_20327) & Cửu U Long Mạch (wm_20328)
+          for (const [dstId, srcId] of [['wm_20327', 'wm_20313'], ['wm_20328', 'wm_20319']]) {
+            for (const st of ['up', 'over', 'down']) {
+              const srcRel = `art/program526/skin/ui.tse/ui.mpa.world.button.${srcId}.${st}.png`;
+              const dstRel = `art/program526/skin/ui.tse/ui.mpa.world.button.${dstId}.${st}.png`;
+              const srcEntry = staticRel.get(srcRel);
+              const srcVresEntry = staticRel.get(resAssetFileName(key, srcRel));
+              if (srcEntry && !staticRel.has(dstRel)) {
+                staticRel.set(dstRel, srcEntry);
+                staticRel.set(BUILD_DIR + dstRel, srcEntry);
+                staticPath.set('/' + dstRel, srcEntry);
+                virtualLogicalSet.add(dstRel.toLowerCase());
+              }
+              if (srcVresEntry) {
+                const dstVresRel = resAssetFileName(key, dstRel);
+                staticRel.set(dstVresRel, srcVresEntry);
+                staticRel.set(BUILD_DIR + dstVresRel, srcVresEntry);
+              }
+            }
+          }
         }
       } finally {
         fs.closeSync(fd);
@@ -473,6 +503,18 @@ function createVirtualMapAssets({
       const baseSmallFile = path.join(cdn, baseSmallRel);
       if (fs.existsSync(baseSmallFile)) {
         const { rounds, plain } = resenc.decrypt(key, fs.readFileSync(baseSmallFile));
+        const plainSmallEntry = {
+          data: plain,
+          etag: makeEtag('smap-plain-' + megaName, plain),
+          contentType: 'image/jpeg',
+          immutable: true,
+        };
+        staticRel.set(`smallMap/${megaName}.jpg`, plainSmallEntry);
+        staticRel.set(`smallmap/${megaName}.jpg`, plainSmallEntry);
+        staticRel.set(`${BUILD_DIR}smallMap/${megaName}.jpg`, plainSmallEntry);
+        staticRel.set(`img/brand/m-bd-${megaName}.webp`, plainSmallEntry);
+        staticRel.set(`${BUILD_DIR}img/brand/m-bd-${megaName}.webp`, plainSmallEntry);
+
         const encSmall = resenc.encrypt(key, plain, { rounds, gzip: false });
         const smallLogical = `smallmap/${megaName}.jpg`;
         const smallRel = resAssetFileName(key, smallLogical);
@@ -484,6 +526,9 @@ function createVirtualMapAssets({
         };
         staticRel.set(smallRel, smallEntry);
         staticRel.set(BUILD_DIR + smallRel, smallEntry);
+        const brandSmapRel = resAssetFileName(key, `img/brand/m-bd-${megaName}.webp`);
+        staticRel.set(brandSmapRel, smallEntry);
+        staticRel.set(BUILD_DIR + brandSmapRel, smallEntry);
         virtualLogicalSet.add(smallLogical);
       }
 
