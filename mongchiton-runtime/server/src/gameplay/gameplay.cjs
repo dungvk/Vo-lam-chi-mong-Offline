@@ -86,6 +86,7 @@ const createJianghuTreasure = require("./jianghu-treasure.cjs");
 const createTreasureHunt = require("./treasure-hunt.cjs");
 const createTerrainEncounters = require("./terrain-encounters.cjs");
 const createLegendaryForge = require("./legendary-forge.cjs");
+const createAlchemyFurnace = require("./alchemy-furnace.cjs");
 const createTenmau = require("./tenmau.cjs");
 const createWorldEvents = require("./world-events.cjs");
 const createAchievements = require("./achievements.cjs");
@@ -245,7 +246,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const dummies = new Map();
   // Monsters are kept per world place: the scene ID, or a private dungeon copy (instances.cjs).
   const where = ws => ws.place?.scene === ws.role.scene ? ws.place.key : ws.role.scene;
-  let vngEvents, flashshop, twitchgift, tuinhuy, cisha, tetEvents, jianghuTreasure, treasureHunt, terrainEncounter, legendaryForge, tenmau, worldEvents, reincarnation, bounty, waveTrial;
+  let vngEvents, flashshop, twitchgift, tuinhuy, cisha, tetEvents, jianghuTreasure, treasureHunt, terrainEncounter, legendaryForge, alchemyFurnace, tenmau, worldEvents, reincarnation, bounty, waveTrial;
   const combo = createCombo({
     send,
     changed: ws => {
@@ -291,14 +292,14 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     if(e.dps){
       const exact=(e.fractionalDamage||0)+e.dps*elapsed/1000,damage=Math.min(actor.hp,Math.floor(exact));
       e.fractionalDamage=exact-Math.floor(exact);if(damage<=0)return;actor.hp-=damage;
-      for(const peer of world.observers(entity)){send(peer,109,w=>writeAttack(w,{attacker:e.sourceId||0,target:entity.id,skill:e.id,dmg:damage,flags:HIT.DOT,hp:actor.hp}));send(peer,110,w=>w.u32(entity.id).i32(actor.hp).i32(actor.maxHp||DUMMY_MAX_HP));}
+      for(const peer of world.observers(entity)){if(peer.isBot)continue;send(peer,109,w=>writeAttack(w,{attacker:e.sourceId||0,target:entity.id,skill:e.id,dmg:damage,flags:HIT.DOT,hp:actor.hp}));send(peer,110,w=>w.u32(entity.id).i32(actor.hp).i32(actor.maxHp||DUMMY_MAX_HP));}
       if(actor.hp===0){const by=online(e.sourceId);if(by&&e.anqi&&actor.cfgId)weapon.counted(by,'kill');killed(actor,e.sourceId||0);}
       save();return;
     }
     const exact=(e.fractionalDamage||0)+(actor.maxHp||DUMMY_MAX_HP)*e.perSecond*elapsed/1000;
     const damage=Math.min(actor.hp,Math.floor(exact));e.fractionalDamage=exact-Math.floor(exact);
     actor.hp-=damage;
-    for(const peer of world.observers(entity)) send(peer,110,w=>w.u32(entity.id).i32(actor.hp).i32(actor.maxHp||DUMMY_MAX_HP));
+    for(const peer of world.observers(entity)){if(!peer.isBot)send(peer,110,w=>w.u32(entity.id).i32(actor.hp).i32(actor.maxHp||DUMMY_MAX_HP));}
     if(actor.hp===0) killed(actor,e.sourceId||0);
     save();
   }, onChange: entity => {
@@ -329,7 +330,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     alive:ws=>currentHp(ws.role)>0,
     hurt:(ws,d)=>{
       if(jump.flying(ws))return;
-      let damage=Math.max(1,Math.floor(12+(d.level||1)*3-stats(ws.role).def*.2));
+      let damage=Math.max(1,Math.floor((12+(d.level||1)*3-stats(ws.role).def*.2)*itemBuffRules.damageTakenMultiplier(ws.role,now())));
       let thornsReflect=0;
       if(d.waveTrial&&waveTrial?.inTrial(ws)){
         const th=waveTrial.onMonsterAttack(ws,d,damage);
@@ -398,11 +399,12 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
           ? (1 + Math.min(1.5, (d.level - (ws.role.level || 1)) * 0.015))
           : 1;
         const ascExpMult = createAscension.expMultiplier(ws.role);
-        const gainedExp = Math.floor(d.exp * itemBuffRules.expMultiplier(ws.role) * x2Mult * mapMult * overLevelMult * ascExpMult);
+        const gainedExp = Math.floor(d.exp * itemBuffRules.expMultiplier(ws.role, now()) * x2Mult * mapMult * overLevelMult * ascExpMult);
         const levels = reward(ws.role, gainedExp, d.copper);
-        if (d.zhenqiBonus > 0) {
+        const totalZhenqiBonus = (d.zhenqiBonus || 0) + itemBuffRules.zhenqiKillBonus(ws.role, d, now());
+        if (totalZhenqiBonus > 0) {
           ws.role.zhenqi ||= { now: 0, max: 1_000_000 };
-          ws.role.zhenqi.now = Math.min(ws.role.zhenqi.max || 1_000_000, (ws.role.zhenqi.now || 0) + d.zhenqiBonus);
+          ws.role.zhenqi.now = Math.min(ws.role.zhenqi.max || 1_000_000, (ws.role.zhenqi.now || 0) + totalZhenqiBonus);
           meridian.qi(ws);
         }
         if (d.lockedBonus > 0) {
@@ -417,7 +419,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
         sheet(ws); self(ws);
         const assistTag = rawKillerWs && rawKillerWs !== ws ? ` (Đồng đội ${rawKillerWs.role.name} trợ chiến)` : '';
         const bonusExtras =
-          (d.zhenqiBonus > 0 ? `, +${d.zhenqiBonus} Chân Khí` : '') +
+          (totalZhenqiBonus > 0 ? `, +${totalZhenqiBonus} Chân Khí` : '') +
           (d.lockedBonus > 0 ? `, +${d.lockedBonus} TP Khóa` : '');
         notice(ws, `Hạ ${d.name}${assistTag}: +${gainedExp} EXP${x2Mult > 1 ? ` (X${x2Mult} sự kiện)` : ''}${overLevelMult > 1.05 ? ` (+${Math.round((overLevelMult - 1) * 100)}% vượt cấp)` : ''}, +${d.copper} đồng${bonusExtras}.${levels ? ` Đạt cấp ${ws.role.level}, +${levels * 5} điểm tiềm năng!` : ""}`);
         if (!d.waveTrial) drops.killed(ws, d);
@@ -513,7 +515,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     restore:ws=>{const r=ws.role;r.combat.hp=stats(r).hp;r.combat.mp=stats(r).mp;delete r.combat.inCombatUntil;
       if(ws.entity)for(const peer of world.observers(ws.entity))send(peer,110,w=>w.u32(r.id).i32(r.combat.hp).i32(stats(r).hp));self(ws);resources(ws);}});
   const pvp = createPvp({send,clients,world,scenes,roles,save,notice,members:id=>social.members(id),
-    hp:r=>currentHp(r),maxHp:r=>stats(r).hp,locked:ws=>arena.pkLocked(ws),def:r=>stats(r).def,flying:ws=>jump.flying(ws),
+    hp:r=>currentHp(r),maxHp:r=>stats(r).hp,locked:ws=>arena.pkLocked(ws),def:r=>stats(r).def,dmgTakenMult:r=>itemBuffRules.damageTakenMultiplier(r,now()),flying:ws=>jump.flying(ws),
     duelOpp:(ws,id)=>duel.isOpp(ws,id),duelMatch:(ws,peer)=>duel.inMatch(ws,peer),onDuelDeath:peer=>duel.onDeath(peer),
     arenaMatch:(ws,peer)=>arena.inArena(ws)&&arena.inArena(peer),
     died:(ws,killer,mode=0)=>{auto.stop(ws);meditation.stop(ws);death.died(ws,killer,mode);
@@ -523,7 +525,14 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       && !createMounts.ridden(ws.role)
       && !((collision?.maps?.get(ws.role.scene)?.cells[ws.role.y*collision.maps.get(ws.role.scene).w+ws.role.x]||0)&8),
   });
-  const itemBuffs = itemBuffRules.create({effects,stats,mana,save});
+  const itemBuffs = itemBuffRules.create({
+    effects,
+    stats,
+    mana,
+    save,
+    now,
+    onZhenqi: (ws) => { meridian?.qi?.(ws); info(ws); },
+  });
   const inventory = createInventory({
     send,
     save,
@@ -534,7 +543,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     onSpend: (ws, cost) => vngEvents?.recordSpend(ws, cost),
     vipMall: enableSystemEvents ? vipMallCatalog : null,
     // Items that open a panel or grant a weapon, tried before the generic buff rules.
-    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item)||jianghuTreasure?.use(ws,item)||treasureHunt?.use(ws,item)||waveTrial?.use(ws,item)||legendaryForge?.use(ws,item),
+    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item)||jianghuTreasure?.use(ws,item)||treasureHunt?.use(ws,item)||waveTrial?.use(ws,item)||legendaryForge?.use(ws,item)||alchemyFurnace?.use(ws,item),
     // A bow / Động Tiêu (kind 2, position 19) activated from the bag arrives as C261 equip.
     useWeapon:(ws,item)=>weapon.use(ws,item),
     useBuff: (ws,item,def,desc,count,notice) => equipUpgrade?.use(ws,item,count) || jumpAppearanceModule.use(ws,item,count,{notify:notice,save,changed:syncJumpAppearance}) || itemBuffs.use(ws,item,def,desc,count,notice),
@@ -610,6 +619,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
           ]
         : []),
       ...createLegendaryForge.npcMenuRows(npcId),
+      ...npcMenusCatalog.alchemyMenuRows(npcId),
       ...npcMenusCatalog.terrainEncounterRows(npc, npc?.sceneId),
     ],
     onComplete:(ws,d)=>{weapon.questDone(ws,d.id);dantian.questDone(ws,d.id);welfare.record(ws,{tasks:1,exp:d.reward?.exp||0});}});
@@ -630,6 +640,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       ...createWeapon.rollWeaponMasterDrops(ws.role,d,sceneId,rand),
       ...createTreasureHunt.rollMonsterDrops(ws.role,d,sceneId,rand),
       ...createLegendaryForge.rollMonsterDrops(ws.role,d,sceneId,rand),
+      ...createAlchemyFurnace.rollMonsterDrops(ws.role,d,sceneId,rand),
     ],
   });
   // Systems read out of the original client; each one's protocol and provenance is in docs/PROTOCOL-*.md.
@@ -724,7 +735,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     // Solo play (data/solo-rules.json `arena`, LOCAL): bot opponents fought through the normal cast path.
     bots:solo.rules.arena,isStandIn:solo.isStandIn,world,collision,stats,appearance:appearanceModule,
     place:scene=>{if(!dummies.has(scene))dummies.set(scene,new Map());return dummies.get(scene);},
-    hurt:(ws,amount,by)=>{const before=currentHp(ws.role),hp=Math.max(0,before-amount);ws.role.combat.hp=hp;ws.role.combat.inCombatUntil=Date.now()+10000;
+    hurt:(ws,amount,by)=>{const adj=Math.max(1,Math.floor(amount*itemBuffRules.damageTakenMultiplier(ws.role,now())));const before=currentHp(ws.role),hp=Math.max(0,before-adj);ws.role.combat.hp=hp;ws.role.combat.inCombatUntil=Date.now()+10000;
       for(const peer of world.observers(ws.entity)){send(peer,109,w=>writeAttack(w,{attacker:by.id,target:ws.role.id,skill:50000,dmg:before-hp,hp}));
         send(peer,110,w=>w.u32(ws.role.id).i32(hp).i32(stats(ws.role).hp));if(hp===0)send(peer,111,w=>w.u32(ws.role.id).u32(by.id));}
       if(hp===0){auto.stop(ws);meditation.stop(ws);death.died(ws,by);}self(ws);resources(ws);save();return hp===0;},
@@ -737,7 +748,8 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     earn:(role,gain)=>{const a=arena.state(role);a.pending.exp+=gain.exp||0;a.pending.prestige+=gain.prestige||0;},
     hurt:(shooter,ws,amount)=>{
       const victim=typeof ws==='object'&&ws?.role?ws:shooter;
-      const dmg=typeof ws==='object'&&ws?.role?Number(amount)||0:Number(ws)||0;
+      const rawDmg=typeof ws==='object'&&ws?.role?Number(amount)||0:Number(ws)||0;
+      const dmg=Math.max(0,Math.floor(rawDmg*itemBuffRules.damageTakenMultiplier(victim.role,now())));
       const max=stats(victim.role),before=currentHp(victim.role),hp=Math.max(0,before-Math.max(0,Math.floor(dmg)));
       victim.role.combat.hp=hp;victim.role.combat.inCombatUntil=Date.now()+10000;
       const attackerId=shooter!==victim&&shooter?.role?.id?shooter.role.id:0;
@@ -852,8 +864,10 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     broadcast: text => systemEvents.broadcast(text),
     heldDefs: (ws, ids) => inventory.held(ws, ids.map(id => ({ id }))),
     onNpcDailyStarter: (ws, t) => jianghuTreasure?.claimDailyStarter(ws, t),
-    onNpcClaim: (ws, npcId, func) =>
-      legendaryForge?.handleNpcClaim(ws, npcId, func) || terrainEncounter?.handleNpcClaim(ws, npcId, func),
+    onNpcClaim: (ws, npcId, func, t) =>
+      legendaryForge?.handleNpcClaim(ws, npcId, func) ||
+      alchemyFurnace?.handleNpcClaim(ws, npcId, func, t) ||
+      terrainEncounter?.handleNpcClaim(ws, npcId, func),
     onChange: ws => { sheet(ws); self(ws); inventory.snapshot(ws); inventory.wallet(ws); },
   });
   jianghuTreasure = createJianghuTreasure({
@@ -945,6 +959,36 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       }
     },
     emitBreakthroughVfx,
+    broadcast: (text) => systemEvents?.broadcast?.(text),
+  });
+  alchemyFurnace = createAlchemyFurnace({
+    send,
+    save,
+    now,
+    random: () => runtime.random(),
+    inventory,
+    itemBuffRules,
+    transfer,
+    moveEntity: (ent, nx, ny) => world?.move?.(ent, nx, ny),
+    canTeleport: (ws) => {
+      if ((currentHp(ws.role) || 0) <= 0) { notice(ws, 'Nhân vật đang trọng thương, hãy hồi sinh trước!'); return false; }
+      if (duel.inDuel(ws) || waveTrial?.inTrial?.(ws) || ws.place) { notice(ws, 'Không thể truyền tống Đan Lô khi đang ở Phó Bản / Lôi Đài / Tỷ Võ!'); return false; }
+      return true;
+    },
+    openNpcMenu: (ws, npcId) => {
+      const buf = Buffer.alloc(4);
+      buf.writeInt32BE(npcId, 0);
+      tasks.handle(ws, 300, buf);
+    },
+    deliverMail: (r, opts) => economy.mail.deliver(r, opts),
+    onChange: (ws) => {
+      invalidateRoleCache(ws.role);
+      inventory.snapshot(ws);
+      sheet(ws);
+      self(ws);
+      resources(ws);
+      meridian.qi(ws);
+    },
     broadcast: (text) => systemEvents?.broadcast?.(text),
   });
   flashshop = createFlashshop({
@@ -1112,6 +1156,13 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     r.known ||= {};
     r.combat ||= { cooldowns: {}, castUntil: 0 };
     r.combat.buffs ||= {};
+    if (r.combat.effects) {
+      let nowMs = -1;
+      for (const k in r.combat.effects) {
+        if (nowMs < 0) nowMs = now();
+        if ((r.combat.effects[k]?.until || 0) <= nowMs) delete r.combat.effects[k];
+      }
+    }
     const starter = starterByParty.get(r.party);
     r.known[50000] ||= { level: 1, slot: 2 };
     if (starter) r.known[starter.id] ||= { level: 1, slot: 1 };
@@ -1860,6 +1911,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     treasureHunt,
     terrainEncounter,
     legendaryForge,
+    alchemyFurnace,
     tenmau,
     worldEvents,
     hasActiveEventMob: (sceneId, x, y, radius = 26) => {

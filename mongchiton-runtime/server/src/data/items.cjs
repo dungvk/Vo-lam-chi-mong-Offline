@@ -15,8 +15,30 @@ const FILL = ['name', 'icon', 'iconBig', 'model', 'quality', 'desc', 'limitGrade
 const smallPath = n => `res/data/ico_jpg/icon_${n}.jpg`;
 const bigPath = n => `res/data/ico_big/ico${n}.png`;
 const missing = v => v === undefined || v === null || v === '';
-const hasSmall = n => Number.isInteger(n) && n > 0 && fs.existsSync(path.join(H5, smallPath(n)));
-const hasBig = n => Number.isInteger(n) && n > 0 && fs.existsSync(path.join(H5, bigPath(n)));
+
+// Pre-index on-disk small/big icon IDs once at module load (O(1) Set lookup instead of thousands of fs.existsSync syscalls).
+const SMALL_ICON_SET = (() => {
+  const set = new Set();
+  try {
+    for (const f of fs.readdirSync(path.join(H5, 'res/data/ico_jpg'))) {
+      const m = /^icon_(\d+)\.jpg$/i.exec(f);
+      if (m) set.add(Number(m[1]));
+    }
+  } catch { /* fallback handled below */ }
+  return set;
+})();
+const BIG_ICON_SET = (() => {
+  const set = new Set();
+  try {
+    for (const f of fs.readdirSync(path.join(H5, 'res/data/ico_big'))) {
+      const m = /^ico(\d+)\.png$/i.exec(f);
+      if (m) set.add(Number(m[1]));
+    }
+  } catch { /* fallback handled below */ }
+  return set;
+})();
+const hasSmall = n => Number.isInteger(n) && n > 0 && (SMALL_ICON_SET.size ? SMALL_ICON_SET.has(n) : fs.existsSync(path.join(H5, smallPath(n))));
+const hasBig = n => Number.isInteger(n) && n > 0 && (BIG_ICON_SET.size ? BIG_ICON_SET.has(n) : fs.existsSync(path.join(H5, bigPath(n))));
 
 // Authoritative small->big icon remaps for items whose small icon ID has no matching ico<N>.png file on CDN
 // (e.g. 7 Động Tiêu flutes 5165..5171 -> real flute big icons 5172..5178, Kinh Mạch captures, local starter gear).

@@ -12,16 +12,16 @@ class Effects {
     if(entity.peer){entity.peer.role.combat ||= {};return entity.peer.role.combat.effects ||= {};}
     return entity.effects ||= {};
   }
-  write(w,e) {
+  write(w,e,at=this.now()) {
     return w.i32(e.id).i32(e.icon).i32(e.effect||0).u8(displayFlags(e)).u8(e.status).u8(0)
-      .f64(Math.max(0,e.until-this.now())).f64(e.duration).f64(0);
+      .f64(Math.max(0,e.until-at)).f64(e.duration).f64(0);
   }
   text(peer,e) {this.send(peer,613,w=>w.u8(1).i32(e.id).i32(e.icon).str(e.name).str(e.desc));}
-  snapshot(peer,entity) {
-    const effects=Object.values(this.state(entity)).filter(e=>e.until>this.now());
+  snapshot(peer,entity,at=this.now()) {
+    const effects=Object.values(this.state(entity)).filter(e=>e.until>at);
     if(!effects.length)return;
     for(const e of effects)this.text(peer,e);
-    this.send(peer,610,w=>{w.u16(1).u32(entity.id).u8(effects.length);for(const e of effects)this.write(w,e);});
+    this.send(peer,610,w=>{w.u16(1).u32(entity.id).u8(effects.length);for(const e of effects)this.write(w,e,at);});
   }
   permits(entity,action) {
     if(this.blocked(entity))return false;
@@ -33,21 +33,23 @@ class Effects {
   has(entity,id) { return !!entity && (this.state(entity)[id]?.until || 0)>this.now(); }
   remove(entity,id) {
     const e=this.state(entity)[id]; if(!e)return; this.clearTimer(e); delete this.state(entity)[id];
-    for(const peer of this.world.observers(entity))this.send(peer,612,w=>w.u32(entity.id).i32(id).u8(0));
+    for(const peer of this.world.observers(entity)){if(peer.isBot)continue;this.send(peer,612,w=>w.u32(entity.id).i32(id).u8(0));}
     this.onChange(entity);
   }
   pulse(entity,e) {
     if(!e.tickMs)return; const at=Math.min(this.now(),e.until), elapsed=at-e.pulsedAt;
     if(elapsed>0){e.pulsedAt=at;this.onPulse(entity,e,elapsed);}
   }
-  apply(entity,{id,icon,name,desc,duration,status=1,...meta}) {
+  apply(entity,{id,icon,name,desc,duration,until,status=1,...meta}) {
     if(!Number.isFinite(duration)||duration<=0)return;
     const effects=this.state(entity),previous=effects[id];
     if(previous){this.pulse(entity,previous);this.clearTimer(previous);}
     if(entity.actor && entity.actor.hp<=0)return;
-    const e={...meta,id,icon,name,desc,duration,status,until:this.now()+duration,pulsedAt:this.now()};effects[id]=e;
+    const nowAt=this.now(),endAt=Number.isFinite(until)?until:nowAt+duration;
+    const e={...meta,id,icon,name,desc,duration,status,until:endAt,pulsedAt:nowAt};effects[id]=e;
     for(const peer of this.world.observers(entity)){
-      this.text(peer,e);this.send(peer,611,w=>{w.u32(entity.id);this.write(w,e);});
+      if(peer.isBot)continue;
+      this.text(peer,e);this.send(peer,611,w=>{w.u32(entity.id);this.write(w,e,endAt-duration);});
       if(status===1||status===4)this.send(peer,106,w=>w.u32(entity.id).i16(entity.x).i16(entity.y).u8(0));
     }
     this.arm(entity,e);
@@ -66,8 +68,8 @@ class Effects {
     },Math.max(1,Math.min(e.until-this.now(),e.tickMs || Infinity)));timer?.unref?.();this.timers.set(e,timer);
   }
   clearTimer(e){if(this.timers.has(e)){this.cancel(this.timers.get(e));this.timers.delete(e);}}
-  restore(entity){for(const e of Object.values(this.state(entity)))if(e.until>this.now()){ e.pulsedAt=this.now();this.arm(entity,e); }else delete this.state(entity)[e.id];}
-  clear(entity){for(const e of Object.values(this.state(entity))){this.clearTimer(e);delete this.state(entity)[e.id];for(const peer of this.world.observers(entity))this.send(peer,612,w=>w.u32(entity.id).i32(e.id).u8(0));}}
+  restore(entity,at=this.now()){for(const e of Object.values(this.state(entity)))if(e.until>at){ e.pulsedAt=this.now();this.arm(entity,e); }else delete this.state(entity)[e.id];}
+  clear(entity){for(const e of Object.values(this.state(entity))){this.clearTimer(e);delete this.state(entity)[e.id];for(const peer of this.world.observers(entity)){if(peer.isBot)continue;this.send(peer,612,w=>w.u32(entity.id).i32(e.id).u8(0));}}}
   close(){for(const timer of this.timers.values())this.cancel(timer);this.timers.clear();}
 }
 function acupoint({caster,target,skill,definitions,random=Math.random}) {

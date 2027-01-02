@@ -32,6 +32,7 @@ const extraSectDefs = [
   ...require('./treasure-hunt.cjs').ITEMS,
   ...require('./wave-trial.cjs').ITEMS,
   ...require('./legendary-forge.cjs').ITEMS,
+  ...require('./alchemy-furnace.cjs').ITEMS,
 ];
 const originalIds = new Set(originalMall.items.map(d=>d.id));
 const mountItems=require('../../../resolved-data/mount-items.json');
