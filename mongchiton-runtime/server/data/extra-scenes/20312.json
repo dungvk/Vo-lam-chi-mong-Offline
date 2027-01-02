@@ -55,6 +55,32 @@
       "direction": 0,
       "talk": "Linh thảo hải đảo luyện thành thần đan hồi phục tức thời!",
       "icon": 2167
+    },
+    {
+      "id": 95012,
+      "name": "Kiếm Bia · Đông Hải Định Ba",
+      "nickname": "Kiếm Bia Trấn Phái",
+      "sceneId": 20312,
+      "x": 76,
+      "y": 77,
+      "model": 10062,
+      "type": 2,
+      "direction": 0,
+      "talk": "Thần kiếm Bồng Lai chế ngự sóng dữ Đông Hải, lĩnh ngộ hải triều kiếm thế cuộn trào!",
+      "icon": 2147
+    },
+    {
+      "id": 95112,
+      "name": "Linh Tuyền · Bồng Lai Tiên Lộ Tuyền",
+      "nickname": "Linh Tuyền Cổ Mạch",
+      "sceneId": 20312,
+      "x": 84,
+      "y": 77,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Tiên lộ ngọt lành trên đảo Bồng Lai giúp cải lão hoàn đồng, chân khí dồi dào!",
+      "icon": 2825
     }
   ],
   "pathName": "custom_vannguyet",

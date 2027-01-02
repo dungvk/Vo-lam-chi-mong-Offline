@@ -169,6 +169,7 @@ module.exports = function createVngEvents({
   broadcast = () => {},
   heldDefs = null,
   onNpcDailyStarter = null,
+  onNpcClaim = null,
   itemDefs = require('./inventory.cjs').itemDefinitions,
   codes = defaultCodes,
   config = defaultConfig,
@@ -2508,7 +2509,11 @@ module.exports = function createVngEvents({
         return true;
       case C.NpcClaim: {
         if (b.length === 8) {
+          const npcId = b.readInt32BE(0);
           const func = b.readInt32BE(4);
+          if (onNpcClaim && onNpcClaim(ws, npcId, func, t)) {
+            return true;
+          }
           if (func === jianghuTreasure.NPC_FUNC_DAILY && onNpcDailyStarter) {
             onNpcDailyStarter(ws, t);
           }

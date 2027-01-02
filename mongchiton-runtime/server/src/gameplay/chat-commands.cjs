@@ -1067,6 +1067,34 @@ module.exports = function createChatCommands({
       echo(ws, '【Tỷ Võ】', 'Đã từ chối lời mời tỷ võ.');
       return true;
     }
+    if (['kyngo', 'kiembia', 'linhtuyen', 'tamma'].includes(cmd)) {
+      const te = gameplay.terrainEncounter;
+      if (!te) {
+        echo(ws, '【Kỳ Ngộ Địa Hình】', 'Hệ thống Kỳ Ngộ Kiếm Bia & Linh Tuyền hiện chưa sẵn sàng.');
+        return true;
+      }
+      const sub = String(args[0] || '').toLowerCase();
+      if (cmd === 'tamma' || ['tamma', 'khieuchien', 'demon', 'boss'].includes(sub)) {
+        te.startHeartDemonTrial(ws);
+        return true;
+      }
+      if (['bay', 'tp', 'go'].includes(sub)) {
+        if (!canSafeTeleport(ws, '【Kỳ Ngộ Địa Hình】')) return true;
+        te.flyToShrine(ws, args.slice(1).join(' '));
+        return true;
+      }
+      if (['linhngo', 'thamngo', 'tam', 'nhan', 'buff'].includes(sub)) {
+        const pref = cmd === 'linhtuyen' || sub === 'tam' ? 'linhtuyen' : cmd === 'kiembia' ? 'kiembia' : null;
+        te.enlightenAtShrine(ws, null, { preferredKind: pref });
+        return true;
+      }
+      if ((cmd === 'kiembia' || cmd === 'linhtuyen') && !sub) {
+        te.enlightenAtShrine(ws, null, { preferredKind: cmd });
+        return true;
+      }
+      echo(ws, '【Kỳ Ngộ Địa Hình】', te.statusLines(ws));
+      return true;
+    }
     if (['tambao', 'baodo', 'laban', 'khaiquat'].includes(cmd)) {
       const th = gameplay.treasureHunt;
       if (!th) {

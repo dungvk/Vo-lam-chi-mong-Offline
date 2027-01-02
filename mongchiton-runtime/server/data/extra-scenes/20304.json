@@ -29,6 +29,32 @@
       "direction": 0,
       "talk": "Đường lên đỉnh Côn Luân lạnh thấu xương, nhớ chuẩn bị đủ Kim Sang Dược và Nội Lực Đan!",
       "icon": 2163
+    },
+    {
+      "id": 95004,
+      "name": "Kiếm Bia · Hàn Băng Trấn Cốc",
+      "nickname": "Kiếm Bia Trấn Phái",
+      "sceneId": 20304,
+      "x": 76,
+      "y": 77,
+      "model": 10062,
+      "type": 2,
+      "direction": 0,
+      "talk": "Thần kiếm đóng băng vạn năm giữa Côn Luân tuyết cốc, kiếm ý sắc lạnh thấu tận nguyên thần!",
+      "icon": 2147
+    },
+    {
+      "id": 95104,
+      "name": "Linh Tuyền · Côn Luân Hàn Ngọc Tuyền",
+      "nickname": "Linh Tuyền Cổ Mạch",
+      "sceneId": 20304,
+      "x": 84,
+      "y": 77,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Hàn Ngọc Tuyền tụ linh khí cực quang Côn Luân, rèn luyện thể phách băng cơ ngọc cốt!",
+      "icon": 2825
     }
   ],
   "pathName": "yuanyueshanzhuangdisanceng",

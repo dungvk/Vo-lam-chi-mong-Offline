@@ -55,6 +55,32 @@
       "direction": 0,
       "talk": "Trà xuân đồi mới cùng linh đan diệu dược giúp đại hiệp hành tẩu không mệt mỏi!",
       "icon": 2167
+    },
+    {
+      "id": 95011,
+      "name": "Kiếm Bia · Yên Vũ Giang Nam Bi",
+      "nickname": "Kiếm Bia Trấn Phái",
+      "sceneId": 20311,
+      "x": 84,
+      "y": 74,
+      "model": 10062,
+      "type": 2,
+      "direction": 0,
+      "talk": "Kiếm bia cổ trấn soi bóng dòng sông xanh Giang Nam, kiếm pháp thanh thoát như mưa bụi!",
+      "icon": 2147
+    },
+    {
+      "id": 95111,
+      "name": "Linh Tuyền · Thủy Hương Trà Linh Tuyền",
+      "nickname": "Linh Tuyền Cổ Mạch",
+      "sceneId": 20311,
+      "x": 94,
+      "y": 76,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Suối nguồn đồi chè Giang Nam thanh mát ngọt lành, tĩnh tâm ngưng khí tiêu trừ tạp niệm!",
+      "icon": 2825
     }
   ],
   "pathName": "custom_viennguyet",

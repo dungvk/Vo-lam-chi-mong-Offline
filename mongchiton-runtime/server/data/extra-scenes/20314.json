@@ -55,6 +55,32 @@
       "direction": 0,
       "talk": "Rượu ngon dưới bóng phong thu cùng lương dược thượng hạng cho khách giang hồ!",
       "icon": 2167
+    },
+    {
+      "id": 95014,
+      "name": "Kiếm Bia · Kiếm Các Hùng Quan",
+      "nickname": "Kiếm Bia Trấn Phái",
+      "sceneId": 20314,
+      "x": 76,
+      "y": 75,
+      "model": 10062,
+      "type": 2,
+      "direction": 0,
+      "talk": "Nhất phu đương quan vạn phu mạc khai! Kiếm bia Thục Đạo rực cháy hào khí thiên quân!",
+      "icon": 2147
+    },
+    {
+      "id": 95114,
+      "name": "Linh Tuyền · Thục Đạo Phong Lâm Tuyền",
+      "nickname": "Linh Tuyền Cổ Mạch",
+      "sceneId": 20314,
+      "x": 84,
+      "y": 75,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Suối đá dưới rừng phong đỏ Kiếm Các tiếp thêm chiến ý liên trảm bất tận!",
+      "icon": 2825
     }
   ],
   "pathName": "custom_lientram",

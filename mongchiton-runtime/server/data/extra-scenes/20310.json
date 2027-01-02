@@ -55,6 +55,32 @@
       "direction": 0,
       "talk": "Tiên đan ngọc lộ giúp đại hiệp cày cấp và chuyển sinh không giới hạn!",
       "icon": 2167
+    },
+    {
+      "id": 95010,
+      "name": "Kiếm Bia · Cửu Thiên Huyền Đế",
+      "nickname": "Kiếm Bia Trấn Phái",
+      "sceneId": 20310,
+      "x": 76,
+      "y": 74,
+      "model": 10062,
+      "type": 2,
+      "direction": 0,
+      "talk": "Thần kiếm Cửu Thiên trấn giữ Vạn Thần Điện, uy áp lôi đình vạn quân không thể cản!",
+      "icon": 2147
+    },
+    {
+      "id": 95110,
+      "name": "Linh Tuyền · Vạn Thần Thiên Lộ Tuyền",
+      "nickname": "Linh Tuyền Cổ Mạch",
+      "sceneId": 20310,
+      "x": 84,
+      "y": 74,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Thiên lộ cam tuyền ban phúc từ chư thần, hộ thể kim quang bất diệt!",
+      "icon": 2825
     }
   ],
   "pathName": "kuafulunjiantai",

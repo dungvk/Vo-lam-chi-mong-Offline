@@ -37,6 +37,7 @@ const createMounts = require("./mounts.cjs");
 const createMountCombat = require("./mount-combat.cjs");
 const monstersCatalog = require("./monsters.cjs");
 const extraMapsCatalog = require("./extra-maps.cjs");
+const npcMenusCatalog = require("../data/npc-menus.cjs");
 const wildHorsesCatalog = require("./wild-horses.cjs");
 const createTasks = require("./tasks.cjs");
 const createDrops = require("./drops.cjs");
@@ -83,6 +84,7 @@ const createCisha = require("./cisha.cjs");
 const createTetEvents = require("./tet-events.cjs");
 const createJianghuTreasure = require("./jianghu-treasure.cjs");
 const createTreasureHunt = require("./treasure-hunt.cjs");
+const createTerrainEncounters = require("./terrain-encounters.cjs");
 const createTenmau = require("./tenmau.cjs");
 const createWorldEvents = require("./world-events.cjs");
 const createAchievements = require("./achievements.cjs");
@@ -199,7 +201,12 @@ function statsStamp(r, nowMs) {
   let activeBuffs = 0;
   const buffs = r.combat?.buffs;
   if (buffs) {
-    for (const k in buffs) if ((buffs[k]?.until || 0) > nowMs) activeBuffs = (activeBuffs * 31 + (+k | 0) + 1) | 0;
+    for (const k in buffs) {
+      const b = buffs[k];
+      if ((b?.until || 0) > nowMs) {
+        activeBuffs = (activeBuffs * 31 + (+k | 0) + ((b.tier | 0) << 5) + (b.sectMatch ? 17 : 1)) | 0;
+      }
+    }
   }
   let activeEffects = 0;
   const effs = r.combat?.effects;
@@ -227,7 +234,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   const dummies = new Map();
   // Monsters are kept per world place: the scene ID, or a private dungeon copy (instances.cjs).
   const where = ws => ws.place?.scene === ws.role.scene ? ws.place.key : ws.role.scene;
-  let vngEvents, flashshop, twitchgift, tuinhuy, cisha, tetEvents, jianghuTreasure, treasureHunt, tenmau, worldEvents, reincarnation, bounty, waveTrial;
+  let vngEvents, flashshop, twitchgift, tuinhuy, cisha, tetEvents, jianghuTreasure, treasureHunt, terrainEncounter, tenmau, worldEvents, reincarnation, bounty, waveTrial;
   const combo = createCombo({
     send,
     changed: ws => {
@@ -555,14 +562,17 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
   });
   // Side quests whose reward is a system: 508 Ám khí, 509 Cung (weapon.cjs), 510 Đan điền (dantian.cjs).
   const tasks = createTasks({send,save,scenes,reward,inventory,onChange:ws=>{sheet(ws);self(ws);},
-    extraFuncs: npcId => (enableSystemEvents && npcId === 1727)
-      ? [
-          { id: 1137, name: 'Hợp Thành Bảo Vật Giang Hồ', kind: 0 },
-          { id: 1067, name: 'Nhận Túi Lộc Bảo Vật Ngày', kind: 0 },
-          { id: 1042, name: 'Nồi Bánh Chưng Tết', kind: 0 },
-          { id: 1174, name: 'Chúc Phúc Năm Mới', kind: 0 },
-        ]
-      : [],
+    extraFuncs: (npcId, npc) => [
+      ...((enableSystemEvents && npcId === 1727)
+        ? [
+            { id: 1137, name: 'Hợp Thành Bảo Vật Giang Hồ', kind: 0 },
+            { id: 1067, name: 'Nhận Túi Lộc Bảo Vật Ngày', kind: 0 },
+            { id: 1042, name: 'Nồi Bánh Chưng Tết', kind: 0 },
+            { id: 1174, name: 'Chúc Phúc Năm Mới', kind: 0 },
+          ]
+        : []),
+      ...npcMenusCatalog.terrainEncounterRows(npc, npc?.sceneId),
+    ],
     onComplete:(ws,d)=>{weapon.questDone(ws,d.id);dantian.questDone(ws,d.id);welfare.record(ws,{tasks:1,exp:d.reward?.exp||0});}});
   const drops = createDrops({
     send,world,save,collision,notice,
@@ -796,6 +806,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     broadcast: text => systemEvents.broadcast(text),
     heldDefs: (ws, ids) => inventory.held(ws, ids.map(id => ({ id }))),
     onNpcDailyStarter: (ws, t) => jianghuTreasure?.claimDailyStarter(ws, t),
+    onNpcClaim: (ws, npcId, func) => terrainEncounter?.handleNpcClaim(ws, npcId, func),
     onChange: ws => { sheet(ws); self(ws); inventory.snapshot(ws); inventory.wallet(ws); },
   });
   jianghuTreasure = createJianghuTreasure({
@@ -832,6 +843,27 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     onTopupBonus: (ws, pts, src) => vngEvents?.recordTopup?.(ws, pts, { creditWallet: true, source: src }),
     broadcast: (text) => systemEvents.broadcast(text),
     onChange: (ws) => { sheet(ws); self(ws); resources(ws); meridian.qi(ws); inventory.snapshot(ws); inventory.wallet(ws); vngEvents?.sendGiftDots?.(ws); },
+  });
+  terrainEncounter = createTerrainEncounters({
+    send,
+    save,
+    now,
+    scenes,
+    collision,
+    effects,
+    stats: (r) => stats(r),
+    currentHp: (r) => currentHp(r),
+    rewardExp: (r, exp, copper) => reward(r, exp, copper),
+    transfer,
+    moveEntity: (ent, nx, ny) => world?.move?.(ent, nx, ny),
+    canTeleport: (ws) => {
+      if ((currentHp(ws.role) || 0) <= 0) { notice(ws, 'Nhân vật đang trọng thương, hãy hồi sinh trước!'); return false; }
+      if (duel.inDuel(ws) || waveTrial?.inTrial?.(ws) || ws.place) { notice(ws, 'Không thể truyền tống Kỳ Ngộ khi đang ở Phó Bản / Lôi Đài / Tỷ Võ!'); return false; }
+      return true;
+    },
+    spawnHeartDemon: (spec) => worldEvents?.spawnHeartDemonTrial?.(spec),
+    emitBreakthroughVfx,
+    onChange: (ws) => { sheet(ws); self(ws); resources(ws); meridian.qi(ws); inventory.wallet(ws); },
   });
   flashshop = createFlashshop({
     send,
@@ -903,6 +935,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     deliverMail: (r, opts) => economy.mail.deliver(r, opts),
     onTopupBonus: (ws, pts, src) => vngEvents.recordTopup(ws, pts, { creditWallet: true, source: src }),
     onBossRecord: ws => welfare.record(ws, { boss: 1 }),
+    onHeartDemonSlain: (ws, bossActor) => terrainEncounter?.onHeartDemonSlain(ws, bossActor),
     onChange: ws => { sheet(ws); self(ws); inventory.snapshot(ws); inventory.wallet(ws); },
     broadcast: text => systemEvents.broadcast(text),
     save,
@@ -1006,7 +1039,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       !hasOwnKey(r.combat?.effects);
     if (cloneStatic && r._cloneStats) return r._cloneStats;
     init(r);
-    const nowMs = Date.now();
+    const nowMs = now();
     const stamp = !r.isClone ? statsStamp(r, nowMs) : null;
     if (stamp !== null && r._liveStats && r._liveStats.stamp === stamp) {
       return r._liveStats.value;
@@ -1035,7 +1068,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     passive.crit += asc.crit; passive.dodge += asc.dodge; passive.mp += asc.mp; passive.pp += asc.pp;
     passive.crit += gear.crit || 0; passive.dodge += gear.dodge || 0; passive.mp += gear.mp || 0; passive.pp += gear.sp || 0;
     const active = (id) => (r.combat.buffs[id]?.until || 0) > nowMs;
-    const computed = itemBuffRules.modify(r, equipSets.apply(r, {
+    const computed = extraMapsCatalog.applyTerrainBuffBonuses(r, itemBuffRules.modify(r, equipSets.apply(r, {
       hp: Math.floor(
         (1000 + (r.level - 1) * 40 + gear.hp + r.points[3] * 8 + passive.hp + meridianAdd[4] + systems[4]) *
           (active(58002) ? 1.25 : 1),
@@ -1054,7 +1087,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
       ),
       crit: Math.floor((r.points[2] + passive.crit + meridianAdd[2] + systems[2])*(status(r,53025)?.8:1)),
       dodge: Math.floor((r.points[2] * 2 + passive.dodge + meridianAdd[3] + systems[3])*(status(r,53023)?.8:1)*(active(58002)?.75:1)),
-    }));
+    })), nowMs);
     if (cloneStatic) return setHiddenCache(r, "_cloneStats", computed);
     if (stamp !== null) setHiddenCache(r, "_liveStats", { stamp, value: computed });
     return computed;
@@ -1724,6 +1757,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     tetEvents,
     jianghuTreasure,
     treasureHunt,
+    terrainEncounter,
     tenmau,
     worldEvents,
     hasActiveEventMob: (sceneId, x, y, radius = 26) => {

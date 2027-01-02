@@ -769,6 +769,7 @@ function decorations(sceneId, grid) {
   const rawList = [
     { x: cx - 5, y: cy - 4, name: `✦ ${spec.shrineTitle} (Đông)`, model: 4778 },
     { x: cx + 5, y: cy - 4, name: `✦ ${spec.shrineTitle} (Tây)`, model: 4777 },
+    { x: cx, y: cy - 6, name: `💧 ${TERRAIN_SPRING_TITLES[sceneId] || 'Linh Tuyền Cổ Mạch'}`, model: 10056 },
   ];
   if (spec.isMega || grid.w >= 240) {
     const mx = Math.floor(grid.w / 2);
@@ -1027,13 +1028,240 @@ function rollSecretRealmDrops(role, monster, sceneId = 0, random = Math.random) 
   return out;
 }
 
+// --- Kỳ Ngộ Địa Hình · Kiếm Bia Trấn Phái, Linh Tuyền Cổ & Thử Thách Tâm Ma (20301..20328) ---
+const npcMenusCatalog = require('../data/npc-menus.cjs');
+
+const TERRAIN_BUFF_IDS = Object.freeze({
+  KIEM_BIA: 90101,
+  LINH_TUYEN: 90102,
+  TAM_MA_DON_NGO: 90103,
+});
+
+const TERRAIN_BUFF_ICONS = Object.freeze({
+  [TERRAIN_BUFF_IDS.KIEM_BIA]: 3145,
+  [TERRAIN_BUFF_IDS.LINH_TUYEN]: 3149,
+  [TERRAIN_BUFF_IDS.TAM_MA_DON_NGO]: 4725,
+});
+
+const TERRAIN_COOLDOWN_MS = 5 * 60 * 1000; // 5 phút hồi linh khí mỗi bản đồ mở rộng
+const TERRAIN_BUFF_DURATION_MS = 30 * 60 * 1000; // 30 phút duy trì Buff Võ Học
+const HEART_DEMON_BUFF_DURATION_MS = 45 * 60 * 1000; // 45 phút duy trì Tâm Ma Đốn Ngộ
+
+const TERRAIN_SPRING_TITLES = Object.freeze({
+  20301: 'Ngọc Xà Dưỡng Sinh Tuyền',
+  20302: 'Quang Minh Thánh Diễm Tuyền',
+  20303: 'Bồ Đề Cam Lộ Tuyền',
+  20304: 'Côn Luân Hàn Ngọc Tuyền',
+  20305: 'Ngự Uyển Quỳnh Hoa Tuyền',
+  20306: 'Âm Dương Tinh Hà Tuyền',
+  20307: 'Hàn Ngọc Bích Thủy Tuyền',
+  20308: 'Vân Hải Ngọc Lộ Tuyền',
+  20309: 'Địa Cung Long Mạch Tuyền',
+  20310: 'Vạn Thần Thiên Lộ Tuyền',
+  20311: 'Thủy Hương Trà Linh Tuyền',
+  20312: 'Bồng Lai Tiên Lộ Tuyền',
+  20313: 'Miêu Cương Linh Thảo Tuyền',
+  20314: 'Thục Đạo Phong Lâm Tuyền',
+  20315: 'Lâu Lan Bích Ngọc Ốc Tuyền',
+  20316: 'Trường Bạch Thiên Trì Ôn Tuyền',
+  20317: 'Nhạn Môn Khê Lưu Linh Tuyền',
+  20318: 'Vân Mộng Song Thác Tiên Tuyền',
+  20319: 'Bỉ Ngạn Vong Xuyên Linh Tuyền',
+  20320: 'Dao Trì Liên Hoa Tiên Tuyền',
+  20321: 'Tu La Huyết Tinh Linh Mạch',
+  20322: 'Tử Tiêu Tinh Tuyền Thác Ngọc',
+  20323: 'Ngân Hà Tinh Lộ Linh Tuyền',
+  20324: 'Phù Tang Hồng Hoang Thánh Tuyền',
+  20325: 'Huyền Hoàng Tạo Hóa Linh Tuyền',
+  20326: 'Hỗn Độn Thanh Liên Nguyên Tuyền',
+  20327: 'Độc Cô Kiếm Cốc Hàn Tuyền',
+  20328: 'Cửu U Hóa Long Hàn Đàm',
+});
+
+const SECT_NAMES_SHORT = Object.freeze({
+  1: 'Thiếu Lâm',
+  2: 'Toàn Chân',
+  3: 'Cổ Mộ',
+  4: 'Đào Hoa',
+  5: 'Bạch Đà',
+  6: 'Minh Giáo',
+});
+
+function terrainTierForScene(sceneId) {
+  const id = Number(sceneId) || 20301;
+  if (id < 20301 || id > 20399) return 0;
+  return Math.max(1, Math.min(28, id - 20300));
+}
+
+function getTerrainEncounterSpec(sceneId) {
+  const spec = specByScene.get(Number(sceneId));
+  if (!spec) return null;
+  const tier = terrainTierForScene(spec.id);
+  const baseZhenqi = 18_000 + (tier - 1) * 4_200;
+  const baseLocked = 60 + (tier - 1) * 14;
+  const baseExp = Math.round((spec.monsters?.[0]?.exp || 30_000) * 3.5);
+  return {
+    sceneId: spec.id,
+    sceneName: spec.name,
+    tier,
+    sect: spec.sect || 0,
+    sectName: spec.sect ? SECT_NAMES_SHORT[spec.sect] || '' : '',
+    shrineTitle: spec.shrineTitle || `Kiếm Bia Trấn Cảnh #${spec.id}`,
+    springTitle: TERRAIN_SPRING_TITLES[spec.id] || `Linh Tuyền Cổ #${spec.id}`,
+    baseZhenqi,
+    baseLocked,
+    baseExp,
+    heartDemonZhenqi: Math.round(baseZhenqi * 1.65),
+    heartDemonLocked: Math.round(baseLocked * 2.2),
+    heartDemonTopup: Math.min(240, 60 + tier * 6),
+  };
+}
+
+function listSceneEncounterNpcs(sceneDoc) {
+  if (!sceneDoc || !Array.isArray(sceneDoc.npcs)) return [];
+  const out = [];
+  for (const npc of sceneDoc.npcs) {
+    const kind = npcMenusCatalog.classifyTerrainNpc(npc, sceneDoc.id);
+    if (!kind) continue;
+    out.push({
+      npcId: npc.id,
+      name: npc.name,
+      nickname: npc.nickname || '',
+      x: npc.x,
+      y: npc.y,
+      kind, // 'kiembia' | 'linhtuyen'
+    });
+  }
+  return out;
+}
+
+function computeEnlightenmentReward(role, sceneId, kind = 'kiembia') {
+  const enc = getTerrainEncounterSpec(sceneId);
+  if (!enc) return null;
+  const party = Number(role?.party) || 1;
+  const sectMatch = enc.sect > 0 && enc.sect === party;
+  const mult = sectMatch ? 1.35 : 1.0;
+  const zhenqi = Math.round(enc.baseZhenqi * (kind === 'linhtuyen' ? 1.15 : 1.0) * mult);
+  const locked = Math.round(enc.baseLocked * mult);
+  const exp = Math.round(enc.baseExp * mult);
+  const buffId = kind === 'linhtuyen' ? TERRAIN_BUFF_IDS.LINH_TUYEN : TERRAIN_BUFF_IDS.KIEM_BIA;
+  const buffIcon = TERRAIN_BUFF_ICONS[buffId];
+  const buffName =
+    kind === 'linhtuyen'
+      ? `${sectMatch ? 'Thánh Tuyền Đồng Nguyên' : 'Linh Tuyền Tẩy Tủy'} · ${enc.springTitle}`
+      : `${sectMatch ? 'Thánh Địa Kiếm Ý' : 'Kiếm Bia Võ Học'} · ${enc.shrineTitle}`;
+  const atkPct = kind === 'kiembia' ? (sectMatch ? 19 : 14) : (sectMatch ? 13 : 10);
+  const defPct = kind === 'linhtuyen' ? (sectMatch ? 21 : 16) : (sectMatch ? 12 : 8);
+  const hpPct = kind === 'linhtuyen' ? (sectMatch ? 21 : 16) : (sectMatch ? 10 : 6);
+  const critFlat = kind === 'kiembia' ? 260 + enc.tier * 18 + (sectMatch ? 140 : 0) : 120 + enc.tier * 10;
+  const dodgeFlat = kind === 'linhtuyen' ? 220 + enc.tier * 16 + (sectMatch ? 120 : 0) : 100 + enc.tier * 8;
+  const buffDesc = `+${atkPct}% Công, +${defPct}% Thủ, +${hpPct}% Sinh Lực, +${critFlat} Bạo Kích, +${dodgeFlat} Né Tránh (${Math.round(TERRAIN_BUFF_DURATION_MS / 60000)} phút)`;
+  return {
+    enc,
+    kind,
+    sectMatch,
+    zhenqi,
+    locked,
+    exp,
+    buffId,
+    buffIcon,
+    buffName,
+    buffDesc,
+    durationMs: TERRAIN_BUFF_DURATION_MS,
+    tier: enc.tier,
+    atkPct,
+    defPct,
+    hpPct,
+    critFlat,
+    dodgeFlat,
+  };
+}
+
+function buildHeartDemonBuffSpec(sceneId) {
+  const enc = getTerrainEncounterSpec(sceneId) || { tier: 10, sceneName: 'Bí Cảnh Giang Hồ' };
+  const tier = Math.max(1, enc.tier || 10);
+  const critFlat = 480 + tier * 20;
+  const dodgeFlat = 420 + tier * 18;
+  return {
+    buffId: TERRAIN_BUFF_IDS.TAM_MA_DON_NGO,
+    buffIcon: TERRAIN_BUFF_ICONS[TERRAIN_BUFF_IDS.TAM_MA_DON_NGO],
+    buffName: `Tâm Ma Đốn Ngộ · ${enc.sceneName}`,
+    buffDesc: `+18% Công/Thủ/Sinh Lực, +${critFlat} Bạo Kích, +${dodgeFlat} Né Tránh (45 phút)`,
+    durationMs: HEART_DEMON_BUFF_DURATION_MS,
+    tier,
+    atkPct: 18,
+    defPct: 18,
+    hpPct: 18,
+    critFlat,
+    dodgeFlat,
+  };
+}
+
+function applyTerrainBuffBonuses(role, s, nowMs = Date.now()) {
+  const buffs = role?.combat?.buffs;
+  if (!buffs || !s) return s;
+  let atkPct = 0;
+  let defPct = 0;
+  let hpPct = 0;
+  let critAdd = 0;
+  let dodgeAdd = 0;
+
+  const kb = buffs[TERRAIN_BUFF_IDS.KIEM_BIA];
+  if (kb && (kb.until || 0) > nowMs) {
+    const tier = Math.max(1, Number(kb.tier) || 1);
+    const sm = !!kb.sectMatch;
+    atkPct += sm ? 0.19 : 0.14;
+    defPct += sm ? 0.12 : 0.08;
+    hpPct += sm ? 0.10 : 0.06;
+    critAdd += 260 + tier * 18 + (sm ? 140 : 0);
+    dodgeAdd += 100 + tier * 8;
+  }
+  const lt = buffs[TERRAIN_BUFF_IDS.LINH_TUYEN];
+  if (lt && (lt.until || 0) > nowMs) {
+    const tier = Math.max(1, Number(lt.tier) || 1);
+    const sm = !!lt.sectMatch;
+    atkPct += sm ? 0.13 : 0.10;
+    defPct += sm ? 0.21 : 0.16;
+    hpPct += sm ? 0.21 : 0.16;
+    critAdd += 120 + tier * 10;
+    dodgeAdd += 220 + tier * 16 + (sm ? 120 : 0);
+  }
+  const tm = buffs[TERRAIN_BUFF_IDS.TAM_MA_DON_NGO];
+  if (tm && (tm.until || 0) > nowMs) {
+    const tier = Math.max(1, Number(tm.tier) || 10);
+    atkPct += 0.18;
+    defPct += 0.18;
+    hpPct += 0.18;
+    critAdd += 480 + tier * 20;
+    dodgeAdd += 420 + tier * 18;
+  }
+
+  if (atkPct > 0) s.atk = Math.floor(s.atk * (1 + atkPct));
+  if (defPct > 0) s.def = Math.floor(s.def * (1 + defPct));
+  if (hpPct > 0) s.hp = Math.floor(s.hp * (1 + hpPct));
+  if (critAdd > 0) s.crit += critAdd;
+  if (dodgeAdd > 0) s.dodge += dodgeAdd;
+  return s;
+}
+
 module.exports = {
   EXTRA_MAP_SPECS,
   SANCTUARY_DESTINATIONS,
+  TERRAIN_BUFF_IDS,
+  TERRAIN_BUFF_ICONS,
+  TERRAIN_COOLDOWN_MS,
+  TERRAIN_BUFF_DURATION_MS,
+  HEART_DEMON_BUFF_DURATION_MS,
+  TERRAIN_SPRING_TITLES,
   spawns,
   decorations,
   recommendTrainingMap,
   resolveDestination,
   describeMaps,
   rollSecretRealmDrops,
+  getTerrainEncounterSpec,
+  listSceneEncounterNpcs,
+  computeEnlightenmentReward,
+  buildHeartDemonBuffSpec,
+  applyTerrainBuffBonuses,
 };

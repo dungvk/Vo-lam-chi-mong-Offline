@@ -55,6 +55,32 @@
       "direction": 0,
       "talk": "Nấm linh quang và linh dược Miêu Cương giúp tăng tiến công lực vượt bậc!",
       "icon": 2167
+    },
+    {
+      "id": 95013,
+      "name": "Kiếm Bia · Vạn Độc Trấn Cốc Bi",
+      "nickname": "Kiếm Bia Trấn Phái",
+      "sceneId": 20313,
+      "x": 76,
+      "y": 77,
+      "model": 10062,
+      "type": 2,
+      "direction": 0,
+      "talk": "Cột đá cổ khắc bí truyền Miêu Cương vạn cổ, dĩ độc công độc, bách độc bất xâm!",
+      "icon": 2147
+    },
+    {
+      "id": 95113,
+      "name": "Linh Tuyền · Miêu Cương Linh Thảo Tuyền",
+      "nickname": "Linh Tuyền Cổ Mạch",
+      "sceneId": 20313,
+      "x": 84,
+      "y": 77,
+      "model": 10017,
+      "type": 2,
+      "direction": 0,
+      "talk": "Suối linh thảo ngâm trăm vị dược quý rừng sâu, cường hóa khí huyết phi thường!",
+      "icon": 2825
     }
   ],
   "pathName": "custom_vosong",
