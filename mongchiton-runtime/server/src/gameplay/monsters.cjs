@@ -74,6 +74,7 @@ function allSpawns(sceneId, grid) {
   return result;
 }
 function spawns(sceneId,grid){return allSpawns(sceneId,grid).filter(row=>!require('./wild-horses.cjs').horseId(sceneId,row.cfgId));}
-module.exports = { spawns, allSpawns };
+const isDomainBoss = row => Boolean(row?.domainBoss);
+module.exports = { spawns, allSpawns, isDomainBoss };
 // The local EXP/coin formula, shared with the borrowed dungeon floors (instances.cjs).
 module.exports.rewards = rewards;

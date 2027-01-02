@@ -29,15 +29,16 @@ module.exports=({world,collision,effects,send,alive,hurt,random=Math.random})=>{
     for(let i=0;i<players.length;i++){if(distance(d,players[i])<=28){nearAny=true;break;}}
     if(!nearAny){ai.goal=null;ai.next=now+1200;continue;}
    }
-   ai.next=now+400;
+   ai.next=now+(d.ragePhase>=2?220:d.ragePhase===1?280:400);
+   const leash=d.domainBoss||d.isDomainGuard?18:12;
    let target=players.find(p=>p.id===ai.target);
-   if(target&&(distance(target,home)>12||distance(target,d)>12))target=null;
+   if(target&&(distance(target,home)>leash||distance(target,d)>leash))target=null;
    if(!target){ai.target=0;if(distance(d,home)>5){step(d,home);continue;}}
    if(target){
     if(distance(d,target)>1){step(d,target);continue;}
     if(!collision.canStep(d.entity.scene,d.x,d.y,target.x,target.y)||now<ai.attack)continue;
-    ai.attack=now+1600;
-    for(const ws of world.observers(d.entity))send(ws,214,w=>w.u32(d.id).i32(50000).u8(1).u32(target.id).u16(200));
+    ai.attack=now+(d.ragePhase>=2?1000:d.ragePhase===1?1200:1600);
+    for(const ws of world.observers(d.entity))if(!ws.isBot)send(ws,214,w=>w.u32(d.id).i32(50000).u8(1).u32(target.id).u16(200));
     hurt(target.peer,d);continue;
    }
    if(!ai.goal||distance(d,ai.goal)===0){

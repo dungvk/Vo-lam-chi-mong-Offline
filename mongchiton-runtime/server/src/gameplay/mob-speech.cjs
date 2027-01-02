@@ -59,7 +59,25 @@ module.exports = function mobSpeech({ send, world, table, now = () => Date.now()
     say(e, pickIndex(table.get(e.actor.cfgId)), t);
   }
 
-  return { tick, rules: R, MONSTER_SAY };
+  // Phát tức thì thoại chiến đấu kiếm hiệp của BOSS (S825 MonsterSay + S108 bong bóng thoại trực tiếp trên đầu).
+  function battleCry(entity, customLine, t = now()) {
+    const d = entity?.actor;
+    if (!d || !(d.hp >= 0)) return [];
+    const lines = table?.get?.(d.cfgId);
+    const idx = lines && lines.slice(0, 255).some(said) ? pickIndex(lines) : 0;
+    const heard = [];
+    for (const peer of world.observers(entity)) {
+      if (peer.isBot || !peer.ready) continue;
+      peer.mobTalkHeard = t;
+      if (idx > 0) send(peer, MONSTER_SAY, (w) => w.u32(entity.id).u8(idx));
+      if (customLine) send(peer, 108, (w) => w.u8(1).u32(entity.id).str(d.name || 'BOSS Hộ Vực').str(String(customLine)));
+      heard.push(peer);
+    }
+    d.talkAt = t + R.cooldownMinMs;
+    return heard;
+  }
+
+  return { tick, battleCry, rules: R, MONSTER_SAY };
 };
 module.exports.DEFAULTS = DEFAULTS;
 module.exports.MONSTER_SAY = MONSTER_SAY;

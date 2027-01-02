@@ -728,25 +728,36 @@ function spawns(sceneId, grid, rewardFn = (r) => r) {
   const totalNeeded = spec.monsters.reduce((s, m) => s + m.count, 0);
   const step = Math.max(1, Math.floor(candidates.length / Math.max(1, totalNeeded)));
   let idx = 0;
+  const apexTier = spec.monsters[spec.monsters.length - 1];
+  const guardTier = spec.monsters[Math.max(0, spec.monsters.length - 3)] || spec.monsters[0];
   for (const m of spec.monsters) {
     for (let c = 0; c < m.count; c++) {
       const pt = candidates[(idx * step + c * 7) % candidates.length];
       idx++;
       if (!pt) continue;
+      // Mỗi bản đồ mở rộng 20301..20328 có 1 BOSS Hộ Vực trấn cảnh (c === 0 của bậc thủ lĩnh cao nhất trên bản đồ)
+      const isDomainBoss = m === apexTier && c === 0;
+      const cleanTitle = String(m.name || '').replace(/^【[^】]+】\s*/, '');
+      const displayName = isDomainBoss ? `【BOSS Hộ Vực】${cleanTitle}` : m.name;
       out.push(
         rewardFn({
           id: 10000000 + sceneId * 1000 + out.length,
           cfgId: m.cfgId,
-          name: m.name,
+          name: displayName,
           model: m.model,
           level: m.level,
-          maxHp: m.maxHp,
-          exp: m.exp,
-          copper: m.copper,
-          zhenqiBonus: m.zhenqi || 0,
-          lockedBonus: m.locked || 0,
-          isBoss: !!m.isBoss,
-          respawnMs: m.isBoss ? 8000 : 2200,
+          maxHp: isDomainBoss ? Math.round(m.maxHp * 2.4) : m.maxHp,
+          exp: isDomainBoss ? Math.round(m.exp * 2.0) : m.exp,
+          copper: isDomainBoss ? Math.round(m.copper * 2.0) : m.copper,
+          zhenqiBonus: isDomainBoss ? Math.round((m.zhenqi || 0) * 2.4) : (m.zhenqi || 0),
+          lockedBonus: isDomainBoss ? Math.round((m.locked || 0) * 2 + 10) : (m.locked || 0),
+          isBoss: Boolean(m.isBoss || isDomainBoss),
+          domainBoss: isDomainBoss,
+          domainScene: isDomainBoss ? sceneId : 0,
+          guardTemplate: isDomainBoss
+            ? { cfgId: guardTier.cfgId, name: guardTier.name, model: guardTier.model, level: guardTier.level }
+            : undefined,
+          respawnMs: sceneId <= 20310 ? 2200 : (m.isBoss || isDomainBoss ? 8000 : 2200),
           extraMap: true,
           x: pt.x,
           y: pt.y,

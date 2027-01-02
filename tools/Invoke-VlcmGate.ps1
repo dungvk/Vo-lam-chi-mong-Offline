@@ -81,7 +81,8 @@ console.log(`[VLCM-GATE] Verified ${PATCHES.length} serve-time patches across ${
     'server/tests/phase34-cuutrung-tower-20-affixes.test.cjs',
     'server/tests/phase35-landscape-color-filter-webgl2.test.cjs',
     'server/tests/phase37-legendary-weapon-forge-ascend.test.cjs',
-    'server/tests/phase38-alchemy-furnace-combat-elixirs.test.cjs'
+    'server/tests/phase38-alchemy-furnace-combat-elixirs.test.cjs',
+    'server/tests/phase39-domain-bosses-enrage-sealed-chests.test.cjs'
   )
   if (-not $Quick) {
     $TestFiles += @(

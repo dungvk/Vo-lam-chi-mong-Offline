@@ -696,7 +696,7 @@ const walkGuard = speedGuard || process.env.WALK_GUARD === "1"
   : require("./movement/walk-guard.cjs").createTerrainGuard({ collision, send });
 // Dead-actor packet policy: while a player is dead, gameplay mutations are rejected. docs/PROTOCOL-DEAD-ACTOR.md.
 const deadPolicy = require("./gameplay/dead-policy.cjs")({ send });
-const gameplay = require("./gameplay/gameplay.cjs")({ send, clients, save, world, collision, scenes, roles:()=>db.roles, trainingDummy: process.env.TRAINING_DUMMY === "1", enableSystemEvents: process.env.SYSTEM_EVENTS !== "0", transfer: transferScene, landing: landingPoint, createRole });
+const gameplay = require("./gameplay/gameplay.cjs")({ send, clients, save, world, collision, scenes, roles:()=>db.roles, trainingDummy: process.env.TRAINING_DUMMY === "1", enableSystemEvents: process.env.SYSTEM_EVENTS !== "0", mobtalkTable: mobtalk.table, transfer: transferScene, landing: landingPoint, createRole });
 // Walkable tile nearest the scene's first NPC (or its centre): where transfers and town revives land.
 function landingPoint(sceneId) {
   const dest=scenes.get(sceneId),map=collision.maps.get(sceneId);
@@ -1358,6 +1358,7 @@ function shutdown() {
   clearInterval(titleTimer);
   cloneBots.close?.();
   gameplay.worldEvents.close?.();
+  gameplay.domainBosses?.close?.();
   gameplay.effects.close();
   gameplay.jump.close();
   const deadline = setTimeout(() => { for (const ws of clients) ws.terminate(); server.closeAllConnections(); }, 5000);
