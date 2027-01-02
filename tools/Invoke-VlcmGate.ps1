@@ -65,7 +65,8 @@ console.log(`[VLCM-GATE] Verified ${PATCHES.length} serve-time patches across ${
     'server/tests/phase18-epic-boss-breakthrough-fx.test.cjs',
     'server/tests/phase19-cdn-misses-eid1-fallback.test.cjs',
     'server/tests/phase20-sect-balance-and-drops.test.cjs',
-    'server/tests/phase21-jade-gold-portals-ui.test.cjs'
+    'server/tests/phase21-jade-gold-portals-ui.test.cjs',
+    'server/tests/phase22-modern-ui-6sects-audit.test.cjs'
   )
   if (-not $Quick) {
     $TestFiles += @(
