@@ -917,7 +917,7 @@ module.exports = function createChatCommands({
         '🌌 26 Map Mở Rộng (Tam Giới · 33 Thiên · Vũ Trụ · Hồng Hoang · Thiên Địa): /bando [1..30|diaphu|thiendinh|tamthaptamthien|tinhha|batchuson|thiendia|khaitien] · /lencap [bay] · /sukien [tp]',
         '🎨 Đồ họa & Ngoại trang: /haoquang [phai|1..6|tat] · /ngoaitrang [ao|vk|lung|chau|ngau|macdinh] · /tanghoa <tên> [sl] · /doiten <tên_mới>',
         '☯️ Môn phái, Luân Hồi & Phi Thăng: /doiphai [1..6] · /chuyensinh [ok] · /phithang [ok|bay] · /phoban [thienquan|tkc|mecung] [anhhung|honghoang] · /renbinhkhi [thangbac|duchon|ghep|bay] · /binhkhi [thuctinh|cheten|napten] · /thanbinh · /luyenthe · /doco · /truyna · /thiluyen',
-        '📜 Luyện công & PK: /tambao [nhan|mo|bay|dao] · /hopthanh · /maxskill · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
+        '📜 Luyện công & PK: /luyendan [nhan|luyen|dung|bay] · /tambao [nhan|mo|bay|dao] · /hopthanh · /maxskill · /automua · /autodon · /donetui · /tyvo [tên] · /chapnhan · /tuchoi · /tanthu · /boss · /vip · /code · /unstuck',
       ];
       if (isGm) lines.push('⚡ Máy chủ Local/GM: gõ /gm để xem bộ lệnh GM (/nap, /item, /level, /tp, /x2, /clone, /summonboss).');
       echo(ws, '【Cẩm Nang】', lines);
@@ -1128,6 +1128,41 @@ module.exports = function createChatCommands({
         return true;
       }
       echo(ws, '【Kỳ Ngộ Địa Hình】', te.statusLines(ws));
+      return true;
+    }
+    if (['luyendan', 'danduoc', 'linhduoc', 'lo'].includes(cmd)) {
+      const af = gameplay.alchemyFurnace;
+      if (!af) {
+        echo(ws, '【Lò Luyện Đan】', 'Hệ thống Lò Luyện Đan & Linh Dược hiện chưa sẵn sàng.');
+        return true;
+      }
+      const sub = String(args[0] || '').toLowerCase();
+      if (['bay', 'tp', 'npc', 'go'].includes(sub)) {
+        if (!canSafeTeleport(ws, '【Lò Luyện Đan】')) return true;
+        af.flyToAlchemist(ws);
+        return true;
+      }
+      if (['nhan', 'daily', 'loc', 'free'].includes(sub)) {
+        af.claimDailyHerbPack(ws);
+        return true;
+      }
+      if (['luyen', 'che', 'refine', 'craft'].includes(sub)) {
+        af.refineElixir(ws, args[1] || 'auto', args[2] || 1);
+        return true;
+      }
+      if (['dung', 'uong', 'use', 'eat'].includes(sub)) {
+        const res = af.consumeElixirByCommand(ws, args[1] || 'all');
+        echo(ws, '【Lò Luyện Đan】', res.message);
+        return true;
+      }
+      if (sub) {
+        const AF = require('./alchemy-furnace.cjs');
+        if (AF.resolveRecipe(sub) || sub === 'auto') {
+          af.refineElixir(ws, sub, args[1] || 1);
+          return true;
+        }
+      }
+      echo(ws, '【Lò Luyện Đan】', af.statusLines(ws));
       return true;
     }
     if (['tambao', 'baodo', 'laban', 'khaiquat'].includes(cmd)) {

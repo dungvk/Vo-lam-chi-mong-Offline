@@ -27,6 +27,20 @@ const TERRAIN_FUNC = Object.freeze({
   HEART_DEMON: 1068,
 });
 
+const ALCHEMY_NPC_ID = 1655; // Thần Y (Tương Dương 20002, x:81, y:36)
+const ALCHEMY_FUNC = Object.freeze({
+  REFINE: 1067,
+  DAILY_HERBS: 1068,
+});
+
+function alchemyMenuRows(npcId) {
+  if ((Number(npcId) || 0) !== ALCHEMY_NPC_ID) return [];
+  return [
+    { id: ALCHEMY_FUNC.REFINE, name: 'Lò Luyện Đan — Luyện Chế Linh Dược Đặc Chế', kind: 0 },
+    { id: ALCHEMY_FUNC.DAILY_HERBS, name: 'Nhận Túi Dược Thảo Luyện Đan Ngày', kind: 0 },
+  ];
+}
+
 const SPRING_NAME_RE = /(linh tuyền|ôn tuyền|tinh tuyền|thác|đàm|hồ|liên hoa|thanh liên|ốc đảo|bỉ ngạn|dao trì|khê)/i;
 
 function classifyTerrainNpc(npc, sceneId = 0) {
@@ -73,4 +87,13 @@ function load(file = CAPTURED, local = require('../../data/npc-functions.json'))
   };
   return { rows, captured: id => Boolean(captured[id]), count: Object.keys(captured).length };
 }
-module.exports = { load, CAPTURED, TERRAIN_FUNC, classifyTerrainNpc, terrainEncounterRows };
+module.exports = {
+  load,
+  CAPTURED,
+  TERRAIN_FUNC,
+  ALCHEMY_NPC_ID,
+  ALCHEMY_FUNC,
+  alchemyMenuRows,
+  classifyTerrainNpc,
+  terrainEncounterRows,
+};

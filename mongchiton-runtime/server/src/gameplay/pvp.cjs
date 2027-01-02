@@ -45,7 +45,7 @@ const HARD_LOCKED = new Set(PK_RULES.hardLockedScenes.ids);
 const FLAG = PK_RULES.guildFlagBuffs;
 
 module.exports = function pvp({ send, clients, world, scenes, roles, save, notice, members = () => [],
-  hp, maxHp, def, flying = () => false, died, refresh, now = Date.now, locked = () => false,
+  hp, maxHp, def, dmgTakenMult = () => 1, flying = () => false, died, refresh, now = Date.now, locked = () => false,
   duelOpp = () => false, arenaMatch = () => false, duelMatch = () => false, onDuelDeath = () => {} }) {
   const role = id => roles().find(r => r.id === id);
   const guildOf = id => roles().map(r => r.guildData).filter(Boolean).find(g => g.members.some(m => m.id === id))?.id || 0;
@@ -166,7 +166,7 @@ module.exports = function pvp({ send, clients, world, scenes, roles, save, notic
     const v = peer.role;
     if (flying(peer) || hp(v) <= 0) return 0;
     engage(ws, peer);
-    const damage = Math.max(1, Math.floor(pure ? raw : raw - def(v) * 0.2)), before = hp(v), left = Math.max(0, before - damage);
+    const damage = Math.max(1, Math.floor((pure ? raw : raw - def(v) * 0.2) * dmgTakenMult(v))), before = hp(v), left = Math.max(0, before - damage);
     v.combat.hp = left;
     const viewers = new Set(world.observers(peer.entity));
     viewers.add(ws); viewers.add(peer);
@@ -192,7 +192,7 @@ module.exports = function pvp({ send, clients, world, scenes, roles, save, notic
     const by = online(e.sourceId);
     if (!by || reason(by, peer, { ignoreAuto: true }) !== "") return; // source gone or can no longer reach
     const v = peer.role, max = maxHp(v);
-    const exact = (e.fractionalDamage || 0) + (e.dps ? e.dps : max * (e.perSecond || 0)) * elapsed / 1000;
+    const exact = (e.fractionalDamage || 0) + ((e.dps ? e.dps : max * (e.perSecond || 0)) * dmgTakenMult(v)) * elapsed / 1000;
     const damage = Math.min(hp(v), Math.floor(exact));
     e.fractionalDamage = exact - Math.floor(exact);
     if (damage <= 0) return;

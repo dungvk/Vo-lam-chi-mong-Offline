@@ -80,17 +80,31 @@ console.log(`[VLCM-GATE] Verified ${PATCHES.length} serve-time patches across ${
     'server/tests/phase33-terrain-encounters-kiembia-linhtuyen.test.cjs',
     'server/tests/phase34-cuutrung-tower-20-affixes.test.cjs',
     'server/tests/phase35-landscape-color-filter-webgl2.test.cjs',
-    'server/tests/phase36-clone-320-memory-admin-perf.test.cjs',
-    'server/tests/phase37-legendary-weapon-forge-ascend.test.cjs'
+    'server/tests/phase37-legendary-weapon-forge-ascend.test.cjs',
+    'server/tests/phase38-alchemy-furnace-combat-elixirs.test.cjs'
   )
   if (-not $Quick) {
     $TestFiles += @(
-      'server/tests/phase3-clones-events-perf.test.cjs',
       'server/tests/phase4-admin-persistence.test.cjs'
     )
   }
 
   & node --test --test-concurrency=6 @TestFiles
+  if ($LASTEXITCODE -ne 0) {
+    Write-Host "GATE_STATUS=FAIL"
+    exit 1
+  }
+
+  # 4. Chạy tách biệt các bài đo benchmark độ trễ thực (wall-clock < 3ms / < 15ms) không bị nhiễu CPU bởi 6 worker song song
+  $PerfFiles = @(
+    'server/tests/phase36-clone-320-memory-admin-perf.test.cjs'
+  )
+  if (-not $Quick) {
+    $PerfFiles += @(
+      'server/tests/phase3-clones-events-perf.test.cjs'
+    )
+  }
+  & node --test --test-concurrency=1 @PerfFiles
   if ($LASTEXITCODE -ne 0) {
     Write-Host "GATE_STATUS=FAIL"
     exit 1

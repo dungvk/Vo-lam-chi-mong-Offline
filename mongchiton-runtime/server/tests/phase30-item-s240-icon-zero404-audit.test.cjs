@@ -22,6 +22,7 @@ const sectBalance = require('../src/combat/sect-balance.cjs');
 const extraMaps = require('../src/gameplay/extra-maps.cjs');
 const jianghuTreasure = require('../src/gameplay/jianghu-treasure.cjs');
 const legendaryForge = require('../src/gameplay/legendary-forge.cjs');
+const alchemyFurnace = require('../src/gameplay/alchemy-furnace.cjs');
 const resenc = require('../src/assets/resenc.cjs');
 const { createVirtualMapAssets, resAssetFileName } = require('../src/world/virtual-map-assets.cjs');
 
@@ -120,6 +121,15 @@ function collectAuditedItemIds() {
 
   for (const it of jianghuTreasure.ITEMS) addId('jianghu-treasure.cjs', it.id);
   for (const it of legendaryForge.ITEMS) addId('legendary-forge.cjs', it.id);
+  for (const it of alchemyFurnace.ITEMS) addId('alchemy-furnace.cjs', it.id);
+  for (const sc of [20301, 20316, 20327]) {
+    for (const isBoss of [false, true]) {
+      for (const seed of [0.05, 0.18, 0.28, 0.6]) {
+        const drops = alchemyFurnace.rollMonsterDrops({ party: 1, level: 260 }, { level: 260, isBoss, maxHp: isBoss ? 5_000_000 : 120_000 }, sc, () => seed);
+        for (const dr of drops) addId('alchemy-furnace:drops', dr.itemId);
+      }
+    }
+  }
   for (const mLv of [180, 280, 360, 460]) {
     for (const sceneId of [20315, 20327, 20328]) {
       for (const seed of [0.01, 0.25, 0.5]) {
