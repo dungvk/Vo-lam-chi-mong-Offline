@@ -312,13 +312,25 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     alive:ws=>currentHp(ws.role)>0,
     hurt:(ws,d)=>{
       if(jump.flying(ws))return;
-      const damage=Math.max(1,Math.floor(12+(d.level||1)*3-stats(ws.role).def*.2));
+      let damage=Math.max(1,Math.floor(12+(d.level||1)*3-stats(ws.role).def*.2));
+      let thornsReflect=0;
+      if(d.waveTrial&&waveTrial?.inTrial(ws)){
+        const th=waveTrial.onMonsterAttack(ws,d,damage);
+        damage=th.damage;thornsReflect=th.reflect;
+      }
       const before=currentHp(ws.role),hp=Math.max(0,before-damage);
       ws.role.combat.hp=hp;ws.role.combat.inCombatUntil=Date.now()+10000;
       for(const peer of world.observers(ws.entity)){
         send(peer,109,w=>writeAttack(w,{attacker:d.id,target:ws.role.id,skill:50000,dmg:before-hp,hp}));
         send(peer,110,w=>w.u32(ws.role.id).i32(hp).i32(stats(ws.role).hp));
         if(hp===0&&!waveTrial?.inTrial(ws))send(peer,111,w=>w.u32(ws.role.id).u32(d.id));
+      }
+      if(thornsReflect>0&&d.hp>0&&!d.respawning&&hp>0){
+        const refl=Math.min(d.hp,thornsReflect);
+        d.hp-=refl;
+        broadcast(d,109,w=>writeAttack(w,{attacker:ws.role.id,target:d.id,skill:50000,dmg:refl,hp:d.hp}));
+        broadcast(d,110,w=>w.u32(d.id).i32(d.hp).i32(d.maxHp||DUMMY_MAX_HP));
+        if(d.hp===0)killed(d,ws.role.id);
       }
       if(hp===0){
         auto.stop(ws);meditation.stop(ws);
@@ -496,7 +508,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     onSpend: (ws, cost) => vngEvents?.recordSpend(ws, cost),
     vipMall: enableSystemEvents ? vipMallCatalog : null,
     // Items that open a panel or grant a weapon, tried before the generic buff rules.
-    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item)||jianghuTreasure?.use(ws,item)||treasureHunt?.use(ws,item),
+    useMount:(ws,item)=>mounts.use(ws,item)||tuteng.use(ws,item)||weapon.use(ws,item)||dck.use(ws,item)||lianti?.use(ws,item)||luckycard.use(ws,item)||twitchgift?.use(ws,item)||tuinhuy?.use(ws,item)||tenmau?.use(ws,item)||jianghuTreasure?.use(ws,item)||treasureHunt?.use(ws,item)||waveTrial?.use(ws,item),
     // A bow / Động Tiêu (kind 2, position 19) activated from the bag arrives as C261 equip.
     useWeapon:(ws,item)=>weapon.use(ws,item),
     useBuff: (ws,item,def,desc,count,notice) => equipUpgrade?.use(ws,item,count) || jumpAppearanceModule.use(ws,item,count,{notify:notice,save,changed:syncJumpAppearance}) || itemBuffs.use(ws,item,def,desc,count,notice),
@@ -986,6 +998,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     dummies,
     monsterAI,
     effects,
+    inventory,
     stats: r => stats(r),
     rewardExp: (r, exp, copper) => reward(r, exp, copper),
     grant: (r, id, n) => inventory.grant(r, id, n),
@@ -997,6 +1010,7 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
     roles,
     save,
     now,
+    random: () => runtime.random(),
   });
   const achievements = createAchievements({send,roles,clients,save,
     grant:(r,id,n)=>inventory.grant(r,id,n),notice});
@@ -1620,6 +1634,12 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
           if(proc&&currentHp(d.player.role)>0){effects.apply(d.entity,proc);broadcast(d,216,w=>w.u32(d.id).i32(53010));}}
         continue;}
       damage = combo.damage(ws,d,damage);
+      let hitFlags = 0;
+      if (d.waveTrial && waveTrial?.inTrial(ws)) {
+        const affHit = waveTrial.modifyPlayerHit(ws, d, damage);
+        damage = affHit.damage;
+        if (affHit.crit) hitFlags |= HIT.CRIT;
+      }
       monsterAI.engage(d,ws);
       const removedHp = Math.min(d.hp, damage);
       d.hp = Math.max(0, d.hp - damage);
@@ -1630,8 +1650,17 @@ module.exports = function gameplay({ send, clients, save, world, collision, role
         );
         self(ws);
       }
-      broadcast(d, 109, (w) => writeAttack(w, { attacker: r.id, target: d.id, skill, dmg: removedHp, hp: d.hp }));
+      broadcast(d, 109, (w) => writeAttack(w, { attacker: r.id, target: d.id, skill, dmg: removedHp, flags: hitFlags, hp: d.hp }));
       broadcast(d, 110, (w) => w.u32(d.id).i32(d.hp).i32(d.maxHp));
+      if (d.waveTrial && waveTrial?.inTrial(ws)) {
+        const affAfter = waveTrial.afterPlayerHit(ws, d, removedHp, d === victims[0]);
+        if (affAfter.healed > 0) self(ws);
+        for (const ch of affAfter.chainHits || []) {
+          broadcast(ch.actor, 109, (w) => writeAttack(w, { attacker: r.id, target: ch.actor.id, skill, dmg: ch.damage, flags: HIT.CRIT, hp: ch.actor.hp }));
+          broadcast(ch.actor, 110, (w) => w.u32(ch.actor.id).i32(ch.actor.hp).i32(ch.actor.maxHp));
+          if (ch.dead) killed(ch.actor, r.id);
+        }
+      }
       if (d.hp > 0 && sectHit.weaponProc?.burst && sectHit.weaponProc.swordQiShare > 0) {
         const qiDmg = Math.min(d.hp, Math.max(1, Math.floor(damage * sectHit.weaponProc.swordQiShare)));
         d.hp -= qiDmg;
