@@ -377,6 +377,7 @@ const STUDIO_JS = `
   window.addEventListener("resize", resizeWeather, { passive: true });
 
   function resolveWeatherKind(nowMs) {
+    if (nowMs < fireworkBurstUntil && nowMs < roseBurstUntil) return "rose_storm";
     if (nowMs < fireworkBurstUntil) return "fireworks";
     if (nowMs < roseBurstUntil) return "rose_storm";
     if (weatherMode !== "auto") return weatherMode;
@@ -569,7 +570,8 @@ const STUDIO_JS = `
     const activeCount = kind === "rose_storm" ? MAX_P : (kind === "rose" ? 48 : (kind === "fireworks" ? 24 : 38));
     ctx.clearRect(0, 0, vw, vh);
 
-    if (kind === "fireworks") {
+    const showFwSparks = kind === "fireworks" || (nowMs < fireworkBurstUntil && nowMs < roseBurstUntil);
+    if (showFwSparks) {
       if (nowMs >= nextFwLaunchAt) {
         nextFwLaunchAt = nowMs + 650 + Math.random() * 850;
         spawnFireworkBurst();
@@ -1305,7 +1307,16 @@ const STUDIO_JS = `
       const d = await res.json();
       if (!d || !d.ok) return;
       if (d.spectacleSeq && lastSpectacleSeq > 0 && d.spectacleSeq !== lastSpectacleSeq) {
-        triggerFireworks(13000);
+        const fxDur = Math.max(5000, Math.min(60000, Number(d.spectacleDurationMs) || 13000));
+        const fxKind = d.spectacleKind || "fireworks";
+        if (fxKind === "rose_rain") {
+          triggerRoseRain(fxDur);
+        } else if (fxKind === "festival") {
+          triggerRoseRain(fxDur);
+          triggerFireworks(fxDur);
+        } else {
+          triggerFireworks(fxDur);
+        }
       }
       if (d.spectacleSeq) lastSpectacleSeq = d.spectacleSeq;
       const ev = d.activeEvent;

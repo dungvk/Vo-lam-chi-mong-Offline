@@ -535,6 +535,16 @@ module.exports = function createAdmin({
           const text = String(b.text || 'Cung nghênh Chí Tôn Đại Hiệp giá lâm Tương Dương thành!').trim().slice(0, 120);
           const n = worldEvents.triggerGuardKneel(text, 8000);
           message = `Đã phát lệnh cho ${n} Cấm Vệ Quân Tương Dương đồng loạt quỳ gối cung nghênh!`;
+        } else if (b.action === 'festival') {
+          const kind = ['fireworks', 'rose_rain', 'festival'].includes(b.kind) ? b.kind : 'festival';
+          const durationSec = int(b.durationSec ?? 15, 5, 60, 'Thời lượng hiệu ứng');
+          const announce = b.announce !== false;
+          const text = String(b.text || '').trim().slice(0, 200);
+          const fx = worldEvents.triggerFestival(kind, { durationMs: durationSec * 1000, announce, text });
+          const kindLabel = kind === 'rose_rain' ? 'Mưa Hoa Hồng' : kind === 'fireworks' ? 'Pháo Hoa' : 'Đại Lễ Pháo Hoa & Mưa Hoa Hồng';
+          message = `Đã kích hoạt [${kindLabel}] (${durationSec} giây) toàn máy chủ — phát ngay tới ${fx.recipients} người chơi đang online (seq #${fx.seq})!`;
+          log(`[admin] ${ip} world-events ${JSON.stringify(b)}`);
+          return json({ ok: true, message, festival: fx, worldEvents: worldEvents.status() });
         } else if (b.action === 'options') {
           worldEvents.setOptions(b);
           await onConfigChange?.();

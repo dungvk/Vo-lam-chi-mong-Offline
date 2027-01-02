@@ -24,6 +24,6 @@ Tài liệu điều phối cho Automation chạy định kỳ trên repo `C:\Use
 - [ ] `[BUG-FIX]` Tối ưu bộ nhớ và chu kỳ tick AI của `clone-bots.cjs` + `world-events.cjs` khi chạy liên tục nhiều giờ với 320+ clone, đảm bảo không rò rỉ listener/array và giữ thời gian phản hồi `/admin/api/*` dưới 15ms.
 
 ## Nhóm 3: `[GAMEPLAY-VNG]` — Sự Kiện Chuẩn VNG, BOSS Liên Tục & Quản Trị GM Studio
-- [ ] `[GAMEPLAY-VNG]` Bổ sung tính năng Xem Trước Quà & Trạng Thái Sự Kiện Trực Tiếp ngay trên bảng GM Admin (`server/public/admin.html`) kèm nút kích hoạt nhanh lễ hội Pháo Hoa & Mưa Hoa toàn máy chủ với phản hồi tức thì.
+- [x] `[GAMEPLAY-VNG]` Bổ sung tính năng Xem Trước Quà & Trạng Thái Sự Kiện Trực Tiếp ngay trên bảng GM Admin (`server/public/admin.html`) kèm nút kích hoạt nhanh lễ hội Pháo Hoa & Mưa Hoa toàn máy chủ với phản hồi tức thì.
 - [ ] `[GAMEPLAY-VNG]` Mở rộng chuỗi Sự Kiện Giang Hồ Biến Động theo khung giờ trên các đại lục `20315..20326` (Thiên Kiếp Bảo Rương & Tinh Hà Thần Thú) với thông báo tọa độ click-bay-ngay từ banner sự kiện.
 - [ ] `[GAMEPLAY-VNG]` Tinh chỉnh cân bằng sát thương, hiệu ứng buff và tỷ lệ rơi thần trang của 6 môn phái (đặc biệt combo Linh Xà Bạch Đà & Thánh Hỏa Minh Giáo ở cấp 250–500) kèm bộ test regression chiến đấu.

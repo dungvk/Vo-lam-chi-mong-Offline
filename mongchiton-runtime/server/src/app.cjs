@@ -407,6 +407,9 @@ const server = http.createServer(async (req, res) => {
       return json({
         ok: true,
         spectacleSeq: st.spectacleSeq || 1,
+        spectacleKind: st.lastSpectacleKind || "fireworks",
+        spectacleDurationMs: st.lastSpectacleDurationMs || 13000,
+        spectacleAt: st.lastSpectacleAt || 0,
         lastSpectacleLabel: st.lastSpectacleLabel || "",
         activeEvent: st.activeEvent,
         goldenBosses: (st.goldenBosses || []).slice(0, 6),
