@@ -14,6 +14,7 @@ const STUDIO_CSS = [
   'body,#ui{ -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility }',
   '#game{ transition:filter .35s ease }',
   '#vl-map-atmo{ position:fixed;inset:0;pointer-events:none;z-index:4;transition:background .8s ease,opacity .8s ease;opacity:.85 }',
+  '#vl-daynight-tint{ position:fixed;inset:0;pointer-events:none;z-index:4;transition:background 1.2s ease,opacity 1.2s ease;opacity:0 }',
   '#vl-weather-canvas{ position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5 }',
   '.vl-studio-wrap{ position:absolute;right:8px;top:184px;z-index:28;pointer-events:auto;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;user-select:none;transition:top .2s ease }',
   'html.vl-mm-large .minimap-panel:not(.is-collapsed){ transform:scale(1.34);transform-origin:top right }',
@@ -321,15 +322,138 @@ const STUDIO_JS = `
   ];
   let casKey = readStore("vlcm_cas_hdr", "ultra");
 
+  const DAY_NIGHT_MODES = [
+    { key: "off", label: "Tắt" },
+    { key: "auto", label: "🔄 Tự Động" },
+    { key: "dawn", label: "🌅 Bình Minh" },
+    { key: "noon", label: "☀️ Chính Ngọ" },
+    { key: "dusk", label: "🌇 Hoàng Hôn" },
+    { key: "night", label: "🌙 Nguyệt Dạ" },
+  ];
+  const DAY_NIGHT_PHASES = [
+    { key: "dawn", icon: "🌅", label: "Bình Minh", cMul: 1.02, sMul: 1.04, bMul: 1.02, wAdd: 0.26, torchAdd: 0.05, firefly: 0.24, tint: "linear-gradient(180deg,rgba(255,168,120,.15),rgba(255,214,170,.05) 45%,rgba(120,84,132,.10))" },
+    { key: "noon", icon: "☀️", label: "Chính Ngọ", cMul: 1.00, sMul: 1.02, bMul: 1.04, wAdd: 0.04, torchAdd: 0.00, firefly: 0.00, tint: "none" },
+    { key: "dusk", icon: "🌇", label: "Hoàng Hôn", cMul: 1.05, sMul: 1.08, bMul: 0.95, wAdd: 0.44, torchAdd: 0.12, firefly: 0.48, tint: "linear-gradient(180deg,rgba(255,110,48,.18),rgba(245,156,74,.07) 52%,rgba(54,18,46,.18))" },
+    { key: "night", icon: "🌙", label: "Nguyệt Dạ", cMul: 1.08, sMul: 0.93, bMul: 0.84, wAdd: -0.58, torchAdd: 0.20, firefly: 1.00, tint: "radial-gradient(circle at 50% 44%,rgba(16,32,68,.04) 40%,rgba(10,20,52,.28) 100%)" },
+  ];
+  const DN_CYCLE_MS = 480000;
+  const dnPhaseByKey = {
+    dawn: DAY_NIGHT_PHASES[0],
+    noon: DAY_NIGHT_PHASES[1],
+    dusk: DAY_NIGHT_PHASES[2],
+    night: DAY_NIGHT_PHASES[3],
+  };
+  let dayNightMode = readStore("vlcm_day_night", "auto");
+  if (!DAY_NIGHT_MODES.some((m) => m.key === dayNightMode)) dayNightMode = "auto";
+  let lastDnPushAt = 0;
+  let lastDnTintKey = "";
+  let lastDnState = { mode: dayNightMode, phaseKey: "noon", label: "Chính Ngọ", icon: "☀️", cMul: 1, sMul: 1, bMul: 1, wAdd: 0, torchAdd: 0, firefly: 0, tint: "none" };
+  let dnBadgeEl = null;
+  const dnBtns = new Map();
+
+  function sampleDayNight(nowMs) {
+    if (dayNightMode === "off") {
+      return { mode: "off", phaseKey: "off", icon: "⏸️", label: "Tắt", cMul: 1, sMul: 1, bMul: 1, wAdd: 0, torchAdd: 0, firefly: 0, tint: "none" };
+    }
+    if (dnPhaseByKey[dayNightMode]) {
+      const ph = dnPhaseByKey[dayNightMode];
+      return { mode: dayNightMode, phaseKey: ph.key, icon: ph.icon, label: ph.label, cMul: ph.cMul, sMul: ph.sMul, bMul: ph.bMul, wAdd: ph.wAdd, torchAdd: ph.torchAdd, firefly: ph.firefly, tint: ph.tint };
+    }
+    const cyclePos = (((nowMs % DN_CYCLE_MS) + DN_CYCLE_MS) % DN_CYCLE_MS) / DN_CYCLE_MS * DAY_NIGHT_PHASES.length;
+    const i0 = Math.floor(cyclePos) % DAY_NIGHT_PHASES.length;
+    const i1 = (i0 + 1) % DAY_NIGHT_PHASES.length;
+    const f = cyclePos - Math.floor(cyclePos);
+    const u = f * f * (3 - 2 * f);
+    const a = DAY_NIGHT_PHASES[i0];
+    const b = DAY_NIGHT_PHASES[i1];
+    const dom = u < 0.5 ? a : b;
+    return {
+      mode: "auto",
+      phaseKey: dom.key,
+      icon: dom.icon,
+      label: dom.label,
+      cMul: a.cMul + (b.cMul - a.cMul) * u,
+      sMul: a.sMul + (b.sMul - a.sMul) * u,
+      bMul: a.bMul + (b.bMul - a.bMul) * u,
+      wAdd: a.wAdd + (b.wAdd - a.wAdd) * u,
+      torchAdd: a.torchAdd + (b.torchAdd - a.torchAdd) * u,
+      firefly: a.firefly + (b.firefly - a.firefly) * u,
+      tint: dom.tint,
+    };
+  }
+
+  function resolveBaseGfx() {
+    const p = GFX_PRESETS.find((x) => x.key === gfxKey) || GFX_PRESETS[1];
+    const sm = SECT_META[detectSelfParty()] || SECT_META[1];
+    const mv = matchMapVisual(currentSceneName());
+    const grade = p.key === "sect" ? sm.grade : (p.key === "map" && mv ? mv.grade : p.grade);
+    const cp = CAS_PRESETS.find((x) => x.key === casKey) || CAS_PRESETS[2];
+    const fx = p.key === "orig" ? [0, 0, 0, 0] : cp.fx;
+    return { p, sm, grade, fx };
+  }
+
+  function pushWebglGradeAndFx(nowMs, force) {
+    if (!force && nowMs - lastDnPushAt < 120) return lastDnState;
+    lastDnPushAt = nowMs;
+    const { p, sm, grade, fx } = resolveBaseGfx();
+    const dn = sampleDayNight(nowMs);
+    lastDnState = dn;
+    const useDn = p.key !== "orig" && dn.mode !== "off";
+    const g0 = useDn ? Math.max(0.85, Math.min(1.28, grade[0] * dn.cMul)) : grade[0];
+    const g1 = useDn ? Math.max(0.75, Math.min(1.42, grade[1] * dn.sMul)) : grade[1];
+    const g2 = useDn ? Math.max(0.72, Math.min(1.16, grade[2] * dn.bMul)) : grade[2];
+    const g3 = useDn ? Math.max(-1.0, Math.min(1.0, grade[3] + dn.wAdd)) : grade[3];
+    const vBoost = useDn ? Math.max(0.0, Math.min(0.65, fx[2] + dn.torchAdd)) : fx[2];
+
+    const glRenderer = window.__vlcmGlRenderer;
+    if (glRenderer && typeof glRenderer.setGrade === "function") {
+      glRenderer.setGrade(
+        Math.round(g0 * 1000) / 1000,
+        Math.round(g1 * 1000) / 1000,
+        Math.round(g2 * 1000) / 1000,
+        Math.round(g3 * 1000) / 1000,
+      );
+      if (typeof glRenderer.setFx === "function") {
+        glRenderer.setFx(fx[0], fx[1], Math.round(vBoost * 1000) / 1000, fx[3]);
+      }
+      gameCanvas.style.filter = "";
+    } else {
+      const baseFilter = p.key === "sect" ? sm.filter : p.filter;
+      gameCanvas.style.filter = baseFilter === "none" ? "" : baseFilter;
+    }
+
+    const hud = uiRoot.querySelector(".hud");
+    const hudActive = !!(hud && !hud.classList.contains("hidden"));
+    const nextTintKey = hudActive && useDn ? dn.phaseKey : "none";
+    if (nextTintKey !== lastDnTintKey) {
+      lastDnTintKey = nextTintKey;
+      if (nextTintKey === "none" || dn.tint === "none") {
+        dnTintEl.style.background = "none";
+        dnTintEl.style.opacity = "0";
+      } else {
+        dnTintEl.style.background = dn.tint;
+        dnTintEl.style.opacity = "0.9";
+      }
+    }
+    if (dnBadgeEl) {
+      const badgeTxt = dn.mode === "off" ? "Tắt" : (dn.mode === "auto" ? "Tự Động · " + dn.label : dn.icon + " " + dn.label);
+      if (dnBadgeEl.textContent !== badgeTxt) dnBadgeEl.textContent = badgeTxt;
+    }
+    return dn;
+  }
+
+  function applyDayNight(key) {
+    dayNightMode = DAY_NIGHT_MODES.some((m) => m.key === key) ? key : "auto";
+    writeStore("vlcm_day_night", dayNightMode);
+    pushWebglGradeAndFx(performance.now(), true);
+    syncButtons();
+  }
+
   function applyCasHdr(key) {
     const cp = CAS_PRESETS.find((x) => x.key === key) || CAS_PRESETS[2];
     casKey = cp.key;
     writeStore("vlcm_cas_hdr", casKey);
-    const glRenderer = window.__vlcmGlRenderer;
-    if (glRenderer && typeof glRenderer.setFx === "function") {
-      const fx = gfxKey === "orig" && cp.key === "off" ? [0, 0, 0, 0] : cp.fx;
-      glRenderer.setFx(fx[0], fx[1], fx[2], fx[3]);
-    }
+    pushWebglGradeAndFx(performance.now(), true);
     syncButtons();
   }
 
@@ -337,32 +461,20 @@ const STUDIO_JS = `
     const p = GFX_PRESETS.find((x) => x.key === key) || GFX_PRESETS[1];
     gfxKey = p.key;
     writeStore("vlcm_gfx_preset", gfxKey);
-    const sm = SECT_META[detectSelfParty()] || SECT_META[1];
-    const mv = matchMapVisual(currentSceneName());
-    const grade = p.key === "sect" ? sm.grade : (p.key === "map" && mv ? mv.grade : p.grade);
-    const filter = p.key === "sect" ? sm.filter : p.filter;
-    const glRenderer = window.__vlcmGlRenderer;
-    if (glRenderer && typeof glRenderer.setGrade === "function") {
-      glRenderer.setGrade(grade[0], grade[1], grade[2], grade[3]);
-      const cp = CAS_PRESETS.find((x) => x.key === casKey) || CAS_PRESETS[2];
-      if (typeof glRenderer.setFx === "function") {
-        const fx = p.key === "orig" ? [0, 0, 0, 0] : cp.fx;
-        glRenderer.setFx(fx[0], fx[1], fx[2], fx[3]);
-      }
-      gameCanvas.style.filter = "";
-    } else {
-      gameCanvas.style.filter = filter === "none" ? "" : filter;
-    }
+    pushWebglGradeAndFx(performance.now(), true);
     syncButtons();
   }
 
-  // Per-map Atmospheric Vignette Overlay & Dynamic 60fps Weather Canvas
+  // Per-map Atmospheric Vignette Overlay, Dynamic Day/Night Tint & 60fps Weather Canvas
   const atmoEl = document.createElement("div");
   atmoEl.id = "vl-map-atmo";
   gameCanvas.after(atmoEl);
+  const dnTintEl = document.createElement("div");
+  dnTintEl.id = "vl-daynight-tint";
+  atmoEl.after(dnTintEl);
   const wCanvas = document.createElement("canvas");
   wCanvas.id = "vl-weather-canvas";
-  atmoEl.after(wCanvas);
+  dnTintEl.after(wCanvas);
   const ctx = wCanvas.getContext("2d");
   let vw = 0, vh = 0;
   function resizeWeather() {
@@ -396,8 +508,45 @@ const STUDIO_JS = `
 
   const MAX_P = 68;
   const parts = Array.from({ length: MAX_P }, () => ({ x: 0, y: 0, vx: 0, vy: 0, r: 3, a: 0.6, rot: 0, vr: 0, ph: 0, tone: 0 }));
+  const NIGHT_FF_COUNT = 22;
+  const nightFlies = Array.from({ length: NIGHT_FF_COUNT }, (_, idx) => ({
+    x: Math.random() * 1280,
+    y: Math.random() * 720,
+    vx: -0.28 + Math.random() * 0.56,
+    vy: -0.24 + Math.random() * 0.48,
+    r: 1.5 + Math.random() * 2.1,
+    ph: idx * 0.73 + Math.random() * 2.0,
+    tone: idx % 3 === 0 ? 1 : 0,
+  }));
   const fwSparks = [];
   let nextFwLaunchAt = 0;
+
+  function drawNightFireflies(nowMs, intensity) {
+    if (!ctx || intensity <= 0.04) return;
+    const drawCount = Math.max(4, Math.round(NIGHT_FF_COUNT * intensity));
+    const maxW = vw || 1280;
+    const maxH = vh || 720;
+    for (let i = 0; i < drawCount; i++) {
+      const f = nightFlies[i];
+      f.x += f.vx + Math.sin(nowMs * 0.0014 + f.ph) * 0.34;
+      f.y += f.vy + Math.cos(nowMs * 0.0011 + f.ph) * 0.22;
+      if (f.x < -16) f.x = maxW + 14;
+      if (f.x > maxW + 16) f.x = -14;
+      if (f.y < -16) f.y = maxH + 14;
+      if (f.y > maxH + 16) f.y = -14;
+      const pulse = intensity * (0.28 + 0.72 * (0.5 + 0.5 * Math.sin(nowMs * 0.0038 + f.ph)));
+      const outer = f.tone === 0 ? "rgba(182,255,140," : "rgba(255,224,126,";
+      const core = f.tone === 0 ? "rgba(244,255,210," : "rgba(255,250,224,";
+      ctx.fillStyle = outer + (pulse * 0.34).toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r * 2.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = core + Math.min(0.95, pulse * 0.92).toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
 
   function spawnFireworkBurst() {
     const cx = (0.14 + Math.random() * 0.72) * (vw || 1280);
@@ -553,13 +702,23 @@ const STUDIO_JS = `
   function tickWeather(nowMs) {
     requestAnimationFrame(tickWeather);
     if (!ctx || document.visibilityState === "hidden") return;
+    const dn = pushWebglGradeAndFx(nowMs, false);
     const cpuSoft = document.documentElement.classList.contains("cpu-soft");
     const kind = cpuSoft && nowMs >= roseBurstUntil && nowMs >= fireworkBurstUntil ? "off" : resolveWeatherKind(nowMs);
+    const hud = uiRoot.querySelector(".hud");
+    const hudActive = !!(hud && !hud.classList.contains("hidden"));
+    const drawNightFlies = hudActive && !cpuSoft && gfxKey !== "orig" && dn.firefly > 0.04 && kind !== "rose_storm" && kind !== "firefly";
     if (kind === "off") {
-      if (curKind !== "off") {
-        ctx.clearRect(0, 0, vw, vh);
-        curKind = "off";
+      if (!drawNightFlies) {
+        if (curKind !== "off") {
+          ctx.clearRect(0, 0, vw, vh);
+          curKind = "off";
+        }
+        return;
       }
+      ctx.clearRect(0, 0, vw, vh);
+      curKind = "night_ff";
+      drawNightFireflies(nowMs, dn.firefly);
       return;
     }
     if (kind !== curKind) {
@@ -569,6 +728,7 @@ const STUDIO_JS = `
     }
     const activeCount = kind === "rose_storm" ? MAX_P : (kind === "rose" ? 48 : (kind === "fireworks" ? 24 : 38));
     ctx.clearRect(0, 0, vw, vh);
+    if (drawNightFlies) drawNightFireflies(nowMs, dn.firefly);
 
     const showFwSparks = kind === "fireworks" || (nowMs < fireworkBurstUntil && nowMs < roseBurstUntil);
     if (showFwSparks) {
@@ -1057,6 +1217,21 @@ const STUDIO_JS = `
   }
   s1b.appendChild(g1b);
 
+  const s1c = makeSec("Chu Kỳ Ngày / Đêm Động", "Tự Động");
+  dnBadgeEl = s1c.querySelector(".vl-studio-badge");
+  const g1c = document.createElement("div");
+  g1c.className = "vl-studio-grid3";
+  for (const dm of DAY_NIGHT_MODES) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "vl-studio-btn";
+    b.textContent = dm.label;
+    b.addEventListener("click", () => applyDayNight(dm.key));
+    dnBtns.set(dm.key, b);
+    g1c.appendChild(b);
+  }
+  s1c.appendChild(g1c);
+
   const s2 = makeSec("Thời Tiết Động & Mưa Hoa");
   const g2 = document.createElement("div");
   g2.className = "vl-studio-grid3";
@@ -1149,6 +1324,7 @@ const STUDIO_JS = `
   function syncButtons() {
     for (const [k, b] of gfxBtns) b.classList.toggle("is-on", k === gfxKey);
     for (const [k, b] of casBtns) b.classList.toggle("is-on", k === casKey);
+    for (const [k, b] of dnBtns) b.classList.toggle("is-on", k === dayNightMode);
     for (const [k, b] of weatherBtns) b.classList.toggle("is-on", k === weatherMode);
     for (const [z, b] of zoomBtns) b.classList.toggle("is-on", Math.abs(z - camZoom) < 0.03);
     if (mmSizeBtn) mmSizeBtn.classList.toggle("is-on", mmLarge);
@@ -1343,6 +1519,11 @@ const STUDIO_JS = `
   }
 
   applyGfx(gfxKey);
+  window.__vlcmDayNight = {
+    getMode: () => dayNightMode,
+    setMode: applyDayNight,
+    getState: () => lastDnState,
+  };
 
   // Only reveal the Studio pill & Sect HUD once the in-game HUD is active
   const checkHud = () => {
@@ -1355,13 +1536,16 @@ const STUDIO_JS = `
       evBanner.classList.add("hidden");
       mapScroll.classList.remove("is-show");
       atmoEl.style.background = "none";
+      dnTintEl.style.background = "none";
+      dnTintEl.style.opacity = "0";
+      lastDnTintKey = "none";
     } else {
       syncSectBadge();
       syncMapAtmosphere();
       ensureMinimapTools();
       if (hasLiveEventData) evBanner.classList.remove("hidden");
+      pushWebglGradeAndFx(performance.now(), true);
       if (window.__vlcmGlRenderer) {
-        applyGfx(gfxKey);
         applyCamZoom(camZoom);
       }
     }
